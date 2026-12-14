@@ -1,0 +1,106 @@
+/* Mode lecture seule mobile : tout est conditionné par body.ro (posé par src/ro.ts quand l'URL contient ro=1).
+   Hors ro=1, ce fichier n'a aucun effet sur la page ordinateur. */
+.ro-end, .ro-note { display: none; }
+
+body.ro {
+  margin: 0;
+  height: 100dvh;
+  overflow: hidden;
+  background: #060b14;
+  overscroll-behavior: none;
+}
+/* Page destinée à une iframe : ni en-tête, ni stepper, ni sauvegarde, ni navigation, ni réglages */
+body.ro > header.topbar,
+body.ro .stepper-bar,
+body.ro #wizard-toast,
+body.ro .footer-nav,
+body.ro .reg-panel,
+body.ro .sv-bar [data-fs] { display: none !important; }
+
+body.ro .container { padding: 0; max-width: none; margin: 0; }
+body.ro .sim-workbench { display: block; }
+body.ro #etude-sim-section { display: block !important; }
+body.ro .stage-wrap {
+  height: 100dvh;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+/* Mise en page téléphone appliquée à toute largeur d'iframe (reprend les règles « max-width: 700px » de la page) */
+body.ro .hud-layer {
+  padding: calc(0.4rem + env(safe-area-inset-top, 0px)) 0.4rem calc(3.1rem + env(safe-area-inset-bottom, 0px));
+}
+body.ro .hud-top { display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem; }
+body.ro .phase-ribbon { grid-column: 1 / -1; order: -1; justify-self: stretch; border-radius: 12px; padding: 0.2rem 0.4rem; overflow: hidden; }
+body.ro .phase-pill { font-size: 0.58rem; letter-spacing: 0.04em; }
+body.ro .hud-box { min-width: 0; padding: 0.32rem 0.45rem; font-size: 0.62rem; line-height: 1.3; }
+body.ro .hud-title { font-size: 0.56rem; letter-spacing: 0.06em; flex-wrap: wrap; gap: 0.15rem; }
+body.ro .hud-row { flex-wrap: wrap; gap: 0.1rem 0.4rem; }
+body.ro .hud-bottom { flex-direction: column; align-items: stretch; gap: 0.4rem; }
+body.ro .attitude-dial { width: 56px; height: 56px; align-self: flex-start; }
+body.ro .transport-bar { flex-wrap: wrap; padding: 0.4rem 0.5rem; }
+body.ro .transport-bar button { min-height: 38px; }
+body.ro .transport-bar input[type="range"] { flex: 1 1 100%; order: 5; min-width: 0; }
+body.ro #sh-timeline { opacity: 0.55; pointer-events: none; }
+/* HUD plus transparent : la fusée reste visible derrière les blocs de télémétrie */
+body.ro .hud-box,
+body.ro .phase-ribbon { background: rgba(5, 11, 22, 0.5); backdrop-filter: none; }
+
+/* Barre des vues (sim_views) : collée en bas, défilable, comme sur téléphone */
+body.ro #etude-viewbar {
+  position: fixed; z-index: 6; left: 0.4rem; right: 0.4rem;
+  bottom: calc(0.4rem + env(safe-area-inset-bottom, 0px));
+  display: block !important;
+}
+body.ro #etude-viewbar .sv-bar {
+  position: static; transform: none;
+  flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 4px 6px;
+}
+body.ro #etude-viewbar .sv-bar::-webkit-scrollbar { display: none; }
+body.ro .sv-bar button { min-height: 32px; white-space: nowrap; flex: 0 0 auto; }
+body.ro .sv-scalebar, body.ro .sv-triad { display: none !important; }
+
+/* Étude non supportée : on ne montre que le message */
+body.ro.ro-unsupported #wizard-body { display: none !important; }
+
+/* Pastille de fin et message « non disponible » */
+body.ro .ro-end:not([hidden]),
+body.ro .ro-note:not([hidden]) {
+  display: block;
+  position: absolute;
+  z-index: 8;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 2rem);
+  box-sizing: border-box;
+  font-family: var(--mono);
+  text-align: center;
+  color: #e0f7ff;
+  background: rgba(5, 11, 22, 0.88);
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  border-radius: 10px;
+  pointer-events: none;
+}
+body.ro .ro-end:not([hidden]) { top: 42%; padding: 0.45rem 0.8rem; font-size: 0.72rem; font-weight: 700; }
+body.ro .ro-note:not([hidden]) { position: fixed; top: 50%; transform: translate(-50%, -50%); padding: 1rem 1.1rem; font-size: 0.82rem; line-height: 1.45; }
+
+/* Téléphone en paysage : HUD allégé pour laisser la scène visible */
+@media (max-height: 500px) {
+  body.ro .attitude-dial { display: none; }
+  body.ro .hud-box { font-size: 0.56rem; padding: 0.25rem 0.35rem; }
+  body.ro .hud-box .hud-row:nth-child(n+6) { display: none; }
+  body.ro .gate-grid, body.ro .bar-track, body.ro .gimbal-track { display: none !important; }
+  body.ro .phase-ribbon { flex-wrap: nowrap; overflow: hidden; justify-content: flex-start; }
+  body.ro .hud-layer { padding-bottom: calc(2.7rem + env(safe-area-inset-bottom, 0px)); }
+  body.ro .transport-bar input[type="range"] { flex: 1 1 auto; order: 0; min-width: 80px; }
+  body.ro .transport-bar button { min-height: 32px; }
+  body.ro .ro-end:not([hidden]) { top: 34%; }
+}
+
+/* Mode cinéma : les affichages se retirent après quelques secondes d'inactivité (la 3D reste intacte) */
+body.ro .hud-layer, body.ro #etude-viewbar { transition: opacity 0.6s ease; }
+body.ro.ro-idle .hud-layer, body.ro.ro-idle #etude-viewbar { opacity: 0; }
+body.ro.ro-idle .hud-layer *, body.ro.ro-idle #etude-viewbar * { pointer-events: none !important; }
+@media (prefers-reduced-motion: reduce) { body.ro .hud-layer, body.ro #etude-viewbar { transition: none; } }

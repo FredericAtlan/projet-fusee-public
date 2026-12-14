@@ -21,6 +21,7 @@ import {
   type LandingNeuralBatchResult,
 } from '@projetfusee/analysis';
 import { saveArtifacts } from '../../shared/artifacts_client.js';
+import { renderStep6ChoiceHtml, renderTuningMethodsHtml } from './step_regulators_extra.js';
 import {
   ASCENT_BLOCK_DOCS,
   LANDING_BLOCK_DOCS,

@@ -16,7 +16,7 @@ import { isSheetOpen, onSheetChange, openSheet, toast } from './sheet.js';
  * `mode` = paramètre `mode=` de ../cockpit-3d/index.html?ro=1&study=<study>&mode=<mode>
  * ==================================================================================== */
 type SimMode = 'ascent' | 'full_return' | 'hoverslam';
-interface SimCase { study: string; hero: PadHeroVehicleId; name: () => string; fact: () => string; tagline: () => string; usages: SimMode[] }
+interface SimCase { study: string; hero: PadHeroVehicleId; name: () => string; fact: () => string; tagline: () => string; usages: SimMode[]; page?: string }
 const SIM_MATRIX: SimCase[] = [
   {
     study: 'study-f9-mission-complete', hero: 'veh-falcon9-b5',
@@ -25,7 +25,14 @@ const SIM_MATRIX: SimCase[] = [
     tagline: () => tr('Il monte, puis son premier étage revient se poser.', 'It climbs, then its first stage comes back to land.'),
     usages: ['ascent', 'full_return', 'hoverslam'],
   },
-  // Le cockpit 3D ne simule que le Falcon 9 : le micro-lanceur (3D dans l'étude, mode ordinateur) viendra avec un cockpit multi-véhicule.
+  {
+    // Le cockpit 3D ne simule que le Falcon 9 : la montée 3D du micro-lanceur vit dans la page d'étude (même contrat `ro=1`).
+    study: 'study-generique-maxq-d1', hero: 'veh-generique-n2', page: '../etude/index.html',
+    name: () => tr('Micro-lanceur générique', 'Generic micro-launcher'),
+    fact: () => tr('19 m · petite charge utile', '19 m · small payload'),
+    tagline: () => tr('Léger et nerveux, il monte vite : sa montée jusqu\'à Max-Q et la fin de combustion.', 'Light and agile, it climbs fast: its climb through Max-Q to burnout.'),
+    usages: ['ascent'],
+  },
 ];
 const USAGE_LABEL: Record<SimMode, () => { name: string; hint: string }> = {
   ascent: () => ({ name: tr('Montée', 'Liftoff'), hint: tr('Du décollage jusqu\'à la fin de la montée.', 'From liftoff to the end of the climb.') }),
@@ -227,8 +234,9 @@ let loadTimer = 0;
 
 const lang = (): string => (getLang() === 'en' ? 'en' : 'fr');
 function cockpitSrc(study: string, mode: SimMode): string {
+  const base = SIM_MATRIX.find((c) => c.study === study)?.page ?? COCKPIT_URL;
   const q = new URLSearchParams({ ro: '1', study, mode, lang: lang() });
-  return `${COCKPIT_URL}?${q.toString()}`;
+  return `${base}?${q.toString()}`;
 }
 function post(cmd: 'play' | 'pause' | 'restart'): void {
   try { frame.contentWindow?.postMessage({ type: 'pf-cockpit-cmd', cmd }, location.origin); } catch { /* ignore */ }

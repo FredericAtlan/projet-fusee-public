@@ -12,8 +12,9 @@ import { renderStepPhysics } from './step_physics.js';
 import { renderStepRegulators } from './step_regulators.js';
 import { mountStepSim } from './step_sim.js';
 import { mountHeaderMusicPlayer } from '../../shared/music_player.js';
+import { RO, RO_MODE_SUPPORTED, RO_STUDY, RO_SUPPORTED_VEHICLE, roAttach, roShowUnsupported } from './ro.js';
 
-mountHeaderMusicPlayer();
+if (!RO) mountHeaderMusicPlayer();
 
 const STEPS: readonly { id: WizardStepId; title: string }[] = [
   { id: '2a', title: tr('2a. Choix de la fusée', '2a. Rocket selection') },
@@ -129,6 +130,25 @@ async function boot(): Promise<void> {
   const studyId = qp.get('study');
   const stepParam = qp.get('step') as WizardStepId | null;
   const paramSetId = qp.get('paramSet');
+
+  if (RO) {
+    // Lecture seule : valeurs par défaut de l'étude, étape 2d directement, aucune autre entrée (step / paramSet ignorés).
+    const node = st.artifacts.find((a) => a.id === RO_STUDY && a.kind === 'study_case');
+    const vehicleId = node?.study?.vehicleId ?? null;
+    if (!node || vehicleId !== RO_SUPPORTED_VEHICLE) {
+      roShowUnsupported(vehicleId, 'study');
+      return;
+    }
+    if (!RO_MODE_SUPPORTED) {
+      roShowUnsupported(vehicleId, 'mode');
+      return;
+    }
+    applyStudyNodeToState(st, node);
+    st.currentStep = '2d';
+    renderActiveStep();
+    roAttach();
+    return;
+  }
 
   if (studyId) {
     const found = st.artifacts.find((a) => a.id === studyId && a.kind === 'study_case');
