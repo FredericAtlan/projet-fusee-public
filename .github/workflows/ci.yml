@@ -47,6 +47,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Compilation des paquets (le CLI utilise les sorties compilées)
+        run: npm run typecheck
       - name: Test de bout en bout du CLI (décollage et retour des deux appareils)
         run: npx tsx packages/cli/src/index.ts e2e-batch
 

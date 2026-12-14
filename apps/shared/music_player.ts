@@ -56,8 +56,10 @@ function loadState(): PersistedPlayerState {
   } catch {
     // ignore storage errors
   }
+  // Première visite : musique active sur ordinateur, coupée par défaut sur téléphone et tablette (écran étroit ou tactile).
+  const mobile = window.matchMedia('(max-width: 860px), (pointer: coarse)').matches;
   return {
-    enabled: true,
+    enabled: !mobile,
     trackFile: DEFAULT_TRACK_FILE,
     currentTime: 0,
     volumePct: 40,
