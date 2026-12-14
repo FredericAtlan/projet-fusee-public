@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title data-en="Rocket Project — Showcase">Projet Fusée — Vitrine</title>
+  <meta name="description" content="Missions simulées : Falcon 9 Block 5 et micro-lanceur générique." />
+  <meta name="theme-color" content="#0b101b" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Projet Fusée" />
+  <link rel="manifest" href="../manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="../icons/icon-192.png" />
+  <link rel="stylesheet" href="../shared/theme.css" />
+  <link rel="stylesheet" href="./mobile.css" />
+</head>
+<body>
+  <div id="app" class="app">
+    <div id="shell" class="shell">
+      <h1 class="sr-only" data-en="Rocket Project — simulated missions">Projet Fusée — missions simulées</h1>
+      <div id="lang-host" class="lang-host"></div>
+
+      <main id="views" class="views">
+        <section id="view-sim" class="view" role="tabpanel" aria-labelledby="tab-sim" data-en-aria="Simulations" aria-label="Simulations">
+          <div id="sim-home" class="sim-home">
+            <div id="hero" class="hero" aria-hidden="true"></div><div class="hero-shade" aria-hidden="true"></div>
+            <div class="home-in">
+              <p class="eyebrow" data-en="Real simulations">Vraies simulations</p>
+              <h2 class="mega" data-en="Pick a rocket">Choisissez une fusée</h2>
+              <div id="case-rail" class="card-rail case-rail" data-en-aria="Rockets, swipe sideways" aria-label="Fusées, balayez de côté"></div>
+              <div id="usage-seg" class="seg-ctl" role="radiogroup" data-en-aria="What to simulate" aria-label="Ce qu'il faut simuler"></div>
+              <button id="btn-launch" class="cta launch" type="button"></button>
+              <p class="fine center" data-en="The same 3D simulation as on desktop, without settings. To tune it, switch to desktop mode.">La même simulation 3D que sur ordinateur, sans réglage. Pour tuner, passez en mode ordinateur.</p>
+            </div>
+          </div>
+          <div id="sim-run" class="sim-run" hidden>
+            <iframe id="sim-frame" class="sim-frame" title="Simulation" allow="fullscreen" referrerpolicy="same-origin"></iframe>
+            <div id="sim-loading" class="sim-loading" role="status"><span class="spin" aria-hidden="true"></span><span id="sim-loading-t"></span></div>
+            <div class="run-bar">
+              <button id="run-back" class="icon-btn" type="button" data-en-aria="Back to the rockets" aria-label="Retour aux fusées"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <span id="run-title" class="run-title"></span>
+              <button id="run-pause" class="icon-btn" type="button" aria-pressed="false"></button>
+              <button id="run-restart" class="icon-btn" type="button" data-en-aria="Restart" aria-label="Recommencer"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5M4.5 4v4.5H9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            </div>
+            <div id="end-card" class="end-card" hidden role="region" data-en-aria="End of the simulation" aria-label="Fin de la simulation"></div>
+          </div>
+        </section>
+        <section id="view-act" class="view" role="tabpanel" aria-labelledby="tab-act" hidden><div id="host-act" class="tech-host"></div></section>
+        <section id="view-phy" class="view" role="tabpanel" aria-labelledby="tab-phy" hidden><div id="host-phy" class="tech-host"></div></section>
+        <section id="view-desk" class="view view-desk" role="tabpanel" aria-labelledby="tab-desk" hidden>
+          <div class="desk-in">
+            <p class="eyebrow" data-en="Go further">Aller plus loin</p>
+            <h2 class="big-title" data-en="Your turn">À vous de jouer</h2>
+            <div id="invite" class="invite-card"></div>
+            <div class="more-actions"><button class="ghost wide" type="button" id="btn-share"></button></div>
+            <p class="fine" data-en="Educational simulator: no real telemetry has validated these results.">Simulateur pédagogique : aucune télémétrie réelle n'a validé ces résultats.</p>
+          </div>
+        </section>
+      </main>
+
+      <nav id="tabbar" class="tabbar" role="tablist" data-en-aria="Sections" aria-label="Sections"></nav>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <div id="scrim" class="scrim" hidden></div>
+    <div id="sheet" class="sheet" role="dialog" aria-modal="true" hidden>
+      <div class="grab" aria-hidden="true"></div>
+      <div id="sheet-body" class="sheet-body"></div>
+    </div>
+  </div>
+  <script type="module" src="./src/main.ts"></script>
+</body>
+</html>

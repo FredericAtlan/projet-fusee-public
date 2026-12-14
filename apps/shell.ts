@@ -134,6 +134,7 @@ function buildSettings() {
       <section class="sp-sec"><h3>${tr('Autres pages', 'Other pages')}</h3>
         <a class="sp-link" href="./tracabilite/index.html" data-nav-link="tracabilite">${tr('Traçabilité (Graphe)', 'Traceability (Graph)')}<span aria-hidden="true">›</span></a>
         <a class="sp-link" href="./physiques/index.html" data-nav-link="physiques">${tr('Catalogue physiques', 'Physics catalogue')}<span aria-hidden="true">›</span></a>
+        <a class="sp-link" href="./mobile/index.html?m=1">${tr('Version mobile réduite', 'Reduced mobile version')}<span aria-hidden="true">›</span></a>
       </section>
     </div>`;
 

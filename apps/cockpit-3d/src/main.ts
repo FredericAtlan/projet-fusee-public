@@ -10,8 +10,21 @@ import {
   type CombustionVisualInput,
 } from '../../shared/rocket_plume.js';
 import { mountHeaderMusicPlayer } from '../../shared/music_player.js';
+import { applyStaticI18n } from '../../shared/i18n_dom.js';
 
-mountHeaderMusicPlayer();
+// MODE LECTURE SEULE MOBILE (?ro=1&study=…&mode=…&lang=…) : la page est affichée dans une iframe de l'app mobile.
+// Même scène 3D, même noyau, mêmes paramètres par défaut que sur ordinateur ; seuls les réglages sont masqués (ro.css).
+const roParams = new URLSearchParams(window.location.search);
+const RO = roParams.get('ro') === '1';
+const RO_STUDY = roParams.get('study') ?? 'study-f9-mission-complete';
+const RO_MODE_PARAM = roParams.get('mode');
+const RO_DEFAULT_SPEED = 2;
+if (RO) {
+  document.body.classList.add('ro');
+  applyStaticI18n();
+} else {
+  mountHeaderMusicPlayer();
+}
 import {
   DEFAULT_N1_FLAGS,
   DIAG_INDEX,
@@ -483,7 +496,41 @@ function showToast(msg: string): void {
 }
 
 function updatePlayButton(): void {
+  if (RO) {
+    btnPlayPause.textContent = playing ? tr('⏸ Pause', '⏸ Pause') : tr('▶ Lecture', '▶ Play');
+    if (playing) roClearEnded();
+    return;
+  }
   btnPlayPause.textContent = playing ? '⏸ Pause' : '▶ Play';
+}
+
+// --- Mode lecture seule : messages vers / depuis l'app mobile (même origine uniquement) ---
+type RoState = 'ready' | 'ended' | 'unsupported';
+let roEndedSent = false;
+
+function roPost(state: RoState, extra: Record<string, unknown> = {}): void {
+  if (!RO || window.parent === window) return;
+  try {
+    window.parent.postMessage({ type: 'pf-cockpit', state, mode, study: RO_STUDY, ...extra }, window.location.origin);
+  } catch {
+    /* parent inaccessible : ignoré */
+  }
+}
+
+function roClearEnded(): void {
+  if (!RO) return;
+  roEndedSent = false;
+  el('ro-end').hidden = true;
+}
+
+/** Fin de simulation : pastille de résultat + message 'ended' (une seule fois par exécution). */
+function roNotifyEnded(): void {
+  if (!RO || roEndedSent) return;
+  roEndedSent = true;
+  const chip = el('ro-end');
+  chip.textContent = `${tr('FIN', 'END')} · ${el('outcome-badge').textContent ?? ''}`;
+  chip.hidden = false;
+  roPost('ended', { outcome: el('outcome-badge').textContent ?? '' });
 }
 
 function updateDirtyBadge(): void {
@@ -648,6 +695,7 @@ function resetVisualState(): void {
 }
 
 function startAscent(autoPlay = true): void {
+  roClearEnded();
   resetVisualState();
   upperStack.visible = true;
   gridFinsGroup.visible = false;
@@ -702,6 +750,7 @@ function startAscent(autoPlay = true): void {
 }
 
 function runFullReturn(autoPlay = true): void {
+  roClearEnded();
   resetVisualState();
   upperStack.visible = false;
   gridFinsGroup.visible = true;
@@ -748,6 +797,7 @@ function runFullReturn(autoPlay = true): void {
 }
 
 function runHoverslam(autoPlay = true): void {
+  roClearEnded();
   resetVisualState();
   upperStack.visible = false;
   gridFinsGroup.visible = true;
@@ -910,9 +960,10 @@ function renderAscentFrame(view: typeof lastAscentView): void {
 }
 
 function renderFullReturnFrame(idx: number): void {
-  const tr = fullResult?.fullTrace;
-  if (!tr || tr.length === 0) return;
-  const pt = tr[Math.max(0, Math.min(idx, tr.length - 1))]!;
+  // Variable locale nommée `trace` : `tr` doit rester la fonction de traduction (sinon « tr is not a function »).
+  const trace = fullResult?.fullTrace;
+  if (!trace || trace.length === 0) return;
+  const pt = trace[Math.max(0, Math.min(idx, trace.length - 1))]!;
 
   const inLandingZoom = pt.zM <= 3500;
   const visX = inLandingZoom ? pt.xRelM * 0.15 : pt.xRelM * 0.004;
@@ -1008,9 +1059,9 @@ function renderFullReturnFrame(idx: number): void {
 }
 
 function renderHoverslamFrame(idx: number): void {
-  const tr = hoverResult?.trace;
-  if (!tr || tr.length === 0) return;
-  const pt = tr[Math.max(0, Math.min(idx, tr.length - 1))]!;
+  const trace = hoverResult?.trace;
+  if (!trace || trace.length === 0) return;
+  const pt = trace[Math.max(0, Math.min(idx, trace.length - 1))]!;
 
   rocketGroup.position.set(pt.xM, pt.zM + 20.2, 0);
   rocketGroup.rotation.set(0, 0, -pt.thetaRad);
@@ -1120,6 +1171,7 @@ function animate(): void {
         const badge = el('outcome-badge');
         badge.className = 'badge ok';
         badge.textContent = tr(`MECO ATTEINT (${(alt / 1000).toFixed(1)} km, M ${lastAscentView.diag[DIAG_INDEX.MACH]!.toFixed(1)})`, `MECO REACHED (${(alt / 1000).toFixed(1)} km, M ${lastAscentView.diag[DIAG_INDEX.MACH]!.toFixed(1)})`);
+        roNotifyEnded();
       }
     } else if (mode === 'full_return' && fullResult?.fullTrace) {
       const tr = fullResult.fullTrace;
@@ -1131,6 +1183,7 @@ function animate(): void {
       } else {
         playing = false;
         updatePlayButton();
+        roNotifyEnded();
       }
     } else if (mode === 'hoverslam' && hoverResult?.trace) {
       const tr = hoverResult.trace;
@@ -1141,6 +1194,7 @@ function animate(): void {
       } else {
         playing = false;
         updatePlayButton();
+        roNotifyEnded();
       }
     }
   }
@@ -1168,6 +1222,8 @@ function applyMode(next: CockpitMode): void {
   el('reg-landing-card').style.display = mode === 'ascent' ? 'none' : 'block';
   populateParamSetDropdown();
   syncRegulatorInputsFromState();
+  // Lecture seule : la ligne de temps de l'ascension n'est qu'un indicateur (le noyau ne rembobine pas).
+  if (RO) inTimeline.disabled = mode === 'ascent';
 
   if (mode === 'ascent') startAscent(true);
   else if (mode === 'full_return') runFullReturn(true);
@@ -1486,11 +1542,61 @@ window.addEventListener('resize', () => {
 // 4. INITIALISATION ASYNCHRONE (CHARGEMENT ARTEFACTS + ?paramSet=...)
 // ============================================================================
 
+/** Véhicule demandé par `study=` : lu dans l'artefact d'étude (study.vehicleId), repli Falcon 9 si inconnu. */
+function roStudyVehicleId(): string {
+  const node = allArtifacts.find((n) => n.id === RO_STUDY && n.kind === 'study_case');
+  const fromNode = node?.study?.vehicleId ?? node?.vehicleId;
+  if (fromNode) return fromNode;
+  return RO_STUDY.includes('generique') ? 'veh-generique-n2' : 'veh-falcon9-b5';
+}
+
+function roShowUnsupported(vehicleId: string): void {
+  const note = el('ro-note');
+  note.textContent = tr(
+    'Le cockpit 3D ne simule que le Falcon 9 : il n\u2019existe pas de simulation 3D du micro-lanceur générique. Passez en mode ordinateur pour cette étude.',
+    'The 3D cockpit only simulates the Falcon 9: there is no 3D simulation of the generic micro-launcher. Switch to desktop mode for this study.',
+  );
+  note.hidden = false;
+  document.body.classList.add('ro-unsupported');
+  el('ro-end').hidden = true;
+  roPost('unsupported', { vehicleId, reason: 'cockpit-falcon9-only' });
+}
+
+/** Option d'affichage facultative `scale=trajectory|rocket` (même bascule que les boutons 1:1 / Traj ; défaut inchangé). */
+function roApplyView(): void {
+  const scale = roParams.get('scale');
+  if (RO && (scale === 'trajectory' || scale === 'rocket')) cockpitViewCtrl.setScaleMode(scale);
+}
+
+if (RO) {
+  window.addEventListener('message', (ev: MessageEvent) => {
+    if (ev.origin !== window.location.origin) return;
+    const d = ev.data as { type?: string; cmd?: string } | null;
+    if (!d || d.type !== 'pf-cockpit-cmd' || !roLive) return;
+    if (d.cmd === 'play' && !playing) btnPlayPause.click();
+    else if (d.cmd === 'pause' && playing) btnPlayPause.click();
+    else if (d.cmd === 'restart') applyMode(mode);
+  });
+}
+let roLive = false;
+
 async function boot(): Promise<void> {
   const loaded = await loadArtifacts();
   allArtifacts = loaded.artifacts;
   const sb = el('storage-badge');
   sb.textContent = loaded.storage === 'disk' ? tr('DISQUE data/artifacts/', 'DISK data/artifacts/') : 'LOCALSTORAGE';
+
+  const roMode: CockpitMode | null =
+    RO && (RO_MODE_PARAM === 'ascent' || RO_MODE_PARAM === 'full_return' || RO_MODE_PARAM === 'hoverslam') ? RO_MODE_PARAM : null;
+  if (RO) {
+    if (roMode) mode = roMode;
+    const vehicleId = roStudyVehicleId();
+    if (vehicleId !== 'veh-falcon9-b5') {
+      roShowUnsupported(vehicleId);
+      return;
+    }
+    document.querySelector<HTMLButtonElement>(`#speed-pills button[data-speed="${RO_DEFAULT_SPEED}"]`)?.click();
+  }
 
   const urlParams = new URLSearchParams(window.location.search);
   const requestedParamId = urlParams.get('paramSet');
@@ -1498,16 +1604,24 @@ async function boot(): Promise<void> {
     const node = allArtifacts.find((n) => n.id === requestedParamId && n.kind === 'param_set');
     if (node?.params) {
       loadParamSetById(node.id);
-      const targetMode: CockpitMode = node.params.domain === 'ascent' ? 'ascent' : 'full_return';
+      const targetMode: CockpitMode = roMode ?? (node.params.domain === 'ascent' ? 'ascent' : 'full_return');
       el<HTMLSelectElement>('in-mode').value = targetMode;
       applyMode(targetMode);
+      roApplyView();
       animate();
+      roLive = true;
+      roPost('ready');
       return;
     }
   }
 
-  applyMode('ascent');
+  const startMode: CockpitMode = roMode ?? 'ascent';
+  el<HTMLSelectElement>('in-mode').value = startMode;
+  applyMode(startMode);
+  roApplyView();
   animate();
+  roLive = true;
+  roPost('ready');
 }
 
 void boot();

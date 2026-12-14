@@ -244,6 +244,8 @@
       .workbench { gap: 0.75rem; }
     }
   </style>
+  <!-- Mode lecture seule mobile (?ro=1) : sans effet tant que body n'a pas la classe .ro -->
+  <link rel="stylesheet" href="./ro.css" />
 </head>
 <body>
   <header class="topbar">
@@ -267,6 +269,8 @@
       <section style="display: flex; flex-direction: column; gap: 0.85rem;">
         <div class="stage-wrap">
           <div id="viewport3d"></div>
+          <div id="ro-end" class="ro-end" role="status" hidden></div>
+          <div id="ro-note" class="ro-note" role="status" hidden></div>
 
           <div class="hud-layer">
             <!-- Bandeau supérieur HUD -->

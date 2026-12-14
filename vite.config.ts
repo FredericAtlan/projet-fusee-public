@@ -118,6 +118,7 @@ export default defineConfig({
         verification: path.resolve(ROOT, 'apps/verification/index.html'),
         reglage: path.resolve(ROOT, 'apps/reglage/index.html'),
         cockpit3d: path.resolve(ROOT, 'apps/cockpit-3d/index.html'),
+        mobile: path.resolve(ROOT, 'apps/mobile/index.html'),
       },
     },
   },

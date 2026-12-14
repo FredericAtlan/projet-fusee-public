@@ -12,6 +12,22 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <script>
+    // Téléphone (écran étroit) : l'app mobile réduite, sauf choix « site complet » mémorisé ou lien profond (#/...).
+    (function () {
+      try {
+        var q = new URLSearchParams(location.search);
+        if (q.get('full') === '1') localStorage.setItem('fusee-mobile-pref', 'full');
+        if (q.get('m') === '1') localStorage.setItem('fusee-mobile-pref', 'mobile');
+        var phone = Math.min(screen.width, window.innerWidth) <= 600;
+        var deep = location.hash.length > 1 && location.hash !== '#/bibliotheque.html';
+        if (phone && !deep && localStorage.getItem('fusee-mobile-pref') !== 'full') {
+          var lang = q.get('lang');
+          location.replace('./mobile/index.html' + (lang ? '?lang=' + lang : ''));
+        }
+      } catch (e) { /* pas de stockage : on reste sur le site complet */ }
+    })();
+  </script>
   <link rel="stylesheet" href="./shared/theme.css" />
   <style>
     html, body {
