@@ -1,0 +1,56 @@
+{
+  "scenario_id": "S2",
+  "title": "Ascension 6-DOF socle N2 (véhicule générique, moteur 0D, Jorgensen, virage gravitaire 8° + creux 60 %)",
+  "provenance": {
+    "tool": "prototypes/launchsim-vv-n2/scripts/export_oracle_references.py",
+    "command": "python3 prototypes/launchsim-vv-n2/scripts/export_oracle_references.py",
+    "python_version": "3.9.6",
+    "numpy_version": "1.26.4",
+    "scipy_version": "1.13.1",
+    "generated_utc": "2026-12-08T17:54:39Z"
+  },
+  "inputs": {
+    "vehicle": "data/vehicles/generique.json",
+    "t_span_s": [
+      0.0,
+      120.0
+    ],
+    "dt_out_s": 0.25,
+    "lat_deg": 28.5,
+    "lon_deg": -80.6,
+    "azimuth_deg": 90.0,
+    "pitch_deg": 90.0,
+    "aero_model": "jorgensen",
+    "tvc_gains": {
+      "kp": 0.92,
+      "kd": 0.67,
+      "beta_max_deg": 6.0
+    },
+    "program": {
+      "t_kick_s": 8.0,
+      "kick_deg": 8.0,
+      "kick_duration_s": 6.0,
+      "azimuth_deg": 90.0,
+      "q_bucket_start_pa": 20000.0,
+      "q_limit_pa": 30000.0,
+      "throttle_min": 0.6,
+      "t_bucket_end_s": 75.0
+    },
+    "wind": null
+  },
+  "invariants": {
+    "max_q_pa": 26890.89178639723,
+    "t_max_q_s": 46.0,
+    "final_alt_m": 46664.68297668733,
+    "final_mass_kg": 7422.105604545878,
+    "final_theta_deg": 31.338567292470202,
+    "max_q_norm_err": 1.1803891197814664e-12
+  },
+  "tolerances": {
+    "alt_rel": 0.0001,
+    "mass_kg": 0.01,
+    "max_q_pa": 50.0
+  },
+  "csv_file": "s2_ascent_n2.csv",
+  "n_rows": 481
+}

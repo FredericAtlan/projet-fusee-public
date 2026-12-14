@@ -1,0 +1,80 @@
+{
+  "schema": "verification/1",
+  "verifie_le": "2026-12-13",
+  "verifie_par": "Claude (Sonnet 5.5) — pas un tiers indépendant du projet",
+  "sources": [
+    "V44"
+  ],
+  "calcul_main": "ret-calcul-main",
+  "id": "grid-fins-transsonique",
+  "titre": "Traînée de retour et grid fins (perte transsonique)",
+  "statut_global": "Les formules sont exactes : Cd(Mach) aux points de repère (1,0 ; 1,3 ; 1,6 ; 1,35 ; 1,30), continuité aux jonctions (10⁻⁹), bornes 1,0 à 1,6 ; efficacité des grid fins 1 − pertes·exp(−((M − Mc)/largeur)²) à 0 près sur Mach 0 à 6, valeur au centre (0,55), à une largeur (0,834), symétrie, plancher 0,20. 2 mutants sur 2 détectés (Cd et efficacité). RÉSERVE MAJEURE : toutes les valeurs (Cd, pertes 0,45, centre Mach 1,0, largeur 0,2) sont des HYPOTHÈSES du fichier du véhicule, sans soufflerie ni mesure de vol : seule la forme de la formule est vérifiée. Le couple des grid fins dans l'automate d'attitude n'est pas couvert.",
+  "identite": {
+    "resume": "Le coefficient de traînée axial moteurs en avant est une fonction linéaire par morceaux du Mach (bosse transsonique). L'efficacité des grid fins chute en transsonique par étouffement des cellules (gaussienne), avec un plancher.",
+    "code": [
+      {
+        "fichier": "packages/kernel/src/physics/first_stage_return.ts",
+        "symboles": [
+          "boosterRetroCd",
+          "gridFinEffectiveness"
+        ]
+      }
+    ],
+    "drapeaux": [
+      "enableGridFinTransonicLoss"
+    ]
+  },
+  "hypotheses": [
+    "Cd(Mach) par morceaux : 1,0 sous Mach 0,8 ; 1,6 à Mach 1,2 ; 1,35 à Mach 3 ; 1,30 au-delà.",
+    "Efficacité = 1 − 0,45·exp(−((M − 1)/0,2)²), plancher 0,2.",
+    "Aucune source : « HYPOTHÈSE » dans data/vehicles/falcon9.json."
+  ],
+  "equations": [
+    {
+      "latex": "\\eta(M)=\\max\\!\\left(0{,}2,\\ 1-\\Lambda\\,e^{-((M-M_c)/w)^2}\\right)",
+      "lecture": "efficacité des grid fins selon le Mach",
+      "sources": [
+        "V44"
+      ]
+    }
+  ],
+  "epreuves": [
+    {
+      "id": "ret-aero",
+      "runner": "ret-aero",
+      "titre": "Cd(Mach) et efficacité des grid fins contre leurs définitions",
+      "niveau": "A",
+      "niveau_texte": "formules exactes",
+      "objectif": "Écart 0 à 10⁻¹² aux points de repère ; continuité ; symétrie ; plancher."
+    },
+    {
+      "id": "ret-calcul-main",
+      "runner": "ret-calcul-main",
+      "titre": "Calcul à la main (partagé avec le retour complet)",
+      "niveau": "A",
+      "niveau_texte": "identités",
+      "objectif": "Voir la page du retour complet."
+    }
+  ],
+  "interrupteurs": [
+    {
+      "flag": "enableGridFinTransonicLoss",
+      "attendu": "Désactivé : efficacité égale à 1 partout.",
+      "epreuve": "ret-aero"
+    }
+  ],
+  "non_verifie": [
+    "Toutes les valeurs numériques (soufflerie ou vol).",
+    "Le couple et la portance des grid fins en vol (cTorque × q, cLift × q × A) : non couverts.",
+    "L'effet de l'incidence."
+  ],
+  "pieges": [
+    "Les valeurs se lisent « exactes » parce que la formule est simple ; cela ne dit rien de leur réalisme."
+  ],
+  "historique": [
+    {
+      "date": "2026-12-13",
+      "texte": "Première version (fiche 67). Aucun défaut de calcul majeur ; réserves sur les hypothèses et sur le cas vent −15 m/s."
+    }
+  ]
+}

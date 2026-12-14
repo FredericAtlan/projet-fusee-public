@@ -1,0 +1,131 @@
+{
+  "schema": "verification/1",
+  "id": "banc-de-reglage",
+  "titre": "Banc de réglage : parcours pédagogique, robustesse, hypothèses",
+  "verifie_le": "2026-12-13",
+  "verifie_par": "Claude (Sonnet 5.5) — pas un tiers indépendant du projet",
+  "statut_global": "Les huit expériences du parcours pédagogique montrent ce que leur texte annonce (décollage réglé, kd trop faible : bascule, kp 3 / kd 2 : vole mais marges hors critères, vent de 12 m/s, capteur de 100 ms, panne moteur, retour posé, retour au vent hors cible). Le test de robustesse rejoue le réglage avec des écarts : micro-lanceur 10/13 au décollage et 9/9 au retour ; Falcon 9 9/13 au décollage (marges en six points de la trajectoire simulée) et 8/9 au retour (traînée −5 % : bascule, vitesse latérale 2,0 m/s). Le registre compte 16 hypothèses complètes. 5 mutants sur 7 de la logique du banc détectés ; deux non isolables : le seuil d'incidence (une incidence > 20° s'accompagne toujours du braquage en butée) et la vitesse latérale au contact (déjà contenue dans l'issue « pose »). RÉSERVES : critères choisis par le projet ; hypothèses sans source ; aucune validation par vol réel. CARTES (fiche 92) : la carte kp × kd rejoue le décollage pour 49 couples (micro-lanceur : 4 cases conformes sur 49, 40 fragiles, 5 basculent ; Falcon 9 : 14 conformes, 28 fragiles, 7 basculent) ; la carte de la loi d'atterrissage rejoue le retour (nominal, vent ±2 m/s) pour 25 couples inclinaison × anticipation ; un lien de partage encode le réglage dans l'adresse (valeurs validées à la lecture). 6 mutants sur 6 de ces fonctions détectés. FICHE 93 : option « guidage sur la vitesse sol » (9e expérience : 8 m/s de vent, bascule), colonne d'alerte de Nichols dans le tableau des marges (Falcon 9 : 5 alertes sur 6 points, profondeur 0,49 ; micro-lanceur au défaut : 1 alerte de profondeur nulle ; kd × 0,7 : alertes partout), calculs lourds dans un Web Worker avec progression, état conservé d'une session à l'autre, superposition de réglages, mise en page mobile ; 4 mutants sur 4 détectés. FICHE 94 : classement des hypothèses par effet mesuré (micro-lanceur : retard du capteur de 60 ms, bande du servo de 4 Hz et f₁ × 1,2 font changer le verdict ; Falcon 9 : f₁ ± 20 % change les deux verdicts, aucun coupe-bande testé ne couvre cette plage ; ψ_imu, Isp et cardan comptent peu) ; six défis (trois résolubles avec solution testée, trois ouverts) ; marges tenant compte du retard du capteur et de la bande du servo (la robustesse du micro-lanceur passe de 10/13 à 6/13) ; 6 mutants sur 6 détectés.",
+  "identite": {
+    "resume": "Logique du banc de réglage (packages/analysis) : vol d'ascension de 100 s, retour complet, critères, marges aux points de vol, robustesse, expériences, registre d'hypothèses.",
+    "code": [
+      {
+        "fichier": "packages/analysis/src/tuning_bench.ts",
+        "symboles": [
+          "runAscentBench",
+          "runReturnBench",
+          "runAscentRobustness",
+          "runReturnRobustness"
+        ]
+      },
+      {
+        "fichier": "packages/analysis/src/bench_experiences.ts",
+        "symboles": [
+          "EXPERIENCES",
+          "runExperience"
+        ]
+      },
+      {
+        "fichier": "packages/analysis/src/hypotheses_registry.ts",
+        "symboles": [
+          "HYPOTHESES"
+        ]
+      }
+    ],
+    "drapeaux": []
+  },
+  "hypotheses": [
+    "Critères de conformité choisis par le projet (V60).",
+    "Points de vol du Falcon 9 pris sur la trajectoire simulée (masse de liquide proportionnelle aux ergols restants)."
+  ],
+  "equations": [],
+  "sources": [
+    "V60"
+  ],
+  "calcul_main": "banc-experiences",
+  "epreuves": [
+    {
+      "id": "banc-experiences",
+      "runner": "banc-experiences",
+      "titre": "Les huit expériences montrent ce qu'elles annoncent",
+      "niveau": "B",
+      "niveau_texte": "comparaison à des critères écrits dans chaque expérience",
+      "objectif": "Chaque expérience satisfait son critère vérifiable."
+    },
+    {
+      "id": "banc-robustesse",
+      "runner": "banc-robustesse",
+      "titre": "Robustesse des réglages par défaut (deux appareils)",
+      "niveau": "C",
+      "niveau_texte": "balayage de sensibilité",
+      "objectif": "Cas nominal conforme ; nombre de cas conformes publié."
+    },
+    {
+      "id": "banc-registre",
+      "runner": "banc-registre",
+      "titre": "Registre des hypothèses complet et cohérent",
+      "niveau": "B",
+      "niveau_texte": "contrôle de structure",
+      "objectif": "16 entrées complètes, identifiants uniques."
+    },
+    {
+      "id": "banc-cartes",
+      "runner": "banc-cartes",
+      "titre": "Cartes des gains et de la loi d'atterrissage, lien de partage",
+      "niveau": "B",
+      "niveau_texte": "cases recalculées par le banc ; contrôle de plage du lien",
+      "objectif": "Case centrale conforme (décollage des deux appareils, retour du micro-lanceur 3/3) ; lien : aller-retour exact, valeurs hors plage refusées."
+    },
+    {
+      "id": "banc-options",
+      "runner": "banc-options",
+      "titre": "Guidage sol ou air, alerte de Nichols aux points de vol",
+      "niveau": "B",
+      "niveau_texte": "comparaison de vols et de marges",
+      "objectif": "8 m/s de vent : bascule avec le guidage sol, vol conforme avec le guidage air ; alertes de Nichols informatives."
+    },
+    {
+      "id": "banc-sensibilite",
+      "runner": "banc-sensibilite",
+      "titre": "Quelles hypothèses comptent le plus ? (classement mesuré)",
+      "niveau": "C",
+      "niveau_texte": "balayage de sensibilité à deux valeurs par hypothèse",
+      "objectif": "Micro-lanceur : capteur, servo et f₁ en tête ; Falcon 9 : f₁ ± 20 % change les deux verdicts."
+    },
+    {
+      "id": "banc-defis",
+      "runner": "banc-defis",
+      "titre": "Défis pédagogiques : défaut en échec, solution connue en réussite",
+      "niveau": "B",
+      "niveau_texte": "six défis rejoués",
+      "objectif": "Trois défis résolubles (solution testée), trois ouverts (aucune solution connue)."
+    }
+  ],
+  "interrupteurs": [],
+  "non_verifie": [
+    "L'interface elle-même (curseurs, courbes, animation) : vérifiée à la main dans le navigateur, sans test automatisé.",
+    "La représentativité des critères : choisis par le projet.",
+    "Le retour 3D et le cockpit : le banc ne les remplace pas."
+  ],
+  "pieges": [
+    "Un décollage peut voler et être hors critères (marges) : c'est voulu.",
+    "Le critère d'incidence n'est pas isolable des autres critères (mutant équivalent)."
+  ],
+  "historique": [
+    {
+      "date": "2026-12-13",
+      "texte": "Première version (fiche 91)."
+    },
+    {
+      "date": "2026-12-14",
+      "texte": "Cartes des gains et du retour, lien de partage (fiche 92)."
+    },
+    {
+      "date": "2026-12-14",
+      "texte": "Guidage sol/air, alerte de Nichols, Worker, persistance, superposition, mobile (fiche 93)."
+    },
+    {
+      "date": "2026-12-14",
+      "texte": "Sensibilité aux hypothèses, défis, marges avec retard et servo (fiche 94)."
+    }
+  ]
+}

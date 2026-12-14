@@ -1,0 +1,113 @@
+{
+  "schema": "verification/1",
+  "id": "couplage-global",
+  "titre": "Couplage de bout en bout des briques physiques",
+  "verifie_le": "2026-12-13",
+  "verifie_par": "Claude (Sonnet 5.5) — pas un tiers indépendant du projet",
+  "statut_global": "Un vol de 100 s du Falcon 9 avec le noyau complet (préréglage N3 : flexion, ballottement, actionneur, queue-remue-chien, migration CG/CP, Jorgensen, J2, rotation) ferme neuf identités qui croisent deux briques ou plus : masse perdue = débit intégré (7·10⁻⁵), Isp effective de 287,5 à 310,4 s croissante avec l'altitude, q = ½γpM² (7·10⁻¹⁶), Δv idéal = ∫T/m (9·10⁻⁵), Tsiolkovsky (5·10⁻³), bilan de vitesse Δv − pertes = gain de vitesse relative (1,2·10⁻³), énergie spécifique (0,05 MJ/kg), TWR (2·10⁻¹⁶), vol borné (braquage 0,30°, pointe 1,9 mm). Convergence numérique du pas interne 0,02 s → 0,01 s : écart nul ; vols déterministes. 4 mutants du noyau sur 4 détectés. Trois constats : (1) le bilan de vitesse du noyau est un bilan dans le repère TERRESTRE (ma première référence inertielle donnait 3,8 % d'écart : erreur de ma référence) ; (2) l'ablation montre que l'atmosphère (+12 km sans elle) et la rotation de la Terre (−340 m/s sans elle) dominent, J2, jetDamping, bosse transsonique et migration CG/CP sont de l'ordre de 0,1 % ; (3) windAndDryden, padHoldDown et returnHardware n'ont aucun effet sur ce vol (le vent exige un champ défini par l'appelant ; avec un champ de 8 m/s et un jet de 30 m/s le drapeau coûte 4,5 km d'altitude à 100 s). Altitude simulée à 100 s : 25 km, non confrontée à une télémétrie. DRAPEAUX (fiche 80) : les quatre drapeaux qui ne changeaient ni l'altitude ni la vitesse (distributedAeroFlex, slosh3D, tailWagsDog, imuModalSlope) agissent bien sur leurs canaux propres (déflexion de pointe, amplitude de ballottement et de flexion, q·α, braquage) ; seuls padHoldDown (phase initiale uniquement) et returnHardware (lu nulle part : drapeau mort) n'ont aucun effet sur l'ascension ; 3 mutants de câblage détectés. OPTIONS (fiche 85, désactivées par défaut, vols sans option identiques au bit près) : capteur réaliste (bruit gyro et attitude, biais, retard, échantillonnage à 100 Hz) — le vol Falcon 9 tient avec 20 ms de retard et 2 mrad/s de bruit (braquage 0,35°) et reste stable avec 100 ms (0,38°) ; panne d'un moteur sur neuf à 60 s : poussée et débit à 8/9 exacts, Δv perdu 91 m/s (estimé 96), altitude 24,2 km contre 25,4 ; servo de type hydraulique de 6 Hz (hypothèse) : vol inchangé. 5 mutants sur 5 détectés.",
+  "identite": {
+    "resume": "Vol complet du noyau 6-DOF avec toutes les briques N3 et croisement de leurs sorties.",
+    "code": [
+      {
+        "fichier": "packages/analysis/src/verification_runs_couplage.ts",
+        "symboles": [
+          "runCouplage",
+          "runAblation",
+          "runNumerique"
+        ]
+      },
+      {
+        "fichier": "packages/kernel/src/kernel.ts",
+        "symboles": [
+          "RocketKernel.step_frame"
+        ]
+      }
+    ],
+    "drapeaux": []
+  },
+  "hypotheses": [
+    "Falcon 9 du fichier de données, gains par défaut, 100 s, trames de 0,2 s.",
+    "Rayon équatorial et point-masse pour la référence d'énergie (tolérance 1 MJ/kg)."
+  ],
+  "equations": [
+    {
+      "latex": "q=\\tfrac12\\gamma pM^2,\\quad \\Delta m=\\int\\dot m\\,dt,\\quad \\Delta v_{id}=\\int T/m\\,dt",
+      "lecture": "identités croisées entre atmosphère, aérodynamique, propulsion, masse",
+      "sources": [
+        "V59"
+      ]
+    }
+  ],
+  "sources": [
+    "V59"
+  ],
+  "calcul_main": "cpl-bout-en-bout",
+  "epreuves": [
+    {
+      "id": "cpl-bout-en-bout",
+      "runner": "cpl-bout-en-bout",
+      "titre": "Identités croisées sur un vol complet",
+      "niveau": "B",
+      "niveau_texte": "seconde expression des mêmes grandeurs",
+      "objectif": "Masse, Isp, q, Δv, Tsiolkovsky, bilan, énergie, TWR, vol borné."
+    },
+    {
+      "id": "cpl-ablation",
+      "runner": "cpl-ablation",
+      "titre": "Ablation des drapeaux physiques, un par un",
+      "niveau": "C",
+      "niveau_texte": "balayage de sensibilité",
+      "objectif": "Effet de chaque brique sur altitude, vitesse, q_max, pointe ; drapeaux inertes ; vent défini."
+    },
+    {
+      "id": "cpl-numerique",
+      "runner": "cpl-numerique",
+      "titre": "Convergence du pas et déterminisme du vol couplé",
+      "niveau": "B",
+      "niveau_texte": "comparaison de deux pas",
+      "objectif": "Pas 0,02 s contre 0,01 s ; mêmes graines identiques."
+    },
+    {
+      "id": "cpl-drapeaux",
+      "runner": "cpl-drapeaux",
+      "titre": "Chaque brique agit-elle là où elle doit ? (huit canaux)",
+      "niveau": "B",
+      "niveau_texte": "comparaison de deux vols",
+      "objectif": "Sept drapeaux basculés ; aucun drapeau d'une brique couplée ne laisse tous les canaux identiques ; padHoldDown documenté."
+    },
+    {
+      "id": "cpl-options",
+      "runner": "cpl-options",
+      "titre": "Options désactivées par défaut : capteur réaliste, panne moteur, servo de type hydraulique",
+      "niveau": "B",
+      "niveau_texte": "statistiques du modèle + vols comparés",
+      "objectif": "Bruit de 2 mrad/s à 3 %, retard de 3 échantillons exact, panne = 8/9 de la poussée et du débit, servo de 6 Hz obtenu à 2 %."
+    }
+  ],
+  "interrupteurs": [],
+  "non_verifie": [
+    "Aucune confrontation à une télémétrie de vol : l'altitude de 25 km à 100 s est plausible mais non vérifiée.",
+    "Le couplage au retour (rentrée, atterrissage) : fiches 66 et 67, pas un vol unique de bout en bout.",
+    "Le couplage du vent avec la flexion et le pilotage (la campagne du vent est un vol à part).",
+    "Les couplages sous l'ablation de deux drapeaux à la fois."
+  ],
+  "pieges": [
+    "Ma référence du bilan de vitesse était inertielle : fausse (3,8 %) ; le bilan du noyau est terrestre.",
+    "Ma borne d'altitude à 100 s (40 à 90 km) était une supposition sans source : retirée du critère.",
+    "Le vent paraît « sans effet » si l'appelant n'a pas défini de champ de vent : ce n'est pas un défaut du drapeau."
+  ],
+  "historique": [
+    {
+      "date": "2026-12-13",
+      "texte": "Première version (fiche 79) : couplage de bout en bout, ablation, convergence ; 4 mutants du noyau détectés."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "Épreuve cpl-drapeaux (fiche 80) : câblage vérifié drapeau par drapeau ; returnHardware identifié comme drapeau mort puis retiré."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "Options capteur réaliste, panne moteur, servo hydraulique (fiche 85)."
+    }
+  ]
+}

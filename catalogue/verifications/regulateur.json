@@ -1,0 +1,147 @@
+{
+  "schema": "verification/1",
+  "id": "regulateur",
+  "titre": "Régulateur PD+I d'ascension, coupe-bande, cartographie de gains et creux de poussée",
+  "verifie_le": "2026-12-13",
+  "verifie_par": "Claude (Sonnet 5.5) — pas un tiers indépendant du projet",
+  "statut_global": "Le régulateur GravityTurnController (celui qui vole) est confronté à des références écrites ici : loi PD+I à 10⁻¹⁷ rad (tangage et lacet, saturation comprise), signe PHYSIQUE de la boucle (couple de rappel dans les deux plans), intégrale et anti-emballement (tangage et lacet), creux de poussée exact, cartographie de gains exacte, planification par autorité (constante de temps à 3 %, plancher 0,25 et plafond 2,2), programme de tangage et virage gravitaire exacts. UN DÉFAUT RÉEL a été trouvé par la REVUE INDÉPENDANTE (pas par mes premières épreuves, qui ne mesuraient que la sortie de l'étage k4 du pas RK4) : le coupe-bande était inefficace sur la moitié des poids RK4. Aux appels k1 et k3, qui réévaluent au même instant sans avancer le temps, le filtre (a) utilisait les coefficients d'un pas de 4 ms en dur et surtout (b) l'état DÉJÀ avancé vers l'échantillon suivant : la sortie était celle du pas d'après (avance d'un demi-pas), et le creux de f₀ était 2,2 fois trop peu profond à h = 4 ms (jusqu'à 11 fois à 20 ms). Corrigé (états d'avant l'avance conservés, coefficients du dernier pas avancé) : creux exact à 7×10⁻⁷ sur les QUATRE appels, gain à 4×10⁻⁴ jusqu'à 8 Hz, filtre de lacet compris. Les vols fermés de la fiche 54 sont inchangés (PID à 0,1° près) : l'effet du défaut y était négligeable sur ces cas. 10 mutants du code détectés (4 initiaux + 6 de la revue). Limites : réglages sans source ; tenue de la boucle (fiche 64) ; états prédits des étages RK4.",
+  "identite": {
+    "resume": "Le régulateur mesure l'écart d'attitude entre l'axe du corps et la cible (verticale puis programme de tangage vers l'azimut), calcule u = −(k_p·e + k_i·∫e − k_d·ω) sur chaque axe (tangage, lacet), applique les gains par cartographie (temps ou état Stateflow) puis par autorité μ_c, filtre par un coupe-bande de Tustin et sature à β_max ; la poussée suit un creux linéaire en pression dynamique.",
+    "code": [
+      {
+        "fichier": "packages/gnc/src/controllers.ts",
+        "symboles": [
+          "GravityTurnController.compute",
+          "applyNotchAxis",
+          "sampleGains",
+          "computeThrottle"
+        ]
+      },
+      {
+        "fichier": "packages/kernel/src/physics/coupled_flex.ts",
+        "symboles": [
+          "BiquadNotchFilter (coupe-bande continu du modèle de marges)"
+        ]
+      }
+    ],
+    "drapeaux": [
+      "useNotch",
+      "gainScheduleEnabled",
+      "authorityGainScheduling",
+      "stateflowEnabled"
+    ]
+  },
+  "hypotheses": [
+    "Réglages de projet (k_p, k_d, k_i, f₀, ζ_n, ζ_d, β_max, creux de poussée) sans source.",
+    "La dérivée est prise sur la vitesse angulaire mesurée (ė = −ω).",
+    "Le filtre avance à chaque appel dont le temps dépasse le précédent de plus de 1 ns ; sur un pas RK4 il avance donc à t₀ + h/2 et t₀ + h avec dt = h/2.",
+    "Le coupe-bande et l'intégrale utilisent les valeurs des étages RK4 (états prédits).",
+    "La cartographie par Stateflow lisse les gains avec α = dt/(0,7 + dt)."
+  ],
+  "equations": [
+    {
+      "latex": "u=-\\left(k_pe+k_i\\!\\int\\!e\\,dt-k_d\\omega\\right),\\ |u|\\le\\beta_{\\max}",
+      "lecture": "loi PD+I, dérivée sur la vitesse angulaire mesurée",
+      "sources": []
+    },
+    {
+      "latex": "H(s)=\\frac{s^2+2\\zeta_n\\omega_0s+\\omega_0^2}{s^2+2\\zeta_d\\omega_0s+\\omega_0^2},\\quad|H(j\\omega_0)|=\\frac{\\zeta_n}{\\zeta_d}",
+      "lecture": "coupe-bande du second ordre ; discrétisé par Tustin avec k = tan(πf₀Δt)",
+      "sources": [
+        "V38"
+      ]
+    },
+    {
+      "latex": "\\gamma=\\max\\!\\left(1-\\frac{q-q_0}{q_{\\lim}-q_0}(1-\\gamma_{\\min}),\\gamma_{\\min}\\right)",
+      "lecture": "creux de poussée au passage de Max-Q",
+      "sources": []
+    },
+    {
+      "latex": "\\text{échelle}=\\mathrm{clamp}\\!\\left(\\frac{\\mu_{ref}}{\\mu},0{,}25;2{,}2\\right),\\ \\text{lissée avec }\\tau=0{,}6\\text{ s}",
+      "lecture": "planification par autorité de contrôle",
+      "sources": []
+    }
+  ],
+  "sources": [
+    "V38"
+  ],
+  "calcul_main": "reg-calcul-main",
+  "epreuves": [
+    {
+      "id": "reg-notch",
+      "runner": "reg-notch",
+      "titre": "Coupe-bande : discret du régulateur, continu du modèle de marges, contre la formule exacte",
+      "niveau": "A",
+      "niveau_texte": "formule analytique exacte",
+      "objectif": "Creux à f₀ (7×10⁻⁷) et gain jusqu'à 8 Hz (4×10⁻⁴) sur les QUATRE appels d'un pas RK4, voie de lacet, pas de 10 ms ; filtre continu des marges ; 3 mutants de la référence. Avant correctif : k1 et k3 à 120 % d'écart."
+    },
+    {
+      "id": "reg-loi",
+      "runner": "reg-loi",
+      "titre": "Loi PD+I, signes, saturation, intégrale, anti-emballement, creux de poussée",
+      "niveau": "A",
+      "niveau_texte": "formules écrites ici, calcul à la main",
+      "objectif": "20 combinaisons erreur × vitesse en tangage et en lacet à 10⁻¹⁷ ; couple de rappel dans les deux plans ; intégrale et anti-emballement à 0,08 rad·s ; loi de creux exacte ; 3 mutants tués."
+    },
+    {
+      "id": "reg-planification",
+      "runner": "reg-planification",
+      "titre": "Cartographie de gains par le temps et planification par autorité",
+      "niveau": "A",
+      "niveau_texte": "formules écrites ici",
+      "objectif": "Interpolation linéaire exacte ; échelle ∝ μ_ref/μ à 10⁻⁷, plancher 0,25 ; constante de temps de lissage 0,6 s à 8 % (grille 50 ms)."
+    },
+    {
+      "id": "reg-programme",
+      "runner": "reg-programme",
+      "titre": "Programme de tangage (pitchover)",
+      "niveau": "A",
+      "niveau_texte": "formule analytique",
+      "objectif": "Commande nulle quand le corps suit exactement la cible à 7 instants ; erreur de 2,5° donne |β| = k_p·e exact."
+    },
+    {
+      "id": "reg-calcul-main",
+      "runner": "reg-calcul-main",
+      "titre": "Exemples à la main",
+      "niveau": "A",
+      "niveau_texte": "calcul à la main",
+      "objectif": "u = 0,146 rad pour k_p = 3,2, k_d = 2,1, e = 0,02, ω = 0,1 ; creux ζ_n/ζ_d = 0,0144 mesuré dans le régulateur."
+    }
+  ],
+  "interrupteurs": [
+    {
+      "flag": "useNotch",
+      "attendu": "Sans coupe-bande la commande est la sortie brute du PD+I ; avec, elle est filtrée sur les quatre appels du pas RK4 (creux de 0,0144 à f₀).",
+      "epreuve": "reg-notch"
+    },
+    {
+      "flag": "authorityGainScheduling",
+      "attendu": "Sans planification par autorité, l'échelle des gains reste 1 ; avec, elle suit μ_ref/μ.",
+      "epreuve": "reg-planification"
+    }
+  ],
+  "non_verifie": [
+    "La tenue de la boucle fermée : marges de stabilité et réponse à des perturbations (fiche 64).",
+    "Le coupe-bande en vol avec les états PRÉDITS des étages RK4 (l'épreuve injecte le signal exact aux instants des étages).",
+    "Les réglages numériques (gains, f₀, ζ) : aucune source ; la planification par état Stateflow (fiche 66).",
+    "Le comportement près des grands écarts (> 90°) : discontinuité de l'arctangente.",
+    "Le régulateur d'atterrissage et le réseau de neurones (fiches 52 à 58)."
+  ],
+  "pieges": [
+    "Le catalogue pointait vers ScheduledFlightController (gain_schedule.ts), classe qui ne sert qu'à un test ; le régulateur qui vole est GravityTurnController.",
+    "Le coupe-bande du régulateur (discret, Tustin) et celui du modèle de marges (continu) sont deux implémentations de la même fonction de transfert : leur équivalence est vérifiée ici à 10⁻⁴ et 10⁻⁶.",
+    "Le filtre avance à CHAQUE changement de temps : sur un pas RK4 il reçoit deux échantillons (h/2 chacun), pas un seul au pas h.",
+    "Mes premières épreuves du coupe-bande ne mesuraient que la sortie de k4 : elles passaient toutes et ne voyaient pas le défaut de k1 et k3 (trouvé par la revue indépendante C4 de la fiche 61). Une épreuve qui passe du premier coup n'est pas une preuve : il faut l'altérer ET la confronter à tous les motifs d'appel du noyau.",
+    "Le critère de profondeur ne dépend plus d'un seul instant du pas : les quatre appels k1 à k4 sont mesurés."
+  ],
+  "historique": [
+    {
+      "date": "2026-12-13",
+      "texte": "Première version. Aucun défaut du régulateur ni du coupe-bande ; catalogue corrigé (classe pointée) ; 4 mutants du code détectés."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "Revue indépendante : défaut du coupe-bande aux appels k1 et k3 (état déjà avancé, coefficients 4 ms en dur) corrigé dans controllers.ts ; épreuves refaites sur les quatre appels, la voie de lacet, le plafond d'autorité, le suivi de vitesse ; 6 mutants de plus détectés."
+    }
+  ]
+}

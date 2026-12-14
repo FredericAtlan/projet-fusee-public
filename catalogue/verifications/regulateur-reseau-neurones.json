@@ -1,0 +1,93 @@
+{
+  "schema": "verification/1",
+  "verifie_le": "2026-12-13",
+  "verifie_par": "Claude (Sonnet 5.5) — pas un tiers indépendant du projet",
+  "id": "regulateur-reseau-neurones",
+  "titre": "Régulateur par réseau de neurones : propagation, réseau d'ascension amorcé, entrées du réseau d'atterrissage",
+  "statut_global": "La propagation avant du perceptron (tanh cachée, sortie linéaire) coïncide à 0 près avec une écriture indépendante sur 4 réseaux et 300 entrées chacun (ascension 13 → 16 → 10 → 2 = 416 poids ; atterrissage 10 → 20 → 14 → 3 = 559 poids) ; un nombre de poids erroné est refusé ; l'entraînement supervisé par rétropropulsion et Adam est exact (erreur quadratique 1,8·10⁻¹ → 1,9·10⁻⁵ sur une cible linéaire) et reproductible au bit près. Le réseau d'ascension amorcé reproduit un filtre classique (−kp·e puis coupe-bande de Tustin) à 3,9 % (4,97 % sans les canaux contextuels) ; sa linéarisation est exacte (gain statique simulé = −kpEq à 1,7·10⁻⁴, = kdEq à 9·10⁻⁵ ; kpEq = 1,2155 pour kp = 1,2 ; pôles IIR 1,859 et −0,863, stable au sens de Jury) ; les 10 entrées du réseau d'atterrissage sont exactes (écriture indépendante à 10⁻¹²), antisymétriques par « flipLateral » et bornées. 9 mutants du code détectés sur 9. AUCUN défaut de calcul. RÉSERVES : (1) la sortie BRUTE du réseau n'est pas impaire (biais de 1,04° à l'équilibre) : le régulateur ne fonctionne que grâce à l'antisymétrisation ½(f(x) − f(−x)), qui double le coût et dont l'absence ferait dériver la récurrence (gain statique 300) ; (2) le commentaire du code parle de « sortie bornée tanh » alors que la couche de sortie est linéaire ; (3) le réseau n'est valide qu'à un pas interne de 4 ms (corrigé le 13/12 : le noyau l'impose) ; (4) la qualité d'atterrissage et les entraînements (fiches 52 à 54, 57, 58) ne sont pas rejoués dans cette page ; (5) la fidélité à 5 % du coupe-bande est une caractérisation, pas une exactitude.",
+  "identite": {
+    "resume": "Perceptron tanh à deux couches cachées. Ascension : 13 entrées (erreur d'attitude, vitesse angulaire, intégrale, retards FIR et IIR, contexte physique), 2 sorties (braquage, poussée) ; les zéros du coupe-bande de flexion sont codés dans les poids ; le régulateur antisymétrise la sortie. Atterrissage : 10 entrées physiques normalisées, 3 sorties (poussée, braquage, allumage).",
+    "code": [
+      {
+        "fichier": "packages/gnc/src/neural_controller.ts",
+        "symboles": [
+          "NeuralMlpModel.forward",
+          "NeuralMlpModel.linearizePitchLoop",
+          "buildSeededAscentMlpSpec",
+          "fillLandingMlpInputs",
+          "trainMlpSupervisedAdam"
+        ]
+      }
+    ],
+    "drapeaux": []
+  },
+  "hypotheses": [
+    "Activation tanh, sortie linéaire.",
+    "Échelles de normalisation fixes (0,25 rad ; 0,5 rad/s ; 0,08 rad·s ; 30 kPa ; Mach 5).",
+    "Pas interne de 4 ms pour la mémoire du réseau d'ascension.",
+    "Réseau amorcé à la main : poids sans source, calibrés pour reproduire un PID et un coupe-bande."
+  ],
+  "equations": [
+    {
+      "latex": "a^{(l+1)}=\\tanh\\!\\left(W^{(l)}a^{(l)}+b^{(l)}\\right),\\qquad y=s\\odot\\left(W^{(L)}a^{(L)}+b^{(L)}\\right)",
+      "lecture": "propagation avant",
+      "sources": [
+        "V58"
+      ]
+    },
+    {
+      "latex": "u=\\tfrac12\\left[f(x^+)-f(x^-)\\right],\\quad K_{p,eq}=\\dfrac{\\sum_i\\partial u/\\partial e_i}{1-p_1-p_2}",
+      "lecture": "antisymétrisation du régulateur et gain statique équivalent de la récurrence",
+      "sources": [
+        "V58"
+      ]
+    }
+  ],
+  "sources": [
+    "V58"
+  ],
+  "calcul_main": "nn-forward",
+  "epreuves": [
+    {
+      "id": "nn-forward",
+      "runner": "nn-forward",
+      "titre": "Propagation avant, comptage de poids, entraînement supervisé",
+      "niveau": "A",
+      "niveau_texte": "écriture indépendante + calcul à la main",
+      "objectif": "Écart nul sur 4 réseaux ; 416 et 559 poids ; entraînement à 1,9·10⁻⁵ et reproductible."
+    },
+    {
+      "id": "nn-ascension",
+      "runner": "nn-ascension",
+      "titre": "Réseau d'ascension amorcé : coupe-bande, gains statiques, linéarisation",
+      "niveau": "B",
+      "niveau_texte": "filtre classique de référence + simulation de la récurrence",
+      "objectif": "Écart ≤ 5 % au filtre classique ; gain statique = −kpEq à 10⁻³ ; Jury stable."
+    },
+    {
+      "id": "nn-atterrissage",
+      "runner": "nn-atterrissage",
+      "titre": "Entrées du réseau d'atterrissage : formules, symétrie, bornes",
+      "niveau": "B",
+      "niveau_texte": "seconde écriture",
+      "objectif": "10 entrées à 10⁻¹² ; symétrie latérale exacte ; bornes."
+    }
+  ],
+  "interrupteurs": [],
+  "non_verifie": [
+    "La qualité d'atterrissage et le comportement du réseau entraîné en vol (fiches 52, 53, 54, 57, 58 : tests et caractérisations hors de cette page).",
+    "La sortie du réseau d'atterrissage (poussée, braquage, allumage).",
+    "L'optimisation par stratégie d'évolution (fiche 53).",
+    "La généralisation hors des cas d'entraînement."
+  ],
+  "pieges": [
+    "Mon premier test du gain statique utilisait la sortie brute et trouvait 300 fois la valeur attendue : le biais de 1,04° de la sortie brute est amplifié par le gain statique de l'IIR (300) ; le régulateur antisymétrise la sortie, ce que la simulation doit reproduire.",
+    "L'écart du réseau au filtre classique sans canaux contextuels (4,97 %) est à 1 % du seuil de 6 % hérité du test de caractérisation : à surveiller."
+  ],
+  "historique": [
+    {
+      "date": "2026-12-13",
+      "texte": "Première version (fiche 73). Aucun défaut de calcul ; biais de la sortie brute et commentaire « bornée » inexact signalés ; 9 mutants détectés."
+    }
+  ]
+}

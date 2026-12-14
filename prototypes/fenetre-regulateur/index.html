@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fenêtre régulateur</title>
+<style>
+  :root {
+    --fond: #0b1020; --panneau: #121a2e; --panneau2: #18223b; --bord: #2a3654; --texte: #e2e8f0; --muet: #94a3b8;
+    --bleu: #38bdf8; --vert: #34d399; --ambre: #fbbf24; --rouge: #fb7185; --violet: #a78bfa; --gris: #64748b;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fond); color: var(--texte); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { padding: 12px 16px; border-bottom: 1px solid var(--bord); display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+  h1 { font-size: 18px; margin: 0; font-weight: 600; }
+  h2 { font-size: 14px; margin: 0 0 8px; font-weight: 600; color: var(--bleu); }
+  .avert { font-size: 12px; color: var(--ambre); flex-basis: 100%; }
+  button, select, input[type=number] { background: var(--panneau2); color: var(--texte); border: 1px solid var(--bord); border-radius: 6px; padding: 5px 10px; font: inherit; font-size: 13px; }
+  button { cursor: pointer; } button:hover { border-color: var(--bleu); }
+  button.primaire { background: var(--bleu); color: #04121f; border-color: var(--bleu); font-weight: 600; }
+  main { padding: 12px 16px; display: grid; gap: 12px; }
+  .panneau { background: var(--panneau); border: 1px solid var(--bord); border-radius: 10px; padding: 12px; min-width: 0; }
+  .ligne { display: grid; gap: 12px; grid-template-columns: 340px 1fr; }
+  .ligne2 { display: grid; gap: 12px; grid-template-columns: 1fr 1.4fr; }
+  @media (max-width: 1000px) { .ligne, .ligne2 { grid-template-columns: 1fr; } }
+  #schema svg { width: 100%; height: auto; display: block; }
+  .blk rect { fill: var(--panneau2); stroke: var(--bord); stroke-width: 1.2; cursor: pointer; }
+  .blk:hover rect { stroke: var(--bleu); }
+  .blk.sel rect { stroke: var(--bleu); stroke-width: 2.2; }
+  .blk.sat rect { stroke: var(--rouge); stroke-width: 2.6; fill: #3a1624; }
+  .blk.off rect { stroke-dasharray: 5 4; opacity: .55; }
+  .blk text { fill: var(--texte); font-size: 14px; text-anchor: middle; pointer-events: none; }
+  .blk text.sous { fill: var(--muet); font-size: 11px; }
+  .calc rect { fill: #1d1a3a; } .mat rect { fill: #10302b; } .phys rect { fill: #1f2533; }
+  .fil { stroke: var(--muet); stroke-width: 1.4; fill: none; }
+  .val { fill: var(--ambre); font-size: 12px; text-anchor: middle; font-family: ui-monospace, Menlo, monospace; }
+  .param { display: grid; grid-template-columns: 1fr 70px; gap: 2px 8px; align-items: center; margin: 8px 0; }
+  .param label { font-size: 13px; }
+  .param .v { font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: var(--ambre); text-align: right; }
+  .param input[type=range] { grid-column: 1 / 3; width: 100%; }
+  .eq { font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; background: var(--fond); border: 1px solid var(--bord); border-radius: 6px; padding: 8px; white-space: pre-wrap; color: #cbd5e1; }
+  .note { font-size: 12px; color: var(--muet); margin: 6px 0; }
+  .es { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 10px; font-size: 12px; margin-top: 8px; }
+  .es span { color: var(--muet); } .es b { font-family: ui-monospace, Menlo, monospace; color: var(--texte); font-weight: 500; }
+  canvas { width: 100%; display: block; background: var(--fond); border: 1px solid var(--bord); border-radius: 6px; }
+  .courbes { display: grid; gap: 6px; }
+  .temps { display: flex; gap: 10px; align-items: center; margin-top: 8px; }
+  .temps input { flex: 1; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .chip { font-size: 12px; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--bord); background: var(--panneau2); }
+  .chip.ok { border-color: var(--vert); color: var(--vert); } .chip.ko { border-color: var(--rouge); color: var(--rouge); }
+  table { border-collapse: collapse; width: 100%; font-size: 12px; }
+  th, td { padding: 2px 4px; text-align: right; border-bottom: 1px solid var(--bord); }
+  th { color: var(--muet); font-weight: 500; }
+  td input { width: 78px; padding: 2px 4px; font-size: 12px; }
+  .grille2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  @media (max-width: 700px) { .grille2 { grid-template-columns: 1fr; } }
+  .legende { font-size: 11.5px; color: var(--muet); display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 2px 0 4px; }
+  .legende i { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin-right: 4px; }
+  .resume { font-size: 12.5px; margin-top: 6px; }
+  .resume b { font-family: ui-monospace, Menlo, monospace; font-weight: 500; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Fenêtre régulateur — prototype</h1>
+  <button id="btnLecture" class="primaire">▶ Lecture</button>
+  <label>Scénario
+    <select id="scenario">
+      <option value="rafale">Rafale au Max-Q</option>
+      <option value="echelon">Échelon de consigne</option>
+      <option value="turbulence">Turbulence + rafale</option>
+      <option value="panne">Actionneur dégradé</option>
+      <option value="calme">Calme</option>
+    </select>
+  </label>
+  <button id="btnRef">Mémoriser comme référence</button>
+  <button id="btnEffRef">Effacer la référence</button>
+  <button id="btnReinit">Réinitialiser</button>
+  <div class="avert">Modèle simplifié et illustratif (tangage, écarts autour de la trajectoire nominale, un mode de flexion) ; valeurs numériques hypothétiques, non sourcées — ce n'est pas Falcon 9. Pas de dérive latérale ni de ballottement.</div>
+</header>
+<main>
+  <section class="panneau" id="schema"><h2>Schéma-blocs — cliquer sur un bloc pour le régler</h2></section>
+  <div class="ligne">
+    <aside class="panneau" id="inspecteur"></aside>
+    <section class="panneau">
+      <h2>Simulation de l'ascension (0 – 90 s)</h2>
+      <div class="courbes" id="courbes"></div>
+      <div class="temps">
+        <span>t =</span><input type="range" id="curseur" min="0" max="90" step="0.1" value="57"><b id="tAff" style="font-family:ui-monospace,Menlo,monospace">57.0 s</b>
+      </div>
+      <div class="resume" id="resumeSim"></div>
+    </section>
+  </div>
+  <div class="ligne2">
+    <section class="panneau" id="carto">
+      <h2>Cartographies — gains programmés selon le temps de vol</h2>
+      <div class="legende"><span><i style="background:var(--bleu)"></i>Kp</span><span><i style="background:var(--vert)"></i>Kd</span><span><i style="background:var(--violet)"></i>Ki</span><span><i style="background:var(--gris)"></i>q (normalisée)</span><span><i style="background:var(--ambre)"></i>point de vol courant</span></div>
+      <canvas id="cvCarto" height="170"></canvas>
+      <div class="param" style="grid-template-columns:auto auto auto auto auto auto;gap:6px;align-items:center">
+        <label>ωn</label><input type="number" id="cWn" step="0.1" style="width:64px">
+        <label>ζ</label><input type="number" id="cZeta" step="0.05" style="width:64px">
+        <label>Ki/(Kp·ωn)</label><input type="number" id="cKi" step="0.02" style="width:64px">
+      </div>
+      <button id="btnConcevoir">Recalculer les gains (placement des pôles rigides)</button>
+      <p class="note">Chaque ligne est un point de vol. Les gains sont interpolés entre les lignes. Le calcul impose au corps rigide nominal s² + 2ζωn·s + ωn² : Kp = (ωn² + μα)/μc, Kd = 2ζωn/μc.</p>
+      <table id="tabGains"></table>
+      <p class="note" style="margin-top:10px">Profil de vol nominal (hypothèses, lecture seule)</p>
+      <table id="tabProfil"></table>
+    </section>
+    <section class="panneau" id="analyse">
+      <h2 id="titreAnalyse">Analyse linéaire au point de vol</h2>
+      <div class="chips" id="chips"></div>
+      <div class="grille2">
+        <div>
+          <div class="legende"><span>Bode de la boucle ouverte (coupée à l'entrée de l'actionneur)</span></div>
+          <canvas id="cvMag" height="150"></canvas>
+          <canvas id="cvPhase" height="150" style="margin-top:6px"></canvas>
+        </div>
+        <div>
+          <div class="legende"><span><i style="background:var(--bleu)"></i>pôles de la boucle fermée (moitié haute)</span><span><i style="background:var(--violet)"></i>lieu quand le paramètre varie</span></div>
+          <canvas id="cvPoles" height="306"></canvas>
+        </div>
+      </div>
+      <div style="margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <label>Faire varier
+          <select id="lieuParam">
+            <option value="ecart.fFlex">fréquence de flexion réelle (× modèle)</option>
+            <option value="pid.multKp">gain Kp (×)</option>
+            <option value="retard.tau">retard (s)</option>
+            <option value="ecart.muA">instabilité aérodynamique μα (× modèle)</option>
+            <option value="act.fa">bande passante actionneur (Hz)</option>
+            <option value="flex.sigma">pente modale IMU σ</option>
+          </select>
+        </label>
+        <span class="note" id="lieuNote"></span>
+      </div>
+      <div class="legende" style="margin-top:6px"><span>Robustesse : partie réelle du pôle le plus instable selon ce paramètre (au-dessus de 0 = instable)</span></div>
+      <canvas id="cvRobu" height="140"></canvas>
+      <p class="note">Analyse linéaire : butée et limiteur de vitesse ignorés, retard approché par un Padé d'ordre 2 pour les pôles (exact pour Bode). La fusée étant instable sans pilote, la marge de gain basse fréquence est négative : elle dit de combien on peut <em>réduire</em> le gain.</p>
+    </section>
+  </div>
+</main>
+<script src="modele.js"></script>
+<script>
+'use strict';
+const R = window.RegModele, DEG = R.DEG;
+let P = R.parametresParDefaut();
+let sim = null, ref = null, blocSel = 'pid', tc = 57, lecture = false;
+
+// ------------------------------------------------------------ définitions des blocs
+const BLOCS = {
+  consigne: { titre: 'Consigne', classe: 'phys', x: 20, w: 90,
+    eq: 'θ_ref(t) = A si t ≥ t₀, sinon 0\n(écart d\'attitude demandé autour de la trajectoire nominale)',
+    params: [{ l: 'Amplitude A', p: 'consigne.amp', min: -5, max: 5, step: 0.1, u: '°' },
+             { l: 'Instant t₀', p: 'consigne.t0', min: 0, max: 85, step: 1, u: 's' }] },
+  sigma: { titre: 'Σ', classe: 'calc', x: 140, w: 70,
+    eq: 'e = θ_ref − θ_m', params: [],
+    note: 'Comparateur : l\'erreur est calculée sur l\'attitude MESURÉE θ_m, pas sur la vraie attitude θ.' },
+  pid: { titre: 'PID', classe: 'calc', x: 240, w: 110,
+    eq: 'c = Kp·e + Ki·∫e dt − Kd·ω_m\nKp, Ki, Kd lus dans la cartographie au temps de vol t\n(l\'intégrale est gelée quand la tuyère sature : anti-emballement)',
+    params: [{ l: 'Gains', p: 'pid.mode', type: 'select', options: [['programme', 'programmés selon t'], ['fixe', 'fixes (valeur à t fixe)']] },
+             { l: 'Temps des gains fixes', p: 'pid.tFixe', min: 0, max: 90, step: 1, u: 's' },
+             { l: 'Terme intégral', p: 'pid.integrale', type: 'bool' },
+             { l: 'Kp × (multiplicateur)', p: 'pid.multKp', min: 0, max: 3, step: 0.05, u: '' },
+             { l: 'Kd × (multiplicateur)', p: 'pid.multKd', min: 0, max: 3, step: 0.05, u: '' },
+             { l: 'Ki × (multiplicateur)', p: 'pid.multKi', min: 0, max: 3, step: 0.05, u: '' }],
+    note: 'Les tables de gains se règlent dans « Cartographies ».' },
+  notch: { titre: 'Notch', classe: 'calc', x: 380, w: 100,
+    eq: 'N(s) = (s² + 2ζn·ω₀·s + ω₀²) / (s² + 2ζd·ω₀·s + ω₀²)\nCoupe la fréquence du mode de flexion pour ne pas l\'exciter.',
+    params: [{ l: 'Filtre actif', p: 'notch.on', type: 'bool' },
+             { l: 'Suit la fréquence de flexion du modèle', p: 'notch.suivi', type: 'bool' },
+             { l: 'Fréquence f₀ (si non suivie)', p: 'notch.f0', min: 1, max: 6, step: 0.05, u: 'Hz' },
+             { l: 'Profondeur ζn (0 = coupure totale)', p: 'notch.zn', min: 0, max: 0.3, step: 0.01, u: '' },
+             { l: 'Largeur ζd', p: 'notch.zd', min: 0.1, max: 1, step: 0.05, u: '' }] },
+  retard: { titre: 'Retard', classe: 'calc', x: 510, w: 100,
+    eq: 'u_d(t) = u_n(t − τ)\nTemps de calcul, bus, échantillonnage.',
+    params: [{ l: 'Retard τ', p: 'retard.tau', min: 0, max: 0.2, step: 0.005, u: 's', aff: (v) => (v * 1000).toFixed(0) + ' ms' }] },
+  butee: { titre: 'Butée', classe: 'mat', x: 640, w: 100,
+    eq: 'u = sat(u_d, ±δ_max)\nvitesse de braquage ≤ v_max',
+    params: [{ l: 'Butée active', p: 'act.butee', type: 'bool' },
+             { l: 'Butée δ_max', p: 'act.deltaMax', min: 0.5, max: 10, step: 0.1, u: '°' },
+             { l: 'Vitesse max v_max', p: 'act.vitMax', min: 2, max: 60, step: 1, u: '°/s' }] },
+  act: { titre: 'Actionneur', classe: 'mat', x: 770, w: 110,
+    eq: 'β̈ = ωa²·(u − β) − 2ζa·ωa·β̇\nVérin électrique qui oriente la tuyère.',
+    params: [{ l: 'Bande passante fa', p: 'act.fa', min: 1, max: 20, step: 0.5, u: 'Hz' },
+             { l: 'Amortissement ζa', p: 'act.zeta', min: 0.2, max: 1, step: 0.05, u: '' }] },
+  fusee: { titre: 'Fusée', classe: 'phys', x: 910, w: 120,
+    eq: 'θ̈ = μα·(θ + α_w) + μc·(β + δ_off)\nη̈ = −2ζf·ωf·η̇ − ωf²·(η − g_f·β)\nμα > 0 : la fusée est instable sans pilote.',
+    params: [{ l: 'μα réel (× modèle)', p: 'ecart.muA', min: 0.5, max: 3, step: 0.05, u: '×' },
+             { l: 'μc réel (× modèle)', p: 'ecart.muC', min: 0.5, max: 1.5, step: 0.05, u: '×' },
+             { l: 'Fréquence de flexion réelle (× modèle)', p: 'ecart.fFlex', min: 0.6, max: 1.4, step: 0.01, u: '×' },
+             { l: 'Amortissement de flexion ζf', p: 'flex.zeta', min: 0.002, max: 0.05, step: 0.001, u: '' },
+             { l: 'Couplage tuyère → flexion g_f', p: 'flex.gain', min: 0, max: 0.15, step: 0.005, u: '' },
+             { l: 'kα (μα = kα · q)', p: 'kAlpha', min: 0, max: 0.12, step: 0.005, u: 's⁻²/kPa' }],
+    note: 'Les facteurs « réel (× modèle) » représentent l\'écart entre la vraie fusée et le modèle utilisé pour régler le pilote : c\'est le test de robustesse.' },
+  imu: { titre: 'IMU', classe: 'mat', x: 910, w: 120, y: 200,
+    eq: 'θ_m = θ + σ·η\nω_m = ω + σ·η̇\nLa centrale voit aussi la flexion de la structure.',
+    params: [{ l: 'Pente modale σ', p: 'flex.sigma', min: 0, max: 1.5, step: 0.05, u: '' },
+             { l: 'Bruit de mesure', p: 'pert.bruitImu.on', type: 'bool' },
+             { l: 'Écart-type du bruit', p: 'pert.bruitImu.sigma', min: 0, max: 0.1, step: 0.005, u: '°' }] },
+  pert: { titre: 'Perturbations', classe: 'phys', x: 910, w: 120, y: 12,
+    eq: 'vent = rafale 1-cosinus + turbulence\nα_w = atan(vent / V)\nturbulence : Gauss-Markov, graine fixe (reproductible)',
+    params: [{ l: 'Rafale', p: 'pert.rafale.on', type: 'bool' },
+             { l: 'Amplitude', p: 'pert.rafale.amp', min: 0, max: 30, step: 0.5, u: 'm/s' },
+             { l: 'Instant', p: 'pert.rafale.t0', min: 0, max: 85, step: 0.5, u: 's' },
+             { l: 'Durée', p: 'pert.rafale.duree', min: 0.5, max: 10, step: 0.5, u: 's' },
+             { l: 'Turbulence', p: 'pert.turb.on', type: 'bool' },
+             { l: 'Intensité', p: 'pert.turb.sigma', min: 0, max: 6, step: 0.1, u: 'm/s' },
+             { l: 'Désalignement de poussée', p: 'pert.desalign', min: -1, max: 1, step: 0.05, u: '°' }] },
+  carto: { titre: 'Cartographies', classe: 'calc', x: 240, w: 110, y: 12, renvoi: 'carto' }
+};
+const Y0 = 100, H = 58;
+
+// ------------------------------------------------------------ schéma SVG
+function construireSchema() {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 1050 272');
+  const el = (tag, at, parent = svg) => { const e = document.createElementNS(ns, tag); for (const k in at) e.setAttribute(k, at[k]); parent.appendChild(e); return e; };
+  const defs = el('defs', {});
+  const mk = el('marker', { id: 'fl', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' }, defs);
+  el('path', { d: 'M1 1L9 5L1 9', fill: 'none', stroke: '#94a3b8', 'stroke-width': 1.5 }, mk);
+  const ordre = ['consigne', 'sigma', 'pid', 'notch', 'retard', 'butee', 'act', 'fusee'];
+  for (let i = 0; i < ordre.length - 1; i++) {
+    const a = BLOCS[ordre[i]], b = BLOCS[ordre[i + 1]];
+    el('line', { x1: a.x + a.w, y1: Y0 + H / 2, x2: b.x - 2, y2: Y0 + H / 2, class: 'fil', 'marker-end': 'url(#fl)' });
+  }
+  const fu = BLOCS.fusee, imu = BLOCS.imu, pe = BLOCS.pert, ca = BLOCS.carto, sg = BLOCS.sigma, pid = BLOCS.pid;
+  el('line', { x1: fu.x + fu.w / 2, y1: Y0 + H, x2: fu.x + fu.w / 2, y2: imu.y - 2, class: 'fil', 'marker-end': 'url(#fl)' });
+  el('path', { d: `M${imu.x} ${imu.y + 23} L${sg.x + sg.w / 2} ${imu.y + 23} L${sg.x + sg.w / 2} ${Y0 + H + 2}`, class: 'fil', 'marker-end': 'url(#fl)' });
+  el('line', { x1: pe.x + pe.w / 2, y1: pe.y + 46, x2: fu.x + fu.w / 2, y2: Y0 - 2, class: 'fil', 'marker-end': 'url(#fl)' });
+  el('line', { x1: ca.x + ca.w / 2, y1: ca.y + 46, x2: pid.x + pid.w / 2, y2: Y0 - 2, class: 'fil', 'marker-end': 'url(#fl)', 'stroke-dasharray': '4 3' });
+  el('text', { x: sg.x + sg.w / 2 - 12, y: Y0 + H + 16, class: 'val', fill: '#94a3b8' }).textContent = '−';
+  // valeurs sur les fils
+  const vals = [['vTr', 125, Y0 - 8], ['vE', 225, Y0 - 22], ['vC', 365, Y0 - 8], ['vUn', 495, Y0 - 22], ['vUd', 625, Y0 - 8],
+    ['vU', 755, Y0 - 22], ['vB', 895, Y0 + H + 18], ['vTh', 1000, 180], ['vTm', 560, imu.y + 16], ['vVent', 1000, 80]];
+  for (const [id, x, y] of vals) el('text', { id, x, y, class: 'val' });
+  for (const k of Object.keys(BLOCS)) {
+    const b = BLOCS[k], y = b.y !== undefined ? b.y : Y0, h = b.y !== undefined ? 46 : H;
+    const g = el('g', { class: 'blk ' + b.classe, id: 'b_' + k });
+    el('rect', { x: b.x, y, width: b.w, height: h, rx: 6 }, g);
+    el('text', { x: b.x + b.w / 2, y: y + (h === H ? 24 : 20) }, g).textContent = b.titre;
+    el('text', { x: b.x + b.w / 2, y: y + (h === H ? 43 : 36), class: 'sous', id: 's_' + k }, g);
+    g.addEventListener('click', () => {
+      if (b.renvoi) { document.getElementById(b.renvoi).scrollIntoView({ behavior: 'smooth' }); return; }
+      blocSel = k; construireInspecteur(); majSchema();
+    });
+  }
+  document.getElementById('schema').appendChild(svg);
+}
+
+// ------------------------------------------------------------ inspecteur
+function fmt(v, d = 2) { return (Math.abs(v) < 1e-9 ? 0 : v).toFixed(d); }
+function construireInspecteur() {
+  const b = BLOCS[blocSel], box = document.getElementById('inspecteur');
+  box.innerHTML = '';
+  const h = document.createElement('h2'); h.textContent = 'Bloc : ' + b.titre; box.appendChild(h);
+  const eq = document.createElement('div'); eq.className = 'eq'; eq.textContent = b.eq; box.appendChild(eq);
+  if (b.note) { const n = document.createElement('p'); n.className = 'note'; n.textContent = b.note; box.appendChild(n); }
+  for (const pr of b.params) {
+    const d = document.createElement('div'); d.className = 'param';
+    const lab = document.createElement('label'); lab.textContent = pr.l; d.appendChild(lab);
+    const v = R.lire(P, pr.p);
+    if (pr.type === 'bool') {
+      const c = document.createElement('input'); c.type = 'checkbox'; c.checked = !!v; c.style.justifySelf = 'end';
+      c.addEventListener('change', () => { R.fixer(P, pr.p, c.checked); recalculer(); });
+      d.appendChild(c);
+    } else if (pr.type === 'select') {
+      const s = document.createElement('select');
+      for (const [val, txt] of pr.options) { const o = document.createElement('option'); o.value = val; o.textContent = txt; s.appendChild(o); }
+      s.value = v; s.style.gridColumn = '1 / 3';
+      s.addEventListener('change', () => { R.fixer(P, pr.p, s.value); recalculer(); });
+      d.appendChild(document.createElement('span')); d.appendChild(s);
+    } else {
+      const aff = document.createElement('span'); aff.className = 'v';
+      const montrer = (x) => { aff.textContent = pr.aff ? pr.aff(x) : (fmt(x, pr.step < 0.01 ? 3 : (pr.step < 1 ? 2 : 0)) + (pr.u ? ' ' + pr.u : '')); };
+      montrer(v); d.appendChild(aff);
+      const r = document.createElement('input'); r.type = 'range'; r.min = pr.min; r.max = pr.max; r.step = pr.step; r.value = v;
+      r.addEventListener('input', () => { const x = parseFloat(r.value); R.fixer(P, pr.p, x); montrer(x); recalculer(); });
+      d.appendChild(r);
+    }
+    box.appendChild(d);
+  }
+  const es = document.createElement('div'); es.className = 'es'; es.id = 'esBloc'; box.appendChild(es);
+  majEntreesSorties();
+}
+
+// ------------------------------------------------------------ échantillon au temps tc
+function indiceT(t) { if (!sim) return 0; const i = Math.round(t / (sim.t[1] - sim.t[0])); return Math.max(0, Math.min(sim.t.length - 1, i)); }
+function echantillon() {
+  const i = indiceT(tc), s = sim;
+  return { t: s.t[i], tr: s.thetaRef[i], th: s.theta[i], tm: s.thetaM[i], e: s.err[i], c: s.c[i], un: s.un[i], ud: s.ud[i],
+    u: s.cmdSat[i], b: s.beta[i], eta: s.eta[i], vent: s.vent[i], aw: s.alphaW[i], q: s.q[i], qa: s.qAlpha[i], sat: s.satur[i], om: s.omega[i] };
+}
+function majEntreesSorties() {
+  const es = document.getElementById('esBloc'); if (!es || !sim) return;
+  const x = echantillon(), g = R.gainsA(P, x.t), pv = R.pointDeVol(P, x.t);
+  const L = {
+    consigne: [['sortie θ_ref', x.tr + '°']],
+    sigma: [['entrée θ_ref', fmt(x.tr) + '°'], ['entrée θ_m', fmt(x.tm, 3) + '°'], ['sortie e', fmt(x.e, 3) + '°']],
+    pid: [['entrée e', fmt(x.e, 3) + '°'], ['sortie c', fmt(x.c, 3) + '°'], ['Kp', fmt(g.kp, 3)], ['Kd', fmt(g.kd, 3)], ['Ki', fmt(g.ki, 3)], ['mode', P.pid.mode]],
+    notch: [['entrée c', fmt(x.c, 3) + '°'], ['sortie u_n', fmt(x.un, 3) + '°'], ['ω₀', fmt((P.notch.suivi ? pv.nominal.wf : 2 * Math.PI * P.notch.f0) / (2 * Math.PI)) + ' Hz'], ['flexion réelle', fmt(pv.reel.wf / (2 * Math.PI)) + ' Hz']],
+    retard: [['entrée u_n', fmt(x.un, 3) + '°'], ['sortie u_d', fmt(x.ud, 3) + '°']],
+    butee: [['entrée u_d', fmt(x.ud, 3) + '°'], ['sortie u', fmt(x.u, 3) + '°'], ['saturé', x.sat ? 'OUI' : 'non']],
+    act: [['entrée u', fmt(x.u, 3) + '°'], ['sortie β', fmt(x.b, 3) + '°']],
+    fusee: [['entrée β', fmt(x.b, 3) + '°'], ['entrée α_w', fmt(x.aw, 3) + '°'], ['sortie θ', fmt(x.th, 3) + '°'], ['sortie η', fmt(x.eta, 3) + '°'], ['μα', fmt(pv.reel.muA, 3) + ' s⁻²'], ['μc', fmt(pv.reel.muC, 3) + ' s⁻²'], ['q', fmt(x.q, 1) + ' kPa'], ['q·α', fmt(x.qa, 1) + ' kPa·°']],
+    imu: [['entrée θ', fmt(x.th, 3) + '°'], ['entrée η', fmt(x.eta, 3) + '°'], ['sortie θ_m', fmt(x.tm, 3) + '°']],
+    pert: [['vent', fmt(x.vent, 1) + ' m/s'], ['V', fmt(pv.V, 0) + ' m/s'], ['α_w', fmt(x.aw, 3) + '°']]
+  }[blocSel] || [];
+  es.innerHTML = '<span style="grid-column:1/3;color:var(--bleu)">Valeurs à t = ' + fmt(x.t, 1) + ' s</span>' + L.map(([a, b]) => `<span>${a}</span><b>${b}</b>`).join('');
+}
+
+function majSchema() {
+  if (!sim) return;
+  const x = echantillon(), g = R.gainsA(P, x.t);
+  const set = (id, txt) => { const e = document.getElementById(id); if (e) e.textContent = txt; };
+  set('vTr', 'θr ' + fmt(x.tr, 1) + '°'); set('vE', 'e ' + fmt(x.e, 2) + '°'); set('vC', 'c ' + fmt(x.c, 2) + '°');
+  set('vUn', 'u_n ' + fmt(x.un, 2) + '°'); set('vUd', 'u_d ' + fmt(x.ud, 2) + '°'); set('vU', 'u ' + fmt(x.u, 2) + '°');
+  set('vB', 'β ' + fmt(x.b, 2) + '°'); set('vTh', 'θ ' + fmt(x.th, 2) + '°'); set('vTm', 'θ_m ' + fmt(x.tm, 2) + '°');
+  set('vVent', 'vent ' + fmt(x.vent, 1) + ' m/s');
+  set('s_consigne', fmt(P.consigne.amp, 1) + '° à ' + P.consigne.t0 + ' s');
+  set('s_sigma', 'erreur');
+  set('s_pid', 'Kp ' + fmt(g.kp) + ' Kd ' + fmt(g.kd));
+  set('s_notch', P.notch.on ? (P.notch.suivi ? 'suit la flexion' : fmt(P.notch.f0) + ' Hz') : 'coupé');
+  set('s_retard', (P.retard.tau * 1000).toFixed(0) + ' ms');
+  set('s_butee', P.act.butee ? '±' + fmt(P.act.deltaMax, 1) + '°' : 'aucune');
+  set('s_act', fmt(P.act.fa, 1) + ' Hz');
+  set('s_fusee', 'q ' + fmt(x.q, 0) + ' kPa');
+  set('s_imu', 'σ ' + fmt(P.flex.sigma));
+  set('s_pert', P.pert.rafale.on ? 'rafale ' + fmt(P.pert.rafale.amp, 0) + ' m/s' : (P.pert.turb.on ? 'turbulence' : 'aucune'));
+  set('s_carto', P.pid.mode === 'programme' ? 'gains programmés' : 'gains fixes');
+  for (const k of Object.keys(BLOCS)) {
+    const e = document.getElementById('b_' + k); if (!e) continue;
+    e.classList.toggle('sel', k === blocSel);
+    e.classList.toggle('sat', k === 'butee' && x.sat === 1);
+    e.classList.toggle('off', (k === 'notch' && !P.notch.on) || (k === 'butee' && !P.act.butee));
+  }
+}
+
+// ------------------------------------------------------------ tracés
+function preparer(cv) {
+  const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.height_css || (cv.height_css = cv.height);
+  cv.width = w * dpr; cv.height = h * dpr; cv.style.height = h + 'px';
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w, h };
+}
+const COUL = { bleu: '#38bdf8', vert: '#34d399', ambre: '#fbbf24', rouge: '#fb7185', violet: '#a78bfa', gris: '#64748b', texte: '#e2e8f0', muet: '#94a3b8', bord: '#2a3654' };
+function trace(cv, o) {
+  const { ctx, w, h } = preparer(cv);
+  const g = { l: 52, r: 10, t: 16, b: 20 }, W = w - g.l - g.r, Hh = h - g.t - g.b;
+  let xmin = o.xmin, xmax = o.xmax, ymin = Infinity, ymax = -Infinity;
+  for (const s of o.series) for (const y of s.y) if (isFinite(y)) { ymin = Math.min(ymin, y); ymax = Math.max(ymax, y); }
+  for (const hl of (o.hlines || [])) { ymin = Math.min(ymin, hl.y); ymax = Math.max(ymax, hl.y); }
+  if (o.ymin !== undefined) ymin = Math.min(ymin, o.ymin); if (o.ymax !== undefined) ymax = Math.max(ymax, o.ymax);
+  if (!isFinite(ymin)) { ymin = -1; ymax = 1; }
+  if (ymax - ymin < (o.pasMin || 1e-3)) { const m = (ymax + ymin) / 2; ymin = m - (o.pasMin || 1e-3) / 2; ymax = m + (o.pasMin || 1e-3) / 2; }
+  const pad = (ymax - ymin) * 0.08; ymin -= pad; ymax += pad;
+  const lx = o.logx;
+  const X = (x) => g.l + W * (lx ? (Math.log10(x) - Math.log10(xmin)) / (Math.log10(xmax) - Math.log10(xmin)) : (x - xmin) / (xmax - xmin));
+  const Y = (y) => g.t + Hh * (1 - (y - ymin) / (ymax - ymin));
+  ctx.font = '11px system-ui, sans-serif'; ctx.fillStyle = COUL.muet; ctx.strokeStyle = COUL.bord; ctx.lineWidth = 1;
+  // grille Y
+  const pas = pasJoli((ymax - ymin) / 4);
+  for (let v = Math.ceil(ymin / pas) * pas; v <= ymax; v += pas) {
+    ctx.beginPath(); ctx.moveTo(g.l, Y(v)); ctx.lineTo(g.l + W, Y(v)); ctx.stroke();
+    ctx.fillText(fmtAxe(v), 4, Y(v) + 4);
+  }
+  // grille X
+  if (lx) {
+    for (let e = Math.ceil(Math.log10(xmin)); e <= Math.log10(xmax); e++) {
+      const v = Math.pow(10, e); ctx.beginPath(); ctx.moveTo(X(v), g.t); ctx.lineTo(X(v), g.t + Hh); ctx.stroke();
+      ctx.fillText(v >= 1 ? v.toString() : v.toFixed(1), X(v) - 6, h - 5);
+    }
+  } else {
+    const px = pasJoli((xmax - xmin) / 6);
+    for (let v = Math.ceil(xmin / px) * px; v <= xmax + 1e-9; v += px) {
+      ctx.beginPath(); ctx.moveTo(X(v), g.t); ctx.lineTo(X(v), g.t + Hh); ctx.stroke();
+      ctx.fillText(fmtAxe(v), X(v) - 8, h - 5);
+    }
+  }
+  if (o.bandes) { ctx.fillStyle = 'rgba(251,113,133,0.16)'; for (const [a, b] of o.bandes) ctx.fillRect(X(a), g.t, Math.max(1, X(b) - X(a)), Hh); }
+  for (const hl of (o.hlines || [])) {
+    ctx.strokeStyle = hl.c; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(g.l, Y(hl.y)); ctx.lineTo(g.l + W, Y(hl.y)); ctx.stroke(); ctx.setLineDash([]);
+  }
+  for (const s of o.series) {
+    ctx.strokeStyle = s.c; ctx.lineWidth = s.lw || 1.5; ctx.setLineDash(s.dash || []);
+    ctx.beginPath(); let debut = true;
+    for (let i = 0; i < s.x.length; i++) {
+      if (!isFinite(s.y[i])) { debut = true; continue; }
+      const px = X(s.x[i]), py = Math.max(g.t - 4, Math.min(g.t + Hh + 4, Y(s.y[i])));
+      if (debut) { ctx.moveTo(px, py); debut = false; } else ctx.lineTo(px, py);
+    }
+    ctx.stroke(); ctx.setLineDash([]);
+  }
+  for (const m of (o.marques || [])) {
+    ctx.fillStyle = m.c; ctx.beginPath(); ctx.arc(X(m.x), Y(m.y), 4, 0, 7); ctx.fill();
+    if (m.txt) { ctx.fillText(m.txt, Math.min(X(m.x) + 6, w - 120), Y(m.y) - 6); }
+  }
+  if (o.curseur !== undefined) {
+    ctx.strokeStyle = COUL.ambre; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X(o.curseur), g.t); ctx.lineTo(X(o.curseur), g.t + Hh); ctx.stroke();
+  }
+  ctx.fillStyle = COUL.texte; ctx.font = '12px system-ui, sans-serif'; ctx.fillText(o.titre || '', g.l + 4, 12);
+  if (o.legende) { let x = g.l + 4 + ctx.measureText(o.titre || '').width + 14; for (const [t, c] of o.legende) { ctx.fillStyle = c; ctx.fillRect(x, 6, 12, 3); ctx.fillStyle = COUL.muet; ctx.fillText(t, x + 16, 12); x += 16 + ctx.measureText(t).width + 12; } }
+  return { X, Y, g, W, Hh };
+}
+function pasJoli(x) { const e = Math.pow(10, Math.floor(Math.log10(x))), f = x / e; return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * e; }
+function fmtAxe(v) { const a = Math.abs(v); return a === 0 ? '0' : a >= 100 ? v.toFixed(0) : a >= 1 ? v.toFixed(1).replace(/\.0$/, '') : v.toPrecision(2); }
+
+// ------------------------------------------------------------ courbes temporelles
+const COURBES = [
+  { id: 'cvTheta', titre: 'Attitude (°)', series: (s) => [['θ_ref', s.thetaRef, COUL.gris, [4, 3]], ['θ_m mesurée', s.thetaM, COUL.violet], ['θ vraie', s.theta, COUL.bleu]], refKey: 'theta' },
+  { id: 'cvBeta', titre: 'Tuyère (°)', series: (s) => [['commande u_d', s.ud, COUL.violet], ['β', s.beta, COUL.vert]], refKey: 'beta', butee: true },
+  { id: 'cvEta', titre: 'Flexion η (°)', series: (s) => [['η', s.eta, COUL.ambre]], refKey: 'eta' },
+  { id: 'cvVent', titre: 'Vent (m/s)', series: (s) => [['vent', s.vent, COUL.gris]] },
+  { id: 'cvQa', titre: 'Charge q·α (kPa·°)', series: (s) => [['q·α', s.qAlpha, COUL.rouge]], refKey: 'qAlpha' }
+];
+function construireCourbes() {
+  const box = document.getElementById('courbes');
+  for (const c of COURBES) {
+    const cv = document.createElement('canvas'); cv.id = c.id; cv.height = 118; box.appendChild(cv);
+    const viser = (ev) => { const r = cv.getBoundingClientRect(); const fr = (ev.clientX - r.left - 52) / (r.width - 62); regler(Math.max(0, Math.min(1, fr)) * P.sim.tFin); };
+    cv.addEventListener('mousedown', (ev) => { viser(ev); const mv = (e) => viser(e); const up = () => { window.removeEventListener('mousemove', mv); window.removeEventListener('mouseup', up); }; window.addEventListener('mousemove', mv); window.addEventListener('mouseup', up); });
+  }
+}
+function bandesSaturation(s) {
+  const b = []; let d = null;
+  for (let i = 0; i < s.t.length; i++) { if (s.satur[i] && d === null) d = s.t[i]; if (!s.satur[i] && d !== null) { b.push([d, s.t[i]]); d = null; } }
+  if (d !== null) b.push([d, s.t[s.t.length - 1]]);
+  return b;
+}
+function dessinerCourbes() {
+  for (const c of COURBES) {
+    const sers = c.series(sim).map(([n, y, col, dash]) => ({ x: sim.t, y, c: col, dash }));
+    if (ref && c.refKey) sers.unshift({ x: ref.t, y: ref[c.refKey], c: '#475569', dash: [2, 3], lw: 1.2 });
+    const leg = c.series(sim).map(([n, , col]) => [n, col]); if (ref && c.refKey) leg.push(['référence', '#475569']);
+    trace(document.getElementById(c.id), {
+      titre: c.titre, series: sers, xmin: 0, xmax: P.sim.tFin, curseur: tc, legende: leg, pasMin: 0.2,
+      hlines: c.butee && P.act.butee ? [{ y: P.act.deltaMax, c: COUL.rouge }, { y: -P.act.deltaMax, c: COUL.rouge }] : [],
+      bandes: c.butee ? bandesSaturation(sim) : null
+    });
+  }
+  const r = sim.resume;
+  document.getElementById('resumeSim').innerHTML =
+    (r.diverge ? `<span style="color:var(--rouge)">DIVERGENCE à t = ${fmt(r.tDiv, 1)} s (|θ| > 30°)</span> · ` : '<span style="color:var(--vert)">vol tenu</span> · ') +
+    `|θ| max <b>${fmt(r.thetaMax)}°</b> · |β| max <b>${fmt(r.betaMax)}°</b> · |η| max <b>${fmt(r.etaMax, 3)}°</b> · q·α max <b>${fmt(r.qAlphaMax, 1)} kPa·°</b> · tuyère saturée <b>${fmt(100 * r.tauxSaturation, 1)} %</b> du temps`;
+}
+
+// ------------------------------------------------------------ cartographies
+function construireTables() {
+  const tb = P.pid.table, tg = document.getElementById('tabGains');
+  let h = '<tr><th>t (s)</th><th>Kp</th><th>Kd</th><th>Ki</th><th>μα nominal</th><th>μc nominal</th></tr>';
+  tb.t.forEach((t, i) => {
+    const pv = R.pointDeVol(P, t).nominal;
+    h += `<tr><td>${t}</td>` + ['kp', 'kd', 'ki'].map((k) => `<td><input type="number" step="0.01" data-k="${k}" data-i="${i}" value="${tb[k][i]}"></td>`).join('') +
+      `<td>${fmt(pv.muA, 3)}</td><td>${fmt(pv.muC, 2)}</td></tr>`;
+  });
+  tg.innerHTML = h;
+  tg.querySelectorAll('input').forEach((inp) => inp.addEventListener('change', () => {
+    const v = parseFloat(inp.value); if (!isFinite(v)) return;
+    P.pid.table[inp.dataset.k][+inp.dataset.i] = v; recalculer();
+  }));
+  const pr = P.profil, tp = document.getElementById('tabProfil');
+  tp.innerHTML = '<tr><th>t (s)</th>' + pr.t.map((t) => `<th>${t}</th>`).join('') + '</tr>' +
+    [['q (kPa)', pr.q], ['V (m/s)', pr.V], ['μc (s⁻²)', pr.muC], ['f flexion (Hz)', pr.fFlex]].map(([n, a]) => `<tr><th>${n}</th>${a.map((v) => `<td>${v}</td>`).join('')}</tr>`).join('');
+  document.getElementById('cWn').value = P.pid.conception.wn;
+  document.getElementById('cZeta').value = P.pid.conception.zeta;
+  document.getElementById('cKi').value = P.pid.conception.ratioKi;
+}
+function dessinerCarto() {
+  const tb = P.pid.table, pr = P.profil, qmax = Math.max(...pr.q), kmax = Math.max(...tb.kp, ...tb.kd, ...tb.ki);
+  const g = R.gainsA(P, tc);
+  trace(document.getElementById('cvCarto'), {
+    titre: 'Gains selon t (s)', xmin: 0, xmax: 90, curseur: tc, ymin: 0,
+    series: [
+      { x: pr.t, y: pr.q.map((q) => q / qmax * kmax), c: COUL.gris, dash: [4, 3] },
+      { x: tb.t, y: tb.kp, c: COUL.bleu }, { x: tb.t, y: tb.kd, c: COUL.vert }, { x: tb.t, y: tb.ki, c: COUL.violet }
+    ],
+    marques: [{ x: tc, y: g.kp / P.pid.multKp, c: COUL.ambre }, { x: tc, y: g.kd / P.pid.multKd, c: COUL.ambre }]
+  });
+}
+
+// ------------------------------------------------------------ analyse
+const LIEUX = {
+  'ecart.fFlex': { min: 0.6, max: 1.4, n: 81 }, 'pid.multKp': { min: 0.1, max: 3, n: 59 }, 'retard.tau': { min: 0, max: 0.2, n: 41 },
+  'ecart.muA': { min: 0.5, max: 3, n: 51 }, 'act.fa': { min: 1, max: 20, n: 39 }, 'flex.sigma': { min: 0, max: 1.5, n: 61 }
+};
+function dessinerAnalyse() {
+  const t = tc;
+  document.getElementById('titreAnalyse').textContent = `Analyse linéaire au point de vol t = ${fmt(t, 1)} s`;
+  const bd = R.bode(P, t), st = R.stabilite(P, t);
+  // chips
+  const chips = [];
+  chips.push([st.maxRe < 0, st.maxRe < 0 ? `stable (Re max ${fmt(st.maxRe, 3)} s⁻¹)` : `INSTABLE (Re max +${fmt(st.maxRe, 3)} s⁻¹)`]);
+  const mgBas = bd.margesGain.filter((m) => m.margeDb < 0), mgHaut = bd.margesGain.filter((m) => m.margeDb > 0);
+  if (mgBas.length) chips.push([true, `marge de gain basse : ${fmt(mgBas[mgBas.length - 1].margeDb, 1)} dB @ ${fmt(mgBas[mgBas.length - 1].f, 2)} Hz`]);
+  if (mgHaut.length) { const m = mgHaut.reduce((a, b) => (a.margeDb < b.margeDb ? a : b)); chips.push([m.margeDb >= 6, `marge de gain haute : ${fmt(m.margeDb, 1)} dB @ ${fmt(m.f, 2)} Hz`]); }
+  if (bd.margesPhase.length) {
+    const m = bd.margesPhase.reduce((a, b) => (Math.abs(a.marge) < Math.abs(b.marge) ? a : b));
+    chips.push([m.marge >= 30, `marge de phase : ${fmt(m.marge, 0)}° @ ${fmt(m.f, 2)} Hz`]);
+    const mr = bd.margesPhase.filter((x) => x.marge > 0).map((x) => x.retardMs);
+    if (mr.length) chips.push([Math.min(...mr) >= 100, `marge de retard : ${fmt(Math.min(...mr), 0)} ms`]);
+  }
+  document.getElementById('chips').innerHTML = chips.map(([ok, txt]) => `<span class="chip ${ok ? 'ok' : 'ko'}">${txt}</span>`).join('');
+  // Bode
+  const f = bd.w.map((w) => w / (2 * Math.PI));
+  trace(document.getElementById('cvMag'), {
+    titre: 'Gain |L| (dB) — fréquence (Hz)', logx: true, xmin: f[0], xmax: f[f.length - 1], ymin: -40, ymax: 30,
+    series: [{ x: f, y: bd.mag.map((v) => Math.max(-60, Math.min(60, v))), c: COUL.bleu }], hlines: [{ y: 0, c: COUL.gris }],
+    marques: bd.margesPhase.map((m) => ({ x: m.f, y: 0, c: COUL.ambre }))
+  });
+  const ph = bd.phase;
+  const pmin = Math.min(...ph), pmax = Math.max(...ph);
+  const lignes = []; for (let k = Math.ceil((pmin + 180) / 360); k <= Math.floor((pmax + 180) / 360); k++) lignes.push({ y: k * 360 - 180, c: COUL.rouge });
+  trace(document.getElementById('cvPhase'), {
+    titre: 'Phase de L (°) — fréquence (Hz)', logx: true, xmin: f[0], xmax: f[f.length - 1],
+    series: [{ x: f, y: ph, c: COUL.violet }], hlines: lignes,
+    marques: bd.margesGain.map((m) => ({ x: m.f, y: Math.round((R.interp(f, ph, m.f) + 180) / 360) * 360 - 180, c: COUL.ambre }))
+  });
+  // pôles + lieu
+  const cle = document.getElementById('lieuParam').value, lp = LIEUX[cle];
+  const vals = []; for (let i = 0; i < lp.n; i++) vals.push(lp.min + (lp.max - lp.min) * i / (lp.n - 1));
+  const bal = R.balayage(P, t, cle, vals);
+  dessinerPoles(st.poles, bal);
+  const actuel = R.lire(P, cle);
+  const r = trace(document.getElementById('cvRobu'), {
+    titre: 'Re max (s⁻¹) selon ' + document.getElementById('lieuParam').selectedOptions[0].textContent, xmin: lp.min, xmax: lp.max,
+    series: [{ x: vals, y: bal.map((b) => Math.max(-3, Math.min(3, b.maxRe))), c: COUL.bleu }], hlines: [{ y: 0, c: COUL.rouge }],
+    marques: [{ x: actuel, y: Math.max(-3, Math.min(3, st.maxRe)), c: COUL.ambre, txt: 'réglage actuel' }]
+  });
+  // plage stable
+  const stables = bal.filter((b) => b.maxRe < 0).map((b) => b.v);
+  document.getElementById('lieuNote').textContent = stables.length
+    ? `stable pour ${fmt(Math.min(...stables), 3)} ≤ x ≤ ${fmt(Math.max(...stables), 3)} (valeur actuelle ${fmt(actuel, 3)})${stables.length < bal.length ? ' — attention, la plage peut être en plusieurs morceaux' : ''}`
+    : 'instable sur toute la plage';
+}
+function dessinerPoles(poles, bal) {
+  const cv = document.getElementById('cvPoles'), { ctx, w, h } = preparer(cv);
+  const g = { l: 40, r: 10, t: 16, b: 22 }, W = w - g.l - g.r, Hh = h - g.t - g.b;
+  const reMin = -30, reMax = 6, imMax = 45;
+  const X = (x) => g.l + W * (x - reMin) / (reMax - reMin), Y = (y) => g.t + Hh * (1 - y / imMax);
+  ctx.font = '11px system-ui, sans-serif'; ctx.strokeStyle = COUL.bord; ctx.fillStyle = COUL.muet;
+  for (let x = -30; x <= 5; x += 5) { ctx.beginPath(); ctx.moveTo(X(x), g.t); ctx.lineTo(X(x), g.t + Hh); ctx.stroke(); ctx.fillText(x, X(x) - 6, h - 6); }
+  for (let y = 0; y <= imMax; y += 10) { ctx.beginPath(); ctx.moveTo(g.l, Y(y)); ctx.lineTo(g.l + W, Y(y)); ctx.stroke(); ctx.fillText(y, 6, Y(y) + 4); }
+  ctx.fillStyle = 'rgba(251,113,133,0.10)'; ctx.fillRect(X(0), g.t, X(reMax) - X(0), Hh);
+  ctx.strokeStyle = COUL.rouge; ctx.beginPath(); ctx.moveTo(X(0), g.t); ctx.lineTo(X(0), g.t + Hh); ctx.stroke();
+  ctx.fillStyle = COUL.texte; ctx.font = '12px system-ui, sans-serif'; ctx.fillText('Pôles : Re (s⁻¹) horizontal, Im (rad/s) vertical', g.l + 4, 12);
+  let hors = 0;
+  bal.forEach((b, i) => {
+    const a = 0.25 + 0.75 * i / (bal.length - 1);
+    ctx.fillStyle = `rgba(167,139,250,${a})`;
+    for (const p of b.poles) if (p.im >= -1e-9 && p.re >= reMin && p.re <= reMax && p.im <= imMax) { ctx.beginPath(); ctx.arc(X(p.re), Y(p.im), 1.6, 0, 7); ctx.fill(); }
+  });
+  for (const p of poles) {
+    if (p.im < -1e-9) continue;
+    if (p.re < reMin || p.re > reMax || p.im > imMax) { hors++; continue; }
+    ctx.strokeStyle = p.re >= 0 ? COUL.rouge : COUL.bleu; ctx.lineWidth = 2;
+    const x = X(p.re), y = Y(p.im);
+    ctx.beginPath(); ctx.moveTo(x - 4, y - 4); ctx.lineTo(x + 4, y + 4); ctx.moveTo(x + 4, y - 4); ctx.lineTo(x - 4, y + 4); ctx.stroke();
+  }
+  ctx.lineWidth = 1; ctx.fillStyle = COUL.muet;
+  ctx.fillText(`${hors} pôle(s) hors cadre (rapides : actionneur, retard)`, g.l + 4, g.t + 14);
+}
+
+// ------------------------------------------------------------ orchestration
+let attente = false;
+function recalculer() {
+  if (attente) return; attente = true;
+  requestAnimationFrame(() => {
+    attente = false;
+    sim = R.simuler(P);
+    toutDessiner(true);
+  });
+}
+let dernierAnalyse = 0;
+function toutDessiner(force) {
+  dessinerCourbes(); majSchema(); majEntreesSorties(); dessinerCarto();
+  const mtn = performance.now();
+  if (force || !lecture || mtn - dernierAnalyse > 250) { dessinerAnalyse(); dernierAnalyse = mtn; }
+}
+function regler(t) {
+  tc = Math.max(0, Math.min(P.sim.tFin, t));
+  document.getElementById('curseur').value = tc;
+  document.getElementById('tAff').textContent = fmt(tc, 1) + ' s';
+  toutDessiner(false);
+}
+function appliquerScenario(nom) {
+  const d = R.parametresParDefaut();
+  P.pert = R.copie(d.pert); P.consigne = R.copie(d.consigne); P.act = R.copie(d.act); P.retard = R.copie(d.retard);
+  if (nom === 'echelon') { P.pert.rafale.on = false; P.consigne.amp = 2; P.consigne.t0 = 20; }
+  if (nom === 'turbulence') { P.pert.turb.on = true; P.pert.turb.sigma = 3; }
+  if (nom === 'panne') { P.act.deltaMax = 1.5; P.act.vitMax = 6; P.retard.tau = 0.08; }
+  if (nom === 'calme') { P.pert.rafale.on = false; }
+  construireInspecteur(); recalculer();
+}
+function boucleLecture() {
+  if (!lecture) return;
+  let t = tc + 0.1;
+  if (t > P.sim.tFin) { t = P.sim.tFin; lecture = false; document.getElementById('btnLecture').textContent = '▶ Lecture'; }
+  regler(t);
+  if (lecture) setTimeout(boucleLecture, 1000 / 60);
+}
+
+document.getElementById('curseur').addEventListener('input', (e) => regler(parseFloat(e.target.value)));
+document.getElementById('btnLecture').addEventListener('click', () => {
+  lecture = !lecture;
+  document.getElementById('btnLecture').textContent = lecture ? '❚❚ Pause' : '▶ Lecture';
+  if (lecture) { if (tc >= P.sim.tFin - 0.1) tc = 0; boucleLecture(); }
+});
+document.getElementById('scenario').addEventListener('change', (e) => appliquerScenario(e.target.value));
+document.getElementById('btnRef').addEventListener('click', () => { ref = sim; dessinerCourbes(); });
+document.getElementById('btnEffRef').addEventListener('click', () => { ref = null; dessinerCourbes(); });
+document.getElementById('btnReinit').addEventListener('click', () => { P = R.parametresParDefaut(); document.getElementById('scenario').value = 'rafale'; construireTables(); construireInspecteur(); recalculer(); });
+document.getElementById('btnConcevoir').addEventListener('click', () => {
+  const wn = parseFloat(document.getElementById('cWn').value), z = parseFloat(document.getElementById('cZeta').value), ki = parseFloat(document.getElementById('cKi').value);
+  if ([wn, z, ki].some((v) => !isFinite(v) || v < 0) || wn === 0) { alert('ωn, ζ et Ki/(Kp·ωn) doivent être des nombres positifs.'); return; }
+  P.pid.conception = { wn, zeta: z, ratioKi: ki }; R.concevoirGains(P); construireTables(); recalculer();
+});
+document.getElementById('lieuParam').addEventListener('change', () => dessinerAnalyse());
+window.addEventListener('resize', () => toutDessiner(true));
+
+construireSchema(); construireCourbes(); construireTables(); construireInspecteur();
+sim = R.simuler(P); regler(tc); dessinerAnalyse();
+</script>
+</body>
+</html>

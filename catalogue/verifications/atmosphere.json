@@ -1,0 +1,172 @@
+{
+  "schema": "verification/1",
+  "id": "atmosphere",
+  "titre": "Atmosphère et pression dynamique (US Standard Atmosphere 1976)",
+  "verifie_le": "2026-12-12",
+  "verifie_par": "Claude (Sonnet 5.5) — pas un tiers indépendant du projet",
+  "statut_global": "Vérifié de 0 à 86 km contre le document primaire (tableau I à 7×10⁻⁵, précision d'impression) et contre trois à six outils NASA. Au-dessus de 86 km : le noyau avait un prolongement exponentiel FAUX (+29 % à 100 km, −89 % à 150 km sur ρ) ; il a été CORRIGÉ le 12/12/2026 par des lignes tabulées du tableau I (86 à 200 km) interpolées ; l'erreur d'interpolation mesurée sur les lignes non utilisées est inférieure à 0,6 %. Au-delà de 200 km : extrapolation non sourcée. Les lois du document au-dessus de 86 km (diffusion) ne sont pas reprises.",
+  "identite": {
+    "resume": "Le noyau calcule température, pression, masse volumique et vitesse du son à partir de l'altitude géométrique : de 0 à 86 km, conversion en altitude géopotentielle et sept couches à gradient de température constant ; de 86 à 200 km, lignes du tableau I du document, interpolées (T linéaire, ln P et ln ρ linéaires) ; au-delà, extrapolation log-linéaire non sourcée. La pression dynamique q = ½ρV² en découle.",
+    "code": [
+      {
+        "fichier": "packages/kernel/src/physics/atmosphere.ts",
+        "symboles": [
+          "us76Atmosphere"
+        ]
+      },
+      {
+        "fichier": "packages/specs/src/constants.ts",
+        "symboles": [
+          "G0",
+          "R_AIR",
+          "GAMMA_AIR",
+          "R_EARTH_STD"
+        ]
+      },
+      {
+        "fichier": "packages/kernel/src/kernel.ts",
+        "symboles": [
+          "RocketKernel.evaluateRhs (drapeau atmosphere)"
+        ]
+      }
+    ],
+    "drapeaux": [
+      "atmosphere"
+    ]
+  },
+  "hypotheses": [
+    "Air sec de composition constante, en équilibre hydrostatique, sans vent ni turbulence dans cette épreuve (le vent de Dryden est un autre drapeau, hors périmètre).",
+    "Altitude géopotentielle H = r₀·Z/(r₀+Z) avec r₀ = 6 356 766 m : le même rayon que le document, pas le rayon de l'ellipsoïde WGS-84 ; l'altitude Z passée au calcul est l'altitude géodésique au-dessus de l'ellipsoïde (hypothèse : le document la suppose au-dessus du niveau moyen de la mer ; cet écart (ondulation du géoïde, jusqu'à ±100 m, soit environ 1 % de masse volumique près du sol) ne joue pas dans ces épreuves, qui comparent deux modèles au même Z, mais il existe dans une simulation).",
+    "Les pressions de base des sept couches sont écrites en dur dans le noyau ; elles sont recalculées ici depuis P₀ (voir l'épreuve des constantes).",
+    "Au-dessus de 86 km, le noyau reprend 42 lignes du tableau I (tous les 2 km de 86 à 150 km, 5 km de 155 à 190 km, puis 200 km) lues sur les images du PDF numérisé, et interpole ; la vitesse du son y vaut √(γP/ρ). Au-delà de 200 km : extrapolation log-linéaire de la dernière pente, non sourcée (aucun véhicule du projet n'y monte).",
+    "La viscosité dynamique (Sutherland, S = 110,4 K) est calculée mais n'est vérifiée ici ni dans sa valeur ni dans son usage."
+  ],
+  "equations": [
+    {
+      "latex": "H=\\frac{r_0\\,Z}{r_0+Z},\\qquad r_0=6\\,356\\,766\\ \\text{m}",
+      "lecture": "altitude géopotentielle H [m'] à partir de l'altitude géométrique Z",
+      "sources": [
+        "V20"
+      ]
+    },
+    {
+      "latex": "T=T_b+L_b\\,(H-H_b)",
+      "lecture": "la température varie linéairement dans chaque couche (gradient L_b du tableau 4)",
+      "sources": [
+        "V20"
+      ]
+    },
+    {
+      "latex": "P=P_b\\left(\\frac{T}{T_b}\\right)^{-g_0/(R\\,L_b)}\\ (L_b\\neq0),\\qquad P=P_b\\,e^{-g_0 (H-H_b)/(R\\,T_b)}\\ (L_b=0)",
+      "lecture": "équation hydrostatique intégrée avec la loi des gaz parfaits",
+      "sources": [
+        "V20"
+      ]
+    },
+    {
+      "latex": "\\rho=\\frac{P}{R\\,T},\\qquad R=\\frac{R^*}{M_0},\\qquad a=\\sqrt{\\gamma R T}",
+      "lecture": "masse volumique et vitesse du son de l'air sec",
+      "sources": [
+        "V20"
+      ]
+    },
+    {
+      "latex": "q=\\tfrac12\\,\\rho\\,V_{\\text{air}}^{2}",
+      "lecture": "pression dynamique : la force du vent relatif, proportionnelle à ρ",
+      "sources": []
+    }
+  ],
+  "sources": [
+    "V20",
+    "V21",
+    "V19"
+  ],
+  "calcul_main": "atm-calcul-main",
+  "epreuves": [
+    {
+      "id": "atm-constantes",
+      "runner": "atm-constantes",
+      "titre": "Constantes du noyau contre le tableau 2 du document, et pressions de base contre la chaîne recalculée",
+      "niveau": "C",
+      "niveau_texte": "donnée publiée par la source primaire (US76)",
+      "objectif": "Écarter une coquille dans g₀, γ, r₀, R et les sept pressions de base écrites en dur. Révèle aussi une incohérence interne mineure (R à l'exécution ≠ R des constantes de couche)."
+    },
+    {
+      "id": "atm-tableau-i",
+      "runner": "atm-tableau-i",
+      "titre": "Noyau contre le tableau I imprimé, 0 à 85 km (température, pression, masse volumique)",
+      "niveau": "B + C",
+      "niveau_texte": "seconde formulation indépendante (équations du document) + valeurs publiées",
+      "objectif": "Chaque ligne du tableau I (21 altitudes) doit être retrouvée à la précision d'impression. La référence indépendante, calculée par les équations, contrôle ma lecture des pages."
+    },
+    {
+      "id": "atm-nasa-bas",
+      "runner": "atm-nasa-bas",
+      "titre": "Noyau contre l'atmosphère de six outils NASA (cas 6, 9, 10 ; 0 à 9 km)",
+      "niveau": "C",
+      "niveau_texte": "données publiées par un tiers primaire (NASA, six outils)",
+      "objectif": "Le noyau ne doit pas s'écarter de la moyenne des outils de plus que les outils ne s'écartent entre eux."
+    },
+    {
+      "id": "atm-nasa-fusee",
+      "runner": "atm-nasa-fusee",
+      "titre": "Noyau contre trois outils NASA le long d'une trajectoire d'orbite (cas 17 ; 0 à 84,8 km)",
+      "niveau": "C",
+      "niveau_texte": "données publiées par un tiers primaire (NASA, trois outils)",
+      "objectif": "Même critère que ci-dessus sur toute la tranche basse d'une ascension complète ; indique aussi où chaque outil cesse de fournir une atmosphère."
+    },
+    {
+      "id": "atm-haute-altitude",
+      "runner": "atm-haute-altitude",
+      "titre": "Au-dessus de 86 km : lignes du tableau I non utilisées comme nœuds (erreur d'interpolation)",
+      "niveau": "C",
+      "niveau_texte": "valeurs publiées (US76), lignes mises de côté",
+      "objectif": "Les 39 lignes imprimées que le noyau n'utilise pas comme nœuds mesurent l'erreur d'interpolation (≤ 1 %). Les nœuds eux-mêmes sont recopiés : aucune information. L'outil NASA n° 6 du cas 17 est montré à titre d'information seulement (il ne suit pas le document)."
+    },
+    {
+      "id": "atm-interrupteur",
+      "runner": "atm-interrupteur",
+      "titre": "Interrupteur « atmosphère » : sphère lâchée de 10 km, avec et sans air",
+      "niveau": "B",
+      "niveau_texte": "seconde formulation (intégrale de la traînée avec la référence indépendante)",
+      "objectif": "Sans air, aucune pression dynamique ; avec air, le déficit de vitesse doit égaler l'intégrale de ½ρC_D S v²/m."
+    }
+  ],
+  "interrupteurs": [
+    {
+      "flag": "atmosphere",
+      "attendu": "Sans atmosphère : q = 0, plus de traînée ni de Mach, la sphère tombe comme dans le vide.",
+      "epreuve": "atm-interrupteur"
+    }
+  ],
+  "non_verifie": [
+    "Au-dessus de 86 km : les lignes du tableau I (86 à 200 km) ont été lues à l'œil (contrôle : P/(ρT) varie sans à-coup) et la température au-dessus de 150 km n'est vérifiée que par ces lignes ; les lois du document (diffusion, composition variable) ne sont pas reprises ; au-delà de 200 km, extrapolation non sourcée ; la vitesse du son √(γP/ρ) suppose un γ constant, approximation.",
+    "La viscosité dynamique (Sutherland) : formule et valeur non confrontées au document ; son usage dans le noyau n'a pas été établi (elle semble inutilisée).",
+    "Le vent, la turbulence et les profils de vent (drapeau windAndDryden) : autre physique.",
+    "L'écart entre l'altitude géodésique (au-dessus de l'ellipsoïde) et l'altitude au-dessus du niveau moyen de la mer prévue par le document : jusqu'à ±100 m selon la région, soit environ 1 % de masse volumique près du sol (la densité varie de 1,2 % par 100 m à basse altitude) ; non traité ici.",
+    "La précision des chiffres du tableau I lus à l'œil : contrôlée par la concordance avec les équations (5×10⁻⁵), mais seules 30 lignes du tableau I ont été lues."
+  ],
+  "pieges": [
+    "Le tableau 2 du document imprime R* avec « ×10⁻³ » et r₀ en « km » : ce sont des coquilles (erratum joint au PDF). Prendre ces valeurs au pied de la lettre donne des résultats absurdes.",
+    "La température de 86 km est de 186,87 K dans le tableau I (température cinétique) et de 186,946 K au haut de la couche 7 (température moléculaire-échelle) : ce n'est pas une erreur, mais deux définitions.",
+    "Les outils NASA n° 4 et 5 du cas 17 renvoient des valeurs nulles au-dessus de 84 à 86 km, et l'outil n° 6 ne suit pas le document US76 au-dessus de ~90 km : aucun ne sert de référence dans cette zone."
+  ],
+  "historique": [
+    {
+      "date": "2026-12-12",
+      "texte": "Première version de cette page. Les valeurs du tableau I ont été lues à l'œil sur le PDF numérisé (le texte OCR est inexploitable) ; elles sont contrôlées contre les équations du document à 5×10⁻⁵."
+    },
+    {
+      "date": "2026-12-12",
+      "texte": "Mon premier seuil sur les pressions de base (1×10⁻⁵) était trop serré : l'écart réel de 3,8×10⁻⁵ vient d'un R légèrement différent (287,05307 pour les constantes de couche contre 287,05287 pour le R d'exécution du noyau). Ce n'est pas une erreur de mon calcul mais une incohérence interne du noyau, sans effet visible ; elle est affichée dans l'épreuve des constantes au lieu d'être cachée par un seuil large."
+    },
+    {
+      "date": "2026-12-12",
+      "texte": "Constat : le prolongement exponentiel au-dessus de 84,852 km' était faux (+29 % à 100 km, −89 % à 150 km sur ρ). La fiche de catalogue indiquait « validée sur NASA Atmos 06 » : ce cas ne monte qu'à 9 km."
+    },
+    {
+      "date": "2026-12-12",
+      "texte": "Correction appliquée au noyau sur décision de Fred : 42 lignes du tableau I (86 à 200 km) et interpolation. Erreur d'interpolation mesurée sur 39 lignes mises de côté : ρ 0,45 %, P 0,33 %, T 0,57 % au pire. Je disais l'outil NASA n° 6 « confirmation indépendante » du défaut : c'était faux, cet outil ne suit pas le document au-dessus de ~90 km (retiré)."
+    }
+  ]
+}

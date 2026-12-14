@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0",
+  "id": "batch-maxq-d1-ref",
+  "kind": "batch_campaign",
+  "label": "Balayage PD (kp x kd) à Max-Q N2 avec charges aéro réparties D1",
+  "status": "pass",
+  "parentIds": [
+    "study-generique-maxq-d1"
+  ],
+  "vehicleId": "veh-generique-n2",
+  "provenance": {
+    "createdAtIso": "2026-12-09T20:05:23.467Z",
+    "createdBy": "cli",
+    "originNote": "Balayage headless 5×4 points (17 états, D1=true)"
+  },
+  "metrics": {
+    "totalPoints": 20,
+    "stableCount": 20,
+    "compliantCount": 3,
+    "bestKp": 1.2,
+    "bestKd": 1,
+    "bestLfgmDb": 6.58,
+    "bestHfgmDb": 8.05,
+    "bestPmDeg": 37.9,
+    "bestDmMs": 127.9
+  }
+}

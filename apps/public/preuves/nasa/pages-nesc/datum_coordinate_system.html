@@ -1,0 +1,195 @@
+ <!-- Authors:
+      Jesse Couch <jcouch@adaptiveaero.com, jesse.couch@nasa.gov>
+      Robert Bossinger <rbossinger@adaptiveaero.com, robert.l.bossinger@nasa.gov>
+      Kyler Brazukas <kbrazukas@adaptiveaero.com>
+      Trey Fiebelkorn <tfiebelkorn@adaptiveaero.com>
+ (c) 2024 Adaptive Aerospace Group, Inc. -->
+
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+					<meta name="description" content="">
+			<meta name="author" content="">
+		
+		<title>
+			NESC Expansion of Checkcases for 6DOF Simulation
+					</title>
+						<link rel="stylesheet" href="/build/vendors-node_modules_bootstrap_dist_js_bootstrap_esm_js-node_modules_fortawesome_fontawesome--07ef78.css"><link rel="stylesheet" href="/build/flightsim.css">
+		
+
+						<script src="/build/runtime.js" defer></script><script src="/build/vendors-node_modules_jquery_dist_jquery_js.js" defer></script><script src="/build/vendors-node_modules_core-js_internals_define-built-in_js.js" defer></script><script src="/build/vendors-node_modules_core-js_internals_export_js.js" defer></script><script src="/build/vendors-node_modules_bootstrap_dist_js_bootstrap_esm_js-node_modules_fortawesome_fontawesome--07ef78.js" defer></script><script src="/build/vendors-node_modules_core-js_internals_add-to-unscopables_js-node_modules_core-js_internals_a-16b3b2.js" defer></script><script src="/build/vendors-node_modules_core-js_internals_create-property_js-node_modules_core-js_internals_get--208ca5.js" defer></script><script src="/build/vendors-node_modules_core-js_internals_check-correctness-of-iteration_js-node_modules_core-js-5dbd3d.js" defer></script><script src="/build/vendors-node_modules_core-js_modules_es_array_from_js-node_modules_core-js_modules_es_array_i-2f81d4.js" defer></script><script src="/build/flightsim.js" defer></script>
+		
+			
+								<script type='text/javascript' src='https://pulse.nasa.gov/track.js'></script>
+			<script>
+				try {
+					Pulse.track("NAO", {
+						auid: "",
+						server: "prod",
+					});
+				} catch (e) {
+					var Pulse = (function () {
+						var module = {};
+						module.track = function () {};
+						module.logInfo = function () {};
+						module.logWarn = function () {};
+						module.logError = function () {};
+						module.event = function () {};
+						return module;
+					})();
+				}
+			</script>
+			</head>
+	<body>
+		<header class="container bg-white">
+			<nav class="navbar navbar-light navbar-expand-lg">
+				<img src="/images/NESClogo.png" alt="NESC Logo" class="d-inline-block align-text-top ms-3">
+				<div class="header-text me-auto">
+					<span class="fs-3 fw-light pe-1">NESC</span>
+					<span class="fs-3 text-primary fw-semibold">Academy Online</span><br>
+					<small class="text-danger fw-semibold">NASA Engineering and Safety Center</small>
+				</div>
+				<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+					<span class="navbar-toggler-icon"></span>
+				</button>
+				<div class="collapse navbar-collapse px-2 px-lg-0 bg-white justify-content-lg-end" id="navbarSupportedContent" style="z-index:1;">
+					<ul class="navbar-nav">
+																												<li class="nav-item">
+									<a class="nav-link " href="/flightsim/2015">2015 Assessment Home</a>
+								</li>	
+																																			<li class="nav-item dropdown">
+									<a class="nav-link dropdown-toggle  active" id="specDropdown" href="#" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Specifications</a>
+									<div class="dropdown-menu dropdown-menu-end" aria-labelledby="specDropdown" style="">
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/bodies">Bodies/Vehicles</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/datum_coordinate_system">Datums and Coordinate Systems</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/gravity">Gravitation Models</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmosphere">Atmosphere Models</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/output_specs">Output Specification</a>
+																			</div>
+								</li>
+																																			<li class="nav-item dropdown">
+									<a class="nav-link dropdown-toggle " id="specDropdown" href="#" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Atmospheric</a>
+									<div class="dropdown-menu dropdown-menu-end" aria-labelledby="specDropdown" style="">
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc01">Atmospheric Case 1: Dropped Sphere, Dragless</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc02">Atmospheric Case 2: Tumbling Brick, Dragless</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc03">Atmospheric Case 3: Tumbling Brick, Dragless w/ Aerodynamic Damping</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc04">Atmospheric Case 4: Dropped Sphere, Non-Rotating Spherical Earth</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc05">Atmospheric Case 5: Dropped Sphere, Rotating Spherical Earth</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc06">Atmospheric Case 6: Dropped Sphere, Rotating Ellipsoidal Earth</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc07">Atmospheric Case 7: Dropped Sphere, Steady Wind Field</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc08">Atmospheric Case 8: Dropped Sphere, Varying Wind Field</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc09">Atmospheric Case 9: Sphere, Eastward Ballistic Flight</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc10">Atmospheric Case 10: Sphere, Northward Ballistic Flight</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc11">Atmospheric Case 11: F-16, Subsonic Trim Flyout</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc12">Atmospheric Case 12: F-16, Supersonic Trim Flyout</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc13_p1">Atmospheric Case 13.1: F-16, Subsonic Altitude Change</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc13_p2">Atmospheric Case 13.2: F-16, Subsonic Velocity Change</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc13_p3">Atmospheric Case 13.3: F-16, Subsonic Course Change</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc13_p4">Atmospheric Case 13.4: F-16, Subsonic Lateral Offset Maneuver</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc15">Atmospheric Case 15: F-16, North Pole Circumnavigation</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc16">Atmospheric Case 16: F-16, Circular Flight around Equator-IDL Intersection</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc17">Atmospheric Case 17: Two-Stage Rocket, Sea-Level Launch</a>
+																			</div>
+								</li>
+																																			<li class="nav-item dropdown">
+									<a class="nav-link dropdown-toggle " id="specDropdown" href="#" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Orbital</a>
+									<div class="dropdown-menu dropdown-menu-end" aria-labelledby="specDropdown" style="">
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ02">Orbital Case 2: ISS, Orbit Propagation</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ03a">Orbital Case 3A: ISS, 4x4 Gravity Model</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ03b">Orbital Case 3B: ISS, 8x8 Gravity Model</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ04">Orbital Case 4: ISS, Third-Body Disturbances</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ05a">Orbital Case 5A: ISS, Minimal Solar Activity</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ05b">Orbital Case 5B: ISS, Mean Solar Activity</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ05c">Orbital Case 5C: ISS, Maximal Solar Activity</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ06a">Orbital Case 6A: Sphere, Fixed Drag</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ06b">Orbital Case 6B: Sphere, Dynamic Drag</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ06c">Orbital Case 6C: Cylinder, Plane Change Maneuver</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ06d">Orbital Case 6D: Cylinder, Earth Departure Maneuver</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ07a">Orbital Case 7A: Sphere, Dragless with 4x4 Gravity Model</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ07b">Orbital Case 7B: Sphere, Dragless with 8x8 Gravity Model</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ07c">Orbital Case 7C: Sphere, 4x4 Gravity Model</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ07d">Orbital Case 7D: Sphere, 8x8 Gravity Model</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ08a">Orbital Case 8A: ISS, Zero Initial Attitude Rate</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ08b">Orbital Case 8B: ISS, Non-Zero Initial Attitude Rate</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ09a">Orbital Case 9A: ISS, Zero Initial Attitude Rate with Torque</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ09b">Orbital Case 9B: ISS, Non-Zero Initial Attitude Rate with Torque</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ09c">Orbital Case 9C: ISS, Zero Initial Attitude Rate with Torque and Force</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ09d">Orbital Case 9D: ISS, Non-Zero Initial Attitude Rate with Torque and Force</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ10a">Orbital Case 10A: Cylinder, Circular Orbit with Gravity Gradient and Zero Initial Rotation Rate</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ10b">Orbital Case 10B: Cylinder, Circular Orbit with Gravity Gradient and Non-Zero Initial Rotation Rate</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ10c">Orbital Case 10C: Cylinder, Elliptical Orbit with Gravity Gradient and Zero Initial Rotation Rate</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ10d">Orbital Case 10D: Cylinder, Elliptical Orbit with Gravity Gradient and Non-Zero Initial Rotation Rate</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occfull">Orbital Case FULL: ISS, All Effects</a>
+																			</div>
+								</li>
+																																			<li class="nav-item">
+									<a class="nav-link " href="/flightsim/2023">2023 Assessment Website</a>
+								</li>	
+																		</ul>
+				</div>
+			</nav>
+		</header>
+
+		<main class="container bg-white main-container">
+                <h1>Geodesy (Datum) Models</h1>
+    <h2 id="flat">Flat Earth</h2>
+    <p>
+        The simplest way to model the Earth's surface is to model it as a plane with constant gravity. Such a system uses either runway-aligned coordinates or a three-dimensional coordinate system in the North-East-Down orientation. Further approximations can be made but generally lead to errors in line-of-sight calculations and high-speed flight. An example of these approximations is integrating the translational rates of the vehicle's positions, which are spherical coordinates, as if they were across a flat surface. 
+    </p>
+
+    <h2 id="spheroidal">Spheroidal Earth</h2>
+    <p>
+        The spheroidal Earth is a more complicated geodesy model that assumes the Earth is a perfect sphere. A common gravitational model for this spherical Earth is the inverse-square law. The radius of the sphere is chosen to have a surface area that also matches that of the WGS-84 ellipsoidal Earth. With this assumption, all points on the surface are equidistant from the center of the Earth. <img src="/workshop/FlightSim/2015/images/spheroidalEarth.png" width="400" height="300" style="display: block; margin: 0 auto;" alt="spheroidal" class="img-fluid">
+    </p>
+    
+    <h2 id="ellipsoidal">Ellipsoidal Earth (WGS-84)</h2>
+    <p>
+        The World Geodetic System (1984) is an ellipsoidal Earth model that is the standard for cartography, geodesy, and navigation. It uses a standard ellipsoidal reference frame for raw altitude data  and a gravitational equipotential surface that defines the nominal sea level. A source of complexity in this model is due to the elliptical shape of the meridians and the ellipsoid's eccentricity, which account for the Earth's geometric flattening at the poles and the bulging at the equator. All orbital check-cases use this geodesy model. <img src="/workshop/FlightSim/2015/images/ellipsoidalEarth.png" width="400" height="300" style="display: block; margin: 0 auto;" alt="ellipsoidal" class="img-fluid">
+    </p>
+    
+    <h1>Coordinate Systems</h1>
+    <h2>Body-Axis System</h2>
+    <p>
+        The body-axis system is a common coordinate convention, used for both aircraft and spacecraft. This convention orients the x-axis forward along the body of the vehicle, the z-axis pointing down, and the y-axis pointing out the right side of the vehicle, completing the right-hand rule. For most atmospheric vehicle models, this is a straightforward system. Vehicle subsystems tend to follow this same coordinate system but geometric properties are often defined in a vehicle reference frame. This alternate system has its origin located off the vehicle and the x and z axes are reversed in direction.
+    </p>
+    
+    <h2>Local Reference Coordinates (LRC)</h2>
+    <p>
+        The LRC system uses a fixed location on Earth and references its orientation to that fixed point. A common reference point for the LRC system is a runway. In this case, the origin of the runway is usually located at a threshold with the x<sub>rwy</sub> axis aligned with the centerline and points down the runway. The y<sub>rwy</sub> axis is to the right of the centerline and either an h<sub>rwy</sub> axis pointing up or a z<sub>rwy</sub> pointing into the ground. Another common reference point for the LRC system has its origin directly beneath the body/vehicle on the surface of the Earth and is oriented North, East, and Down which is known as the NED frame.
+    </p>
+    
+    <h2>Local Horizontal Local Vertical (LVLH)</h2>
+    <p>
+        It is useful to describe a vehicle's attitude for guidance, navigation and control by means of standard Euler angles (roll, pitch and yaw) with respect to the LVLH coordinate system. The Z-axis is defined to be a unit vector pointing from the vehicle's center of mass to the celestial body's center of mass. The Y-axis is a unit vector that is normal to the orbit plane, pointing in the opposite direction to the instantaneous orbit angular momentum vector. Lastly, the X-axis completes the standard right-handed coordinate frame based on the Y and Z axes. <img src="/workshop/FlightSim/2015/images/LVLH.png" width="400" height="300" style="display: block; margin: 0 auto;" alt="LVLH" class="img-fluid">
+    </p>
+    
+    <h2>Earth-Centered (ECI and ECEF)</h2>
+    <p>
+        The Earth-Centered Inertial (ECI) system is an inertial reference frame that uses the center of the Earth as the origin, and is commonly used for state propagation of atmospheric and orbital simulations. Positions in the ECI system are typically rectilinear coordinates such as X, Y, and Z. The X-axis points from the center of the Earth to the intersection of the Equator and Prime Meridian. The Z-axis points from the center of the Earth to the North pole. The Y-axis is the cross product between the X and Z axes. The ECI system is not truly an inertial system because the origin moves with the Earth as it revolves around the sun. This "inertial" feature is vital to 6DOF systems because propagation in a rotating frame is complex. To compute other environmental effects, the Earth-Centered Earth-Fixed (ECEF) system can be used relative to the ECI system.
+    </p>
+    <p>
+        Atmospheric scenarios assume these systems share polar axis of rotation and are related through a single rotation. Sometimes the period of this rotation is assumed to be 24.0 hours, but the WGS-84 standard specifies a mean Earth rotational rate &omega; = 7,292,115.0e-11 rad/s corresponding to the "inertial" or sidereal period of 23.9345 hours (slightly less than a day, since the Earth is orbiting around the sun: the Earth rotates approximately 361 degrees in a solar day between local noons). <img src="/workshop/FlightSim/2015/images/ECItoECEF.png" width="400" height="300" style="display: block; margin: 0 auto;" alt="ECIECEF" class="img-fluid"> Orbital scenarios use the ECI system, known as J2000, which is modeled on an equatorial system at the epoch of noon on 1 January 2000 in Greenwich, England. The ECI and ECEF systems used here were established by the International Earth Rotation and Reference System Service (IERS) which publishes code and tabular data that can be used to compute X, Y and Z in J2000 coordinates. This includes the rotation-nutation-precession (RNP) matrix <b>M</b>, which transforms from ECI to ECEF.                 
+    </p>
+        </main>
+
+		<footer class="container border-top border-2 border-black bg-white">
+			<div class="p-2 d-flex justify-content-end">
+				<img src="/images/nasa-logo.svg" alt="NASA Meatball Logo" height="80">
+				<ul class="list-unstyled m-0">
+					<li>
+						<strong>Page Last Updated:</strong>
+						10 Sep 2025						
+					</li>
+					<li>NASA Official:
+						<a href="mailto:ryan.crowley@nasa.gov">Ryan Crowley</a>
+					</li>
+					<li>
+						<a href="http://www.larc.nasa.gov/privacy.html">Privacy Act Statement</a>
+					</li>
+				</ul>
+			</div>
+		</footer>
+    </body>
+</html>

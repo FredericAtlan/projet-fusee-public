@@ -1,0 +1,66 @@
+{{Short description|Rotation of a satellite as it orbits}}
+'''Nodal precession''' is the [[precession]] of the [[orbital plane (astronomy)|orbital plane]] (more specifically, the [[Orbital node|line of nodes]]) of a [[satellite]] around the [[rotation]]al axis of an [[astronomical object|astronomical body]] such as [[Earth]]. This precession is due to the non-spherical nature of a rotating body, which creates a non-uniform [[gravitational field]]. The following discussion relates to [[low Earth orbit]] of artificial satellites, which have no measurable effect on the motion of Earth. The nodal precession of more massive, [[natural satellite]]s like the [[Moon]] is more complex.
+
+Around a spherical body, an orbital plane would remain fixed in space around the gravitational [[primary (astronomy)|primary body]]. However, most bodies rotate, which causes an [[equatorial bulge]]. This bulge creates a gravitational effect that causes orbits to precess around the rotational axis of the primary body.
+
+The direction of precession is opposite the direction of revolution. For a typical prograde orbit around Earth (that is, in the direction of primary body's rotation), the [[longitude of the ascending node]] decreases, that is the node precesses westward. If the orbit is [[retrograde and prograde motion|retrograde]], this increases the [[ecliptic coordinate system|longitude]] of the [[orbital node|ascending node]], that is the node precesses eastward. This nodal precession enables [[Sun-synchronous orbit|sun-synchronous orbit]]s to maintain a nearly constant [[beta angle|angle relative to the Sun]].
+
+==Description==
+[[File:Nodal precession2.png|thumb|Equatorial bulge torques a satellite orbit, leading to nodal precession]]
+
+A non-rotating body of planetary scale or larger would be pulled by gravity into a spherical shape. Virtually all bodies rotate, however. The centrifugal force deforms the body so that it has an [[equatorial bulge]]. Because of the bulge of the central body, the gravitational force on a satellite is not directed toward the center of the central body, but is offset toward its equator. Whichever hemisphere of the central body the satellite lies over, it is preferentially pulled slightly toward the equator of the central body. This creates a torque on the satellite. This torque does not reduce the inclination; rather, it causes a torque-induced gyroscopic [[precession]], which causes the [[orbital nodes]] to drift with time.
+
+==Equation==
+The rate of precession depends on the [[inclination]] of the orbital plane to the equatorial plane, as well as the orbital eccentricity.
+
+For a satellite in a [[prograde orbit]] around Earth, the precession is westward (nodal regression), that is, the node and satellite move in opposite directions.<ref>{{cite book|last=Brown|first=Charles|title=Elements of spacecraft design|year=2002|pages=106|isbn=9781600860515|url=https://books.google.com/books?id=mTSSMhcmVbkC&dq=ascending+node+regression&pg=PA121}}</ref> A good approximation of the precession rate is
+
+: <math>\omega_\mathrm{p} = -\frac32 \frac{{R_\mathrm{E}}^2}{\left(a\left(1-e^2\right)\right)^2} J_2 \omega \cos i</math>
+
+where
+:{{math|''ω''<sub>p</sub>}} is the precession rate (in [[radian|rad]]/s),
+:{{math|''R''<sub>E</sub>}} is the body's equatorial radius ({{val|6378137|u=m}} for Earth),
+:{{mvar|a}} is the [[semi-major axis]] of the satellite's orbit,
+:{{mvar|e}} is the eccentricity of the satellite's orbit,
+:{{mvar|ω}} is the angular velocity of the satellite's motion (2{{pi}} radians divided by its period in seconds),
+:{{mvar|i}} is its inclination,
+:{{math|''J''<sub>2</sub>}} is the body's [[second dynamic form factor]]
+
+The nodal progression of low Earth orbits is typically a few degrees per day to the west (negative). For a satellite in a circular ({{mvar|e}} = 0) 800&nbsp;km altitude orbit at 56° inclination about Earth:
+
+: <math>\begin{align}
+R_\mathrm{E} &= 6.378\,137 \times10^{6} \text{ m} \\
+J_2 &= 1.082\,626\,68\times10^{-3} \end{align}</math>
+
+The orbital period is {{val|6052.4|u=s}}, so the angular velocity is {{val|0.001038|u=rad/s}}. The precession is therefore
+
+:<math>\begin{align}
+\omega_\mathrm{p} &= -\frac32 \cdot \frac{6\, 378\, 137^2}{\left(7\, 178\, 137\left(1-0^2\right)\right)^2} \cdot \left(1.082\,626\,68\times10^{-3}\right) \cdot 0.001\,038 \cdot \cos 56^\circ \\
+&= -7.44\times10^{-7}\text{ rad/s} \end{align}</math>
+
+This is equivalent to −3.683° per day, so the orbit plane will make one complete turn (in inertial space) in 98 days.
+
+The apparent motion of the Sun is approximately +1° per day (360° per year / 365.2422 days per tropical year ≈ 0.9856473° per day), so apparent motion of the orbit plane, relative to the Sun, is about -4.7° (westward) per day, resulting in a complete cycle (w.r.t. the Sun) in about 77 days. For retrograde orbits {{mvar|ω}} is negative, so the precession becomes positive. (Alternatively, {{mvar|ω}} can be thought of as positive but the inclination is greater than 90°, so the cosine of the inclination is negative.) In this case it is possible to make the precession approximately match the apparent motion of the Sun, resulting in a [[sun-synchronous orbit|heliosynchronous orbit]].
+
+The <math>J_2</math> used in this equation is the dimensionless coefficient <math>\tilde{J_2} = -\frac{J_2}{GM_{E}R_{E}^2}</math> from the [[geopotential model]] or gravity field model for the body.
+
+==Effects==
+
+The nodal precession has some effects on astronomical events. The most remarkable is that the precession of the lunar nodes allows solar and lunar eclipses in each month of the year. A further effect is that the stars, which can be occulted by the moon, changes as lunar nodes wander. As nodal precession rate is much smaller at planets, the effects are here also much smaller. One effect is that the time when Mercury and Venus transits take place changes slowly. Nodal precession changes also the stars, which can be occulted by a certain planet.
+
+==See also==
+* [[axial precession (astronomy)|Axial precession]], or "precession of the equinoxes" for Earth
+* [[Apsidal precession]], another kind of orbital precession (the change in the [[argument of periapsis]])
+* [[Lunar standstill]], in which the Moon's [[declination]] on the lunistices depends on [[Lunar precession#Nodal precession|the precession]] of [[lunar node|its orbital nodes]]
+* [[Lunar node]]
+* [[Sun-synchronous orbit|Sun-synchronous orbits]], an important application of nodal precession
+
+==References==
+{{Reflist}}
+
+==External links==
+*[http://yarchive.net/space/orbits/nodal_regression.html Nodal regression description from USENET]
+*{{Deprecated archive|url=https://archive.today/20130410123143/http://www.agi.com/resources/academic-resources/astro-primer/primer91.htm|title=Discussion of nodal regression from Analytical Graphics|sec=el}}
+
+[[Category:Astrodynamics]]
+[[Category:Precession]]

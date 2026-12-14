@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0",
+  "nom": "generique-retour",
+  "statut": "HYPOTHÈSES du micro-lanceur : retour propulsif d'un vol suborbital quasi vertical (fiche 83). Aucune donnée constructeur.",
+  "retour_premier_etage": {
+    "statut": "hypothèse : le micro-lanceur coupe son moteur à 12 km (500 m/s, trajectoire à 89°), monte sur son erre jusqu'à environ 25 km, retombe moteur en bas et se pose par hoverslam sur son propre moteur",
+    "masse_seche_kg": 2400.0,
+    "ergols_separation_kg": 1500.0,
+    "longueur_etage_m": 19.0,
+    "diametre_m": 1.6,
+    "l_moteur_depuis_cg_m": 7.0,
+    "t_sl_un_moteur_n": 291820.0,
+    "t_vac_un_moteur_n": 326067.0,
+    "isp_sol_s": 294.9,
+    "isp_vac_s": 329.5,
+    "ralenti_min": 0.3,
+    "cardan_max_deg": 5.0,
+    "rcs_force_n": 150.0,
+    "rcs_bras_m": 8.0,
+    "grid_fins": {
+      "c_portance": 0.02,
+      "c_couple_nm_par_pa": 4.0,
+      "perte_transsonique_facteur": 0.45,
+      "mach_transsonique_centre": 1.0,
+      "mach_transsonique_largeur": 0.2,
+      "note": "HYPOTHÈSE : petites ailettes (le micro-lanceur n'a pas de grid fins connus)."
+    },
+    "retropropulsion": {
+      "facteur_ecran_trainee_supersonique": 0.35,
+      "note": "inutilisé : pas de rallumage supersonique (entry burn réduit à un instant)."
+    },
+    "jambes_et_barge": {
+      "demi_largeur_barge_m": 25.0,
+      "v_contact_max_m_s": 3.0,
+      "v_lat_max_m_s": 1.5,
+      "inclinaison_contact_max_deg": 5.0
+    },
+    "scenario_nominal": {
+      "h_meco_m": 12000.0,
+      "v_meco_m_s": 500.0,
+      "gamma_meco_deg": 89.0,
+      "t_retournement_s": 5.0,
+      "h_entry_burn_m": 11000.0,
+      "v_fin_entry_burn_m_s": 1000000000.0,
+      "moteurs_entry_burn": 1
+    }
+  },
+  "sources": {
+    "t_sl_un_moteur_n": "data/tables/propulsion_0d_generique.json (steady_state.thrust_sl_ss_n)",
+    "t_vac_un_moteur_n": "data/tables/propulsion_0d_generique.json (steady_state.thrust_vac_ss_n)",
+    "isp": "F/(g0·mdot) avec mdot = 100,92 kg/s : cohérent entre sol et vide (294,9 et 329,5 s)",
+    "masse_seche_kg": "data/vehicles/generique.json (m_seche_kg)",
+    "autres": "HYPOTHÈSES : ergols restants 1500 kg, ralenti 30 %, ailettes, jambes"
+  }
+}

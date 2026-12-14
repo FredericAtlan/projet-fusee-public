@@ -1,0 +1,109 @@
+{
+  "schema_version": "1.0",
+  "nom": "Falcon 9 Block 5 (ascension 1er étage + retour propulsé)",
+  "statut": "HYBRIDE SOURCÉ : géométrie/masses/poussées globales officielles SpaceX (spacex.com, vérifiées le 08/12/2026) ; paramètres internes (masses sèches, inerties, ralenti minimal, grid fins, rétropropulsion, gaz froid, jambes) étiquetés estimation_publique ou hypothese.",
+  "provenance_champs": {
+    "longueur_totale_m": { "valeur": 70.0, "statut": "officiel", "source": "spacex.com/vehicles/falcon-9 (vérifié 08/12/2026)" },
+    "diametre_m": { "valeur": 3.7, "statut": "officiel", "source": "spacex.com/vehicles/falcon-9 (vérifié 08/12/2026)" },
+    "masse_decollage_kg": { "valeur": 549054, "statut": "officiel", "source": "spacex.com/vehicles/falcon-9 (vérifié 08/12/2026)" },
+    "poussee_sol_9_merlin_n": { "valeur": 7605000, "statut": "officiel", "source": "Falcon Payload User's Guide, 9 mai 2025, p. 19 : « up to 845 kN (190,000 lbf) thrust per engine at sea level, for a total thrust of 7,605 kN » ; le tableau de la p. 20 du même guide donne 7 686 kN (9 × 854 kN, valeur de l'édition 2021) : incohérence interne du constructeur de 1 % (sources V49, V50)" },
+    "poussee_vide_mvac_n": { "valeur": 981000, "statut": "officiel", "source": "spacex.com/vehicles/falcon-9" },
+    "charge_utile_leo_kg": { "valeur": 22800, "statut": "officiel", "source": "spacex.com (version non réutilisée)" },
+    "charge_utile_gto_kg": { "valeur": 8300, "statut": "officiel", "source": "spacex.com (version non réutilisée)" },
+    "masse_seche_1er_etage_kg": { "valeur": 25600, "statut": "estimation_publique", "source": "plage publique 22-26 t" },
+    "ergols_1er_etage_kg": { "valeur": 411000, "statut": "estimation_publique", "source": "estimations publiques Block 5" },
+    "ralenti_min_merlin": { "valeur": 0.57, "statut": "officiel", "source": "Falcon Payload User's Guide, 9 mai 2025, p. 20 (tableau 2-1) : « Throttle capability : Yes (190,000 lbf to 108,300 lbf sea level) » soit 108 300 / 190 000 = 0,570 ; l'édition de 2015 (Rev 2, p. 11) donnait 170 000 à 119 000 lbf = 0,70 (Merlin 1D de l'époque) ; une revue secondaire (V53) cite 60 % puis 75 % : contredite par le guide (sources V49, V51)" },
+    "isp_sol_merlin_s": { "valeur": 282, "statut": "estimation_publique", "source": "données publiques Merlin 1D" },
+    "isp_vide_merlin_s": { "valeur": 311, "statut": "estimation_publique", "source": "données publiques Merlin 1D" },
+    "inerties_et_aero_interne": { "statut": "hypothese", "source": "modèle cylindre/tige uniforme + Jorgensen corps nu" },
+    "grid_fins_retropropulsion_jambes": { "statut": "hypothese", "source": "non publiés par SpaceX (connaissances/27)" },
+    "actionnement_cardan": { "statut": "officiel", "source": "Falcon Payload User's Guide, 9 mai 2025, p. 15 : « the first stage thrust vector control system pulls from the high-pressure rocket-grade kerosene system, rather than using a separate hydraulic fluid and pressurization system » : actionneurs hydrauliques alimentés par le kérosène de la turbopompe ; tangage, lacet ET roulis par moteurs orientables (tableau p. 20) ; le modèle d'actionneur du noyau (électro-mécanique d'ordre 5) n'est PAS cette architecture (V49)" },
+    "origine_repere_lanceur": { "statut": "officiel", "source": "Falcon Payload User's Guide, 9 mai 2025, p. 26 (§ 4.1) : repère du lanceur centré à 440,69 cm (173,5 in.) « aft of the first stage radial engine gimbal » (V49)" }
+  },
+  "masse": {
+    "m0_kg": 549054.0,
+    "m_seche_kg": 138054.0,
+    "note": "Pour la phase ascension jusqu'à MECO : m0 = 549 054 kg (officiel) ; m_seche à MECO = 549 054 - 411 000 = 138 054 kg (1er étage sec + résiduels + 2e étage + coiffe + charge utile, estimation_publique)."
+  },
+  "inertie": {
+    "pleine_kg_m2": [1100000.0, 180000000.0, 180000000.0],
+    "seche_kg_m2": [350000.0, 55000000.0, 55000000.0],
+    "note": "HYPOTHÈSE : ordres de grandeur cylindre élancé 70 m × 3,7 m."
+  },
+  "geometrie": {
+    "longueur_m": 70.0,
+    "diametre_m": 3.7,
+    "volume_m3": 680.0,
+    "surface_en_plan_m2": 245.0,
+    "x_cg_depuis_nez_m": 44.0,
+    "x_centroide_en_plan_depuis_nez_m": 35.0,
+    "note": "Longueur 70 m et diamètre 3,7 m officiels SpaceX ; CG/volume/centroïde en plan = hypothèses."
+  },
+  "aero": {
+    "cd_0": 0.32,
+    "cd_transsonique_pic": 0.24,
+    "cm_q": -10.0,
+    "c_dn_travers": 1.15,
+    "eta_cylindre_fini": 0.72,
+    "modele": "jorgensen",
+    "note": "Jorgensen corps nu (pas d'ailerons à la montée ; grid fins repliées) — hypothèse."
+  },
+  "propulsion": {
+    "source": "9 x Merlin 1D (7 605 kN sol officiel ; 8 226 kN vide estimation_publique ; Isp 282/311 s)",
+    "t_regime_s": 3.5,
+    "l_sortie_tuyere_depuis_cg_m": 25.0,
+    "poussee_sol_totale_n": 7605000.0,
+    "poussee_vide_totale_n": 8226000.0,
+    "debit_total_kg_s": 2697.0,
+    "aire_sortie_totale_m2": 6.13,
+    "lacher_pinces": {
+      "critere": "fraction de la poussée de régime",
+      "fraction": 0.95,
+      "note": "hypothèse : hold-down clamps relâchés après vérification santé des 9 Merlin."
+    },
+    "cardan": {
+      "masse_orientable_kg": 4230.0,
+      "cg_depuis_pivot_m": 1.0,
+      "inertie_pivot_kg_m2": 7190.0,
+      "source": "HYPOTHÈSE : 9 × 470 kg (masse à sec du Merlin 1D, Wikipédia « SpaceX Merlin », infobox qui cite une réponse Quora : source secondaire faible) = 4 230 kg ; les 9 moteurs sont traités comme UN corps rigide qui pivote ; CG à 1,0 m du pivot et inertie propre d'un moteur de 2,9 m de long (barre uniforme m·L²/12 = 329 kg·m² chacun) : valeurs sans source ; inertie autour du pivot = 9 × 329 + 4 230 × 1,0² = 7 190 kg·m²"
+    }
+  },
+  "pas_de_tir": {
+    "hauteur_tour_m": 65.0,
+    "ecart_tour_m": 8.0
+  },
+  "retour_premier_etage": {
+    "statut": "estimations publiques et hypothèses (non publiés par SpaceX)",
+    "masse_seche_kg": 25600.0,
+    "ergols_separation_kg": 18000.0,
+    "longueur_etage_m": 41.0,
+    "diametre_m": 3.7,
+    "l_moteur_depuis_cg_m": 15.0,
+    "t_sl_un_moteur_n": 845000.0,
+    "t_vac_un_moteur_n": 914000.0,
+    "isp_sol_s": 282.0,
+    "isp_vac_s": 311.0,
+    "ralenti_min": 0.57,
+    "cardan_max_deg": 5.0,
+    "rcs_force_n": 600.0,
+    "rcs_bras_m": 18.0,
+    "grid_fins": {
+      "c_portance": 0.045,
+      "c_couple_nm_par_pa": 10.0,
+      "perte_transsonique_facteur": 0.45,
+      "mach_transsonique_centre": 1.0,
+      "mach_transsonique_largeur": 0.2,
+      "note": "HYPOTHÈSE : étouffement des cellules en transsonique (Mach 0,85-1,2, connaissances/27)."
+    },
+    "retropropulsion": {
+      "facteur_ecran_trainee_supersonique": 0.35,
+      "note": "HYPOTHÈSE : pendant l'entry burn supersonique, le jet écrante le culot et réduit la traînée aérodynamique (connaissances/27)."
+    },
+    "jambes_et_barge": {
+      "demi_largeur_barge_m": 25.0,
+      "v_contact_max_m_s": 3.0,
+      "v_lat_max_m_s": 1.5,
+      "inclinaison_contact_max_deg": 5.0
+    }
+  }
+}

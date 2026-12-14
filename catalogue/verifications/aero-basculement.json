@@ -1,0 +1,131 @@
+{
+  "schema": "verification/1",
+  "id": "aero-basculement",
+  "titre": "Aérodynamique du lanceur à toute incidence (Jorgensen)",
+  "verifie_le": "2026-12-12",
+  "verifie_par": "Claude (Sonnet 5.5) — pas un tiers indépendant du projet",
+  "statut_global": "Défaut trouvé puis CORRIGÉ le 12/12/2026 : pour 90° < α ≤ 180° le noyau n'utilisait pas le bon coefficient potentiel du moment (éq. 2.14 de NASA TR R-474), ce qui rendait le centre de poussée dépendant du point où l'on mesure le moment (jusqu'à 108 % de la longueur du corps). Après correction, trois méthodes concordent : la formule imprimée (10⁻¹⁴), la statique pure (transport d'un moment, 6×10⁻¹⁴ sur 840 comparaisons) et une mesure expérimentale du rapport (centre de poussée à 0,034 ℓ de la mesure, lecture à l'œil). Non vérifiés : l'accord de la méthode avec l'expérience hors de la figure 17(a), les coefficients du véhicule et le C_d transsonique.",
+  "identite": {
+    "resume": "Pour le modèle « jorgensen », le noyau calcule une force normale C_N et un moment C_m à partir de l'incidence totale α (0° à 180°), de la géométrie (volume, surface en plan, centroïde) et de deux coefficients (η·C_dn, C_d), plus une traînée axiale C_d·cos²α et un amortissement en rotation C_mq. Corrigé le 12/12/2026 : coefficient potentiel du moment de l'éq. 2.14 pour α > 90°.",
+    "code": [
+      {
+        "fichier": "packages/kernel/src/physics/aerodynamics.ts",
+        "symboles": [
+          "jorgensenNormalAndMoment",
+          "computeAeroBodyForces",
+          "cdAxial"
+        ]
+      }
+    ],
+    "drapeaux": [
+      "atmosphere",
+      "aeroModel"
+    ]
+  },
+  "hypotheses": [
+    "Corps de révolution à culot plat de section égale à la surface de référence (A_b = A_r), sans ailes ni ailerons (grid fins repliées).",
+    "Les coefficients du véhicule (C_d0 = 0,32 ; η = 0,72 ; C_dn = 1,15 ; C_mq = −10) sont des HYPOTHÈSES du fichier data/vehicles/falcon9.json ; les valeurs « admises » du rapport (section 2.3) n'ont pas été confrontées.",
+    "Le moment se calcule comme force normale × bras du centre de poussée ; le noyau borne ce centre de poussée à [5 %, 95 %] de la longueur (bridage non physique, sans effet pour les corps étudiés ici ; il rompt le transport du moment s'il s'active).",
+    "Les migrations du centre de gravité et du centre de poussée transsonique (drapeau cgCpMigration) sont une autre physique, vérifiée à part.",
+    "Pas de portance de culot ni d'effet de jet : le jet de la tuyère ne modifie pas l'écoulement autour du corps."
+  ],
+  "equations": [
+    {
+      "latex": "C_N=\\frac{A_b}{A_r}\\sin 2\\alpha'\\cos\\frac{\\alpha'}{2}+\\eta\\,C_{d_n}\\frac{A_p}{A_r}\\sin^2\\alpha',\\qquad 0^\\circ\\le\\alpha\\le180^\\circ",
+      "lecture": "force normale : terme potentiel de Munk (corrigé par Ward) plus terme visqueux de traversée (Allen) ; α' = α si α ≤ 90°, 180° − α sinon",
+      "sources": [
+        "V24"
+      ]
+    },
+    {
+      "latex": "C_m=\\frac{V-A_b(\\ell-x_m)}{A_rX}\\sin2\\alpha'\\cos\\frac{\\alpha'}{2}+\\eta C_{d_n}\\frac{A_p}{A_r}\\frac{x_m-x_c}{X}\\sin^2\\alpha',\\qquad 0^\\circ\\le\\alpha\\le90^\\circ",
+      "lecture": "moment de tangage, écoulement venant de l'avant",
+      "sources": [
+        "V24"
+      ]
+    },
+    {
+      "latex": "C_m=-\\frac{V-A_b\\,x_m}{A_rX}\\sin2\\alpha'\\cos\\frac{\\alpha'}{2}+\\eta C_{d_n}\\frac{A_p}{A_r}\\frac{x_m-x_c}{X}\\sin^2\\alpha',\\qquad 90^\\circ\\le\\alpha\\le180^\\circ",
+      "lecture": "moment de tangage, écoulement venant de l'arrière : le coefficient potentiel est V − A_b·x_m (centre de poussée potentiel au culot), pas V − A_b(ℓ − x_m)",
+      "sources": [
+        "V24"
+      ]
+    },
+    {
+      "latex": "C_A\\approx C_{A_0}\\cos^2\\alpha\\ (0^\\circ\\le\\alpha\\le90^\\circ),\\qquad M=q\\,S\\,X\\,\\frac{X}{2V}\\,C_{mq}\\,\\omega",
+      "lecture": "force axiale approchée (éq. 2.18) et amortissement aérodynamique en rotation",
+      "sources": [
+        "V24"
+      ]
+    }
+  ],
+  "sources": [
+    "V24"
+  ],
+  "calcul_main": "fm-calcul-aero",
+  "epreuves": [
+    {
+      "id": "fm-aero-jorgensen",
+      "runner": "fm-aero-jorgensen",
+      "titre": "Force normale, moment et force axiale de 0° à 180° contre les équations 2.12 à 2.18 du rapport",
+      "niveau": "C",
+      "niveau_texte": "équations de la source primaire (TR R-474) et cas limites analytiques de Munk",
+      "objectif": "73 incidences × 4 azimuts contre l'implémentation indépendante des équations imprimées (2.12, 2.13, 2.14, 2.18, 2.19, lues sur l'image de la page 10). Avant la correction, cette épreuve échouait pour 90° < α ≤ 180°."
+    },
+    {
+      "id": "fm-aero-robuste",
+      "runner": "fm-aero-robuste",
+      "titre": "Méthode robuste : statique (transport d'un moment) et mesure expérimentale du rapport (figure 17(a))",
+      "niveau": "A + C",
+      "niveau_texte": "identité de statique et données expérimentales publiées (lues à l'œil)",
+      "objectif": "La statique ne dépend d'aucune source : le centre de poussée ne peut pas dépendre du centre de moments choisi (840 comparaisons). La mesure expérimentale (figure 17(a), corps conique-cylindre, M = 2,9) confronte le centre de poussée du noyau à des données de soufflerie de 60° à 170°. Cette épreuve détectait l'ancien défaut (écart 15,8 en statique)."
+    },
+    {
+      "id": "fm-aero-amortissement",
+      "runner": "fm-aero-amortissement",
+      "titre": "Amortissement en rotation, traînée à C_d constant, moments nuls",
+      "niveau": "A",
+      "niveau_texte": "formules exactes",
+      "objectif": "Le moment d'amortissement égale q·S·X·(X/2V)·C_mq·ω, il n'y a pas de moment de roulis, la traînée à C_d constant est exactement −q·S·C_d·v/|v| (comme les cas NASA 9 et 10 de la page Terre)."
+    }
+  ],
+  "interrupteurs": [
+    {
+      "flag": "atmosphere",
+      "attendu": "Sans atmosphère, q = 0 : aucune force ni aucun moment aérodynamique (vérifié sur la page « atmosphère »).",
+      "epreuve": "fm-aero-amortissement"
+    }
+  ],
+  "non_verifie": [
+    "L'accord de la méthode avec l'expérience en dehors de la figure 17(a) du rapport (cylindres à nez conique, M = 2,9, 5 incidences lues à l'œil, ±0,03) : ogives, autres nombres de Mach, corps ailés et la zone 170°–180° (chute brutale de la courbe) ne sont pas confrontés.",
+    "Les coefficients du véhicule (C_d0, η, C_dn, C_mq) : hypothèses du fichier du véhicule ; les valeurs admises du rapport (section 2.3) ne sont pas confrontées.",
+    "Le C_d transsonique (cdAxial, bosse gaussienne autour de Mach 1,05) : formule de lissage du projet, non sourcée.",
+    "Le modèle linéaire en incidence (aeroModel linéaire) : non couvert.",
+    "L'effet des ailerons, des grid fins, de l'écoulement de culot et du jet : autres physiques ou absents.",
+    "Le vent et la turbulence qui modifient la vitesse relative : page « vent »."
+  ],
+  "pieges": [
+    "Le moment aérodynamique d'un corps nu est DÉSTABILISANT à petite incidence (instabilité de Munk) : c'est la théorie, pas un défaut.",
+    "À α proche de 180°, la force normale tend vers zéro mais le moment reste fini : le bras C_m/C_N diverge, ce que le noyau borne.",
+    "Une comparaison à l'expérience seule n'aurait PAS détecté l'ancien défaut : pour un centre de moments à mi-longueur (cas de la figure 17), la variante fautive donne le même centre de poussée que la bonne. C'est la statique (changer le centre de moments) qui l'a révélé. Un test de vérification doit varier ce qui ne doit pas compter.",
+    "La lecture de l'équation (2.14) demande l'image du PDF : l'OCR la tronque."
+  ],
+  "historique": [
+    {
+      "date": "2026-12-12",
+      "texte": "Première version. La conformité du noyau à l'équation imprimée est exacte (10⁻¹⁴) pour 0° ≤ α ≤ 90°. Pour 90° < α ≤ 180°, le noyau garde le coefficient de l'éq. 2.13. Ma première version de la référence, écrite de mémoire, reprenait la même erreur que le noyau, et l'OCR du PDF tronque l'éq. 2.14 : c'est en lisant l'IMAGE de la page 10 que j'ai vu que le coefficient est V − A_b·x_m, pas V − A_b(ℓ − x_m)."
+    },
+    {
+      "date": "2026-12-12",
+      "texte": "Mon premier test de la pente de C_N à l'origine donnait 1,9×10⁻³ d'écart : mon commentaire (« 1,3×10⁻⁴ ») était faux ; le terme visqueux ajoute η·C_dn·(A_p/A_r)·α = 18,9·α. Test refait avec α = 10⁻⁷ et la bonne explication."
+    },
+    {
+      "date": "2026-12-12",
+      "texte": "CORRECTION appliquée au noyau sur décision de Fred : pour α > 90°, coefficient potentiel −(V − A_b·x_m)/(A_r X) (éq. 2.14) au lieu de −(V − A_b(ℓ − x_m))/(A_r X). Vérification par une méthode plus robuste demandée : (1) statique pure, le transport d'un moment dC_m/dx_m = C_N/X, qui n'utilise aucune source et qui détectait l'ancien défaut (écart relatif 15,8) ; (2) mesure expérimentale de la figure 17(a) du rapport ; (3) la formule imprimée. Résultat sur le noyau corrigé : 6×10⁻¹⁴ pour la statique, 0,034 ℓ pour l'expérience, 4×10⁻¹⁴ pour la formule. Les vols du projet (cli verify, 107 tests) sont inchangés : MECO, Max-Q et poses identiques."
+    },
+    {
+      "date": "2026-12-12",
+      "texte": "Avant la correction, je me suis demandé si le défaut venait de ma lecture du rapport : l'équation pouvait avoir une origine de x_m différente pour α > 90° (mesurée depuis le culot). La statique a tranché : avec le coefficient du noyau, le centre de poussée potentiel dépendait de x_m et sortait du corps (108 % de ℓ à 175°) ; avec l'éq. 2.14 imprimée, il est indépendant de x_m."
+    }
+  ]
+}

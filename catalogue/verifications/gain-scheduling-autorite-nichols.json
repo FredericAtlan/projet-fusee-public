@@ -1,0 +1,100 @@
+{
+  "schema": "verification/1",
+  "id": "gain-scheduling-autorite-nichols",
+  "titre": "Gabarit de Nichols et programmation de gain (autorité de commande, transition quintique)",
+  "verifie_le": "2026-12-13",
+  "verifie_par": "Claude (Sonnet 5.5) — pas un tiers indépendant du projet",
+  "statut_global": "Le gabarit de Nichols est un octogone de 8 sommets centré en (−180°, 0 dB), dont les 4 sommets cardinaux (±30° à 0 dB, ±6 dB à −180°) sont exactement sur l'ellipse de demi-axes 30° et 6 dB et les 4 intermédiaires à 2,5 % au-delà ; il est symétrique et son aire vaut 89 % de celle de l'ellipse (la forme exacte du gabarit « NASA/ESA » n'a pas été retrouvée dans une source). Intégré à la boucle : la courbe en boucle ouverte du micro-lanceur nominal PÉNÈTRE le gabarit à 10,0 Hz (phase −195°, gain −3,0 dB) bien que ses marges scalaires soient au-dessus des seuils (gain haut 7,7 dB, phase 30,6°) : le gabarit est plus sévère que les marges ; il faut baisser le gain de 2,4 dB pour le satisfaire, et le franchissement est monotone. La courbe tracée commence à 0,08 Hz et ne montre donc pas la marge de gain bas (paire instable à 0,046 Hz). La transition quintique (C²) est exacte (f(0) = 0, f(1) = 1, f(½) = ½, dérivées nulles aux bornes, monotone, antisymétrique) mais N'EST UTILISÉE PAR AUCUN VOL (seulement un test). La programmation de gain par l'autorité de commande (celle des vols, vérifiée à la fiche 61) divise la déflexion maximale de la pointe du Falcon 9 par 2,2 aux gains nominaux (1,9 contre 4,2 mm) ; à gains fixes doublés la flexion est excitée (264 mm) ; l'affirmation de la fiche 41 (« 909 mm à gains fixes, 4,0 mm programmés ») n'est pas reproduite aux gains nominaux. 6 mutants du code détectés sur 6. AUCUN défaut de calcul. RÉSERVES : forme du gabarit sans source ; gabarit non exigé par les épreuves de marges ; courbe de Nichols coupée sous 0,08 Hz ; code mort (ScheduledFlightController) ; chiffre de la fiche 41 non reproductible.",
+  "identite": {
+    "resume": "Le gabarit d'exclusion de Nichols est un polygone autour du point critique (−180°, 0 dB) que la courbe en boucle ouverte ne doit pas pénétrer (±6 dB, ±30°). La programmation de gain multiplie kp, kd et ki par le rapport entre l'autorité de commande de référence et l'autorité courante (bornes 0,25 et 2,2, lissage de 0,6 s) . Une transition quintique C² entre gains de pas de tir et de vol a été retirée le 13/12 (code mort).",
+    "code": [
+      {
+        "fichier": "packages/analysis/src/margins.ts",
+        "symboles": [
+          "computeNicholsExclusionTemplate",
+          "evaluateClosedLoopSpectrum17"
+        ]
+      },
+      {
+        "fichier": "packages/gnc/src/controllers.ts",
+        "symboles": [
+          "GravityTurnController.compute (authorityGainScheduling)"
+        ]
+      }
+    ],
+    "drapeaux": [
+      "authorityGainScheduling"
+    ]
+  },
+  "hypotheses": [
+    "Gabarit de ±6 dB et ±30° (valeurs usuelles de lanceur) sous forme d'octogone ; source non retrouvée.",
+    "Programmation par l'autorité : bornes 0,25 à 2,2 et constante de lissage de 0,6 s sans source."
+  ],
+  "equations": [
+    {
+      "latex": "\\left(\\dfrac{\\phi+180^\\circ}{30^\\circ}\\right)^2+\\left(\\dfrac{G_{dB}}{6}\\right)^2\\ge1",
+      "lecture": "ellipse inscrite dans le gabarit de Nichols (les sommets cardinaux y sont)",
+      "sources": [
+        "V57"
+      ]
+    }
+  ],
+  "sources": [
+    "V57"
+  ],
+  "calcul_main": "gs-transition",
+  "epreuves": [
+    {
+      "id": "nic-gabarit",
+      "runner": "nic-gabarit",
+      "titre": "Gabarit de Nichols : forme, aire, symétrie, appartenance, courbe du micro-lanceur",
+      "niveau": "B",
+      "niveau_texte": "géométrie exacte + intégration",
+      "objectif": "Sommets sur l'ellipse, appartenance par lancer de rayon, pénétration par la courbe nominale et gain de sortie."
+    },
+    {
+      "id": "gs-transition",
+      "runner": "gs-transition",
+      "titre": "Programmation par l'autorité sur le Falcon 9 (la transition quintique a été retirée)",
+      "niveau": "B",
+      "niveau_texte": "identités + vols 6-DOF",
+      "objectif": "Déflexion programmée ≤ 0,7 × fixe ; balayage des gains ×0,5 à ×6 ; le chiffre « 909 mm » non reproduit."
+    }
+  ],
+  "interrupteurs": [
+    {
+      "flag": "authorityGainScheduling",
+      "attendu": "Désactivé : les gains ne suivent plus l'autorité de commande (déflexion de pointe 2,2 fois plus grande aux gains nominaux).",
+      "epreuve": "gs-transition"
+    }
+  ],
+  "non_verifie": [
+    "La forme exacte et l'origine du gabarit de Nichols (NASA/ESA).",
+    "Le gabarit appliqué aux autres véhicules et points de vol.",
+    "Les bornes (0,25 ; 2,2) et la constante de 0,6 s de la programmation par l'autorité (le rapport lui-même est vérifié à la fiche 61).",
+    "Le chiffre « 909 mm » de la fiche 41 : gains fixes non précisés."
+  ],
+  "pieges": [
+    "Mon attente initiale « la courbe nominale évite le gabarit » était fausse : le gabarit est plus sévère que les marges scalaires ; les épreuves du gain d'entrée et de sortie ont été reformulées en conséquence.",
+    "Mon test du gain bas contre le gabarit ne pouvait pas réussir : la courbe tracée commence à 0,08 Hz, au-dessus de la fréquence (0,046 Hz) où se trouve le franchissement du gain bas.",
+    "L'octogone n'est pas « un peu plus grand que l'ellipse » comme je l'avais écrit : ses arêtes la coupent, aire 89 %."
+  ],
+  "historique": [
+    {
+      "date": "2026-12-13",
+      "texte": "Première version (fiche 72). Aucun défaut de calcul ; gabarit plus sévère que les marges scalaires ; transition quintique inutilisée ; chiffre de la fiche 41 non reproduit."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "Balayage des gains (fiche 78) : 909 mm non reproduit ; gains fixes ×2 à ×4 : 196 à 264 mm (braquage saturé à 6,3°) ; programmés ×3 et ×4 : 3 et 4 mm ; ×6 : les deux divergent."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "Retrait du code mort ScheduledFlightController et quinticBlend (décision de Fred, fiche 80) ; rows de la transition quintique remplacées par une mention."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "Alerte du gabarit de Nichols evaluateNicholsAlert (informative, ne modifie ni stable ni la conformité) : 0 divergence sur 7 gains ; 2 mutants sur 3 détectés, le 3e (modulo 360°) est équivalent sur ces courbes ; fiche 80."
+    }
+  ]
+}

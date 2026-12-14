@@ -1,0 +1,99 @@
+{
+  "schema": "verification/1",
+  "id": "jet-damping",
+  "titre": "Amortissement par éjection (jet damping)",
+  "verifie_le": "2026-12-12",
+  "verifie_par": "Claude (Sonnet 5.5) — pas un tiers indépendant du projet",
+  "statut_global": "Vérifié : le couple −(İ + ṁ(l² + R²/4))·ω en tangage et lacet est retrouvé par un bilan de moment cinétique du gaz éjecté (quadrature sur le disque de sortie) et par une mesure d'accélération angulaire à 10⁻⁸ rad/s² près ; le roulis n'est pas amorti ; l'interrupteur OFF ne laisse que le couplage gyroscopique. Les articles cités par le code ne sont pas ouverts ; l'inertie variable en roulis et le décalage du centre de gravité ne sont pas traités.",
+  "identite": {
+    "resume": "Quand le jet est actif, le noyau ajoute en tangage et lacet un couple −(İ_t + ṁ(l² + R²/4))·ω, qui représente le moment cinétique emporté par le gaz éjecté et la variation de l'inertie de la masse qui brûle ; rien en roulis.",
+    "code": [
+      {
+        "fichier": "packages/kernel/src/physics/wgs84.ts",
+        "symboles": [
+          "jetDampingTorqueBody"
+        ]
+      },
+      {
+        "fichier": "packages/kernel/src/kernel.ts",
+        "symboles": [
+          "RocketKernel.evaluateRhs (section 8)"
+        ]
+      }
+    ],
+    "drapeaux": [
+      "jetDamping"
+    ]
+  },
+  "hypotheses": [
+    "Gaz éjecté uniformément sur un disque de rayon R situé à la distance l du centre de gravité, avec une vitesse relative axiale (aucune composante transversale à la sortie).",
+    "L'inertie transversale décroît linéairement avec la masse brûlée ; la même vitesse de variation sert en tangage et en lacet (valable si I_y = I_z).",
+    "Le terme İ·ω n'existe que lorsque le drapeau jetDamping est actif ; il est ignoré en roulis.",
+    "Le décalage du centre de gravité pendant la combustion n'est pas inclus dans l'inertie ni dans l."
+  ],
+  "equations": [
+    {
+      "latex": "\\vec r\\times(\\vec\\omega\\times\\vec r)\\big|_y=\\omega_y\\,(l^2+z^2),\\qquad \\langle z^2\\rangle_{\\text{disque}}=\\frac{R^2}{4}",
+      "lecture": "moment cinétique par unité de masse du gaz éjecté en (−l, y, z) dans un corps qui tourne à ω_y",
+      "sources": [
+        "V25"
+      ]
+    },
+    {
+      "latex": "I_y\\,\\dot\\omega_y=-\\left(\\dot I_y+\\dot m\\,(l^2+R^2/4)\\right)\\omega_y",
+      "lecture": "équation de rotation avec inertie variable et éjection : l'éjection amortit, la baisse d'inertie amplifie",
+      "sources": [
+        "V25"
+      ]
+    },
+    {
+      "latex": "M_x=0",
+      "lecture": "aucun jet damping en roulis pour un jet axisymétrique centré",
+      "sources": [
+        "V25"
+      ]
+    }
+  ],
+  "sources": [
+    "V25"
+  ],
+  "calcul_main": "fm-calcul-jet",
+  "epreuves": [
+    {
+      "id": "fm-jet-damping",
+      "runner": "fm-jet-damping",
+      "titre": "Jet damping : quadrature du moment cinétique du gaz, accélération angulaire ON − OFF, roulis nul, couplage gyroscopique OFF",
+      "niveau": "B",
+      "niveau_texte": "seconde formulation (quadrature) et mesure d'accélération par différences extrapolées",
+      "objectif": "La moyenne de z² sur un disque vaut R²/4 (quadrature), l'accélération angulaire due au jet damping égale −(İ + ṁ·C)·ω/I, le roulis n'est pas amorti, et sans jet damping il ne reste que le couplage gyroscopique d'Euler."
+    }
+  ],
+  "interrupteurs": [
+    {
+      "flag": "jetDamping",
+      "attendu": "Sans jet damping, plus de couple en tangage ni lacet : seule reste la gyroscopie d'Euler, (I_z − I_x)·ω_z·ω_x / I_y.",
+      "epreuve": "fm-jet-damping"
+    }
+  ],
+  "non_verifie": [
+    "Les articles cités par le code (Eke ; van der Ha & Janssens) ne sont pas ouverts ; la formule est re-dérivée et mesurée, non lue.",
+    "L'ordre de grandeur de l'effet sur un vol complet : sur le banc de l'épreuve, l'amortissement vaut 3434 kg·m²/s contre 150 000 kg·m² d'inertie, soit une constante de temps de 44 s ; l'effet sur la stabilité d'un lanceur réel n'est pas quantifié ici.",
+    "L'inertie variable en roulis (le terme İ_x·ω_x manque) et le décalage du centre de gravité.",
+    "Le cas d'un jet désaxé ou d'un moteur à poudre (cas de van der Ha & Janssens)."
+  ],
+  "pieges": [
+    "Le jet damping n'amplifie pas : la baisse d'inertie amplifie (+963 kg·m²/s sur le banc) mais l'éjection amortit davantage (−3434 kg·m²/s) : l'effet net est un amortissement.",
+    "Dans le noyau, désactiver jetDamping supprime AUSSI le terme d'inertie variable : on ne peut pas isoler les deux effets avec ce seul interrupteur.",
+    "La différence avant d'une accélération angulaire a une erreur en dt : l'épreuve extrapole 2f(dt/2) − f(dt)."
+  ],
+  "historique": [
+    {
+      "date": "2026-12-12",
+      "texte": "Première version. Ma première extrapolation de l'accélération angulaire (4f(h/2) − f(h))/3 était fausse (c'est la formule d'une erreur en h², alors que celle d'une différence avant est en h) ; elle laissait un écart de 10⁻⁴ en relatif, que j'ai d'abord pris pour un défaut du noyau. Corrigée en 2f(h/2) − f(h) : écart nul."
+    },
+    {
+      "date": "2026-12-12",
+      "texte": "J'avais aussi écrit que sans jet damping un corps sans couple « n'accélère pas » : faux, il subsiste le couplage gyroscopique (I_z − I_x)·ω_z·ω_x / I_y (−9,8×10⁻³ rad/s² sur le banc), que le noyau reproduit."
+    }
+  ]
+}

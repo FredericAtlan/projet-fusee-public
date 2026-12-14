@@ -1,0 +1,36 @@
+{
+  "scenario_id": "S3",
+  "title": "Démarrage moteur 0D/1D LOX/LCH4 (Radau, 0 à 8 s)",
+  "provenance": {
+    "tool": "prototypes/launchsim-vv-n2/scripts/export_oracle_references.py",
+    "command": "python3 prototypes/launchsim-vv-n2/scripts/export_oracle_references.py",
+    "python_version": "3.9.6",
+    "numpy_version": "1.26.4",
+    "scipy_version": "1.13.1",
+    "generated_utc": "2026-12-08T17:54:38Z"
+  },
+  "inputs": {
+    "t_span_s": [
+      0.0,
+      8.0
+    ],
+    "dt_out_s": 0.02,
+    "method": "Radau",
+    "rtol": 1e-06,
+    "atol": 1e-08
+  },
+  "invariants": {
+    "total_impulse_sl_n_s": 1761133.3830194573,
+    "burned_mass_kg": 624.341026318153,
+    "thrust_sl_ss_n": 291820.50675030675,
+    "thrust_vac_ss_n": 326066.8474175452,
+    "mdot_ss_kg_s": 100.92065705430937,
+    "t_release_90pct_s": 3.3356407578781893
+  },
+  "tolerances": {
+    "total_impulse_rel": 0.001,
+    "burned_mass_rel": 0.001
+  },
+  "csv_file": "s3_engine_0d_startup.csv",
+  "n_rows": 401
+}

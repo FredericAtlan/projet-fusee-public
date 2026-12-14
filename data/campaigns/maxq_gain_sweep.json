@@ -1,0 +1,11 @@
+{
+  "kind": "gain_sweep",
+  "name": "Balayage PD (kp x kd) à Max-Q N2 avec charges aéro réparties D1",
+  "kpValues": [0.7, 0.85, 0.92, 1.05, 1.2],
+  "kdValues": [0.5, 0.67, 0.85, 1.0],
+  "notchF0Hz": 3.6,
+  "notchZetaNum": 0.02,
+  "notchZetaDen": 1.15,
+  "useNotch": true,
+  "distributedAeroFlex": true
+}

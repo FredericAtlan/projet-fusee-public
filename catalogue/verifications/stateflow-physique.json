@@ -1,0 +1,133 @@
+{
+  "schema": "verification/1",
+  "id": "stateflow-physique",
+  "titre": "Automate physique Stateflow et cadence des régulateurs (motif d'appels RK4)",
+  "verifie_le": "2026-12-13",
+  "verifie_par": "Claude (Sonnet 5.5) — pas un tiers indépendant du projet",
+  "statut_global": "La classification des phases de vol est conforme à ses gardes imprimées sur 5,4 millions de combinaisons (états précédents, altitude, vitesse verticale, q, Mach, poussée aux seuils) ; l'hystérésis de Max-Q est exacte (entrée 15 kPa, maintien jusqu'à 12,5 kPa, Mach 0,85 puis 0,80) et tient un bruit de ±1 kPa ; en vol l'automate enchaîne TOWER_CLEAR, SUBSONIC, MAX_Q, SUPERSONIC sans va-et-vient entre étages RK4, avec le PID comme avec le réseau. 13 mutants du code sur 13 non équivalents détectés (un 14e est du code mort). AUCUN défaut de calcul de l'automate. TROIS RÉSERVES DE CONCEPTION (la première a été CORRIGÉE le 13/12) : (1) CORRIGÉ : le réseau d'ascension cadençait sa mémoire à 10 ms quand le pas interne valait 20 ms (scénarios sans flexion ni ballottement) alors que son coupe-bande est calculé pour 4 ms (creux de 3,95 Hz à 1,58 Hz) ; il déclare maintenant un pas interne maximal de 4 ms et le noyau le respecte (cadence mesurée 4 ms pour les images multiples de 4 ms) ; (2) CORRIGÉ : les deux régulateurs d'ascension donnaient à l'automate une poussée fictive masse × 14 N/kg (1,43 m g), ce qui rendait ON_PAD inatteignable ; ils lisent maintenant la poussée du noyau (obs.thrustN, écart de 10⁻¹² avec THRUST_N) et ON_PAD est atteignable dans la montée en poussée (2,30 s dans le cas de démarrage) ; les vols en régime établi sont identiques au bit près ; (3) CORRIGÉ : le texte de garde de Max-Q omettait le plafond Mach 2,2 / 2,4 (le micro-lanceur passait en SUPERSONIC à q = 26 kPa) ; les textes de TOWER_CLEAR, MAX_Q et SUPERSONIC suivent maintenant le code. Reste : descente motorisée sans garde. Le noyau et le GNC ne sont pas modifiés. DESCENTE MOTORISÉE (corrigée le 13/12) : la descente moteur allumé au-dessus de 3,5 km (retournement, boostback, freinage d'entrée hors atmosphère) est classée ENTRY_DESCENT à toute pression dynamique ; elle était classée en ascension (SUPERSONIC_ASCENT).",
+  "identite": {
+    "resume": "Un automate à 9 états classe la phase de vol à partir de grandeurs physiques seulement (altitude, vitesse verticale, pression dynamique, Mach, poussée, masse) avec hystérésis, sans horloge. Il choisit le gain, la cartographie et l'entrée de contexte du réseau. Il est mis à jour à chaque appel du régulateur, y compris les étages intermédiaires de l'intégrateur RK4.",
+    "code": [
+      {
+        "fichier": "packages/gnc/src/flight_stateflow.ts",
+        "symboles": [
+          "evaluateFlightStateflow",
+          "FlightStateflowMachine.update"
+        ]
+      },
+      {
+        "fichier": "packages/gnc/src/controllers.ts",
+        "symboles": [
+          "GravityTurnController.compute (stateflow.update, advanceState)"
+        ]
+      },
+      {
+        "fichier": "packages/gnc/src/neural_controller.ts",
+        "symboles": [
+          "NeuralAscentController.compute (stateflow.update, advanceState, ASCENT_MLP_DT_REF_S)"
+        ]
+      }
+    ],
+    "drapeaux": []
+  },
+  "hypotheses": [
+    "Seuils paramétriques : q = 15 kPa (12,5 kPa au maintien), Mach 0,85 à 1,35 (0,80 à 1,42 au maintien), atterrissage 3,5 km, tour + 15 m : sans source.",
+    "La poussée fournie à l'automate est masse × 14 N/kg dès que l'autorité de commande dépasse 0,01 rad/s², sinon 0.",
+    "La mémoire discrète du réseau est conçue pour un pas de 4 ms.",
+    "Les étages RK4 du noyau sont évalués à t₀ + 10⁻¹²·h, t₀ + h/2 (deux fois) et t₀ + h."
+  ],
+  "equations": [
+    {
+      "latex": "\\tan(\\pi f_0\\,\\Delta t_{ref})=\\tan(\\pi f\\,\\Delta t)\\ \\Rightarrow\\ f=f_0\\dfrac{\\Delta t_{ref}}{\\Delta t}",
+      "lecture": "un filtre bilinéaire calculé pour dt_réf et cadencé à dt place son creux à f₀·dt_réf/dt",
+      "sources": [
+        "V43"
+      ]
+    },
+    {
+      "latex": "\\dfrac{T}{m g}=\\dfrac{14}{9{,}80665}=1{,}4276",
+      "lecture": "rapport poussée/poids supposé par les régulateurs d'ascension",
+      "sources": [
+        "V43"
+      ]
+    }
+  ],
+  "sources": [
+    "V43"
+  ],
+  "calcul_main": "sf-calcul-main",
+  "epreuves": [
+    {
+      "id": "sf-garde",
+      "runner": "sf-garde",
+      "titre": "Gardes, hystérésis, séquence, descente : code contre référence réécrite",
+      "niveau": "B",
+      "niveau_texte": "seconde écriture d'après les gardes imprimées + propriétés",
+      "objectif": "0 divergence sur 5,4 millions de combinaisons ; seuils 15 kPa, 12,5 kPa, Mach 0,85 et 0,80 exacts par bissection ; bruit ±1 kPa sans transition parasite ; séquence ascendante et descente conformes ; code mort signalé."
+    },
+    {
+      "id": "sf-vol",
+      "runner": "sf-vol",
+      "titre": "Vols du micro-lanceur avec le PID et le réseau amorcé",
+      "niveau": "B",
+      "niveau_texte": "expérience de vol 6-DOF",
+      "objectif": "Séquence TOWER_CLEAR → SUBSONIC → MAX_Q → SUPERSONIC, aucune transition en trop malgré les mises à jour à chaque étage RK4, entrée en Max-Q à 15 kPa à 5 % près."
+    },
+    {
+      "id": "sf-memoire",
+      "runner": "sf-memoire",
+      "titre": "Cadence d'avance de la mémoire des régulateurs et conséquence sur le coupe-bande du réseau",
+      "niveau": "B",
+      "niveau_texte": "prédiction par la référence, mesure sur le code réel",
+      "objectif": "Incréments 2 ms (PID, h = 4 ms), 10 ms (PID, h = 20 ms), 4 ms (réseau, h = 4 ms), 10 ms (réseau, h = 20 ms) ; creux du réseau à 3,95 Hz à 4 ms et 1,58 Hz à 10 ms, à 3 % près."
+    },
+    {
+      "id": "sf-poussee",
+      "runner": "sf-poussee",
+      "titre": "Poussée fictive masse × 14 : où elle compte",
+      "niveau": "B",
+      "niveau_texte": "mesure sur le code réel + grille",
+      "objectif": "Les deux régulateurs transmettent exactement 14 N/kg ; le substitut ne change le résultat que pour ON_PAD ; seuil ON_PAD à 1,05 m g."
+    },
+    {
+      "id": "sf-calcul-main",
+      "runner": "sf-calcul-main",
+      "titre": "Calcul à la main : seuil, substitut, cadence, fréquence du creux",
+      "niveau": "A",
+      "niveau_texte": "identités",
+      "objectif": "14/9,80665 = 1,4276 ; avances à 10 ms pour h = 20 ms ; 3,95 × 4/10 = 1,58 Hz ; seuil de Max-Q de part et d'autre de 15 kPa."
+    }
+  ],
+  "interrupteurs": [],
+  "non_verifie": [
+    "Les valeurs des seuils (15 kPa, 12,5 kPa, Mach, 3,5 km) : sans source.",
+    "Le comportement de l'automate en retour (rentrée, atterrissage) sur des vols réels : fiche 67.",
+    "L'effet du bruit de mesure de q sur l'hystérésis : le noyau n'a pas de bruit de capteur de q.",
+    "Les gains du PID par état (cartographie) : seulement leur sélection par l'état, pas leur valeur.",
+    "Le réseau d'atterrissage et son automate de retour."
+  ],
+  "pieges": [
+    "La garde de maintien de SUPERSONIC (« M > 1,25 moteur allumé ») ne change jamais le résultat : l'entrée en Max-Q passe avant entre Mach 1,25 et 1,35 ; mutation sans effet, signalée comme code mort.",
+    "La première version de la grille d'épreuve n'avait aucune vitesse verticale entre −4,5 et −3 m/s ni altitude entre 120 et 150 m : deux mutants survivaient, grille complétée.",
+    "L'automate compte 4 transitions et en observe 4 : la première (ON_PAD → TOWER_CLEAR) précède la première image de 0,2 s ; le critère initial « observées − 1 » était faux.",
+    "Premier calcul du seuil de sortie de Max-Q : bissection dans le mauvais sens (écart de 17 kPa) ; erreur de l'épreuve, pas du code."
+  ],
+  "historique": [
+    {
+      "date": "2026-12-13",
+      "texte": "Première version. Aucun défaut de calcul ; réserves de conception sur la cadence du réseau, la poussée fictive et le texte de garde ; 13 mutants détectés."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "Correction : maxInternalStepS du réseau d'ascension, imposé par le noyau ; épreuves sf-memoire et sf-calcul-main retournées ; mutant (pas imposé retiré) détecté."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "Corrections : poussée réelle transmise à l'automate (obs.thrustN), textes de garde alignés sur le code ; vols identiques au bit près en régime établi ; 5 mutants détectés."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "Correction : descente moteur allumé → ENTRY_DESCENT ; grille de référence et épreuves mises à jour ; mutant (branche retirée) détecté."
+    }
+  ]
+}

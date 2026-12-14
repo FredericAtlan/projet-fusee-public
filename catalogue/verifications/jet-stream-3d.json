@@ -1,0 +1,77 @@
+{
+  "schema": "verification/1",
+  "verifie_le": "2026-12-13",
+  "verifie_par": "Claude (Sonnet 5.5) — pas un tiers indépendant du projet",
+  "id": "jet-stream-3d",
+  "titre": "Jet-stream stratosphérique 3D tournant",
+  "statut_global": "Le jet-stream gaussien (pic 30 m/s à 11,8 km, demi-largeur 3,2 km, azimut tournant de 4,5°/km) est vérifié dans la page « vent » (fiche 65) : composantes N, E à 10⁻¹² sur 8 altitudes, largeur à 1/e et rotation d'azimut exactes, mutants détectés (signe du veer). Le jet-stream seul de 30 m/s n'empêche pas le micro-lanceur de voler (21 km, incidence 4,9° à 90 s) : l'échec cité à la fiche 57 vient du vent moyen. Le « veer » n'est borné par rien (au sol l'azimut vaut 47° mais le module est nul).",
+  "identite": {
+    "resume": "Pic gaussien d'amplitude exp(−((h − h_j)/W)²) dont l'azimut tourne de 4,5° par kilomètre autour de l'azimut du cœur, superposé au vent de surface, à la rafale et à la turbulence dans WindField3D.",
+    "code": [
+      {
+        "fichier": "packages/kernel/src/physics/wind.ts",
+        "symboles": [
+          "WindField3D.evaluateNed (jet-stream)"
+        ]
+      }
+    ],
+    "drapeaux": [
+      "windAndDryden"
+    ]
+  },
+  "hypotheses": [
+    "Profil gaussien paramétrique, sans sondage réel.",
+    "Rotation d'azimut linéaire en altitude sans plafond."
+  ],
+  "equations": [
+    {
+      "latex": "V_j(h)=V_{pic}\\,e^{-((h-h_j)/W)^2},\\qquad \\psi(h)=\\psi_0+\\gamma\\,(h-h_j)",
+      "lecture": "amplitude et azimut du jet",
+      "sources": [
+        "V42"
+      ]
+    }
+  ],
+  "sources": [
+    "V42"
+  ],
+  "calcul_main": "vent-calcul-main",
+  "epreuves": [
+    {
+      "id": "vent-profil",
+      "runner": "vent-profil",
+      "titre": "Profil moyen, jet-stream, veer, coupure de la turbulence",
+      "niveau": "A",
+      "niveau_texte": "formules exactes",
+      "objectif": "Voir la page « vent »."
+    },
+    {
+      "id": "vent-calcul-main",
+      "runner": "vent-calcul-main",
+      "titre": "Calcul à la main du vent",
+      "niveau": "A",
+      "niveau_texte": "identités",
+      "objectif": "Voir la page « vent »."
+    }
+  ],
+  "interrupteurs": [
+    {
+      "flag": "windAndDryden",
+      "attendu": "Désactivé : vent exactement nul.",
+      "epreuve": "vent-profil"
+    }
+  ],
+  "non_verifie": [
+    "Un sondage météo réel contre le profil paramétrique.",
+    "La turbulence propre au jet (elle est seulement atténuée au-dessus de 20 km)."
+  ],
+  "pieges": [
+    "Cette page réutilise des épreuves de la page « vent » : l'onglet Vérification les compte deux fois."
+  ],
+  "historique": [
+    {
+      "date": "2026-12-13",
+      "texte": "Page de renvoi vers les épreuves du vent (fiche 65)."
+    }
+  ]
+}

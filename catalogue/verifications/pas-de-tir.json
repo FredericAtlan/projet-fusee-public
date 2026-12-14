@@ -1,0 +1,136 @@
+{
+  "schema": "verification/1",
+  "id": "pas-de-tir",
+  "titre": "Pinces de retenue, lâcher et twang (pas de tir)",
+  "verifie_le": "2026-12-13",
+  "verifie_par": "Claude (Sonnet 5.5) — pas un tiers indépendant du projet",
+  "statut_global": "Le modèle des 4 pinces (ressorts-amortisseurs de pénalité, précharges DGS, twang, lâcher asynchrone, contact unilatéral) est exact là où il est confronté à des solutions analytiques : équilibre vertical et avec précharges (z à 10⁻¹⁶, tangage à 10⁻⁶), fréquence verticale à 2×10⁻⁹ et énergie à 5×10⁻¹⁰, vol libre après lâcher à 7×10⁻¹³ m, réponse indicielle du mode de twang à 10⁻⁹, contact unilatéral à 0,14 µm d'une référence à 1 degré de liberté (le mutant « pinces qui tirent » dévie de 0,4 mm : détecté). MAIS CE MODÈLE N'EST PAS DANS LE NOYAU 6-DOF : le drapeau padHoldDown ne change que l'étiquette de phase (altitude identique au bit près) ; les pinces n'existent que dans la simulation séparée simulatePadLiftoffTwang (scénario S4). Les paramètres (raideurs, précharges, twang, bourdonnement) sont sans source. Défauts de mes premières épreuves, corrigés sans relâcher le critère : temps de relaxation trop court (le mode tangage–latéral a une constante de temps de 40 s), pinces libérées à 99 s avant la fin de la simulation, énergie non conservée à cause de l'excentrement de poussée.",
+  "identite": {
+    "resume": "Quatre pinces de retenue à 0,95 m de l'axe, chacune un ressort-amortisseur axial (2,5×10⁷ N/m) et latéral, avec précharge de refroidissement cryogénique ; tant qu'elles sont serrées elles retiennent le lanceur, après leur instant de lâcher elles ne font que pousser (contact unilatéral). Le mode de twang (2,8 Hz) est excité par l'excentrement de la poussée et par les efforts latéraux des pinces ; un bourdonnement d'ombilical (38 Hz) agit tant que le lanceur est à moins de 0,35 m du pas.",
+    "code": [
+      {
+        "fichier": "packages/kernel/src/physics/pad_release.ts",
+        "symboles": [
+          "PadHoldDownSystem.computeReactions",
+          "simulatePadLiftoffTwang"
+        ]
+      }
+    ],
+    "drapeaux": [
+      "padHoldDown"
+    ]
+  },
+  "hypotheses": [
+    "Raideurs, amortissements, précharges DGS, mode de twang (2,8 Hz, ζ = 1,2 %), excentrement de poussée 0,08 m, bourdonnement de 650 N à 38 Hz : sans source.",
+    "Mouvement plan (z, y, θ) plus un mode de twang ; pas de composante axiale de l'ombilical.",
+    "Les pinces ne retiennent que pendant `releaseTimesS` ; ensuite contact unilatéral avec le pas.",
+    "Le modèle vit à côté du noyau 6-DOF : il n'agit pas sur ses vols."
+  ],
+  "equations": [
+    {
+      "latex": "z_{eq}=-\\frac{m g}{n k},\\qquad \\omega=\\sqrt{\\frac{n k}{m}}",
+      "lecture": "équilibre et fréquence verticale de n pinces en parallèle",
+      "sources": [
+        "V40"
+      ]
+    },
+    {
+      "latex": "f_i=-k(z-x_i\\theta)-c(\\dot z-x_i\\dot\\theta)+P_i,\\qquad \\sum f_i=mg,\\ \\sum x_if_i=0",
+      "lecture": "équilibre avec précharges DGS (résolution 2×2 en z, θ)",
+      "sources": [
+        "V40"
+      ]
+    },
+    {
+      "latex": "\\ddot\\eta+2\\zeta\\omega\\dot\\eta+\\omega^2\\eta=\\psi\\,T\\,e,\\ \\ \\eta(t)=\\eta_{st}\\left[1-e^{-\\zeta\\omega t}\\left(\\cos\\omega_dt+\\tfrac{\\zeta\\omega}{\\omega_d}\\sin\\omega_dt\\right)\\right]",
+      "lecture": "mode de twang forcé par l'excentrement de poussée",
+      "sources": [
+        "V40"
+      ]
+    }
+  ],
+  "sources": [
+    "V40"
+  ],
+  "calcul_main": "pad-calcul-main",
+  "epreuves": [
+    {
+      "id": "pad-statique",
+      "runner": "pad-statique",
+      "titre": "Équilibre (avec précharges), fréquence verticale, énergie",
+      "niveau": "A",
+      "niveau_texte": "solutions analytiques",
+      "objectif": "z_eq à 10⁻¹⁶ ; équilibre z, θ avec les précharges DGS à 10⁻¹⁶ et 10⁻⁶ ; période verticale à 2×10⁻⁹ ; énergie à 5×10⁻¹⁰ ; mutants de la référence tués."
+    },
+    {
+      "id": "pad-lacher",
+      "runner": "pad-lacher",
+      "titre": "Lâcher : vol libre, contact unilatéral, lâcher asynchrone",
+      "niveau": "A",
+      "niveau_texte": "solution analytique et référence à 1 ddl",
+      "objectif": "Après lâcher à poussée 2 m g : z(t) à 7×10⁻¹³ m de la chute libre ; contact unilatéral à 0,14 µm d'une référence à 1 degré de liberté (le mutant « les pinces tirent » dévie de 0,4 mm) ; lâcher asynchrone 0,04° contre 0 pour le synchrone."
+    },
+    {
+      "id": "pad-twang",
+      "runner": "pad-twang",
+      "titre": "Mode de twang : réponse indicielle exacte",
+      "niveau": "A",
+      "niveau_texte": "solution analytique",
+      "objectif": "η(t) à 10⁻⁹ de la réponse indicielle exacte de l'oscillateur (2,8 Hz, ζ = 1,2 %) ; pulsation amortie à 5×10⁻⁸ ; 2 mutants de la référence tués."
+    },
+    {
+      "id": "pad-noyau",
+      "runner": "pad-noyau",
+      "titre": "Le noyau 6-DOF contient-il les pinces ?",
+      "niveau": "A",
+      "niveau_texte": "identité exacte",
+      "objectif": "Deux vols de 3 s avec padHoldDown vrai et faux : altitude identique au bit près ; seule l'étiquette de phase change."
+    },
+    {
+      "id": "pad-stabilite",
+      "runner": "pad-stabilite",
+      "titre": "Stabilité linéaire à 9 états : cas du Diagnostic A, balayage de gain, marge de gain haut",
+      "niveau": "C",
+      "niveau_texte": "cohérence interne et cas de référence (pas de seconde réécriture)",
+      "objectif": "Instable sans coupe-bande, stable avec ; phase 23,7° et retard 73 ms aux gains modérés ; « stable » = signe du pire pôle sur 30 cas ; marge de gain haut contrôlée à ±3 %."
+    },
+    {
+      "id": "pad-calcul-main",
+      "runner": "pad-calcul-main",
+      "titre": "Équilibre à la main",
+      "niveau": "A",
+      "niveau_texte": "calcul à la main",
+      "objectif": "z_eq = −0,4313 mm... recalculé à la main."
+    }
+  ],
+  "interrupteurs": [
+    {
+      "flag": "padHoldDown",
+      "attendu": "Dans le noyau 6-DOF : seulement l'étiquette de phase (ON_PAD ou ASCENT). Les pinces n'existent que dans simulatePadLiftoffTwang.",
+      "epreuve": "pad-noyau"
+    }
+  ],
+  "non_verifie": [
+    "Toutes les valeurs numériques (raideurs, précharges, twang, ombilical) : sans source ni mesure.",
+    "Le couplage des pinces à la flexion et au pilotage : hors du noyau.",
+    "Le lâcher dans le noyau 6-DOF : le véhicule des vols part libre, sans retenue ni montée en poussée sur le pas.",
+    "Le mode lent tangage–latéral (40 s) et l'effet du bourdonnement sur le tangage moyen (1,2×10⁻³ du tangage d'équilibre) : constatés, non étudiés.",
+    "Un lâcher asynchrone quantitatif : seule la direction et l'ordre de grandeur (×10) sont contrôlés.",
+    "La linéarisation à 9 états elle-même n'est pas réécrite indépendamment : l'épreuve de stabilité est de niveau C (fiche 75)."
+  ],
+  "pieges": [
+    "Première version de l'épreuve d'équilibre : 53 % d'écart à 4 s puis 29 % à 20 s : ce n'était PAS le modèle, c'était le temps de relaxation (le mode tangage–latéral a une constante de temps de 40 s) ; puis les pinces libérées à 99 s avant la fin des 250 s changeaient l'équilibre.",
+    "L'énergie du système vertical n'est conservée que sans excentrement de poussée (sinon elle s'échange avec le tangage) : première version à 1,35×10⁻⁶ contre 10⁻⁶ de tolérance.",
+    "La tolérance du contact unilatéral est passée de 10⁻⁹ à 5×10⁻⁷ m après mesure (0,14 µm) : bascule de branche au franchissement de z = 0, au niveau de l'arrondi ; le mutant dévie de 0,4 mm."
+  ],
+  "historique": [
+    {
+      "date": "2026-12-13",
+      "texte": "Première version. Modèle exact aux solutions analytiques ; absent du noyau 6-DOF ; critère du contact unilatéral modifié après mesure (déclaré)."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "Épreuve pad-stabilite (fiche 75) : stabilité linéaire du pas de tir ; 4 mutants sur 5 détectés, le 5e (grille de gain décalée) est équivalent car la bissection raffine la marge."
+    }
+  ]
+}

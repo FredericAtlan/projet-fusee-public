@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "nom": "micro-lanceur générique mono-étage LOX/LCH4",
+  "statut": "HYPOTHÈSES GÉNÉRIQUES de dimensionnement : aucun lanceur réel n'est décrit ici.",
+  "role": "Source unique des grandeurs du véhicule : solver 6-DOF, pas de tir, flexion à Max-Q et Monte Carlo lisent ce fichier.",
+  "masse": {
+    "m0_kg": 18500.0,
+    "m_seche_kg": 2400.0
+  },
+  "inertie": {
+    "pleine_kg_m2": [12000.0, 320000.0, 320000.0],
+    "seche_kg_m2": [2500.0, 45000.0, 45000.0]
+  },
+  "geometrie": {
+    "longueur_m": 19.0,
+    "diametre_m": 1.6,
+    "volume_m3": 34.0,
+    "surface_en_plan_m2": 28.0,
+    "x_cg_depuis_nez_m": 10.5,
+    "x_centroide_en_plan_depuis_nez_m": 9.0,
+    "note": "CG à 8,5 m au-dessus des pinces (19 − 10,5). Centroïde en plan 1,5 m au-dessus du CG : c'est le bras du vent au sol de la v6."
+  },
+  "aero": {
+    "cd_0": 0.35,
+    "cd_transsonique_pic": 0.22,
+    "cm_q": -8.0,
+    "c_dn_travers": 1.15,
+    "eta_cylindre_fini": 0.72,
+    "modele": "jorgensen",
+    "note": "Jorgensen (NASA TR R-474) de 0 à 180° ; corps nu sans ailerons."
+  },
+  "propulsion": {
+    "source": "launchsim.physics.propulsion_0d (régime établi du modèle 0D)",
+    "t_regime_s": 8.0,
+    "l_sortie_tuyere_depuis_cg_m": 7.0,
+    "lacher_pinces": {
+      "critere": "fraction de la poussée de régime",
+      "fraction": 0.9,
+      "note": "hypothèse : la table lâche quand la poussée atteint 90 % du régime (au lieu d'une heure fixe)."
+    }
+  },
+  "pas_de_tir": {
+    "hauteur_tour_m": 22.0,
+    "ecart_tour_m": 3.5
+  },
+  "max_q": {
+    "pression_dynamique_pa": 28000.0,
+    "vitesse_air_m_s": 260.0,
+    "note": "Point de vol de la synthèse GNC v6 (hypothèse) ; la masse en ce point se déduit du débit du moteur."
+  }
+}

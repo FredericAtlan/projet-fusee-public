@@ -1,0 +1,140 @@
+{
+  "schema": "verification/1",
+  "id": "flexion",
+  "titre": "Flexion du lanceur (modes libre-libre)",
+  "verifie_le": "2026-12-12",
+  "verifie_par": "Claude (Sonnet 5.5) — pas un tiers indépendant du projet",
+  "statut_global": "L'oscillateur modal du noyau est exact (décroissance libre à 8×10⁻⁹ m de la solution analytique, sous la borne de RK4), les lois d'échelle de normalisation (φ ∝ 1/√M, ψ ∝ 1/L) sont exactes, et la FORME du premier mode (poutre libre-libre) est raisonnable (nœuds à 0,06 L du Saturn SA-1 mesuré). Mais la LOI D'ÉCHELLE DES FRÉQUENCES du noyau (f₁ ∝ D/L^1,25 ancrée à 3,6 Hz pour 19 m) surestime de 53 % la première fréquence mesurée du Saturn SA-1 (4,45 Hz contre 2,9 Hz) : limite constatée, non corrigée. Les amplitudes modales (φ, ψ), l'amortissement ζ et la loi de masse de la fréquence restent des hypothèses sans source.",
+  "identite": {
+    "resume": "Le noyau représente la flexion par deux modes libre-libre par plan (tangage, lacet), chacun un oscillateur amorti η̈ + 2ζωη̇ + ω²η = Q, excité par la poussée de la tuyère (et l'aérodynamique répartie si activée), dont la fréquence suit la masse restante. Le capteur inertiel voit l'angle vrai plus la pente modale ψ·η. Les fréquences et formes de référence (3,6 et 10,2 Hz, φ, ψ) sont celles d'un véhicule générique de 19 m et se mettent à l'échelle avec la masse, la longueur et le diamètre.",
+    "code": [
+      {
+        "fichier": "packages/kernel/src/kernel.ts",
+        "symboles": [
+          "RocketKernel.reset (constantes modales)",
+          "RocketKernel.evaluateRhs (section 6c, flexion 3D)"
+        ]
+      },
+      {
+        "fichier": "packages/kernel/src/physics/coupled_flex.ts",
+        "symboles": [
+          "CoupledFlexibleRocket",
+          "deriveFlexParamsFromVehicle"
+        ]
+      }
+    ],
+    "drapeaux": [
+      "flexBending3D",
+      "imuModalSlope",
+      "distributedAeroFlex"
+    ]
+  },
+  "hypotheses": [
+    "Deux modes de flexion libre-libre par plan, à fréquences 3,6 et 10,2 Hz pour un véhicule de 19 m, 1,6 m, 18,5 t ; mises à l'échelle par f ∝ D/L^1,25 (sans source).",
+    "Amortissement structurel ζ₁ = 0,8 %, ζ₂ = 1,2 % (sans source).",
+    "Constantes modales φ (déformée) et ψ (pente) à masse modale unitaire, fixées pour le véhicule de référence puis mises à l'échelle par √(18 500/M) et 19/L.",
+    "La fréquence suit la masse restante par le facteur 1/√(0,35 + 0,65·fraction) : +69 % entre plein et sec (sans source).",
+    "Les modes sont découplés du mouvement d'ensemble (pas de couplage inertiel direct) : la flexion agit sur le rigide par la pente vue par le capteur et par la pente du cardan."
+  ],
+  "equations": [
+    {
+      "latex": "\\cos(\\beta L)\\cosh(\\beta L)=1,\\qquad f_n=\\frac{(\\beta_nL)^2}{2\\pi L^2}\\sqrt{\\frac{EI}{\\mu}}",
+      "lecture": "fréquences propres d'une poutre uniforme libre-libre (Euler-Bernoulli) : β₁L = 4,7300 ; β₂L = 7,8532 ; f₂/f₁ = 2,7565",
+      "sources": [
+        "V32"
+      ]
+    },
+    {
+      "latex": "\\ddot\\eta+2\\zeta\\omega\\dot\\eta+\\omega^2\\eta=Q,\\qquad \\eta(t)=\\eta_0e^{-\\zeta\\omega t}\\left(\\cos\\omega_dt+\\frac{\\zeta}{\\sqrt{1-\\zeta^2}}\\sin\\omega_dt\\right)",
+      "lecture": "oscillateur modal amorti et sa décroissance libre exacte",
+      "sources": []
+    },
+    {
+      "latex": "\\varphi(x)=\\frac{Y(x)}{\\sqrt M},\\quad \\int_0^1 Y^2d\\xi=1,\\quad Y(0)=Y(1)=\\pm2,\\qquad \\psi=\\frac{d\\varphi}{dx}\\propto\\frac1{L\\sqrt M}",
+      "lecture": "normalisation à masse modale unitaire et lois d'échelle exactes d'une déformée homothétique",
+      "sources": [
+        "V32"
+      ]
+    },
+    {
+      "latex": "f_1=3{,}6\\ \\text{Hz}\\cdot\\frac{D/1{,}6}{(L/19)^{1{,}25}},\\qquad f(m)=f_{\\text{plein}}\\,\\big/\\sqrt{0{,}35+0{,}65\\,\\varphi_m}",
+      "lecture": "lois d'échelle de Gemini pour la fréquence : exposant 1,25 et dépendance en masse, sans source",
+      "sources": []
+    }
+  ],
+  "sources": [
+    "V31",
+    "V32"
+  ],
+  "calcul_main": "flex-calcul-main",
+  "epreuves": [
+    {
+      "id": "flex-poutre-libre",
+      "runner": "flex-poutre-libre",
+      "titre": "Poutre uniforme libre-libre : racines, orthogonalité, normalisation, et constantes modales du noyau",
+      "niveau": "A",
+      "niveau_texte": "solution exacte (Euler-Bernoulli), recalculée ici",
+      "objectif": "Fréquences, orthogonalité et valeur de la déformée aux extrémités recalculées indépendamment ; le noyau est confronté à la poutre : f₂/f₁ à 2,8 %, φ_pointe du mode 1 à 2 %, signes des constantes du cardan cohérents."
+    },
+    {
+      "id": "flex-echelles",
+      "runner": "flex-echelles",
+      "titre": "Lois d'échelle des constantes modales du noyau",
+      "niveau": "A",
+      "niveau_texte": "identités d'échelle exactes",
+      "objectif": "φ ∝ 1/√M et ψ ∝ 1/L exacts ; la loi de fréquence f₁ ∝ D/L^1,25 est relevée (la théorie d'une poutre-tube donne D/L²)."
+    },
+    {
+      "id": "flex-oscillateur",
+      "runner": "flex-oscillateur",
+      "titre": "Oscillateur modal : décroissance libre du noyau contre la solution exacte",
+      "niveau": "A",
+      "niveau_texte": "solution exacte de l'oscillateur amorti",
+      "objectif": "Le mode 1 lâché à 1 mm doit suivre η₀e^{−ζωt}(cos ω_dt + …) ; le décrément logarithmique retrouve 2πζ/√(1 − ζ²)."
+    },
+    {
+      "id": "flex-saturn",
+      "runner": "flex-saturn",
+      "titre": "Première fréquence et première déformée contre la mesure du Saturn SA-1 (NASA TN D-1956) — LIMITE CONSTATÉE",
+      "niveau": "C",
+      "niveau_texte": "donnée publiée par un tiers (NASA), lanceur plein échelle",
+      "objectif": "La loi d'échelle des fréquences du noyau est confrontée à la première fréquence de flexion mesurée d'un lanceur réel (2,9 Hz) : elle donne 4,45 Hz (+53 %) ; les nœuds de la déformée sont à 0,06 L de la poutre uniforme. L'épreuve échoue volontairement sur la fréquence (limite connue, ampleur figée par un test)."
+    }
+  ],
+  "interrupteurs": [
+    {
+      "flag": "flexBending3D",
+      "attendu": "Sans flexion, aucun mode n'est excité : η = 0 et la pente vue par le capteur ne contient que l'angle rigide.",
+      "epreuve": "flex-oscillateur"
+    }
+  ],
+  "non_verifie": [
+    "Les amplitudes modales φ et ψ du véhicule réel : constantes de référence sans source ; seule l'ordre de grandeur (poutre uniforme) est contrôlé.",
+    "L'amortissement structurel ζ (0,8 % et 1,2 %) : aucune mesure ; la maquette du Saturn SA-1 en donne une pour son propre modèle réduit, non exploitée.",
+    "La loi de variation de la fréquence avec la masse restante (+69 % de plein à sec) : sans source ; la masse qui diminue à raideur constante change aussi la forme du mode.",
+    "La seconde fréquence (10,2 Hz) : aucune mesure ; seul son rapport à la première (2,83 contre 2,76) est contrôlé.",
+    "Le couplage avec le pilotage (boucle fermée) : autres physiques (capteur, notch, régulateur).",
+    "L'aérodynamique répartie sur les modes (drapeau distributedAeroFlex) et la flexion des modes d'ordre supérieur : non couvertes.",
+    "La fréquence du Falcon 9 (1,63 Hz selon le noyau) : aucune mesure ; la mesure du Saturn SA-1 suggère que cette valeur est trop haute, sans dire de combien pour un autre lanceur."
+  ],
+  "pieges": [
+    "Le signe du mode 2 est une convention : la comparaison des constantes modales à la poutre ne vaut que par ses signes relatifs et ses ordres de grandeur.",
+    "La fréquence plein échelle du Saturn SA-1 est celle du lanceur à poids de décollage (292 t) : la fréquence monte de plein à sec, donc elle s'applique au début du vol.",
+    "Le Saturn SA-1 est un lanceur à grappe de réservoirs : la loi f ∝ D/L^p ne s'y applique pas exactement ; l'encadrement [D/L², D/L^1,25] contient la mesure.",
+    "Un oscillateur lâché sans excitation perd 5 % de son amplitude par oscillation avec ζ = 0,8 % : le noyau le fait bien (décrément 0,0509 contre 0,0503)."
+  ],
+  "historique": [
+    {
+      "date": "2026-12-12",
+      "texte": "Première version. L'oscillateur modal est exact (8×10⁻⁹ m) et les lois d'échelle de normalisation sont exactes ; la loi d'échelle des fréquences du noyau surestime de 53 % la première fréquence du Saturn SA-1 (NASA TN D-1956, 4 266 606 octets, conservé). Limite constatée, non corrigée."
+    },
+    {
+      "date": "2026-12-12",
+      "texte": "Mon premier seuil de la décroissance libre (10⁻⁹ m) était arbitraire et plus serré que l'erreur théorique de RK4 au pas de 4 ms (≈ 2,5×10⁻⁸ m) : remplacé par cette borne, avec son calcul affiché (mesuré 8×10⁻⁹ m). Le critère de la fréquence du Saturn (≤ 30 %) a été fixé avant le calcul ; il n'a pas été assoupli après le résultat (+53 %)."
+    },
+    {
+      "date": "2026-12-12",
+      "texte": "Le diamètre du Saturn SA-1 (6,52 m) n'est pas dans le rapport TN D-1956 : c'est une valeur du domaine public que je n'ai pas lue dans un document ouvert. Signalé dans la source V31 ; avec D = 6,0 m le noyau donne 4,1 Hz (+41 %), toujours hors du critère."
+    }
+  ]
+}

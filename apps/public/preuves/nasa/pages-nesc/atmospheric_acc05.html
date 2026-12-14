@@ -1,0 +1,357 @@
+ <!-- Authors:
+      Jesse Couch <jcouch@adaptiveaero.com, jesse.couch@nasa.gov>
+      Robert Bossinger <rbossinger@adaptiveaero.com, robert.l.bossinger@nasa.gov>
+      Kyler Brazukas <kbrazukas@adaptiveaero.com>
+      Trey Fiebelkorn <tfiebelkorn@adaptiveaero.com>
+ (c) 2024 Adaptive Aerospace Group, Inc. -->
+
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		    <meta name="description" content="View Plots">
+    <meta name="author" content="Jesse Couch, Adaptive Aerospace Group">
+
+		<title>
+			NESC Expansion of Checkcases for 6DOF Simulation
+					</title>
+						<link rel="stylesheet" href="/build/vendors-node_modules_bootstrap_dist_js_bootstrap_esm_js-node_modules_fortawesome_fontawesome--07ef78.css"><link rel="stylesheet" href="/build/flightsim.css">
+		
+
+						<script src="/build/runtime.js" defer></script><script src="/build/vendors-node_modules_jquery_dist_jquery_js.js" defer></script><script src="/build/vendors-node_modules_core-js_internals_define-built-in_js.js" defer></script><script src="/build/vendors-node_modules_core-js_internals_export_js.js" defer></script><script src="/build/vendors-node_modules_bootstrap_dist_js_bootstrap_esm_js-node_modules_fortawesome_fontawesome--07ef78.js" defer></script><script src="/build/vendors-node_modules_core-js_internals_add-to-unscopables_js-node_modules_core-js_internals_a-16b3b2.js" defer></script><script src="/build/vendors-node_modules_core-js_internals_create-property_js-node_modules_core-js_internals_get--208ca5.js" defer></script><script src="/build/vendors-node_modules_core-js_internals_check-correctness-of-iteration_js-node_modules_core-js-5dbd3d.js" defer></script><script src="/build/vendors-node_modules_core-js_modules_es_array_from_js-node_modules_core-js_modules_es_array_i-2f81d4.js" defer></script><script src="/build/flightsim.js" defer></script>
+		
+    <script src="/workshop/FlightSim/js/2015/site.js"></script>     <script src="/workshop/FlightSim/js/2015/dates.js"></script>
+    <script src="/workshop/FlightSim/js/2015/global_vars.js"></script>
+    <script src="/workshop/FlightSim/js/2015/include.js"></script>
+    <script type="text/javascript" src="/workshop/FlightSim/external/d3.js"></script>
+    <script src="/workshop/FlightSim/external/plotly.js"></script>
+    <script src="/workshop/FlightSim/js/2015/seedableRNG.js"></script>
+    <script src="/workshop/FlightSim/external/kmeans.js"></script>
+
+    <script src="/workshop/FlightSim/js/2015/plot.js"></script>
+    <script src="/workshop/FlightSim/js/2015/quatEuler.js"></script>
+    <script src="/workshop/FlightSim/js/2015/selectData.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('fig_opts').addEventListener('change', () => {
+                const isDiff = document.getElementById('differenceOption').checked;
+                dropdown.disabled = !isDiff;
+                document.getElementById('downsampleMsg').style.display = isDiff ? '' : 'none';
+            });
+            // includeHTML();
+            setTimeout(selectData,1000);
+        });
+        
+    </script>
+			
+								<script type='text/javascript' src='https://pulse.nasa.gov/track.js'></script>
+			<script>
+				try {
+					Pulse.track("NAO", {
+						auid: "",
+						server: "prod",
+					});
+				} catch (e) {
+					var Pulse = (function () {
+						var module = {};
+						module.track = function () {};
+						module.logInfo = function () {};
+						module.logWarn = function () {};
+						module.logError = function () {};
+						module.event = function () {};
+						return module;
+					})();
+				}
+			</script>
+			</head>
+	<body>
+		<header class="container bg-white">
+			<nav class="navbar navbar-light navbar-expand-lg">
+				<img src="/images/NESClogo.png" alt="NESC Logo" class="d-inline-block align-text-top ms-3">
+				<div class="header-text me-auto">
+					<span class="fs-3 fw-light pe-1">NESC</span>
+					<span class="fs-3 text-primary fw-semibold">Academy Online</span><br>
+					<small class="text-danger fw-semibold">NASA Engineering and Safety Center</small>
+				</div>
+				<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+					<span class="navbar-toggler-icon"></span>
+				</button>
+				<div class="collapse navbar-collapse px-2 px-lg-0 bg-white justify-content-lg-end" id="navbarSupportedContent" style="z-index:1;">
+					<ul class="navbar-nav">
+																												<li class="nav-item">
+									<a class="nav-link " href="/flightsim/2015">2015 Assessment Home</a>
+								</li>	
+																																			<li class="nav-item dropdown">
+									<a class="nav-link dropdown-toggle " id="specDropdown" href="#" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Specifications</a>
+									<div class="dropdown-menu dropdown-menu-end" aria-labelledby="specDropdown" style="">
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/bodies">Bodies/Vehicles</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/datum_coordinate_system">Datums and Coordinate Systems</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/gravity">Gravitation Models</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmosphere">Atmosphere Models</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/output_specs">Output Specification</a>
+																			</div>
+								</li>
+																																			<li class="nav-item dropdown">
+									<a class="nav-link dropdown-toggle " id="specDropdown" href="#" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Atmospheric</a>
+									<div class="dropdown-menu dropdown-menu-end" aria-labelledby="specDropdown" style="">
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc01">Atmospheric Case 1: Dropped Sphere, Dragless</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc02">Atmospheric Case 2: Tumbling Brick, Dragless</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc03">Atmospheric Case 3: Tumbling Brick, Dragless w/ Aerodynamic Damping</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc04">Atmospheric Case 4: Dropped Sphere, Non-Rotating Spherical Earth</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc05">Atmospheric Case 5: Dropped Sphere, Rotating Spherical Earth</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc06">Atmospheric Case 6: Dropped Sphere, Rotating Ellipsoidal Earth</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc07">Atmospheric Case 7: Dropped Sphere, Steady Wind Field</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc08">Atmospheric Case 8: Dropped Sphere, Varying Wind Field</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc09">Atmospheric Case 9: Sphere, Eastward Ballistic Flight</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc10">Atmospheric Case 10: Sphere, Northward Ballistic Flight</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc11">Atmospheric Case 11: F-16, Subsonic Trim Flyout</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc12">Atmospheric Case 12: F-16, Supersonic Trim Flyout</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc13_p1">Atmospheric Case 13.1: F-16, Subsonic Altitude Change</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc13_p2">Atmospheric Case 13.2: F-16, Subsonic Velocity Change</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc13_p3">Atmospheric Case 13.3: F-16, Subsonic Course Change</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc13_p4">Atmospheric Case 13.4: F-16, Subsonic Lateral Offset Maneuver</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc15">Atmospheric Case 15: F-16, North Pole Circumnavigation</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc16">Atmospheric Case 16: F-16, Circular Flight around Equator-IDL Intersection</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc17">Atmospheric Case 17: Two-Stage Rocket, Sea-Level Launch</a>
+																			</div>
+								</li>
+																																			<li class="nav-item dropdown">
+									<a class="nav-link dropdown-toggle " id="specDropdown" href="#" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Orbital</a>
+									<div class="dropdown-menu dropdown-menu-end" aria-labelledby="specDropdown" style="">
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ02">Orbital Case 2: ISS, Orbit Propagation</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ03a">Orbital Case 3A: ISS, 4x4 Gravity Model</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ03b">Orbital Case 3B: ISS, 8x8 Gravity Model</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ04">Orbital Case 4: ISS, Third-Body Disturbances</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ05a">Orbital Case 5A: ISS, Minimal Solar Activity</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ05b">Orbital Case 5B: ISS, Mean Solar Activity</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ05c">Orbital Case 5C: ISS, Maximal Solar Activity</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ06a">Orbital Case 6A: Sphere, Fixed Drag</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ06b">Orbital Case 6B: Sphere, Dynamic Drag</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ06c">Orbital Case 6C: Cylinder, Plane Change Maneuver</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ06d">Orbital Case 6D: Cylinder, Earth Departure Maneuver</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ07a">Orbital Case 7A: Sphere, Dragless with 4x4 Gravity Model</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ07b">Orbital Case 7B: Sphere, Dragless with 8x8 Gravity Model</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ07c">Orbital Case 7C: Sphere, 4x4 Gravity Model</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ07d">Orbital Case 7D: Sphere, 8x8 Gravity Model</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ08a">Orbital Case 8A: ISS, Zero Initial Attitude Rate</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ08b">Orbital Case 8B: ISS, Non-Zero Initial Attitude Rate</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ09a">Orbital Case 9A: ISS, Zero Initial Attitude Rate with Torque</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ09b">Orbital Case 9B: ISS, Non-Zero Initial Attitude Rate with Torque</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ09c">Orbital Case 9C: ISS, Zero Initial Attitude Rate with Torque and Force</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ09d">Orbital Case 9D: ISS, Non-Zero Initial Attitude Rate with Torque and Force</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ10a">Orbital Case 10A: Cylinder, Circular Orbit with Gravity Gradient and Zero Initial Rotation Rate</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ10b">Orbital Case 10B: Cylinder, Circular Orbit with Gravity Gradient and Non-Zero Initial Rotation Rate</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ10c">Orbital Case 10C: Cylinder, Elliptical Orbit with Gravity Gradient and Zero Initial Rotation Rate</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ10d">Orbital Case 10D: Cylinder, Elliptical Orbit with Gravity Gradient and Non-Zero Initial Rotation Rate</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occfull">Orbital Case FULL: ISS, All Effects</a>
+																			</div>
+								</li>
+																																			<li class="nav-item">
+									<a class="nav-link  active" href="/flightsim/2023">2023 Assessment Website</a>
+								</li>	
+																		</ul>
+				</div>
+			</nav>
+		</header>
+
+		<main class="container bg-white main-container">
+                          <h2>Atmospheric Case 05: Dropped Sphere in Rotating, Spherical Earth</h2>
+              <p>Atmospheric scenario 5 tests a simple sphere with constant drag (C<sub>D</sub> = 0.1) falling from an altitude of 30,000 ft through a rotating spherical Earth with an initial body rotation rate of [9.995821927, 20, 30] deg/s.</p>
+              <br><h3>Constants and Models</h3>
+              <p>
+                 This scenario uses a spheroid body model with fixed inertias and aerodynamic coefficients unless otherwise specified in the scenario. The original details of the model can be found <a href="/flightsim/2015/bodies#spheroid_atmos">here</a>. The 1976 STD atmosphere model defines atmospheric properties at various altitudes, specified <a href="/flightsim/2015/atmosphere#US1976">here</a>. The sphere's source of gravity is the inverse square gravity model, specified <a href="/flightsim/2015/gravity#invsquare">here</a>. The geodesy model used for this scenario is the spheroidal rotating model, specified <a href="/flightsim/2015/datum_coordinate_system#spheroidal">here</a>. 
+              </p>              
+              <br><h3>Initial Conditions</h3>
+              <table class="table table-bordered">
+                <tbody>
+                  <tr>
+                    <th scope="row">Scenario</th>
+                    <td colspan="3">Atmospheric Case 05: Dropped Sphere with Round Rotating Earth</th>
+                  </tr>
+                  <tr>
+                    <th scope="row">Body</th>
+                    <td colspan="3">
+                      <a href="/flightsim/2015/bodies#spheroid_atmos">Atmospheric Spheroid</a>
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Geodesy</th>
+                    <td colspan="3">Round rotating</th>
+                  </tr>
+                  <tr>
+                    <th scope="row">Atmosphere</th>
+                    <td colspan="3">US 1976 STD; no wind</th>
+                  </tr>
+                  <tr>
+                    <th scope="row">Orientation</th>
+                    <td colspan="3">Body x-axis pointed north<br>
+                      Body y-axis pointed east <br>
+                      Body z-axis pointed down</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Gravitation</th>
+                    <td>Inverse Square</td>
+                    <th scope="row">Duration</td>
+                    <td colspan="2">30 s</td>
+                  </tr>
+                  <tr>
+                  </tr>
+                  <tr>
+                    <th scope="col" colspan="4">Initial states</th>
+                  </tr>
+                  <tr>
+                    <th scope="row">Aerodynamic Characteristics<br></th>
+                    <td colspan="1">
+                      S (ft<sup>2</sup>)<br>
+                      C<sub>L</sub><br>
+                      C<sub>D</sub><br>
+                      C<sub>Y</sub><br>
+                      C<sub>l</sub><br>
+                      C<sub>m</sub><br>
+                      C<sub>n</sub><br>
+                    </td>
+                    <td colspan="2">
+                      0.1963495<br>
+                      0.0<br>
+                      0.1<br>
+                      0.0<br>
+                      0.0<br>
+                      0.0<br>
+                      0.0<br>
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Geodetic Position<br>(deg, deg, ft MSL)</th>
+                    <td colspan="1">
+                      Latitude<br>
+                      Longitude<br>
+                      Altitude, Mean Sea Level
+                    </td>
+                    <td colspan="2">
+                      0<br>
+                      0<br>
+                      30,000
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Velocity (NED Frame)<br>(ft/s)</th>
+                    <td colspan="1">
+                      X Velocity (North)<br>
+                      Y Velocity (East)<br>
+                      Z Velocity (Down)
+                    </td>
+                    <td colspan="2">
+                      0<br>
+                      0<br>
+                      0
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Body Attitude (NED Frame)<br>(deg)<br>(3-2-1 Rotation)</th>
+                    <td colspan="1">
+                      Roll<br>
+                      Pitch<br>
+                      Yaw
+                    </td>
+                    <td colspan="2">
+                      0<br>
+                      0<br>
+                      0
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Body Angular Rate (NED Frame)    <sup><a href="#fn1" id="ref1" data-bs-toggle="tooltip" data-bs-trigger="hover focus" data-bs-html="true" data-bs-delay='{ "show": 200, "hide": 750 }' data-bs-title='Page 56, the <strong>Rate</strong> section should specify body-axis quantities relative to the local frame: <a href="/src/flightsim/Reports/NASA-TM-2015-218675-EOM_checkcase_appendices.pdf" target="_blank">Volume II Report</a>'>[1]</a></sup>
+<br>(deg/s)</th>
+                    <td colspan="1">
+                      Roll Rate<br>
+                      Pitch Rate<br>
+                      Yaw Rate
+                    </td>
+                    <td colspan="2">
+                      9.995821927<br>
+                      20<br>
+                      30
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+             
+              <br><h3>Latest Results</h3>
+              <h5>Posted : <script>window.document.write(gen_date + '-' + gen_time + '@' + commit_id);</script></h5>
+              <table class="table table-bordered">
+                <tbody>
+                  <tr><th scope="col">Sim</th><th scope="col">Raw Data Link</th></tr>
+                  <script>
+                    file_specs = public2015atmos_scn_05_dates;
+                    file_specs.sort((a, b) => a.name.localeCompare(b.name));
+                    for (var i = 0; i < file_specs.length; i++){                      
+                      document.write("<tr><td>"+file_specs[i].name+"</td><td><a href='/workshop/FlightSim/2015"+file_specs[i].filepath+"'>"+file_specs[i].filename+"</a></td></tr>")
+                    }
+                    src_list = file_specs.map(item => item['filepath']);
+                    src_list = src_list.filter(name => !name.toLowerCase().includes("analytical"))
+                    .concat(src_list.filter(name => name.toLowerCase().includes("analytical")));
+                    y_common = y_atmos;
+                    y_unique = [];
+                  </script>
+                </tbody>
+              </table>              
+
+              <br><h3>Interactive Plots</h3> 
+              <br><h5>Load Data</h5>
+              <p>A CSV file matching the format of the files found in the "Latest Results" table can be loaded from the input below to compare to the results from the 2015 Flight Vehicle Check-case study, this is a temporary load in your browser only.</p>
+              <div class="input-group">
+                  <input type="file" class="form-control" id="file" name="file" aria-describedby="inputGroupFileAddon04" aria-label="Load Data" accept=".csv">
+                  <button class="btn btn-outline-secondary" type="button" onclick="upload()" id="inputGroupFileAddon04">Load</button>
+              </div>
+              <br><br><label>Enable IC Tables</label>
+              <input type="checkbox" id="ic_table" name="1" checked>
+              <br><label for="plotVar0">Variable to Plot:</label>
+              <br><select id="plotVar0"></select>
+              <br><label for="fig_opts">Figure Options:</label>
+              <div id="fig_opts">
+                  <p id="downsampleMsg" style="display:none;margin:0;"><strong>Data may be modified due to inconsistent sampling frequencies or simulation duration</strong></p>
+                  <input class="form-check-input" type="radio" name="radioOption" id="rawOption" value="raw" checked>
+                  <label class="form-check-label" for="rawOption">Raw</label>
+                  <input class="form-check-input" type="radio" name="radioOption" id="differenceOption" value="difference">
+                  <label class="form-check-label" for="differenceOption">Difference</label>
+                  <select id="dropdown" disabled></select>
+                  <br><input type="checkbox" id = "kmeans"><label>&nbsp;K-means Cluster Detection (EXPERIMENTAL; only available for plots with series count of &#8805 5)</label> 
+              </div>
+              <script>
+                document.getElementById('fig_opts').addEventListener('change', () => {
+                  const isDiff = document.getElementById('differenceOption').checked;
+                  dropdown.disabled = !isDiff;
+                  document.getElementById('downsampleMsg').style.display = isDiff ? '' : 'none';
+                })
+              </script>
+            <div class="row"><div class="plot" id='p0'><div class="spinner-border text-secondary" role="status" id="p0_load"></div></div><div id="p0_ics"></div></div>
+            <h3>Errata</h3>
+                <p>Below is the list of erratum that are relevant to changes made on this page that no longer match the report. The full list can be found on the <a href="/flightsim/2015">Home</a> Page.</p>
+
+                    <p id="fn1">  
+        <sup>[1]</sup> Page 56, the <strong>Rate</strong> section should specify body-axis quantities relative to the local frame: <a href="/src/flightsim/Reports/NASA-TM-2015-218675-EOM_checkcase_appendices.pdf" target="_blank">Volume II Report</a>
+        <a href="#ref1">↩︎</a>
+    </p>
+
+            </main>
+
+		<footer class="container border-top border-2 border-black bg-white">
+			<div class="p-2 d-flex justify-content-end">
+				<img src="/images/nasa-logo.svg" alt="NASA Meatball Logo" height="80">
+				<ul class="list-unstyled m-0">
+					<li>
+						<strong>Page Last Updated:</strong>
+						10 Sep 2025						
+					</li>
+					<li>NASA Official:
+						<a href="mailto:ryan.crowley@nasa.gov">Ryan Crowley</a>
+					</li>
+					<li>
+						<a href="http://www.larc.nasa.gov/privacy.html">Privacy Act Statement</a>
+					</li>
+				</ul>
+			</div>
+		</footer>
+    </body>
+</html>

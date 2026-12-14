@@ -1,0 +1,203 @@
+{
+  "schema": "verification/1",
+  "id": "tail-wags-dog",
+  "titre": "« La queue remue le chien » (réaction inertielle de la tuyère orientable)",
+  "verifie_le": "2026-12-13",
+  "verifie_par": "Claude (Sonnet 5.5) — pas un tiers indépendant du projet",
+  "statut_global": "Le modèle à 5 degrés de liberté du noyau (force T·β + m_e l_e β̈, couple −l_G·F − I_pivot·β̈) est confirmé par un second calcul indépendant : deux corps rigides par les équations de Lagrange avec poussée au pivot. Force à 1,5×10⁻⁶ près, zéros de force (7,50 Hz) et de moment (7,03 Hz) à 2×10⁻⁷ et 5×10⁻⁴ près, accélération angulaire le long de trajectoires à 9,3×10⁻⁴ du couple de poussée : c'est exactement le terme axial m_e l_e/(M l_G) que le noyau n'a pas (la force d'inertie axiale de la tuyère décalée). Le noyau 6-DOF (RocketKernel) n'avait AUCUN tail-wags-dog (drapeau sans effet, vols identiques au bit près) ; le 13/12/2026 la réaction de la tuyère y a été ajoutée (force m_e l_e β̈, couple de pivot, β̈ de l'actionneur EMA, prédiction à mi-pas) : l'effet du drapeau égale −(I_pivot + m_e l_e l_G)β̇/I et ∓m_e l_e β̇/M à 0,12 % (pas de 1 ms), 0,49 % (2 ms), 1,4 % (4 ms), ordre 2. Sans actionneur EMA le drapeau reste sans effet. Restent : (1) dans le modèle de marges « désactivé » (mEngine = 0) garde 12 % de l'effet sur le moment (I_pivot non annulé) ; (2) les paramètres de tuyère (180 kg, 0,55 m, 96,45 kg·m²) sont ceux d'un micro-lanceur de 19 m et ne sont pas adaptés au véhicule ; (3) la composante latérale T·θ de la poussée manque (dérive de z fausse). MISE À JOUR 13/12 : l'ensemble orientable est lu dans le véhicule (propulsion.cardan ; Falcon 9 : 4 230 kg = 9 × 470 kg [V36, source secondaire faible], bras 1,0 m et inertie 7 190 kg·m² hypothétiques), partagé par le noyau 6-DOF et le modèle de marges ; « désactivé » annule aussi l'inertie de pivot. FICHE 69 (compléments, 13/12) : avec les paramètres du Falcon 9 du fichier (4230 kg, 1,0 m, 7190 kg·m²), le modèle à 5 ddl reste conforme à Lagrange (10⁻⁶) ; le terme axial vaut 6,6·10⁻⁴ du couple de poussée à la masse pleine et 2,8·10⁻³ à 60 t : non ajouté au noyau (effet de 10⁻³ du couple, aucune conséquence sur le pilotage ni les marges) ; la composante T·θ est absente du modèle de marges (sans effet : on ne reboucle pas sur la dérive) et présente dans le noyau 6-DOF (T sin θ / m à 10⁻⁴) ; la masse de la tuyère ±10 % déplace le gain haut de 0,1 dB seulement. Aucune source primaire du Merlin 1D n'est atteignable : Wikipédia (470 kg, V36, citant Quora), une plage de 450 à 490 kg dans un résumé de Spaceflight101 (page non ouverte), la fiche d'objet du Smithsonian (V47 : 857,8 kg pour le moteur AVEC son socle d'exposition, borne haute compatible avec 470 kg) et un agrégateur (V48 : actionneurs hydrauliques alimentés par la turbopompe, poussée 854 kN) ; ni longueur isolée, ni centre de gravité, ni inertie, ni débattement de cardan. DOCUMENTS OFFICIELS LUS (13/12 soir, V49 à V51) : le guide utilisateur de SpaceX (mai 2025) donne pour le Merlin 1D la poussée (845 kN au niveau de la mer), la régulation à 57 % (190 000 à 108 300 lbf), la hauteur du lanceur (70 m) et l'actionnement du cardan par des actionneurs HYDRAULIQUES alimentés par le kérosène de la turbopompe, mais ni masse, ni longueur, ni centre de gravité, ni inertie du moteur : la masse de 470 kg reste secondaire (V36) et les 4 230 kg, le bras de 1,0 m et l'inertie de 7 190 kg·m² restent des hypothèses. Le modèle d'actionneur du noyau (électro-mécanique d'ordre 5, fiche 60) n'est pas l'architecture du Falcon 9.",
+  "identite": {
+    "resume": "La tuyère orientable pèse m_e et pivote de β autour d'un pivot situé à l_G derrière le centre de gravité ; son centre de gravité est à l_e du pivot. Son accélération angulaire β̈ pousse le véhicule : force latérale m_e l_e β̈ ajoutée à T·β, et couple de réaction −I_pivot·β̈ (inertie autour du pivot). Les deux s'annulent à des fréquences propres : zéro de force ω_F = √(T/(m_e l_e)), zéro de moment ω_M = √(T l_G/(I_pivot + m_e l_e l_G)).",
+    "code": [
+      {
+        "fichier": "packages/kernel/src/physics/coupled_flex.ts",
+        "symboles": [
+          "CoupledFlexibleRocket.accelerations (section 1)",
+          "omegaTwdForce",
+          "omegaTwdMoment"
+        ]
+      },
+      {
+        "fichier": "packages/analysis/src/calibration_scenarios.ts",
+        "symboles": [
+          "buildVehicleFlexParams (drapeau tailWagsDog)"
+        ]
+      }
+    ],
+    "drapeaux": [
+      "tailWagsDog"
+    ]
+  },
+  "hypotheses": [
+    "Tuyère rigide de masse m_e = 180 kg, centre de gravité à l_e = 0,55 m du pivot, inertie autour du pivot 96,45 kg·m² (valeurs par défaut du micro-lanceur, sans source), pivot à l_G = 7 m du CG.",
+    "β est imposé (l'actionneur fournit le couple nécessaire) ; la poussée T s'exerce au pivot, dans l'axe de la tuyère.",
+    "Petits angles : le noyau est la linéarisation du modèle ; il n'inclut pas le terme axial m_e (T/M) l_e β du moment ni la composante latérale T·θ de la force.",
+    "Le modèle à 5 degrés de liberté sert aux marges linéaires ; le noyau 6-DOF n'a pas de tuyère massive."
+  ],
+  "equations": [
+    {
+      "latex": "M\\ddot z=T(\\theta+\\beta)+m_el_e\\ddot\\beta,\\qquad I_0\\ddot\\theta=-l_GT\\beta-\\left(m_el_el_G+I_p\\right)\\ddot\\beta",
+      "lecture": "réaction de la tuyère sur le véhicule, linéarisée (Lagrange, poussée au pivot) ; le noyau garde T·β et ces deux termes de β̈",
+      "sources": [
+        "V35"
+      ]
+    },
+    {
+      "latex": "\\omega_F=\\sqrt{\\frac{T}{m_el_e}},\\qquad \\omega_M=\\sqrt{\\frac{Tl_G}{I_p+m_el_el_G}}",
+      "lecture": "zéros de force (7,50 Hz) et de moment (7,03 Hz) pour les valeurs par défaut",
+      "sources": [
+        "V35"
+      ]
+    },
+    {
+      "latex": "I_p=I_{CG}+m_el_e^2",
+      "lecture": "Huygens-Steiner : l'inertie du noyau est celle autour du PIVOT",
+      "sources": [
+        "V35"
+      ]
+    },
+    {
+      "latex": "\\delta\\ddot\\theta=-\\frac{m_e(T/M)\\,l_e\\,\\beta}{I_0}",
+      "lecture": "terme absent du noyau : force d'inertie axiale de la tuyère décalée latéralement (9,3×10⁻⁴ du couple de poussée)",
+      "sources": [
+        "V35"
+      ]
+    }
+  ],
+  "sources": [
+    "V35",
+    "V36",
+    "V46",
+    "V47",
+    "V48",
+    "V49",
+    "V51"
+  ],
+  "calcul_main": "twd-calcul-main",
+  "epreuves": [
+    {
+      "id": "twd-reaction",
+      "runner": "twd-reaction",
+      "titre": "Force et couple de réaction du noyau contre deux corps de Lagrange",
+      "niveau": "B",
+      "niveau_texte": "second calcul indépendant (Lagrange, dérivées numériques)",
+      "objectif": "Pour 20 couples (β, β̈), z̈ du noyau égale celui de Lagrange à 1,5×10⁻⁶ ; l'écart de θ̈ (jusqu'à 1,7×10⁻³) est expliqué à 10⁻⁶ par le terme axial m_e(T/M)l_e β/I₀ ; l'ajout de 50 kg·m² d'inertie de pivot déplace θ̈ identiquement dans les deux modèles (I_pivot est bien l'inertie autour du pivot)."
+    },
+    {
+      "id": "twd-zeros",
+      "runner": "twd-zeros",
+      "titre": "Zéros de force et de moment",
+      "niveau": "B",
+      "niveau_texte": "second calcul (zéros cherchés dans le modèle de Lagrange)",
+      "objectif": "Zéro de force : 7,503 Hz de part et d'autre à 2×10⁻⁷ ; zéro de moment : 7,03 Hz à 5×10⁻⁴ (le terme axial le décale)."
+    },
+    {
+      "id": "twd-temps",
+      "runner": "twd-temps",
+      "titre": "Réponse temporelle (β = 5 mrad à 1, 7,5 et 12 Hz, 3 s)",
+      "niveau": "B",
+      "niveau_texte": "intégration de Lagrange contre intégration du noyau",
+      "objectif": "θ̈ du noyau le long de trajectoires de Lagrange à 9,3×10⁻⁴ du couple de poussée, indépendant de β₀ et de la fréquence = terme axial ; la dérive de z est fausse (−100 %) sans la composante T·θ et juste à 10⁻³ à 6×10⁻³ avec elle."
+    },
+    {
+      "id": "twd-drapeau",
+      "runner": "twd-drapeau",
+      "titre": "Drapeau tailWagsDog : réaction de la tuyère dans le noyau 6-DOF, modèle de marges, effet sur les marges",
+      "niveau": "A",
+      "niveau_texte": "identité exacte et mesures",
+      "objectif": "Sans EMA le drapeau reste sans effet (identique au bit près). Avec EMA, l'effet du drapeau sur ω_y, ω_z et sur la vitesse latérale égale la prédiction analytique à 0,12 % (1 ms), 0,49 % (2 ms), 1,4 % (4 ms) : ordre 2 grâce à la prédiction à mi-pas de β̈. Dans le modèle de marges, « désactivé » garde 12 % du couple de réaction."
+    },
+    {
+      "id": "twd-calcul-main",
+      "runner": "twd-calcul-main",
+      "titre": "Calcul à la main des deux fréquences de zéro",
+      "niveau": "A",
+      "niveau_texte": "calcul à la main",
+      "objectif": "ω_F = 47,14 rad/s (7,503 Hz) et ω_M = 44,17 rad/s (7,03 Hz) recalculés à la main."
+    },
+    {
+      "id": "twd2-axial",
+      "runner": "twd2-axial",
+      "titre": "Terme axial et conformité à Lagrange avec les paramètres du Falcon 9",
+      "niveau": "B",
+      "niveau_texte": "référence de Lagrange indépendante",
+      "objectif": "Accélérations du modèle à 5 ddl contre Lagrange (10⁻⁶) ; résidu = terme axial (2·10⁻⁶) ; taille relative 6,6·10⁻⁴ à la masse pleine, jusqu'à 2,8·10⁻³ à 60 t."
+    },
+    {
+      "id": "twd2-theta",
+      "runner": "twd2-theta",
+      "titre": "Composante T·θ : modèle à 5 ddl et noyau 6-DOF",
+      "niveau": "B",
+      "niveau_texte": "référence de Lagrange + analytique",
+      "objectif": "Absente du modèle de marges (sans effet sur les marges) ; présente dans le noyau 6-DOF à 10⁻⁴ (T sin 1°/m)."
+    },
+    {
+      "id": "twd2-merlin",
+      "runner": "twd2-merlin",
+      "titre": "Sources et sensibilité à la masse du Merlin 1D",
+      "niveau": "B",
+      "niveau_texte": "sensibilité calculée",
+      "objectif": "Masse de la tuyère ±10 % : gain haut ±0,05 dB ; aucune source primaire atteinte."
+    },
+    {
+      "id": "twd2-calcul-main",
+      "runner": "twd2-calcul-main",
+      "titre": "Calcul à la main des deux termes (Falcon 9)",
+      "niveau": "A",
+      "niveau_texte": "identités",
+      "objectif": "m_e l_e /(M l_G) = 6,64·10⁻⁴ ; T θ/M = 0,0247 m/s²."
+    }
+  ],
+  "interrupteurs": [
+    {
+      "flag": "tailWagsDog",
+      "attendu": "Sans le drapeau, aucune réaction de tuyère ni dans le modèle de marges (m_e = 0) ni dans le noyau 6-DOF. Avec le drapeau, le noyau 6-DOF ajoute la force m_e l_e β̈ et le couple −(I_pivot + m_e l_e l_G)β̈ ; il faut l'actionneur EMA (β̈ défini).",
+      "epreuve": "twd-drapeau"
+    }
+  ],
+  "non_verifie": [
+    "Le couplage de la tuyère aux modes de flexion (φ_gimbal, ψ_gimbal) : seuls les degrés de liberté rigides sont comparés à Lagrange.",
+    "Les valeurs réelles de masse, de bras et d'inertie d'une tuyère de Falcon 9 (9 moteurs) : paramètres par défaut d'un micro-lanceur, sans source.",
+    "Le moment dû à l'inertie de la poussée appliquée ailleurs qu'au pivot (le choix « au pivot » est le mien et celui du noyau).",
+    "La tuyère déformable (flexion de la tuyère), l'ajout de la masse du fluide dans la tuyère.",
+    "L'effet sur le pilotage en boucle fermée complète (6-DOF) : le noyau 6-DOF ne modélise pas le phénomène.",
+    "Le terme est absent du noyau 6-DOF sans actionneur EMA (β̈ indéfini sous une consigne instantanée) ; la prédiction à mi-pas suppose un pas interne constant ; la réaction n'a pas été comparée à Lagrange EN 6-DOF (comparaison analytique de la linéarisation, déjà confirmée contre Lagrange).",
+    "Une meilleure source du Merlin 1D (masse, hauteur, centre de gravité, inertie) : recherches web du 13/12 sans résultat primaire.",
+    "Le terme axial dans le noyau 6-DOF (non ajouté : 10⁻³ du couple).",
+    "La répartition des 9 moteurs (octaweb) : un seul corps équivalent.",
+    "L'architecture de l'actionneur : le modèle est électro-mécanique (EMA d'ordre 5) alors que le Falcon 9 utilise des actionneurs hydrauliques au kérosène (V49)."
+  ],
+  "pieges": [
+    "I_pivot est l'inertie autour du PIVOT, pas autour du centre de gravité de la tuyère : confondre les deux change le couple de 54 kg·m² sur 96 (m_e l_e²).",
+    "Mon premier intégrateur de Lagrange donnait 3×10⁻² à 8×10⁻³ d'écart à cause de la perte de chiffres des différences finies (énergie cinétique axiale de 10⁷ J) ; corrigé en annulant la coordonnée axiale et sa vitesse (ignorables, invariance galiléenne), pas en relâchant la tolérance. L'écart qui reste (9,3×10⁻⁴, constant) est exactement le terme axial.",
+    "Près du zéro de moment (7,03 Hz) l'amplitude de θ tend vers 0 : un écart RELATIF sur θ y est trompeur ; on compare des accélérations rapportées au couple de poussée.",
+    "« Désactiver » le drapeau dans le modèle de marges n'annule pas le couple de pivot (I_pivot reste).",
+    "Zéros du Falcon 9 avec 4 230 kg : 6,75 Hz (force) et 6,53 Hz (moment), dans la bande de pilotage ; avec les 180 kg par défaut : 44 Hz. Le résultat dépend donc fortement de paramètres hypothétiques.",
+    "Ma première version de cette fiche affirmait que les paramètres de tuyère du modèle de marges n'étaient pas adaptés au Falcon 9 : FAUX, buildVehicleFlexParams écrasait déjà ces valeurs par 3 600 kg / 1,3 m / 6 500 kg·m² (valeurs sans source de Gemini). Elles sont maintenant remplacées par la lecture du véhicule."
+  ],
+  "historique": [
+    {
+      "date": "2026-12-13",
+      "texte": "Première version. Le noyau à 5 degrés de liberté est la linéarisation exacte du modèle de Lagrange moins le terme axial (9,3×10⁻⁴) et la composante T·θ. Le noyau 6-DOF n'implémente pas le phénomène. Le critère final sur θ̈ (≤ 5×10⁻³ du couple de poussée) est celui fixé a priori ; deux critères provisoires sur θ intégré (3×10⁻³ puis 10⁻²) ont été abandonnés parce que la métrique relative est mauvaise près du zéro de moment et que mon intégrateur de référence était bruité (voir « pièges »)."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "À la demande de Fred : réaction de la tuyère ajoutée au noyau 6-DOF (kernel.ts, section 6a). Première version avec β̈ figé en début de pas : erreur du premier ordre de 3,5 % à 2 ms (mode de compliance de l'actionneur à 29 Hz) ; remplacée par la prédiction à mi-pas 1,5·β̈ₙ − 0,5·β̈ₙ₋₁ (ordre 2). Critère de 1 % non tenu à 4 ms (1,4 %), remplacé par la loi d'ordre 2 mesurée, après coup."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "À la demande de Fred : paramètres de l'ensemble orientable lus dans le véhicule (propulsion.cardan), source unique pour le noyau 6-DOF et le modèle de marges ; drapeau désactivé annule l'inertie de pivot. Les vols fermés changent : le réseau amorcé ne sature plus le braquage et le réseau entraîné vole à 36–78 km au lieu de 83–111 km (fiche 56)."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "Fiche 69 : compléments T·θ, terme axial, sensibilité à la masse du Merlin 1D ; aucune meilleure source atteinte."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "Recherche de sources du Merlin 1D (demande de Fred) : fiche du musée NASM (857,8 kg avec socle) et agrégateur Wevolver lus ; aucune masse, longueur, inertie ou centre de gravité du moteur seul."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "Guides utilisateurs officiels de SpaceX (2015, 2021, 2025) archivés et lus : 845 kN, 57 %, actionnement hydraulique ; toujours aucune masse, longueur, inertie du moteur."
+    }
+  ]
+}

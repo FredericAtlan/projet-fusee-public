@@ -1,0 +1,143 @@
+{
+  "schema": "verification/1",
+  "id": "vent",
+  "titre": "Vent : rafale, profil moyen, jet-stream et turbulence de Dryden",
+  "verifie_le": "2026-12-13",
+  "verifie_par": "Claude (Sonnet 5.5) — pas un tiers indépendant du projet",
+  "statut_global": "Les quatre composantes du vent du noyau sont exactes : rafale 1-cosinus (écart 0 à 10⁻¹⁵, intégrale, pente, direction), profil moyen par loi puissance 1/7 et jet-stream gaussien à rotation d'azimut (10⁻¹² sur 24 altitudes), turbulence de Dryden latérale (variance 1,03 σ² et autocorrélation à 0,009 de la théorie de MIL-HDBK-1797 sur 1 000 000 pas ; variance exacte du schéma discret par Lyapunov ; graine reproductible au bit près ; générateur gaussien correct). Intégration au noyau : le vent relatif est bien v_sol − vent, interrupteur nul. 8 mutants du code non équivalents sur 8 détectés (un neuvième, équivalent, ne change pas le code). AUCUN défaut de calcul. ÉTUDE : l'échec du PID du micro-lanceur sous « vent 8 m/s + jet-stream 30 m/s » (fiche 57, incidence 166°) ne vient PAS du jet-stream (seul : vol normal, 21 km) ni de la turbulence, mais du VENT MOYEN : le guidage de gravité suit la vitesse sol, pas la vitesse air ; avec un vent arrière de 20 m/s à 5-10 km l'engin garde une incidence de quelques degrés, la force normale d'un corps instable (marge statique −6 m) accélère le basculement, l'altitude plafonne à 9,6 km, la pression dynamique monte à 78 kPa et le lanceur culbute vers 80 s (la limitation de poussée n'est pas en cause : sans elle il culbute à 61 s). Le même vol avec guidage sur la vitesse air atteint 27 km, incidence 10°. Le noyau n'est pas modifié. Décision du 13/12 : le micro-lanceur ne vole que par vent faible ; limite d'emploi mesurée : vent moyen de surface ≈ 4,7 m/s dans le pire sens (vent arrière), 6,8 m/s vers le nord, 8,3 m/s de travers, plus de 12 m/s de face ; retenir 4,5 m/s toutes directions. GUIDAGE SUR LA VITESSE AIR (fiche 86) : option airRelativeGuidance (vAirNed fourni par le noyau), activée pour le micro-lanceur : limite de vent de 4,7 à ≈ 19,5 m/s (incidence max 16,5° à 16 m/s), vols sans vent identiques au bit près.",
+  "identite": {
+    "resume": "Le champ de vent NED est la somme de : vent moyen V₁₀(h/10 m)^0,143 (puis décroissance au-delà de 15 km), rafale 1-cosinus, jet-stream gaussien dont l'azimut tourne avec l'altitude, et deux filtres de Dryden latéraux (Nord, Est) alimentés par un générateur gaussien à graine. Le noyau retranche le vent de la vitesse sol pour obtenir la vitesse air (incidence, pression dynamique).",
+    "code": [
+      {
+        "fichier": "packages/kernel/src/physics/wind.ts",
+        "symboles": [
+          "gust1MinusCos",
+          "DrydenLateralTurbulence.step",
+          "WindField3D.evaluateNed",
+          "WindField3D.stepTurbulence"
+        ]
+      },
+      {
+        "fichier": "packages/kernel/src/kernel.ts",
+        "symboles": [
+          "RocketKernel.step_frame (stepTurbulence)",
+          "RocketKernel.evaluateRhs (windNed, vAirB)"
+        ]
+      },
+      {
+        "fichier": "packages/kernel/src/math/prng.ts",
+        "symboles": [
+          "SeededPrng.nextGaussian"
+        ]
+      }
+    ],
+    "drapeaux": [
+      "windAndDryden"
+    ]
+  },
+  "hypotheses": [
+    "Même filtre de Dryden latéral pour les deux axes horizontaux (aucun filtre longitudinal), pas de composante verticale.",
+    "La turbulence n'est pas remise à l'échelle quand la vitesse varie : l'état suit le τ courant.",
+    "Le vent moyen est constant dans le temps ; seules la rafale et la turbulence varient.",
+    "Le jet-stream est un pic gaussien paramétrique, sans sondage réel.",
+    "Tous les paramètres (σ, L, V₁₀, pic du jet) sont des choix de scénario, sans source."
+  ],
+  "equations": [
+    {
+      "latex": "w(s)=\\dfrac{w_m}{2}\\left(1-\\cos\\dfrac{2\\pi s}{d}\\right),\\quad 0<s<d",
+      "lecture": "rafale discrète 1-cosinus ; d est la durée totale",
+      "sources": [
+        "V42"
+      ]
+    },
+    {
+      "latex": "V(h)=V_{10}\\left(\\dfrac{h}{10\\,\\mathrm m}\\right)^{0{,}143}",
+      "lecture": "profil moyen de couche limite (loi puissance, exposant 1/7)",
+      "sources": [
+        "V42"
+      ]
+    },
+    {
+      "latex": "H(s)=\\sigma\\sqrt{\\dfrac{L}{\\pi V}}\\dfrac{1+\\sqrt3\\,\\tau s}{(1+\\tau s)^2},\\ \\tau=\\dfrac{L}{V},\\quad \\rho(t)=\\left(1-\\dfrac{t}{2\\tau}\\right)e^{-t/\\tau}",
+      "lecture": "filtre de Dryden latéral (MIL-HDBK-1797) et son autocorrélation",
+      "sources": [
+        "V42"
+      ]
+    }
+  ],
+  "sources": [
+    "V42"
+  ],
+  "calcul_main": "vent-calcul-main",
+  "epreuves": [
+    {
+      "id": "vent-rafale",
+      "runner": "vent-rafale",
+      "titre": "Rafale 1-cosinus : formule, crête, intégrale, pente, direction",
+      "niveau": "A",
+      "niveau_texte": "formule exacte",
+      "objectif": "Écart nul à 10⁻¹² sur 1041 points ; intégrale w_m d/2 à 10⁻⁸ ; pente nulle au début, maximale π w_m/d au quart."
+    },
+    {
+      "id": "vent-profil",
+      "runner": "vent-profil",
+      "titre": "Profil moyen, jet-stream, veer, coupure de la turbulence",
+      "niveau": "A",
+      "niveau_texte": "formules exactes",
+      "objectif": "Composantes N, E à 10⁻¹² sur 16 altitudes (profil) et 8 altitudes (jet), largeur à 1/e, rotation d'azimut, continuité en 15 km."
+    },
+    {
+      "id": "vent-dryden",
+      "runner": "vent-dryden",
+      "titre": "Turbulence de Dryden : variance, autocorrélation, schéma discret, graine, générateur",
+      "niveau": "B",
+      "niveau_texte": "seconde méthode (théorie continue et Lyapunov discret)",
+      "objectif": "Variance à 8 % de σ² (mesuré 3 %), autocorrélation à 0,05 (mesuré 0,009), variance discrète exacte, axes décorrélés, reproductibilité au bit près, générateur gaussien (moyenne, variance, kurtosis, corrélation)."
+    },
+    {
+      "id": "vent-vol",
+      "runner": "vent-vol",
+      "titre": "Intégration au noyau et étude du micro-lanceur sous vent",
+      "niveau": "B",
+      "niveau_texte": "expérience de vol 6-DOF",
+      "objectif": "Vitesse air = |v_sol − vent|, interrupteur nul ; le jet-stream seul ne fait pas échouer le PID ; le vent moyen seul le fait basculer ; le guidage sur la vitesse air le sauve."
+    },
+    {
+      "id": "vent-calcul-main",
+      "runner": "vent-calcul-main",
+      "titre": "Calcul à la main : vent à 10 km, rafale au quart, variance de Dryden",
+      "niveau": "A",
+      "niveau_texte": "identités",
+      "objectif": "21,484 m/s à 10 km ; w_m/2 au quart ; identité des intégrales de Dryden."
+    }
+  ],
+  "interrupteurs": [
+    {
+      "flag": "windAndDryden",
+      "attendu": "Désactivé : vent exactement nul dans le noyau.",
+      "epreuve": "vent-vol"
+    }
+  ],
+  "non_verifie": [
+    "Les valeurs des paramètres (σ, L, V₁₀, pic du jet) : sans source.",
+    "L'absence de filtre longitudinal et de composante verticale.",
+    "Un sondage météo réel contre le jet-stream paramétrique.",
+    "Les sources MIL-F-8785C et MIL-HDBK-1797 : non ouvertes, formules recalculées.",
+    "Le vol du Falcon 9 sous vent (fiche 57 : le PID le vole)."
+  ],
+  "pieges": [
+    "Le diagnostic de la fiche 57 incriminait le jet-stream ; une décomposition cas par cas montre que c'est le vent moyen.",
+    "Le critère « le vent de 4 m/s fait déjà basculer » : à 4 m/s l'altitude à 90 s est de 15 km avec α max 8°, le basculement complet apparaît à 6 m/s ; la limite dépend de l'horizon.",
+    "Dans l'expérience air-relatif, le vent doit être le vent moyen sans turbulence (le régulateur ne connaît pas Dryden) ; l'expérience enveloppe le régulateur sans toucher au code."
+  ],
+  "historique": [
+    {
+      "date": "2026-12-13",
+      "texte": "Première version. Aucun défaut de calcul ; cause du basculement du micro-lanceur sous vent identifiée (guidage sur la vitesse sol) ; 8 mutants détectés."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "Guidage sur la vitesse de l'air (fiche 86) : limite de vent du micro-lanceur ≈ 19,5 m/s."
+    }
+  ]
+}

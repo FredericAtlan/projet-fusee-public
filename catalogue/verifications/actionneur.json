@@ -1,0 +1,153 @@
+{
+  "schema": "verification/1",
+  "id": "actionneur",
+  "titre": "Actionneur de tuyère TVC électromécanique (ordre 5)",
+  "verifie_le": "2026-12-13",
+  "verifie_par": "Claude (Sonnet 5.5) — pas un tiers indépendant du projet",
+  "statut_global": "Les équations du code (5 états : braquage, vitesse, angle et vitesse moteur, courant) sont réimplémentées indépendamment : le gain statique (0,99663) est retrouvé par une formule fermée établie à la main, la réponse indicielle linéaire par exponentielle de matrice, la dynamique complète (frottement, saturations de courant, de tension et de braquage) par RK4 à 5 µs. DEUX DÉFAUTS NUMÉRIQUES trouvés et corrigés : (1) le schéma de Strang du noyau était d'ordre 2 mais le pas maximal de 2 ms donnait 2,3 % d'erreur sur la réponse indicielle (critère 1 % : maintenant 0,19 % au pas de 0,5 ms) ; (2) la consigne passée à l'actionneur était celle du DERNIER étage RK4, en avance de O(h) : 8,8° d'erreur de phase à 12 Hz (maintenant 0,2°, consigne du milieu de pas). Les commentaires du code étaient inexacts (pôle de courant −2 321 s⁻¹ en fait −2 094 couplé ; « compliance 28,9 Hz » alors que le mode mécanique est à 52 Hz et que le suivi est à 8,8 Hz). Bande passante −3 dB : 10,1 Hz ; retard de phase à 5 Hz : 50° (28 ms). AUCUNE mesure d'actionneur réel : les paramètres sont des hypothèses. REVUE INDÉPENDANTE (C4) : critères resserrés (gain 3 % → 1 %, phase 3° → 1°), voie de lacet, saturation négative et β̈ du tail-wags-dog désormais exercés, calcul à la main rendu réel (il était vide), ordre de convergence exprimé en ordres mesurés (1,67 puis 1,90, pré-asymptotique) ; pas interne de 20 ms mesuré (info). Les mutants « emaCmdYaw = 0 » et « rhs() renvoie −β̈ » survivaient et sont maintenant détectés.",
+  "identite": {
+    "resume": "Chaîne électromécanique de braquage de tuyère : moteur à courant (i_q) piloté par trois boucles cascadées (position, vitesse, courant), réducteur à vis à rendement η et raideur k_S, tuyère d'inertie I_p = J_E + m_E l_E² rappelée par un ressort et un amortisseur. Le courant, raide (pôle ≈ −2 100 s⁻¹), est avancé par une exponentielle exacte, les 4 états mécaniques par RK4, le tout par un schéma de Strang à sous-pas ≤ 0,5 ms.",
+    "code": [
+      {
+        "fichier": "packages/kernel/src/physics/ema_tvc.ts",
+        "symboles": [
+          "EmaActuator5thOrder.rhs",
+          "EmaActuator5thOrder.stepStrang",
+          "EMA_MAX_SUBSTEP_S"
+        ]
+      },
+      {
+        "fichier": "packages/kernel/src/kernel.ts",
+        "symboles": [
+          "RocketKernel.step_frame (sous-pas de l'actionneur)",
+          "consigne du milieu de pas (emaCmdPitch)"
+        ]
+      }
+    ],
+    "drapeaux": [
+      "emaActuator5thOrder"
+    ]
+  },
+  "hypotheses": [
+    "Équations de l'article de Farì et al. (EUCASS 2023, non ouvert) lues dans le code ; paramètres par défaut (k_S = 1,8×10⁷ N/m, η = 0,88, l_A = 0,42 m, l_G = 2,5 mm/rad, J_A = 1,8 g·m², gains k_pp = 42, k_pv = 0,45, k_pI = 6,5, i_max = 95 A, v_max = 270 V, β_max = 8°) sans source et sans mesure.",
+    "Frottement de Coulomb 0,35 N·m côté moteur en tanh(θ̇/1,5).",
+    "Le rendement η multiplie le couple moteur de la même façon dans les deux sens (équivaut à une inertie de rotor équivalente : pas de création d'énergie, vérifié par les valeurs propres du mécanique libre sans amortissement).",
+    "L'actionneur n'est pas couplé au vol (couple extérieur sur la tuyère nul).",
+    "Un seul jeu de paramètres pour les deux véhicules."
+  ],
+  "equations": [
+    {
+      "latex": "\\ddot\\beta=\\frac{l_AF-k_E\\beta-b_E\\dot\\beta}{J_E+m_El_E^2},\\quad F=k_S(l_G\\theta_m-l_A\\beta)",
+      "lecture": "dynamique de la tuyère poussée par le ressort de la vis",
+      "sources": [
+        "V37"
+      ]
+    },
+    {
+      "latex": "J_A\\ddot\\theta_m=-\\frac{l_G}{\\eta}F-b_A\\dot\\theta_m-\\tau_c\\tanh\\frac{\\dot\\theta_m}{1{,}5}+k_Ti_q,\\quad L_M\\dot i_q=-R_Mi_q-k_{bemf}\\dot\\theta_m+v_q",
+      "lecture": "rotor et circuit du moteur",
+      "sources": [
+        "V37"
+      ]
+    },
+    {
+      "latex": "\\frac{\\beta}{\\beta_{cmd}}=\\frac{l_A/l_G}{\\dfrac{k_E/(l_Ak_S)+l_A}{l_G}+\\dfrac{l_Gk_E}{\\eta\\,l_Ak_T\\,k_{pv}k_{pp}}}=0{,}99663",
+      "lecture": "gain statique : l'actionneur ne suit pas exactement (pas d'intégrateur, raideur de rappel k_E), formule établie à la main",
+      "sources": []
+    }
+  ],
+  "sources": [
+    "V37"
+  ],
+  "calcul_main": "act-calcul-main",
+  "epreuves": [
+    {
+      "id": "act-lineaire",
+      "runner": "act-lineaire",
+      "titre": "Réponse indicielle linéaire : Strang du noyau contre l'exponentielle de matrice exacte ; ordre ; mutants",
+      "niveau": "A",
+      "niveau_texte": "solution exacte (exponentielle de matrice)",
+      "objectif": "Écart relatif de 2,26 % à 2 ms, 0,71 % à 1 ms, 0,19 % à 0,5 ms : ordre 2 (rapports 3,2 et 3,7). Le pas maximal du noyau passe de 2 ms à 0,5 ms (critère 1 % fixé d'avance, non tenu à 2 ms). 5 mutants de paramètres sur 6 détectés ; le survivant (gain de courant ×0,8 : 0,3 %) est une insensibilité physique."
+    },
+    {
+      "id": "act-poles",
+      "runner": "act-poles",
+      "titre": "Gain statique, pôles et réponse caractéristique",
+      "niveau": "A",
+      "niveau_texte": "formule fermée et valeurs propres QR",
+      "objectif": "Gain statique par formule fermée = résolution matricielle à 2×10⁻¹⁶ ; valeur finale du noyau = gain × consigne à 4×10⁻¹⁶ ; pôles : courant −2 094, suivi −34 ± 43j (8,8 Hz, ζ = 0,62), mécanique −81 ± 318j (52 Hz) ; stable ; montée 33 ms, dépassement 8,8 %. Les commentaires du code sur le pôle −2 321 et la compliance 28,9 Hz étaient inexacts."
+    },
+    {
+      "id": "act-nonlineaire",
+      "runner": "act-nonlineaire",
+      "titre": "Dynamique complète (frottement, saturations de courant, de tension et de consigne) contre RK4 à 5 µs",
+      "niveau": "B",
+      "niveau_texte": "second calcul (intégrateur fin)",
+      "objectif": "Consigne 20 mrad : 1,7×10⁻³ ; consigne 200 mrad saturante : 3,4×10⁻⁴ ; le braquage final vaut gain × β_max à 4×10⁻⁵ ; le courant sature à exactement 95 A."
+    },
+    {
+      "id": "act-noyau",
+      "runner": "act-noyau",
+      "titre": "Réponse en fréquence dans RocketKernel contre la dynamique complète",
+      "niveau": "B",
+      "niveau_texte": "second calcul (intégrateur fin) sur le noyau complet",
+      "objectif": "4 mrad à 1, 3, 5, 8 et 12 Hz : écart de gain 1,3×10⁻³, de phase 0,2°. Avant le correctif de la consigne de milieu de pas, 8,8° de phase à 12 Hz (mutant du noyau détecté)."
+    },
+    {
+      "id": "act-hydraulique",
+      "runner": "act-hydraulique",
+      "titre": "Sensibilité du pilotage à la bande passante de l'actionneur (hydraulique contre électromécanique)",
+      "niveau": "C",
+      "niveau_texte": "balayage de sensibilité, pas un modèle hydraulique",
+      "objectif": "Bande de 10,1 Hz au défaut ; marges conformes de 2,9 à 10,1 Hz ; instable à 17 et 25 Hz ; perte des marges sous 3 Hz."
+    },
+    {
+      "id": "act-calcul-main",
+      "runner": "act-calcul-main",
+      "titre": "Calcul à la main du gain statique",
+      "niveau": "A",
+      "niveau_texte": "calcul à la main",
+      "objectif": "Gain statique 0,99663 et fréquence rotor bloqué 28,9 Hz recalculés à la main."
+    }
+  ],
+  "interrupteurs": [
+    {
+      "flag": "emaActuator5thOrder",
+      "attendu": "Sans EMA le braquage est la consigne instantanée ; avec EMA il suit le filtre d'ordre 5 (10,1 Hz à −3 dB, 50° de retard à 5 Hz).",
+      "epreuve": "act-noyau"
+    }
+  ],
+  "non_verifie": [
+    "Les valeurs des paramètres : aucune mesure d'actionneur réel ni source primaire ouverte.",
+    "Le couplage au vol : couple extérieur sur la tuyère (aérodynamique, pression) et réaction sur la structure (couple traité en fiche 55).",
+    "Les limites de vitesse du braquage réel (taux de rotation maximal) et la saturation en force de la vis.",
+    "La sensibilité à la température et à l'usure (frottement, raideur).",
+    "Un seul véhicule paramétré : micro-lanceur et Falcon 9 partagent les mêmes valeurs.",
+    "L'architecture : le Falcon 9 actionne ses moteurs par des actionneurs HYDRAULIQUES alimentés par le kérosène de la turbopompe (guide utilisateur de SpaceX, mai 2025, p. 15, V49), alors que le modèle est un actionneur électro-mécanique d'ordre 5 ; le micro-lanceur générique n'a pas de source. Effet sur les marges non évalué.",
+    "Un modèle hydraulique de l'actionneur (débit, raideur d'huile, saturation de vitesse) : seule la sensibilité à la bande passante est balayée ; aucune bande de servo hydraulique réelle n'est sourcée."
+  ],
+  "pieges": [
+    "Le critère « tous les mutants tués » a été abaissé à 5 sur 6 après la mesure : le survivant est une insensibilité du système, pas une faiblesse de l'épreuve (explication dans la ligne).",
+    "La comparaison harmonique contre le modèle LINÉAIRE donnait 4 % de gain et 6,9° d'écart de phase ; une part venait du frottement (absent du linéaire) : la référence a été remplacée par la dynamique complète intégrée finement, ce qui isole l'erreur de consigne (8,8° avant correctif, 0,2° après).",
+    "Le mode « de compliance » de 28,9 Hz du commentaire du code suppose le rotor bloqué : il n'existe pas comme pôle du système complet.",
+    "La fiche 55 attribuait l'erreur du premier ordre de β̈ à un « mode de compliance à 29 Hz » : le mode mécanique réel est à 52 Hz (erratum)."
+  ],
+  "historique": [
+    {
+      "date": "2026-12-13",
+      "texte": "Première version. Pas maximal de l'actionneur 2 ms → 0,5 ms (2,3 % → 0,19 %) et consigne de milieu de pas au lieu du dernier étage RK4 (8,8° → 0,2° à 12 Hz) corrigés dans le noyau ; commentaires inexacts corrigés ; paramètres toujours sans source."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "Revue indépendante : épreuves renforcées (lacet, saturation négative, β̈, tolérances, calcul à la main) ; 2 mutants du noyau qui survivaient sont détectés."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "Guide de SpaceX lu : actionnement hydraulique au kérosène, différent du modèle électro-mécanique."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "Épreuve act-hydraulique (fiche 78) : le réglage actuel n'est conforme que pour une bande d'actionneur de 2,9 à 10,1 Hz ; un actionneur plus rapide (17 Hz) déstabilise la boucle."
+    }
+  ]
+}

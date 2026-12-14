@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0",
+  "id": "param-landing-spring-ref",
+  "kind": "param_set",
+  "label": "Falcon 9 Atterrissage — Forme fermée (ZEM/ZEV + ressort)",
+  "status": "verified",
+  "parentIds": [
+    "batch-f9-enveloppe-ref"
+  ],
+  "vehicleId": "veh-falcon9-b5",
+  "provenance": {
+    "createdAtIso": "2026-12-09T20:05:23.845Z",
+    "createdBy": "cli",
+    "originNote": "Sélectionné depuis le batch batch-f9-enveloppe-ref"
+  },
+  "metrics": {
+    "guidanceLaw": "closed-form-spring",
+    "successPct": 83,
+    "meanPropKg": 3576
+  },
+  "params": {
+    "domain": "landing",
+    "guidanceLaw": "closed-form-spring",
+    "corridorFrac": 0.5,
+    "wLat": 0.5,
+    "zetaLat": 0.95,
+    "maxTiltDeg": 12,
+    "gateAltM": 100,
+    "lateralLeadS": 2.5,
+    "replanPeriodS": 0.2
+  }
+}

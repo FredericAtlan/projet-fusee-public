@@ -1,0 +1,29 @@
+{
+  "name": "projet-fusee",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Simulateur spatial multi-physique headless en TypeScript (ascension et retour du premier étage)",
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "typecheck": "tsc -b packages/specs packages/kernel packages/gnc packages/analysis packages/cli",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "cli": "tsx packages/cli/src/index.ts",
+    "dev": "vite",
+    "build:web": "vite build"
+  },
+  "devDependencies": {
+    "@types/katex": "^0.16.8",
+    "@types/node": "^22.14.0",
+    "@types/three": "^0.187.0",
+    "katex": "^0.19.1",
+    "three": "^0.187.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2",
+    "vite": "^7.3.8",
+    "vitest": "^3.0.9"
+  }
+}

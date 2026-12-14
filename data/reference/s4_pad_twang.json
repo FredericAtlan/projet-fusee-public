@@ -1,0 +1,60 @@
+{
+  "scenario_id": "S4",
+  "title": "Pas de tir : montée en poussée sur 4 pinces, twang et lâcher asynchrone (+30 ms)",
+  "provenance": {
+    "tool": "prototypes/launchsim-vv-n2/scripts/export_oracle_references.py",
+    "command": "python3 prototypes/launchsim-vv-n2/scripts/export_oracle_references.py",
+    "python_version": "3.9.6",
+    "numpy_version": "1.26.4",
+    "scipy_version": "1.13.1",
+    "generated_utc": "2026-12-08T17:54:40Z"
+  },
+  "inputs": {
+    "vehicle": "data/vehicles/generique.json",
+    "release_times_s": [
+      2.0,
+      2.01,
+      2.02,
+      2.03
+    ],
+    "thrust_max_n": 245000.0,
+    "t_thrust_ramp_s": 1.6,
+    "t_span_s": [
+      0.0,
+      3.2
+    ],
+    "dt_out_s": 0.005,
+    "k_axial_post": 25000000.0,
+    "c_axial_post": 120000.0,
+    "k_lat_post": 15000000.0,
+    "c_lat_post": 80000.0,
+    "r_pad_m": 0.95,
+    "dgs_cryo_preload_n": [
+      8000.0,
+      -8000.0,
+      2000.0,
+      -2000.0
+    ],
+    "f_twang_hz": 2.8,
+    "zeta_twang": 0.012,
+    "phi_base_twang": 0.014,
+    "psi_base_twang": -0.0025,
+    "thrust_offset_m": 0.08,
+    "umbilical_buzz_n": 650.0,
+    "umbilical_buzz_hz": 38.0,
+    "umbilical_disconnect_z_m": 0.35
+  },
+  "invariants": {
+    "z_eq_0_m": -0.0018142302499999999,
+    "final_z_up_m": 2.392854213828964,
+    "final_y_lat_m": 0.061278703353892586,
+    "max_abs_theta_deg": 2.4124913397632097,
+    "max_abs_eta_twang": 0.21461211343807937
+  },
+  "tolerances": {
+    "pos_m": 0.01,
+    "theta_deg": 0.05
+  },
+  "csv_file": "s4_pad_twang.csv",
+  "n_rows": 641
+}

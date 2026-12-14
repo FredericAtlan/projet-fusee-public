@@ -1,0 +1,973 @@
+{
+  "schema": "verification-sources/1",
+  "statuts": {
+    "ouverte-secondaire": "page réellement lue le 12/12/2026 par un outil de lecture ; source SECONDAIRE (encyclopédie), à confirmer par la source primaire",
+    "primaire-non-atteinte": "source primaire visée, mais l'accès a échoué ; aucune valeur n'en provient",
+    "memoire-non-ouverte": "citée de mémoire, jamais ouverte : à NE PAS considérer comme une source tant qu'elle n'est pas lue",
+    "depot": "fichier présent dans le dépôt, téléchargé par un tiers à la date indiquée",
+    "derivee-ici": "résultat redémontré dans la page de vérification (voir « Calcul à la main »)",
+    "ouverte-primaire": "texte réellement lu le 12/12/2026 dans le document officiel de l'organisme qui le publie (extraction du texte du PDF, ou site officiel), avec localisation"
+  },
+  "sources": [
+    {
+      "id": "V1",
+      "titre": "NIMA/NGA TR8350.2 — Department of Defense World Geodetic System 1984, 3e édition (amendement 1, 3 janvier 2000)",
+      "reference": "NIMA Technical Report TR8350.2, 3e éd. amendée 2000 ; copie Internet Archive du site NGA (capture du 16 décembre 2016), 175 pages, 1 397 151 octets, sha256 df2004119603120b9c2135ac4870cee9cb723b3b013467fe49f95eaf8d1f3309",
+      "url": "https://web.archive.org/web/20161214054445/https://earth-info.nga.mil/GandG/publications/tr8350.2/wgs84fin.pdf",
+      "statut": "ouverte-primaire",
+      "lue_le": "2026-12-12",
+      "localisation": "tableau 3.1 (p. 3-5), § 3.3 (p. 3-6), tableaux 3.3 et 3.4 (p. 3-7), tableau 5.1 (p. 5-4), § 4.2 et équation (4-1) (p. 4-1)",
+      "reserve": "Texte extrait du PDF (protégé en écriture mais lisible). Le document imprime le coefficient normalisé C̄₂,₀, jamais J₂ : la conversion J₂ = −√5·C̄₂,₀ est la relation standard, validée ici par la cohérence interne du document (le C̄₂,₀ WGS 84 original redonne le J₂ de GRS 80 à 1×10⁻⁸ près, arrondi du dernier chiffre). Le document ne donne pas de gradient de gravité en air libre. La copie (1,4 Mo, sha256 ci-dessus) est conservée dans le dépôt, dans apps/public/preuves/nga/.",
+      "valeurs": "Tableau 3.1 : a = 6378137,0 m ; 1/f = 298,257223563 ; ω = 7292115,0×10⁻¹¹ rad/s ; GM = 3986004,418×10⁸ m³/s² (atmosphère comprise). Tableau 3.3 : C̄₂,₀ (géométrique, dérivé) = −0,484166774985×10⁻³ ; b = 6356752,3142 m ; e² = 6,69437999014×10⁻³. Tableau 3.4 : γ_e = 9,7803253359 m/s² ; γ_p = 9,8321849378 m/s² ; k = 0,00193185265241 ; m = 0,00344978650684. Tableau 5.1 : C̄₂,₀ dynamique EGM96 = −0,484165371736×10⁻³. P. 3-6 : le C̄₂,₀ géométrique « diffère du C̄₂,₀ WGS 84 original de 7,5015×10⁻¹¹ ». Équation (4-1) : « formule fermée de Somigliana [33] ».",
+      "preuves": [
+        {
+          "fichier": "nga/NIMA_TR8350.2_wgs84fin_archive2016.pdf",
+          "octets": 1397151,
+          "sha256": "df2004119603120b9c2135ac4870cee9cb723b3b013467fe49f95eaf8d1f3309",
+          "url_origine": "https://web.archive.org/web/20161214054445/https://earth-info.nga.mil/GandG/publications/tr8350.2/wgs84fin.pdf"
+        }
+      ]
+    },
+    {
+      "id": "V2",
+      "titre": "World Geodetic System (Wikipedia, anglais)",
+      "reference": "Wikipedia, « World Geodetic System », version oldid=1390432560",
+      "url": "https://en.wikipedia.org/wiki/World_Geodetic_System",
+      "statut": "ouverte-secondaire",
+      "lue_le": "2026-12-12",
+      "localisation": "section WGS 84 (tableau des paramètres)",
+      "valeurs": "a = 6378137.0 m ; 1/f = 298.257223563 ; Ω = 72.92115×10⁻⁶ rad/s ; GM = 3.986004418×10¹⁴ m³/s² (atmosphère comprise) ; b ≈ 6356752.314245 m ; e² = 6.69437999014×10⁻³",
+      "reserve": "Confirmé à l'identique par V1 (tableaux 3.1 et 3.3). Lecture verbatim sur environ 40 000 des 75 585 caractères de la page. La page ne donne aucune valeur numérique de J₂.",
+      "preuves": [
+        {
+          "fichier": "wikipedia/World_Geodetic_System_oldid1390432560.wikitext",
+          "octets": 26188,
+          "sha256": "d2cd92cbbd7ceec5cee8260cf385aaf87eb15773e4fc837026ee1217df144266",
+          "url_origine": "https://en.wikipedia.org/w/index.php?title=World_Geodetic_System&oldid=1390432560"
+        }
+      ]
+    },
+    {
+      "id": "V3",
+      "titre": "Gravity of Earth (Wikipedia, anglais) — voir aussi V15",
+      "reference": "Wikipedia, « Gravity of Earth », version oldid=1389834516",
+      "url": "https://en.wikipedia.org/wiki/Gravity_of_Earth",
+      "statut": "ouverte-secondaire",
+      "lue_le": "2026-12-12",
+      "localisation": "section « Mathematical models » (gravité normale)",
+      "valeurs": "γ_e = 9.7803253359 m/s² ; γ_p = 9.8321849378 m/s² ; k défini comme (b γ_p − a γ_e)/(a γ_e) (valeur non imprimée dans le texte lu)",
+      "reserve": "Confirmé par V1 (tableaux 3.3 et 3.4, équation 4-1). Section « Mathematical models » reçue sous forme de résumé.",
+      "preuves": [
+        {
+          "fichier": "wikipedia/Gravity_of_Earth_oldid1389834516.wikitext",
+          "octets": 31047,
+          "sha256": "fb2fc356a8bd17eb713ba151edfaf355df97da153211b2a875da67e0bdc0fc7d",
+          "url_origine": "https://en.wikipedia.org/w/index.php?title=Gravity_of_Earth&oldid=1389834516"
+        }
+      ]
+    },
+    {
+      "id": "V4",
+      "titre": "Geodetic datum (Wikipedia, anglais)",
+      "reference": "Wikipedia, « Geodetic datum », version oldid=1390415143",
+      "url": "https://en.wikipedia.org/wiki/Geodetic_datum",
+      "statut": "ouverte-secondaire",
+      "lue_le": "2026-12-12",
+      "localisation": "tableaux des ellipsoïdes",
+      "valeurs": "b = 6356752.3142 m ; e² = 6.69437999014×10⁻³ ; e'² = 6.73949674228×10⁻³",
+      "reserve": "Confirme V2 pour les constantes dérivées.",
+      "preuves": [
+        {
+          "fichier": "wikipedia/Geodetic_datum_oldid1390415143.wikitext",
+          "octets": 32469,
+          "sha256": "116d2324542e15c3684a380586bab1e66375f730ad24d91989080f3b69bf2c81",
+          "url_origine": "https://en.wikipedia.org/w/index.php?title=Geodetic_datum&oldid=1390415143"
+        }
+      ]
+    },
+    {
+      "id": "V5",
+      "titre": "Nodal precession (Wikipedia, anglais)",
+      "reference": "Wikipedia, « Nodal precession » (modifiée le 19 novembre 2026) ; la page cite Brown, C. (2002), Elements of Spacecraft Design, p. 106, ISBN 9781600860515",
+      "url": "https://en.wikipedia.org/wiki/Nodal_precession",
+      "statut": "ouverte-secondaire",
+      "lue_le": "2026-12-12",
+      "localisation": "formule de la précession due à J₂ et exemple chiffré",
+      "valeurs": "ω_p = −(3/2) R_E² / (a(1−e²))² · J₂ · ω · cos i. Exemple imprimé : a = 7178137 m, i = 56°, J₂ = 1.08262668×10⁻³, ω = 0.001038 rad/s → ω_p = −7.44×10⁻⁷ rad/s = −3.683 °/jour",
+      "reserve": "Page lue intégralement. L'extraction a aplati les fractions : la structure de la formule est reconstruite et confirmée par le recalcul de l'exemple chiffré (épreuve ci-dessous). La page ne cite NI Vallado NI Brouwer. L'exemple chiffré utilise J₂ = 1,08262668×10⁻³, qui est le J₂ dynamique EGM96 (−√5 × le C̄₂,₀ du tableau 5.1 de V1).",
+      "preuves": [
+        {
+          "fichier": "wikipedia/Nodal_precession_oldid1386537248.wikitext",
+          "octets": 6918,
+          "sha256": "ab7a9cf130eaa6a411c1f03abcdf9d453337db49bb03da4642d2a42d027e5cff",
+          "url_origine": "https://en.wikipedia.org/w/index.php?title=Nodal_precession&oldid=1386537248"
+        }
+      ]
+    },
+    {
+      "id": "V6",
+      "titre": "Geopotential spherical harmonic model (Wikipedia, anglais)",
+      "reference": "Wikipedia, « Geopotential model » (redirige vers « Geopotential spherical harmonic model », modifiée le 2 avril 2026)",
+      "url": "https://en.wikipedia.org/wiki/Geopotential_spherical_harmonic_model",
+      "statut": "ouverte-secondaire",
+      "lue_le": "2026-12-12",
+      "localisation": "équations (9) et (10), polynôme de Legendre P₂(x) = (3x² − 1)/2, valeurs JGM-3",
+      "valeurs": "JGM-3 : R = 6378.1363 km ; μ = 398600.4415 km³/s² ; J̃₂ = −0.1082635854×10⁻²",
+      "reserve": "La page note son potentiel u avec un signe opposé à notre U positif : le passage de u à U = −u est mon inférence, et le signe de J₂ y diffère de celui de V5. La page n'a pas de citation en ligne.",
+      "preuves": [
+        {
+          "fichier": "wikipedia/Geopotential_spherical_harmonic_model_oldid1346793978.wikitext",
+          "octets": 25638,
+          "sha256": "f4a200f4f8aa2caef88add325a904292dd15efaa37b3dfabc02bde4382bd837d",
+          "url_origine": "https://en.wikipedia.org/w/index.php?title=Geopotential_spherical_harmonic_model&oldid=1346793978"
+        }
+      ]
+    },
+    {
+      "id": "V7",
+      "titre": "Runge–Kutta methods (Wikipedia, anglais)",
+      "reference": "Wikipedia, « Runge–Kutta methods »",
+      "url": "https://en.wikipedia.org/wiki/Runge%E2%80%93Kutta_methods",
+      "statut": "ouverte-secondaire",
+      "lue_le": "2026-12-12",
+      "localisation": "section « The fourth-order Runge–Kutta method »",
+      "valeurs": "y_{n+1} = y_n + (h/6)(k₁ + 2k₂ + 2k₃ + k₄), k₁ = f(t_n, y_n), k₂ = f(t_n + h/2, y_n + h k₁/2), k₃ = f(t_n + h/2, y_n + h k₂/2), k₄ = f(t_n + h, y_n + h k₃) ; « erreur locale en O(h⁵), erreur cumulée en O(h⁴) »",
+      "reserve": "Lecture verbatim de la première moitié de la page (39 934 sur 76 507 caractères) ; la liste des références n'a pas été lue.",
+      "preuves": [
+        {
+          "fichier": "wikipedia/Runge%E2%80%93Kutta_methods_oldid1382197700.wikitext",
+          "octets": 48028,
+          "sha256": "968bc555d6b55c17416c19c212429660c55b5aad54ccc4e907f4a6e8fedc00e8",
+          "url_origine": "https://en.wikipedia.org/w/index.php?title=Runge%E2%80%93Kutta_methods&oldid=1382197700"
+        }
+      ]
+    },
+    {
+      "id": "V8",
+      "titre": "Eötvös effect (Wikipedia, anglais)",
+      "reference": "Wikipedia, « Eötvös effect » (modifiée le 1er novembre 2025) ; la page cite Persson, A., « The Coriolis effect », PDF",
+      "url": "https://en.wikipedia.org/wiki/E%C3%B6tv%C3%B6s_effect",
+      "statut": "ouverte-secondaire",
+      "lue_le": "2026-12-12",
+      "localisation": "formule a_r = 2Ωu cos φ + (u² + v²)/R",
+      "reserve": "La page ne donne pas la déviation d'un corps en chute libre. Le PDF de Persson cité a été ouvert depuis (V17) : c'est un article d'histoire qui n'imprime pas non plus cette formule.",
+      "preuves": [
+        {
+          "fichier": "wikipedia/E%C3%B6tv%C3%B6s_effect_oldid1319915973.wikitext",
+          "octets": 13320,
+          "sha256": "d4dbe96ad4afdab1d895a7c8f3647edd3c1057bf62b98162b271ddc27e0cc0fa",
+          "url_origine": "https://en.wikipedia.org/w/index.php?title=E%C3%B6tv%C3%B6s_effect&oldid=1319915973"
+        }
+      ]
+    },
+    {
+      "id": "V9",
+      "titre": "Coriolis force (Wikipedia, anglais)",
+      "reference": "Wikipedia, « Coriolis force »",
+      "url": "https://en.wikipedia.org/wiki/Coriolis_force",
+      "statut": "ouverte-secondaire",
+      "lue_le": "2026-12-12",
+      "localisation": "historique (déviation des corps en chute décrite qualitativement)",
+      "reserve": "La page ne donne pas de formule de déviation en chute libre. L'accélération −2Ω×v n'a pas été lue verbatim (résumé). Le résultat de premier ordre utilisé ici est donc DÉRIVÉ dans la page (voir « Calcul à la main »).",
+      "preuves": [
+        {
+          "fichier": "wikipedia/Coriolis_force_oldid1390944426.wikitext",
+          "octets": 83790,
+          "sha256": "0cc135683bba4b64808eead5d4e43e0c69e18f528e39035b3c0aab1e9ac060ec",
+          "url_origine": "https://en.wikipedia.org/w/index.php?title=Coriolis_force&oldid=1390944426"
+        }
+      ]
+    },
+    {
+      "id": "V10",
+      "titre": "NASA/TM-2015-218675, NESC-RP-12-00770, Volume I (Technical Assessment Report), « Check-Cases for Verification of 6-DOF Flight Vehicle Simulations »",
+      "reference": "NASA/TM-2015-218675, volumes I et II ; bibliographie du projet [18] et [19]",
+      "url": "https://nescacademy.nasa.gov/src/flightsim/Reports/NASA-TM-2015-218675-EOM_checkcase_summary_vol1.pdf",
+      "statut": "ouverte-primaire",
+      "lue_le": "2026-12-12",
+      "localisation": "pages du rapport 8-9 (résumé), 11-13 (§ 6.2), 14 (§ 6.3), 15 (tableau 6.3-1), 18 (§ 7.1), 25 (références) ; volume II (616 p.) obtenu depuis NESC Academy : § B.2 (géodésie, p. 37–38 du vol. II), § B.4 (gravitation), § C.1.1 et tableau 25 (cas 1), § C.1.9–C.1.10 (cas 9 et 10)",
+      "reserve": "Volumes I et II téléchargés le 12/12/2026 depuis NESC Academy ; texte extrait localement. Le volume II n'a pas été lu en entier (616 pages) : seules les pages citées ci-dessus le sont. Les rapports n'impriment ni constantes WGS-84 ni J₂ numérique, et ne donnent pas de tolérance chiffrée : les comparaisons sont des superpositions de courbes. Le volume II (note de bas de page, p. 37) précise que la Terre « ronde » des cas 4 et 5 est une sphère d'aire égale à l'ellipsoïde (rayon r₂ = 6371007,1809 m, tableau 3.3 de V1) : le noyau n'a pas de Terre ronde, ces cas ne sont donc pas reproduits. Le rapport note lui-même le « risque d'accord accidentel dû à une erreur commune » (vol. I, p. 14).",
+      "valeurs": "p. 11 : modèles de Terre « ronde fixe, ronde tournante, sphéroïde oblate tournant », WGS-84 [ref. 2 = NIMA TR8350.2, 2000]. p. 12 : « Pour les cas atmosphériques avec une Terre WGS-84, le premier terme non nul de la série harmonique (J₂) est inclus » ; US Standard Atmosphere 1976 (NASA-TM-X-74335). p. 13 : sept outils (Core/ARFC, JEOD/JSC, JSBSim, LaSRS++/LaRC, MAVERIC/MSFC, POST-II/LaRC, VMSRTE/ARC) ; minimum 3 jeux de données par cas ; 17 cas atmosphériques, 16 exécutés. p. 15 (tableau 6.3-1) : cas 1 « sphère lâchée, sans traînée » (J₂, WGS-84), cas 4 « avec C_D constant, Terre ronde fixe », cas 5 « Terre ronde tournante », cas 6 « Terre ellipsoïdale » (J₂, WGS-84, air calme). p. 9 et 18 : « en général, les comparaisons montrent un bon accord » ; différences restantes dues aux tables d'atmosphère, à la conversion géodésique→géocentrique, à l'implémentation de la gravitation et à l'intégration numérique.",
+      "preuves": [
+        {
+          "fichier": "nasa/rapports/NASA-TM-2015-218675-EOM_checkcase_summary_vol1.pdf",
+          "octets": 909842,
+          "sha256": "75c59047e5349318e3f4e3012b62926beb542c86865b2f18d67f9ea389a44457",
+          "url_origine": "https://nescacademy.nasa.gov/src/flightsim/Reports/NASA-TM-2015-218675-EOM_checkcase_summary_vol1.pdf"
+        },
+        {
+          "fichier": "nasa/rapports/NASA-TM-2015-218675-EOM_checkcase_appendices_vol2.pdf",
+          "octets": 16827023,
+          "sha256": "2786f37fa02dba67e776de294038f7d8734b3de2cdd14d70b70a0db4b52f41f0",
+          "url_origine": "https://nescacademy.nasa.gov/src/flightsim/Reports/NASA-TM-2015-218675-EOM_checkcase_appendices_vol2.pdf"
+        }
+      ]
+    },
+    {
+      "id": "V11",
+      "titre": "Somigliana (1929), Mem. Soc. Astron. Ital. 4, 541–599",
+      "reference": "Citée par la page GeographicLib « Normal gravity » (V18) ; Wikipedia « Theoretical gravity » (V15) nomme « Somigliana equation »",
+      "statut": "memoire-non-ouverte",
+      "lue_le": "—",
+      "localisation": "—",
+      "reserve": "L'article original n'a pas été ouvert. Mais le document primaire V1 (équation 4-1, § 4.2) écrit « la formule fermée de Somigliana [33] » et en donne les constantes (tableau 3.4) : nom et formule sont confirmés par la source primaire."
+    },
+    {
+      "id": "V12",
+      "titre": "Vallado, Fundamentals of Astrodynamics and Applications ; Brouwer (1959)",
+      "reference": "Références classiques de la théorie J₂",
+      "statut": "memoire-non-ouverte",
+      "lue_le": "—",
+      "localisation": "—",
+      "reserve": "Citées par la première version de la fiche 43 sans avoir été ouvertes ; V5 ne les cite pas. Retirées de la liste des sources utilisées."
+    },
+    {
+      "id": "V13",
+      "titre": "NESC Academy — Flight Mechanics 2015, page « Atmos 06 » et pages modèles (bodies, gravity, datum, atmosphere)",
+      "reference": "NASA Engineering and Safety Center, https://nescacademy.nasa.gov/flightsim/2015/atmospheric/acc06 (et /bodies, /gravity, /datum_coordinate_system, /atmosphere)",
+      "url": "https://nescacademy.nasa.gov/flightsim/2015/atmospheric/acc06",
+      "statut": "ouverte-primaire",
+      "lue_le": "2026-12-12",
+      "localisation": "cas Atmos 06 : tableau des conditions initiales ; page bodies : sphère atmosphérique",
+      "valeurs": "latitude 0, longitude 0, altitude 30 000 ft MSL ; vitesse NED 0 ; vitesse de roulis initiale −0,004178073 °/s ; masse 1 slug ; inerties 3,6 slug·ft² ; surface de référence S = 0,1963495 ft² ; C_D = 0,1 ; Terre « WGS-84 rotating » ; Ω = 7 292 115,0×10⁻¹¹ rad/s (période sidérale 23,9345 h) ; gravitation « J2 » ; atmosphère US 1976 sans vent ; durée 30 s.",
+      "reserve": "Site officiel de NASA, pas le rapport. Le diamètre n'est pas imprimé : D = 0,5 ft se déduit de S (calcul fait ici). Aucune valeur numérique de J₂, a, f ou GM sur ces pages. Les résultats (« Latest Results ») étaient vides. Comparé au dépôt : la masse (1 slug = 14,5939 kg), le diamètre (0,1524 m) et la surface (0,01824 m²) concordent ; l'inertie du fixture du dépôt (0,0488 kg·m²) vaut le centième de 3,6 slug·ft² = 4,881 kg·m² (voir fiche 44).",
+      "preuves": [
+        {
+          "fichier": "nasa/pages-nesc/atmosphere.html",
+          "octets": 16416,
+          "sha256": "42fa15b84ae01955f02d4a7b5accc95b6d223b24e5d25cef992efd53e5b9664e",
+          "url_origine": "https://nescacademy.nasa.gov/flightsim/2015/atmosphere"
+        },
+        {
+          "fichier": "nasa/pages-nesc/atmospheric_acc01.html",
+          "octets": 22953,
+          "sha256": "d1594e9c08fb66d1e578cbfc796644335cb7c971be0f488c9c75bbb89753751c",
+          "url_origine": "https://nescacademy.nasa.gov/flightsim/2015/atmospheric/acc01"
+        },
+        {
+          "fichier": "nasa/pages-nesc/atmospheric_acc04.html",
+          "octets": 24351,
+          "sha256": "8b1a3414dbd7afe490112d516c7b89b3ac611d58d2b812b4a7542eda714d7815",
+          "url_origine": "https://nescacademy.nasa.gov/flightsim/2015/atmospheric/acc04"
+        },
+        {
+          "fichier": "nasa/pages-nesc/atmospheric_acc05.html",
+          "octets": 24345,
+          "sha256": "3f15ac0d643e0f7ec8aeeb50b4722838aa785c1ab8dc86342539495a16514468",
+          "url_origine": "https://nescacademy.nasa.gov/flightsim/2015/atmospheric/acc05"
+        },
+        {
+          "fichier": "nasa/pages-nesc/atmospheric_acc06.html",
+          "octets": 24332,
+          "sha256": "ed0bdd05e85936af45942929bd0f50ddf4418317d9dd1150c7ba020713811bb5",
+          "url_origine": "https://nescacademy.nasa.gov/flightsim/2015/atmospheric/acc06"
+        },
+        {
+          "fichier": "nasa/pages-nesc/bodies.html",
+          "octets": 29978,
+          "sha256": "b87dd22292c355fa4c322b89dcfd1450972355b51d2916aba9ddc7460c13648c",
+          "url_origine": "https://nescacademy.nasa.gov/flightsim/2015/bodies"
+        },
+        {
+          "fichier": "nasa/pages-nesc/datum_coordinate_system.html",
+          "octets": 19482,
+          "sha256": "7fa7cc150ba5751f2fd391526fc66399bc21d1305bd12073921663ef5e615fd4",
+          "url_origine": "https://nescacademy.nasa.gov/flightsim/2015/datum/coordinate/system"
+        },
+        {
+          "fichier": "nasa/pages-nesc/gravity.html",
+          "octets": 15885,
+          "sha256": "460e9ebe8c956cc2df6ac25239a70236c95851ad00a6afcca604be2a70509f07",
+          "url_origine": "https://nescacademy.nasa.gov/flightsim/2015/gravity"
+        },
+        {
+          "fichier": "nasa/pages-nesc/index.html",
+          "octets": 30595,
+          "sha256": "2a11a2b600d7a8199d7578f4ef6ee0b27767e6a3ad292a6d175a918a85d02c78",
+          "url_origine": "https://nescacademy.nasa.gov/flightsim/2015"
+        }
+      ]
+    },
+    {
+      "id": "V14",
+      "titre": "GeographicLib — Gravity models (documentation), section sur TR8350.2",
+      "reference": "GeographicLib C++ documentation, https://geographiclib.sourceforge.io/C++/doc/gravity.html ; Constants.hpp",
+      "url": "https://geographiclib.sourceforge.io/C++/doc/gravity.html",
+      "statut": "ouverte-secondaire",
+      "lue_le": "2026-12-12",
+      "localisation": "section « The effect of the mass of the atmosphere » (cite « TR8350.2, table 3.1 ») ; Constants_8hpp_source",
+      "valeurs": "a = 6378137 m ; f = 1/298,257223563 ; ω = 7292115×10⁻¹¹ rad/s ; GM = 3986004,418×10⁸ m³/s². Constants.hpp : WGS84_GM = 3986004·10⁸ + 41800000, WGS84_omega = 7292115/(10⁶·10⁵).",
+      "reserve": "Confirmé à l'identique par V1 (tableau 3.1). Elle n'imprime pas de J₂ WGS-84.",
+      "preuves": [
+        {
+          "fichier": "geographiclib/gravity.html",
+          "octets": 57869,
+          "sha256": "4e7a590290c37a42295f92006080d4a8cf98e521a5dbc8be591c3103b0232878",
+          "url_origine": "https://geographiclib.sourceforge.io/C++/doc/gravity.html"
+        },
+        {
+          "fichier": "geographiclib/Constants_8hpp_source.html",
+          "octets": 96791,
+          "sha256": "1f84ee36af0aa117c163d8e13d865341f06d2d4e5e769c5bbcb7456cbb1d7fff",
+          "url_origine": "https://geographiclib.sourceforge.io/C++/doc/Constants_8hpp_source.html"
+        }
+      ]
+    },
+    {
+      "id": "V15",
+      "titre": "Theoretical gravity (Wikipedia, anglais)",
+      "reference": "Wikipedia, « Theoretical gravity », version oldid=1381797006 ; la page cite NIMA TR8350.2 et Hinze, von Frese & Saad (2013), p. 130",
+      "url": "https://en.wikipedia.org/wiki/Theoretical_gravity",
+      "statut": "ouverte-secondaire",
+      "lue_le": "2026-12-12",
+      "localisation": "section « Somigliana equation » ; section « Height dependence »",
+      "valeurs": "forme WGS 84 : g(φ) = 9,7803253359 [1 + 0,00193185265241 sin²φ / √(1 − 0,00669437999013 sin²φ)] m/s² ; γ_p = 9,8321849378 m/s². Gradient en air libre imprimé : 3,0877×10⁻⁶ (GRS 1967), 3,08×10⁻⁶ (Cassinis), 3,0851×10⁻⁶ (WELMEC) s⁻².",
+      "reserve": "Constantes confirmées par V1 (tableau 3.4). Gradient en air libre : la valeur usuelle 3,086×10⁻⁶ utilisée dans la référence n'est pas imprimée ; les trois valeurs imprimées diffèrent de 0,2 % au plus, sans effet mesurable (épreuve de sensibilité).",
+      "preuves": [
+        {
+          "fichier": "wikipedia/Theoretical_gravity_oldid1381797006.wikitext",
+          "octets": 20291,
+          "sha256": "c92ec2dce04797c752c389c1c82ade8d59054494fccf91fbf7e49bcbb59de61a",
+          "url_origine": "https://en.wikipedia.org/w/index.php?title=Theoretical_gravity&oldid=1381797006"
+        }
+      ]
+    },
+    {
+      "id": "V16",
+      "titre": "Geodetic Reference System 1980 (Wikipedia, anglais)",
+      "reference": "Wikipedia, « Geodetic Reference System 1980 »",
+      "url": "https://en.wikipedia.org/wiki/Geodetic_Reference_System_1980",
+      "statut": "ouverte-secondaire",
+      "lue_le": "2026-12-12",
+      "localisation": "liste des paramètres définissants",
+      "valeurs": "J₂ = 108263×10⁻⁸ ; a = 6378137 m ; GM = 3986005×10⁸ m³/s² ; ω = 7292115×10⁻¹¹ s⁻¹ ; f = 0,003352810681183637418 (dérivé). La page dit que GRS 80 a été utilisée à l'origine par WGS 84 « avec une légère troncature ».",
+      "reserve": "Le J₂ du noyau (1,08263×10⁻³) est la valeur GRS 80. La page n'imprime pas de J₂ propre à WGS 84.",
+      "preuves": [
+        {
+          "fichier": "wikipedia/Geodetic_Reference_System_1980_oldid1390006950.wikitext",
+          "octets": 7645,
+          "sha256": "3ee6f89220d555be48b18199be87623ff01fa257f872a6be44b2ca2abe7a352f",
+          "url_origine": "https://en.wikipedia.org/w/index.php?title=Geodetic_Reference_System_1980&oldid=1390006950"
+        }
+      ]
+    },
+    {
+      "id": "V17",
+      "titre": "Persson, A. O. (2005), The Coriolis Effect: Four centuries of conflict between common sense and mathematics, Part I: A history to 1885",
+      "reference": "History of Meteorology 2, pp. 1–24",
+      "url": "http://empslocal.ex.ac.uk/people/staff/gv219/classics.d/persson_on_coriolis05.pdf",
+      "statut": "ouverte-primaire",
+      "lue_le": "2026-12-12",
+      "localisation": "texte extrait du PDF (24 pages) ; note 8 : liste des articles sur la déviation vers l'Est",
+      "valeurs": "Article d'histoire. Note 8 cite : Stirling, Am. J. Phys. 51 (1983) 236 ; Potgieter, Am. J. Phys. 51 (1983) 257 (« solution exacte de la déviation horizontale d'un corps qui tombe ») ; Laplace (1803).",
+      "reserve": "N'imprime AUCUNE formule de déviation en chute libre. Les articles de l'American Journal of Physics qui la donnent n'ont pas été ouverts : le résultat reste dérivé dans la page.",
+      "preuves": [
+        {
+          "fichier": "data/reference/preuves-locales/persson_2005_coriolis_part1.pdf",
+          "octets": 702900,
+          "sha256": "5b6d391b0d32a61ffb7488e7afe0a75a3eb57897a762f5e23add57dc1d853b9b",
+          "url_origine": "http://empslocal.ex.ac.uk/people/staff/gv219/classics.d/persson_on_coriolis05.pdf",
+          "locale": true
+        }
+      ]
+    },
+    {
+      "id": "V18",
+      "titre": "GeographicLib — NormalGravity.cpp et page « Normal gravity »",
+      "reference": "https://raw.githubusercontent.com/geographiclib/geographiclib/main/src/NormalGravity.cpp ; https://geographiclib.sourceforge.io/C++/doc/normalgravity.html",
+      "url": "https://geographiclib.sourceforge.io/C++/doc/normalgravity.html",
+      "statut": "ouverte-secondaire",
+      "lue_le": "2026-12-12",
+      "localisation": "constructeur de NormalGravity ; page « The surface gravity »",
+      "valeurs": "Le code calcule le J₂ WGS-84 à partir de f, GM et ω par FlatteningToJ2 (commentaire : « H+M, Eq 2-90 + 2-92 »). Formule de surface : γ = (a γ_a cos²φ + b γ_b sin²φ)/√(a² cos²φ + b² sin²φ), attribuée à Somigliana (1929).",
+      "reserve": "Heiskanen & Moritz (Physical Geodesy) n'ont pas été ouverts : la formule de dérivation de J₂ est reprise du commentaire du code et validée ici sur GRS 80 (J₂ recalculé = valeur imprimée à 6×10⁻¹¹ près).",
+      "preuves": [
+        {
+          "fichier": "geographiclib/normalgravity.html",
+          "octets": 21383,
+          "sha256": "953a73ed2db9a422bdcff183285c640512d794680261b4923a1fd99a32756c9d",
+          "url_origine": "https://geographiclib.sourceforge.io/C++/doc/normalgravity.html"
+        },
+        {
+          "fichier": "geographiclib/NormalGravity.cpp",
+          "octets": 11053,
+          "sha256": "2686b7d0240a7c3b93fab7f891936c679331fc8cf8073e61a0ebfece6d472008",
+          "url_origine": "https://raw.githubusercontent.com/geographiclib/geographiclib/main/src/NormalGravity.cpp"
+        }
+      ]
+    },
+    {
+      "id": "V19",
+      "titre": "NESC Academy — jeux de données des cas atmosphériques 1, 6, 9 et 10 (CSV de six outils de simulation NASA)",
+      "reference": "NASA Engineering and Safety Center, Flight Mechanics 2015 : Atmos_01_DroppedSphere.zip, Atmos_06_DroppedSphereEllipsoidalNoWind.zip, Atmos_09_EastwardCannonball.zip, Atmos_10_NorthwardCannonball.zip (et cas 4, 5 conservés, non utilisés)",
+      "url": "https://nescacademy.nasa.gov/flightsim/2015",
+      "statut": "ouverte-primaire",
+      "lue_le": "2026-12-12",
+      "localisation": "séries temporelles 0–30 s : altitude, longitude, latitude, vitesse locale NED (feVelocity), gravité locale… pour six outils (sim_01 à sim_06, unités US)",
+      "valeurs": "Enveloppes SI à 0,5 s reconstruites par data/reference/nasa/build_envelopes.py. Étendues maximales entre outils : cas 1 → altitude 6,35×10⁻⁴ m, vitesse Est 2,13×10⁻⁴ m/s ; cas 9 → altitude 1,30 m, vitesse Est 6,0×10⁻² m/s ; cas 10 → altitude 1,30 m, vitesse Nord 6,0×10⁻² m/s.",
+      "reserve": "Les CSV sont ceux des outils des participants (JEOD, JSBSim, LaSRS++, MAVERIC, POST-II, VMSRTE, Core…), sans indication de quel fichier correspond à quel outil dans les archives lues. La reconstruction de l'enveloppe du cas 6 depuis les CSV bruts redonne le fichier atmos_06_envelope.json de Gemini à 1×10⁻⁹ près (la provenance de ce fichier est donc vérifiée ; le script qui l'avait produit n'était pas dans le dépôt).",
+      "preuves": [
+        {
+          "fichier": "nasa/datasets/Atmos_01_DroppedSphere.zip",
+          "octets": 927935,
+          "sha256": "f04f139835db9e6c5be54d434c4dc6221ddc9ae6f34b6035d0798731bc0bf171",
+          "url_origine": "https://nescacademy.nasa.gov/src/flightsim/Datasets/Atmos_01_DroppedSphere.zip"
+        },
+        {
+          "fichier": "nasa/datasets/Atmos_04_DroppedSphereRoundNonRotation.zip",
+          "octets": 948961,
+          "sha256": "55cb6b10743a0b9c2f45f72288d5d796fd26183d48d6457a58aea4a6316a3af6",
+          "url_origine": "https://nescacademy.nasa.gov/src/flightsim/Datasets/Atmos_04_DroppedSphereRoundNonRotation.zip"
+        },
+        {
+          "fichier": "nasa/datasets/Atmos_05_DroppedSphereRoundRotation.zip",
+          "octets": 1004717,
+          "sha256": "dad6baed4bf0973fed95ce9008c3354d949285e5ea1a1917f75060db85499014",
+          "url_origine": "https://nescacademy.nasa.gov/src/flightsim/Datasets/Atmos_05_DroppedSphereRoundRotation.zip"
+        },
+        {
+          "fichier": "nasa/datasets/Atmos_06_DroppedSphereEllipsoidalNoWind.zip",
+          "octets": 1064919,
+          "sha256": "be0f4ba87afae026a2a0769e39bdc104fe77729d18754d8601a2a6f264f9febf",
+          "url_origine": "https://nescacademy.nasa.gov/src/flightsim/Datasets/Atmos_06_DroppedSphereEllipsoidalNoWind.zip"
+        },
+        {
+          "fichier": "nasa/datasets/Atmos_09_EastwardCannonball.zip",
+          "octets": 1046978,
+          "sha256": "090d77c1d465b471bb5e01845aec4813c75f49ce808556d4e86c9420e7d895ef",
+          "url_origine": "https://nescacademy.nasa.gov/src/flightsim/Datasets/Atmos_09_EastwardCannonball.zip"
+        },
+        {
+          "fichier": "nasa/datasets/Atmos_10_NorthwardCannonball.zip",
+          "octets": 1095669,
+          "sha256": "27d7ee39c7a7b97b9505566e6d2636bf06472ad81c10fd86b8b50a2be958feca",
+          "url_origine": "https://nescacademy.nasa.gov/src/flightsim/Datasets/Atmos_10_NorthwardCannonball.zip"
+        }
+      ]
+    },
+    {
+      "id": "V20",
+      "titre": "U.S. Standard Atmosphere, 1976 (NOAA / NASA / USAF)",
+      "reference": "NOAA-S/T 76-1562, NASA-TM-X-74335, Washington D.C., octobre 1976 (243 pages)",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/online-publications/miscellaneous/us-standard-atmosphere-1976/us-standard-atmosphere_st76-1562_noaa.pdf",
+      "statut": "ouverte-primaire",
+      "lue_le": "2026-12-12",
+      "localisation": "tableau 2 (constantes, p. 2), tableau 3 (composition de l'air sec, p. 3), tableau 4 (niveaux de référence et gradients, p. 3), tableau I « Geometric Altitude, Metric Units » (p. 51 à 69 imprimées)",
+      "valeurs": "g₀ = 9,80665 m/s² ; P₀ = 101 325 Pa ; T₀ = 288,15 K ; γ = 1,4 ; R* = 8,31432×10³ N·m/(kmol·K) ; r₀ = 6 356 766 m ; sept couches 0, 11, 20, 32, 47, 51, 71 km' jusqu'à 84,852 km' avec gradients −6,5, 0, +1, +2,8, 0, −2,8, −2,0 K/km' ; 30 lignes du tableau I de 0 à 200 km (température, pression en mb, masse volumique) reprises dans references_atmosphere.ts.",
+      "reserve": "Le PDF est un numérisé dont le texte OCR est inexploitable : toutes les valeurs ont été lues À L'ŒIL sur les pages rendues en image (risque d'erreur de lecture, borné par le contrôle croisé : les équations du document redonnent le tableau I à 5×10⁻⁵ près, ce qui n'arriverait pas avec une lecture fausse). Le tableau 2 imprime R* avec « ×10⁻³ » et r₀ en « km » : coquilles signalées par l'erratum joint au PDF, les valeurs retenues sont celles du texte. Les lois au-dessus de 86 km (diffusion, composition variable) ne sont pas reprises : seules les valeurs du tableau I y servent de référence.",
+      "preuves": [
+        {
+          "fichier": "noaa/US_Standard_Atmosphere_1976_NASA-TM-X-74335.pdf",
+          "octets": 18267064,
+          "sha256": "820a1d7c6bd533e3a845696601cc74013d7d851babac4dab35bee3b1feae35cf",
+          "url_origine": "https://www.ngdc.noaa.gov/stp/space-weather/online-publications/miscellaneous/us-standard-atmosphere-1976/us-standard-atmosphere_st76-1562_noaa.pdf"
+        }
+      ]
+    },
+    {
+      "id": "V21",
+      "titre": "NESC Academy — jeu de données du cas atmosphérique 17 (fusée à deux étages vers l'orbite, trois outils NASA)",
+      "reference": "NASA Engineering and Safety Center, Flight Mechanics 2015 : Atmos_17_TwoStageRocketToOrbit.zip",
+      "url": "https://nescacademy.nasa.gov/flightsim/2015",
+      "statut": "ouverte-primaire",
+      "lue_le": "2026-12-12",
+      "localisation": "séries temporelles 0–200 s (altitude, masse volumique, pression, température, vitesse du son vue par chaque outil), reconstruites à 2 s par data/reference/nasa/build_atmosphere_series.py",
+      "valeurs": "trois outils (sim_04, sim_05, sim_06), altitude jusqu'à 251 km ; les outils 04 et 05 n'ont plus d'atmosphère au-dessus de ~84-86 km (valeurs nulles), l'outil 06 va jusqu'à ~141 km.",
+      "reserve": "Les CSV ne disent pas quel fichier correspond à quel outil. L'atmosphère « de référence » de ce cas n'est pas décrite dans les fichiers : on compare le noyau à la famille des trois outils, sans prétendre que l'un d'eux soit la vérité.",
+      "preuves": [
+        {
+          "fichier": "nasa/datasets/Atmos_17_TwoStageRocketToOrbit.zip",
+          "octets": 8292423,
+          "sha256": "d04448054c66efe6a31cdd5246b874245a60bb4bfdf39e9c5ed86d6176443cc4",
+          "url_origine": "https://nescacademy.nasa.gov/src/flightsim/Datasets/Atmos_17_TwoStageRocketToOrbit.zip"
+        }
+      ]
+    },
+    {
+      "id": "V22",
+      "titre": "Shuster, « A survey of attitude representations », Journal of the Astronautical Sciences 41(4), 1993",
+      "reference": "citée dans le code du noyau (commentaires de quatToDcm et quatDerivative)",
+      "url": "—",
+      "statut": "memoire-non-ouverte",
+      "lue_le": "—",
+      "localisation": "—",
+      "valeurs": "Convention du quaternion q = (w, x, y, z) et de la matrice de passage C(q) ; cinématique q̇ = ½ Ω(ω) q.",
+      "reserve": "Jamais ouverte. La convention n'est donc pas prise sur parole : elle est contrôlée par des invariants (moment cinétique inertiel constant, comparaison à une intégration en matrice de cosinus directeurs écrite sans quaternion), qu'une erreur de signe détruirait."
+    },
+    {
+      "id": "V23",
+      "titre": "Goldstein, Poole & Safko, Classical Mechanics, 3e éd., § 5.6 (solide libre, équations d'Euler)",
+      "reference": "manuel de mécanique classique",
+      "url": "—",
+      "statut": "memoire-non-ouverte",
+      "lue_le": "—",
+      "localisation": "—",
+      "valeurs": "Solution du solide de révolution libre : ω_x constant, (ω_y, ω_z) tourne à la vitesse (I_t − I_x)/I_t · ω_x ; équations d'Euler I ω̇ = M − ω × Iω.",
+      "reserve": "Livre non ouvert. La solution est re-démontrée ici (elle se vérifie en dérivant) et confirmée par une intégration indépendante ; la page ne repose pas sur la citation."
+    },
+    {
+      "id": "V24",
+      "titre": "Jorgensen, L. H., « Prediction of static aerodynamic characteristics for slender bodies alone and with lifting surfaces to very high angles of attack », NASA TR R-474, 1977",
+      "reference": "NASA Ames Research Center, septembre 1977 (246 pages)",
+      "url": "https://ntrs.nasa.gov/citations/19770026166",
+      "statut": "ouverte-primaire",
+      "lue_le": "2026-12-12",
+      "localisation": "chapitre 2 : équations (2.9) à (2.11) (dérivation, pages 9-10 du rapport), (2.12) à (2.14) (page 10, lues sur l'image), (2.15) à (2.19) (page 11 : centre de poussée, portance/traînée, force axiale ≈ C_A0·cos²α) ; sections 2.3.1 (traînée transversale) non exploitées; figure 17(a) (page 89 du rapport, PDF p. 99) : centre de poussée x_ac/ℓ calculé et mesuré (réf. 63) pour des cylindres à nez conique, M = 2,9, de 0° à 180°",
+      "valeurs": "C_N = (A_b/A_r) sin 2α' cos(α'/2) + η C_dn (A_p/A_r) sin² α' ; C_m = [(V − A_b(ℓ − x_m))/(A_r X)] sin 2α' cos(α'/2) + η C_dn (A_p/A_r)((x_m − x_c)/X) sin² α' pour 0° ≤ α ≤ 90° ; C_m = −[(V − A_b·x_m)/(A_r X)] sin 2α' cos(α'/2) + (même terme visqueux) pour 90° ≤ α ≤ 180°.",
+      "reserve": "Le PDF est un numérisé : la couche de texte OCR est imparfaite (l'éq. 2.14 y est tronquée) et les équations ont été lues sur l'image. L'accord de la méthode avec l'expérience n'a été confronté qu'à UNE figure (17(a), cinq valeurs lues à l'œil, ±0,03) ; le reste des figures (ogives, corps ailés, autres Mach) ne l'est pas. Les valeurs η et C_dn du véhicule (0,72 et 1,15) sont des hypothèses du fichier du véhicule ; les sections 2.3.1 à 2.3.3 du rapport (valeurs admises) n'ont pas été confrontées.",
+      "preuves": [
+        {
+          "fichier": "nasa/aerodynamique/NASA_TR_R-474_Jorgensen_1977.pdf",
+          "octets": 7660756,
+          "sha256": "ddab387548811ed386b885b77bef8432ee62e8f964399370277c0153c1c9f59b",
+          "url_origine": "https://ntrs.nasa.gov/api/citations/19770026166/downloads/19770026166.pdf"
+        }
+      ]
+    },
+    {
+      "id": "V25",
+      "titre": "Eke (NASA/CR-208246) ; van der Ha & Janssens, « Jet damping and misalignment effects during solid rocket motor burn », JGCD 28(3), 2005",
+      "reference": "citées dans le code du noyau (commentaire de jetDampingTorqueBody)",
+      "url": "—",
+      "statut": "memoire-non-ouverte",
+      "lue_le": "—",
+      "localisation": "—",
+      "valeurs": "Couple d'amortissement par éjection : −(İ_transverse + ṁ·(l² + r²/4))·ω_transverse ; nul en roulis pour un jet axisymétrique.",
+      "reserve": "Aucune des deux n'a été ouverte. La formule est donc re-dérivée ici (moment cinétique du gaz éjecté, moyenne de z² sur le disque de sortie = R²/4) et confrontée à une quadrature numérique ; la page ne repose pas sur la citation."
+    },
+    {
+      "id": "V26",
+      "titre": "Schmucker, R. H., « Flow processes in overexpanded chemical rocket nozzles. Part 1: Flow separation », NASA TM-77396 (traduction, 1984)",
+      "reference": "NASA, Washington D.C., 1984 (55 pages)",
+      "url": "https://ntrs.nasa.gov/citations/19840011402",
+      "statut": "ouverte-primaire",
+      "lue_le": "2026-12-12",
+      "localisation": "§ 4 (critères empiriques de décollement), pages 37 et 38 du rapport (PDF p. 43-44) : éq. (7) Summerfield p_s/p_a = 0,4 ; éq. (8)-(9) Schilling ; éq. (10) Kalt-Bendall p_s/p_a = 0,667 (p_c/p_a)^−0,2 ; éq. (11) critère empirique p_s/p_a = (1,88 M_s − 1)^−0,64",
+      "valeurs": "Summerfield 0,4 (bas p_c/p_a, décroît ensuite) ; Kalt-Bendall 0,667·(p_c/p_a)^−0,2 ; critère de Schmucker (1,88·M_s − 1)^−0,64 avec M_s Mach au début de la zone de décollement.",
+      "reserve": "Le texte vient de la couche OCR du PDF (équations en partie dégradées : l'exposant −0,64 de l'éq. 11 apparaît « 0064 » ; lu avec le contexte et l'accord exact avec le modèle). Le rapport décrit une corrélation moyenne sur des moteurs à propergols chimiques ; il n'est pas une validation de la position du décollement sur UNE tuyère donnée. Les critères de Stark, Östlund et Dumnov ne sont pas dans ce document.",
+      "preuves": [
+        {
+          "fichier": "nasa/propulsion/NASA_TM-77396_Schmucker_1984.pdf",
+          "octets": 3283671,
+          "sha256": "196910434597490e857652e67b319a3c695c3f5f1cebdd51317b8c7a97a40926",
+          "url_origine": "https://ntrs.nasa.gov/api/citations/19840011402/downloads/19840011402.pdf"
+        }
+      ]
+    },
+    {
+      "id": "V27",
+      "titre": "Références du modèle de moteur 0D (Seymour et al. 2003 ; Gordon & McBride, NASA RP-1311, 1994 ; Sutton & Biblarz, Rocket Propulsion Elements ; Stark, DLR 2005-2006 ; Östlund 2004 ; Dumnov 1996)",
+      "reference": "citées dans l'en-tête de propulsion_0d.py et engine_tables.json",
+      "url": "—",
+      "statut": "memoire-non-ouverte",
+      "lue_le": "—",
+      "localisation": "—",
+      "valeurs": "Système de 5+1 équations différentielles (continuité, énergie, inertance des conduites, arbre de turbopompe, fraction massique d'oxydant) ; thermochimie de la combustion ; critères de décollement et charges latérales FSS/RSS.",
+      "reserve": "Aucune de ces références n'a été ouverte. Le modèle est donc contrôlé par ses propres lois (relations isentropiques standard recalculées ici, conservations, recoupement de l'intégration), pas par comparaison à ces textes. Sa grille thermochimique est saisie à la main (« ordres de grandeur »), ses constantes de turbopompe, de démarreur, de séquence des vannes et de charges latérales sont des hypothèses sans source."
+    },
+    {
+      "id": "V28",
+      "titre": "Bradley, M. A., « Space Shuttle Main Engine Start with Off-Nominal Propellant Inlet Pressures », AIAA 97-2687 / NASA CR-205359, 1997",
+      "reference": "Boeing Defense & Space Group, Rocketdyne Division, 33e AIAA Joint Propulsion Conference, Seattle (16 pages)",
+      "url": "https://ntrs.nasa.gov/citations/19970028362",
+      "statut": "ouverte-primaire",
+      "lue_le": "2026-12-12",
+      "localisation": "texte p. 2-4 (séquence de démarrage : MCC prime à 1,4 s, 25 % de la puissance à 2,0 s, montée en régime principal à 2,4 s) ; figure 12 (pression de la chambre principale, essai contre modèle, p. 9) ; figure 14 (vitesse de la turbopompe haute pression de carburant, p. 10)",
+      "valeurs": "SSME : 470 000 lbf, p_c nominale 3006 psia ; essai 902-641 démarré à 50 psia (LOX) et 38 psia (carburant) : p_c nulle jusqu'à ~1,7 s, ~500 psia à 2,0 s, plateau ~900-1000 psia vers 2,4 s, ~2450 psia à 3,7-4 s ; turbopompe HP carburant 0 à 30 000 tr/min en ~3,5 s (plateau à 17 000 tr/min vers 2,2-2,6 s).",
+      "reserve": "Valeurs des figures lues À L'ŒIL (±0,15 s en temps, ±5 % en ordonnée). Moteur LOX/LH₂ à combustion étagée de 2 MN : cycle, propergols, taille et séquence de démarrage (démarrage par la hauteur des réservoirs, amorçage des préchambres) différents du moteur LOX/CH₄ modélisé : les valeurs ne sont qu'un contrôle de plausibilité des durées et des formes.",
+      "preuves": [
+        {
+          "fichier": "nasa/propulsion/NASA_CR-205359_Bradley_AIAA-97-2687_SSME_start.pdf",
+          "octets": 568020,
+          "sha256": "eba89c7692ab6a62871f907b7fe91c08b7b3a096a38f53c14d3d05ed44b41b2a",
+          "url_origine": "https://ntrs.nasa.gov/api/citations/19970028362/downloads/19970028362.pdf"
+        }
+      ]
+    },
+    {
+      "id": "V29",
+      "titre": "Binder, M. P., « A Transient Model of the RL10A-3-3A Rocket Engine », NASA CR-195478 / AIAA-95-2968, 1995",
+      "reference": "NYMA Inc. pour NASA Lewis Research Center (26 pages)",
+      "url": "https://ntrs.nasa.gov/citations/19950022693",
+      "statut": "ouverte-primaire",
+      "lue_le": "2026-12-12",
+      "localisation": "§ 6.3 et figure 8(a)-(e) (p. 17 du rapport) : démarrage d'un essai au sol, simulation contre mesure : pression de chambre, vitesse de la pompe à oxygène, pression de refoulement, température d'entrée turbine ; figures 9 et 10 : vols AC-72 et AC-74",
+      "valeurs": "RL10A-3-3A : p_c nominale 475 psia, rapport de mélange 5,0 ; essai au sol : p_c ~20-50 psia jusqu'à ~1,8 s, montée à ~440 psia à 2,0 s, ~490 psia à partir de 2,3 s ; pompe à oxygène 0 → 14 000 tr/min en 2,2 s (13 300 tr/min établi). Le modèle du rapport (calé sur les données par composant) dépasse la pression mesurée d'environ 18 % et diffère de ~100 ms sur le temps de montée.",
+      "reserve": "Valeurs lues À L'ŒIL sur un scan de qualité moyenne (±0,15 s, ±5 %). Moteur LOX/LH₂ à cycle à détente, sans rapport de taille ni de cycle avec le moteur modélisé. Le rapport donne un ordre de grandeur de ce que vaut un modèle de transitoire DÉJÀ calé sur des données : ±100 ms sur le temps de montée.",
+      "preuves": [
+        {
+          "fichier": "nasa/propulsion/NASA_CR-195478_Binder_RL10A-3-3A_transient_model.pdf",
+          "octets": 1195378,
+          "sha256": "e0788ffa9caec11c9991928a69221f7a259ae061acce79d3f6ede96cf1c8c72a",
+          "url_origine": "https://ntrs.nasa.gov/api/citations/19950022693/downloads/19950022693.pdf"
+        }
+      ]
+    },
+    {
+      "id": "V30",
+      "titre": "Carter, C. R., « Transonic aerodynamic characteristics of a Saturn IB-Apollo launch vehicle with various upper-stage configurations », NASA TN D-2829, 1965",
+      "reference": "NASA Langley Research Center (26 pages), soufflerie transsonique de 8 pieds",
+      "url": "https://ntrs.nasa.gov/citations/19650015946",
+      "statut": "ouverte-primaire",
+      "lue_le": "2026-12-12",
+      "localisation": "figure 11 (p. 17 du rapport) : C_Nα, C_mα et x_cp/d (diamètres en avant de la station 100 du cardan) selon le Mach de 0,5 à 1,2 à α = 0°, configurations 1 à 5 ; résumé : les ailerons portent environ 50 % de la force normale",
+      "valeurs": "x_cp/d ≈ 2,6 pour M = 0,5 à 0,8 ; creux d'environ 0,4 d (CP vers l'arrière) vers M = 0,9 ; remontée vers l'avant d'environ 0,4 d entre M = 1,0 et 1,1-1,2 (lecture à l'œil, ±0,2 d).",
+      "reserve": "Lanceur AILÉ (8 ailerons) à échelle 1,32 % : le Falcon 9 modélisé n'a pas d'ailerons (grid fins repliés). Figures lues à l'œil sur un scan ; excursion du CP exprimée en diamètres. Le rapport ne donne aucun tableau numérique pour x_cp. Le comportement d'un corps nu peut être différent.",
+      "preuves": [
+        {
+          "fichier": "nasa/aerodynamique/NASA_TN_D-2829_Carter_1965_Saturn_IB_transonic.pdf",
+          "octets": 3752275,
+          "sha256": "4e1e5fa968e351a8b2a58eb0108b1baac445d9f8c95a7ac198d2c154bf6453f8",
+          "url_origine": "https://ntrs.nasa.gov/api/citations/19650015946/downloads/19650015946.pdf"
+        }
+      ]
+    },
+    {
+      "id": "V31",
+      "titre": "Hanson, P. W. & Doggett, R. V. Jr., « Aerodynamic damping of a 0.02-scale Saturn SA-1 model vibrating in the first free-free bending mode », NASA TN D-1956, 1963",
+      "reference": "NASA Langley Research Center (36 pages)",
+      "url": "https://ntrs.nasa.gov/citations/19630011177",
+      "statut": "ouverte-primaire",
+      "lue_le": "2026-12-12",
+      "localisation": "tableau I (p. 8) : propriétés du lanceur plein échelle (poids 6,44×10⁵ lb, CG à 729 in de l'arrière, première fréquence de flexion f_h = 2,9 cps), échelle de la maquette 0,02, longueur de maquette 3,238 ft ; figure 5 (p. 15) : première déformée de flexion libre-libre mesurée (maquette) et plein échelle (données MSFC non publiées), f_h,F = 2,83 cps",
+      "valeurs": "Saturn SA-1 plein échelle : masse ≈ 292 t, longueur ≈ 49,3 m (déduite), première flexion libre-libre 2,83 à 2,9 Hz ; déformée mesurée : nœuds vers x/L ≈ 0,28 et 0,78, ventre de −0,45 vers x/L ≈ 0,5 (normalisée à 1 à une extrémité).",
+      "reserve": "La fréquence est celle du lanceur plein échelle d'après les données du MSFC citées par le rapport (non publiées elles-mêmes) : le rapport ne donne pas leur incertitude. Le diamètre n'est PAS dans le rapport (6,52 m pris du domaine public, non lu). Lanceur à grappe de réservoirs (Saturn I) : taille, structure et masse différentes du Falcon 9. Déformée lue à l'œil sur une figure (±0,03 en x/L).",
+      "preuves": [
+        {
+          "fichier": "nasa/aerodynamique/NASA_TN_D-1956_Hanson_Doggett_1963_Saturn_SA-1_bending.pdf",
+          "octets": 4266606,
+          "sha256": "3ea412a65aa0686219b4779e1f4a4bb2435bb6a1c3eb44c92f03090b5eba7cd2",
+          "url_origine": "https://ntrs.nasa.gov/api/citations/19630011177/downloads/19630011177.pdf"
+        }
+      ]
+    },
+    {
+      "id": "V32",
+      "titre": "Théorie d'Euler-Bernoulli de la poutre uniforme libre-libre (Rao, Mechanical Vibrations ; Blevins, Formulas for Natural Frequency and Mode Shape)",
+      "reference": "manuels cités de mémoire",
+      "url": "—",
+      "statut": "memoire-non-ouverte",
+      "lue_le": "—",
+      "localisation": "—",
+      "valeurs": "cos(βL)·cosh(βL) = 1 ; β_nL = 4,7300 ; 7,8532 ; 10,9956 ; f₂/f₁ = 2,7565 ; mode de déformée normalisé à ∫Y² = 1 : valeur aux extrémités ±2.",
+      "reserve": "Aucun manuel ouvert. Les valeurs sont RECALCULÉES ici (racines par bissection, normalisation et orthogonalité par quadrature de Simpson) : la page ne repose pas sur la citation."
+    },
+    {
+      "id": "V33",
+      "titre": "Abramson, H. N. (éd.), « The Dynamic Behavior of Liquids in Moving Containers, with Applications to Space Vehicle Technology », NASA SP-106, 1966",
+      "reference": "Southwest Research Institute pour NASA (464 pages numérisées, texte OCR)",
+      "url": "https://ntrs.nasa.gov/citations/19670006555",
+      "statut": "ouverte-primaire",
+      "lue_le": "2026-12-12",
+      "localisation": "chapitre 2 (valeurs de ξ_n : 1,841 ; 5,331 ; 8,536 ; 11,706, p. 57 du livre) ; chapitre 4 (éq. 4.14 à 4.16, p. 122-123 ; tableau 4.1, p. 108 : amortissements mesurés d'un anneau plat) ; chapitre 6 (éq. 6.18, 6.19, 6.27, 6.28 : paramètres du modèle mécanique d'un réservoir cylindrique, p. 208-210)",
+      "valeurs": "ω_n² = (2ξ_n g/d)·tanh(2ξ_n h/d) ; m_n/m_T = tanh(2ξ_n h/d)/[ξ_n(h/d)(ξ_n²−1)] ; h_n/h = ½ − (d/(ξ_n h))·tanh(ξ_n h/d) ; γ = 2,83·e^{−4,6 d_s/R}·C₁^{3/2}·(z̄/R)^{1/2} (Miles) ; tableau 4.1 : 4 méthodes de mesure × 3 profondeurs d'anneau × 5 à 11 amplitudes, γ de 0,004 à 0,03.",
+      "reserve": "Livre de 40,8 Mo conservé HORS DU DÉPÔT (dossier local non versionné, empreinte dans le manifeste). Le tableau 4.1 est une seule expérience (eau, R = 15,1 cm, un anneau plat de C₁ = 0,235) : elle ne dit rien d'un réservoir de lanceur à ergols cryogéniques ni de cloisons réelles. Les formules sont celles d'une théorie linéaire de l'écoulement potentiel (réservoir rigide, liquide non visqueux hors de la couche de l'anneau).",
+      "preuves": [
+        {
+          "fichier": "data/reference/preuves-locales/NASA_SP-106_Abramson_1966.pdf",
+          "octets": 40830259,
+          "sha256": "ac8a780f9faf95b89f5a36a2e657b0e6f0b3554ad1b9b2a897ca5b6132c9bd88",
+          "url_origine": "https://ntrs.nasa.gov/api/citations/19670006555/downloads/19670006555.pdf",
+          "locale": true
+        }
+      ]
+    },
+    {
+      "id": "V34",
+      "titre": "Miles, J. W. (1958), « Ring damping of free surface oscillations in a circular tank », J. Applied Mechanics 25 ; Rayleigh (sommes sur les zéros de J₁') ; article de J. Spacecraft and Rockets (2021, DOI 10.2514/1.A35098) cité par le code du noyau, auteurs non vérifiés",
+      "reference": "articles et manuels cités par le code du noyau ou de mémoire",
+      "url": "—",
+      "statut": "memoire-non-ouverte",
+      "lue_le": "—",
+      "localisation": "—",
+      "valeurs": "Miles : amortissement d'un anneau, repris par NASA SP-106 éq. 4.16 (V33, ouverte) ; identité de Rayleigh Σ 2/(ξ_n² − 1) = 1 sur les zéros de J₁' ; correction de hauteur « AIAA 2021 » du ressort-masse à faible remplissage (h/R < 2,24) utilisée par le noyau.",
+      "reserve": "Aucun de ces textes n'est ouvert. L'amortissement de Miles est contrôlé via NASA SP-106 (ouverte) et ses mesures ; l'identité de Rayleigh est VÉRIFIÉE NUMÉRIQUEMENT ici (à 8×10⁻⁸) ; la correction AIAA 2021 n'est ni vérifiée ni réfutée : le noyau l'utilise pour placer la masse de ballottement et elle diffère de SP-106 d'environ 1 m."
+    },
+    {
+      "id": "V35",
+      "titre": "Équations de Lagrange pour deux corps rigides articulés dans le plan (mécanique analytique classique)",
+      "reference": "méthode standard de mécanique, non tirée d'un document ouvert",
+      "url": "—",
+      "statut": "memoire-non-ouverte",
+      "lue_le": "—",
+      "localisation": "—",
+      "valeurs": "M q̈ = Q − (∂²T/∂q̇∂q) q̇ − ∂²T/∂q̇∂t + ∂T/∂q ; théorème de Huygens-Steiner I_pivot = I_CG + m l².",
+      "reserve": "Aucun manuel ouvert : ce sont des identités de mécanique, appliquées ICI par dérivées numériques (references_tail_wags_dog.ts) sans reprendre aucune formule du noyau. Le choix « poussée appliquée au pivot, dans l'axe de la tuyère » et « β imposé » est le mien et est celui du noyau ; aucune mesure d'un moteur réel n'est utilisée."
+    },
+    {
+      "id": "V36",
+      "titre": "Wikipédia (anglais), « SpaceX Merlin » : masse à sec du Merlin 1D",
+      "reference": "https://en.wikipedia.org/wiki/SpaceX_Merlin (infobox Merlin 1D)",
+      "url": "https://en.wikipedia.org/wiki/SpaceX_Merlin",
+      "statut": "ouverte-secondaire",
+      "lue_le": "2026-12-13",
+      "localisation": "infobox « Merlin 1D » : ligne « Dry mass : 470 kg (1,030 lb) » ; diamètre 0,92 m (niveau de la mer)",
+      "valeurs": "masse à sec d'un Merlin 1D : 470 kg ; 9 moteurs : 4 230 kg (calcul ici)",
+      "reserve": "Source SECONDAIRE faible : l'infobox cite une réponse Quora. Ni la hauteur du Merlin 1D, ni la position de son centre de gravité, ni son inertie, ni la confirmation que les 9 moteurs pivotent ne figurent dans la page lue (rapport de lecture : « gimbal » absent du texte lu). Le bras de 1,0 m, l'inertie propre (barre uniforme de 2,9 m) et le traitement des 9 moteurs comme un seul corps sont des HYPOTHÈSES."
+    },
+    {
+      "id": "V37",
+      "titre": "Farì et al., modèle d'actionneur TVC électromécanique d'ordre 5 (DLR/ESA, EUCASS 2023)",
+      "reference": "article cité par le code (ema_tvc.ts), non ouvert",
+      "url": "—",
+      "statut": "memoire-non-ouverte",
+      "lue_le": "—",
+      "localisation": "—",
+      "valeurs": "structure à 5 états [β, β̇, θ_m, θ̇_m, i_q] ; raideur de vis k_S, rendement η, pas de vis l_G, bras l_A, boucles cascadées position-vitesse-courant.",
+      "reserve": "Aucun document ouvert : les ÉQUATIONS sont relues dans le code et réimplémentées ; les VALEURS des paramètres (k_S = 1,8×10⁷ N/m, η = 0,88, J_A, k_pp, etc.) ne sont confrontées à aucune mesure d'actionneur réel. L'épreuve vérifie la cohérence interne et la résolution numérique, pas la validité physique des paramètres."
+    },
+    {
+      "id": "V38",
+      "titre": "Filtre coupe-bande du second ordre et transformée bilinéaire de Tustin (théorie classique du signal et de l'automatique)",
+      "reference": "identités de cours, non tirées d'un document ouvert",
+      "url": "—",
+      "statut": "memoire-non-ouverte",
+      "lue_le": "—",
+      "localisation": "—",
+      "valeurs": "H(s) = (s² + 2ζ_nω₀s + ω₀²)/(s² + 2ζ_dω₀s + ω₀²) ; |H(jω₀)| = ζ_n/ζ_d ; Tustin avec prégauchissement exact à ω₀ : k = tan(πf₀Δt).",
+      "reserve": "Aucun manuel ouvert : identités recalculées ici (formule continue contre mesure du filtre discret et du filtre continu du modèle de marges). Les VALEURS (f₀, ζ_n, ζ_d, gains) sont des réglages de projet, sans source."
+    },
+    {
+      "id": "V39",
+      "titre": "Ganet-Schoeller et al. (2017) : contamination de la centrale inertielle par les pentes modales de flexion",
+      "reference": "article cité par le code (kernel.ts, « Pack B1 ») et non ouvert",
+      "url": "—",
+      "statut": "memoire-non-ouverte",
+      "lue_le": "—",
+      "localisation": "—",
+      "valeurs": "θ_mesuré = θ + Σ ψ_k η_k au capteur ; vitesse mesurée = ω + Σ ψ_k η̇_k.",
+      "reserve": "Article non ouvert : la forme de la contamination est une identité cinématique (pente d'une poutre) et se vérifie sans lui ; les VALEURS de ψ (0,002 ; 0,001 pour un véhicule de 19 m et 18,5 t) sont des hypothèses sans source, et la position du capteur n'est pas documentée."
+    },
+    {
+      "id": "V40",
+      "titre": "Mécanique du point et du solide : oscillateur masse-ressort, oscillateur amorti forcé, contact unilatéral (mécanique classique)",
+      "reference": "identités de cours, non tirées d'un document ouvert",
+      "url": "—",
+      "statut": "memoire-non-ouverte",
+      "lue_le": "—",
+      "localisation": "—",
+      "valeurs": "ω = √(n k/m) ; z_eq = −m g/(n k) ; réponse indicielle d'un oscillateur amorti ; chute libre z = z₀ + v₀t + ½ g t².",
+      "reserve": "Aucun manuel ouvert : identités recalculées ici. Les VALEURS du pas de tir (raideurs 2,5×10⁷ N/m, amortissements, précharges DGS, mode de twang 2,8 Hz, bourdonnement de l'ombilical, constantes du dégagement de tour) sont des hypothèses sans source."
+    },
+    {
+      "id": "V41",
+      "titre": "Stabilité des systèmes linéaires et marges : valeurs propres, critère de Nyquist, marges de gain, de phase et de retard (automatique classique)",
+      "reference": "identités de cours, non tirées d'un document ouvert",
+      "url": "—",
+      "statut": "memoire-non-ouverte",
+      "lue_le": "—",
+      "localisation": "—",
+      "valeurs": "Pôles = spec(A − kBC) ; DM = PM/ωc ; k critique = gain où une valeur propre traverse l'axe imaginaire.",
+      "reserve": "Aucun manuel ouvert : définitions recalculées et confrontées à une intégration en temps. Les VALEURS des gains et des notches sont des hypothèses sans source."
+    },
+    {
+      "id": "V42",
+      "titre": "Modèles de vent et de turbulence pour la simulation de vol : rafale discrète 1-cosinus (MIL-F-8785C), turbulence de Dryden latérale (MIL-HDBK-1797B), loi puissance de couche limite",
+      "reference": "identités de cours et de spécifications militaires, non tirées d'un document ouvert",
+      "url": "—",
+      "statut": "memoire-non-ouverte",
+      "lue_le": "—",
+      "localisation": "—",
+      "valeurs": "w = (w_m/2)(1 − cos 2πs/d) ; H(s) = σ√(L/πV)(1 + √3τs)/(1 + τs)², τ = L/V ; R(ξ) = σ²(1 − ξ/2L)e^{−ξ/L} ; V(h) = V₁₀(h/10)^α, α = 1/7.",
+      "reserve": "Aucun texte ouvert : formules recalculées ici (variance exacte par intégrale, autocorrélation par simulation). Les valeurs de σ, L, V₁₀ et du jet-stream sont des hypothèses de scénario."
+    },
+    {
+      "id": "V43",
+      "titre": "Transformation bilinéaire d'un filtre numérique et échantillonnage multi-étages d'un intégrateur de Runge-Kutta d'ordre 4 (traitement du signal, analyse numérique)",
+      "reference": "identités de cours, non tirées d'un document ouvert",
+      "url": "—",
+      "statut": "memoire-non-ouverte",
+      "lue_le": "—",
+      "localisation": "—",
+      "valeurs": "tan(π f₀ dt_réf) = tan(π f dt) ; étages RK4 à t₀, t₀ + h/2 (×2), t₀ + h ; T/(m g) = 14/9,80665 = 1,4276.",
+      "reserve": "Aucun manuel ouvert : identités recalculées ici et confrontées aux vols du noyau. Les seuils de l'automate (15 kPa, Mach 0,85, 3,5 km) sont des hypothèses du projet."
+    },
+    {
+      "id": "V44",
+      "titre": "Mécanique du vol : orbite képlérienne, équation de Tsiolkovsky avec pesanteur, traînée quadratique, flux de chaleur de point d'arrêt de Sutton-Graves",
+      "reference": "identités de cours, non tirées d'un document ouvert",
+      "url": "—",
+      "statut": "memoire-non-ouverte",
+      "lue_le": "—",
+      "localisation": "—",
+      "valeurs": "E = v²/2 − µ/r ; h = r v_t ; Δv = (F/ṁ) ln(m₀/m) − g t ; q̇ = 1,7415·10⁻⁴ √(ρ/R_n) v³ (SI).",
+      "reserve": "Aucun manuel ouvert : formules recalculées ici. Les Cd, facteurs d'écran, pertes des grid fins, poussées et Isp sont des hypothèses ou des estimations publiques non cohérentes (data/vehicles/falcon9.json)."
+    },
+    {
+      "id": "V45",
+      "titre": "Échantillonnage par hypercube latin (McKay, Beckman, Conover 1979) et statistiques élémentaires : moyenne, variance de population et d'échantillon, corrélation, statistique de Kolmogorov-Smirnov",
+      "reference": "identités de cours, non tirées d'un document ouvert",
+      "url": "—",
+      "statut": "memoire-non-ouverte",
+      "lue_le": "—",
+      "localisation": "—",
+      "valeurs": "une valeur par strate [i/n, (i+1)/n[ et par dimension ; Var(U) = 1/12 ; écart de KS ≤ 1/n.",
+      "reserve": "Aucun article ouvert : propriétés recalculées ici. Les plages de dispersion des campagnes sont des choix du projet."
+    },
+    {
+      "id": "V46",
+      "titre": "Fiche constructeur ou guide utilisateur du Falcon 9 : masse, longueur, centre de gravité et inertie du Merlin 1D",
+      "reference": "recherches web du 13/12/2026 (Wikipédia, Spaceflight101 « Falcon 9 v1.1 & F9R Launch Vehicle Overview », résumé AIAA)",
+      "url": "—",
+      "statut": "primaire-non-atteinte",
+      "lue_le": "2026-12-13",
+      "localisation": "—",
+      "valeurs": "aucune valeur ne provient de cette entrée",
+      "reserve": "Recherches web des 13/12/2026 (quatre requêtes) : aucune fiche du constructeur ni guide utilisateur donnant la masse, la longueur, le centre de gravité ou l'inertie du Merlin 1D n'a été atteinte. Pages lues ensuite : V47 (musée) et V48 (agrégateur). La page Spaceflight101 consacrée au Falcon Heavy (?p=188) renvoie une erreur 404 ; la page du Falcon 9 v1.1 (?p=56), citée par les résumés de recherche (plage de 450 à 490 kg ; 654/716 kN), n'a pas été ouverte. À reprendre avec le guide utilisateur du Falcon 9 ou une thèse. MISE À JOUR du 13/12/2026 (soir) : Fred a fourni les guides utilisateurs officiels (V49 à V51), le brevet (V52) et trois publications (V53 à V55) ; ils confirment la poussée de 845 kN, la régulation à 57 %, l'actionnement hydraulique au kérosène et la hauteur de 70 m, mais ne donnent ni masse du moteur, ni longueur, ni centre de gravité, ni inertie, ni débattement du cardan."
+    },
+    {
+      "id": "V47",
+      "titre": "Smithsonian National Air and Space Museum, objet « Rocket Engine, Liquid Fuel, Merlin 1D » (don de SpaceX, 2022)",
+      "reference": "https://airandspace.si.edu/collection-objects/rocket-engine-liquid-fuel-merlin-1d/nasm_A20220606000",
+      "url": "https://airandspace.si.edu/collection-objects/rocket-engine-liquid-fuel-merlin-1d/nasm_A20220606000",
+      "statut": "ouverte-secondaire",
+      "lue_le": "2026-12-13",
+      "localisation": "fiche d'objet : « 857.8kg » pour « Merlin 1D Engine with Display Stand » ; « 121.9 × 143.5 × 269.2cm » (moteur + socle) ; socle « 121.9 × 121.9 × 36.8cm » ; « up to 190,000 pounds of thrust » ; matériaux « Inconel, metal-alloys, plastic resins »",
+      "valeurs": "masse moteur + socle d'exposition : 857,8 kg ; encombrement moteur + socle : 121,9 × 143,5 × 269,2 cm (axes non précisés)",
+      "reserve": "Fiche de musée, pas une spécification d'ingénierie : la masse est celle du moteur AVEC son socle d'exposition, donc une borne haute de la masse du moteur seul (compatible avec 470 kg, ne la confirme pas) ; la longueur du moteur n'est pas isolée (la dimension de 269,2 cm est celle de l'ensemble avec le socle de 36,8 cm de haut, soit au plus 2,32 m de moteur si le socle est sous l'axe, hypothèse non vérifiée) ; aucune inertie, aucun centre de gravité, aucun débattement de cardan ; aucune date de publication de la page ; aucune source technique citée (crédit : don de SpaceX)."
+    },
+    {
+      "id": "V48",
+      "titre": "Wevolver, « Merlin Engine (Merlin-1D) - Falcon 9 & Falcon Heavy » (fiche de spécifications)",
+      "reference": "https://www.wevolver.com/specs/merlin-engine-merlin-1d-falcon-9-falcon-heavy",
+      "url": "https://www.wevolver.com/specs/merlin-engine-merlin-1d-falcon-9-falcon-heavy",
+      "statut": "ouverte-secondaire",
+      "lue_le": "2026-12-13",
+      "localisation": "tableau : « Thrust (Sea Level) 854 kN / 190,000 lbf » ; « Thrust (vacuum) 981 kN » (variante vide Merlin-1DV+) ; « Specific Impulse 283 sec » (Merlin-1D++) ; « Chamber Pressure 10.8 MPa » ; « Nozzle Area 0.90 m2 » ; « Throat Area 0.042 m2 » ; texte : « The turbopump design supplies the hydraulic actuators with high-pressure fluid »",
+      "valeurs": "poussée niveau de la mer 854 kN ; Isp 283 s ; pression de chambre 10,8 MPa ; aire de sortie 0,90 m² ; actionneurs hydrauliques alimentés par la turbopompe",
+      "reserve": "Agrégateur tiers, sans date, chiffres non rattachés à une source précise (bibliographie générale : guide utilisateur du Falcon 2021, b14643.de, Everyday Astronaut, NBC) ; aucune masse, aucune longueur, aucun débattement de cardan, aucune inertie, aucun centre de gravité ; une phrase contredit le reste de la page sur le moteur du deuxième étage ; ses poussées (854/981 kN, 283 s) diffèrent de celles du fichier du véhicule (845/914 kN, 282/311 s) : la variante vide est une autre tuyère."
+    },
+    {
+      "lue_le": "2026-12-13",
+      "id": "V49",
+      "titre": "SpaceX, « Falcon Payload User's Guide », édition du 9 mai 2025 (Falcon 9 et Falcon Heavy), 128 p.",
+      "reference": "https://content.spacex.com/cms-assets/assets/falcon-users-guide-2025-05-09.pdf",
+      "url": "https://content.spacex.com/cms-assets/assets/falcon-users-guide-2025-05-09.pdf",
+      "statut": "ouverte-primaire",
+      "localisation": "(numéros de pages du PDF) p. 15 : actionneurs du vecteur de poussée alimentés par le kérosène haute pression ; p. 19 : « up to 845 kN (190,000 lbf) thrust per engine at sea level … 7,605 kN », injecteur à aiguille (pintle) ; p. 20 : tableau 2-1 (hauteur 70 m, diamètre 3,66 m, 9 M1D, « Throttle capability : 190,000 lbf to 108,300 lbf sea level », MVac 981 kN dans le vide, tangage, lacet et roulis par moteurs orientables, 7 686 kN) ; p. 26 : repère du lanceur centré à 440,69 cm (173,5 in.) en arrière de l'articulation des moteurs radiaux",
+      "valeurs": "poussée par moteur 845 kN au niveau de la mer ; régulation 190 000 à 108 300 lbf (57 %) ; hauteur 70 m ; diamètre 3,66 m ; poussée vide du MVac 981 kN",
+      "reserve": "Document officiel du constructeur (droits : SpaceX, tous droits réservés ; copie locale non versionnée : data/reference/preuves-locales/merlin/). Aucune masse du moteur, longueur, centre de gravité, inertie, débattement du cardan ni Isp. Incohérence interne : 7 605 kN dans le texte, 7 686 kN dans le tableau."
+    },
+    {
+      "lue_le": "2026-12-13",
+      "id": "V50",
+      "titre": "SpaceX, « Falcon Payload User's Guide », édition de septembre 2021 (copie du MIT), 88 p.",
+      "reference": "https://web.mit.edu/2.70/Reading%20Materials/SpaceX%20Falcon-users-guide-2021-09.pdf",
+      "url": "https://web.mit.edu/2.70/Reading%20Materials/SpaceX%20Falcon-users-guide-2021-09.pdf",
+      "statut": "ouverte-primaire",
+      "localisation": "(numéros de pages du PDF) p. 7 : actionneurs hydrauliques au kérosène ; p. 12 : « 854 kN (190,000 lbf) thrust per engine … 7,686 kN » ; p. 13 : « Throttle capability : 190,000 lbf to 108,300 lbf sea level »",
+      "valeurs": "854 kN par moteur (9 × 854 = 7 686 kN) ; régulation 57 %",
+      "reserve": "Édition antérieure à celle de 2025 : 854 kN y devient 845 kN. Mêmes absences que V49."
+    },
+    {
+      "lue_le": "2026-12-13",
+      "id": "V51",
+      "titre": "SpaceX, « Falcon User's Guide », Revision 2, octobre 2015 (copie spacex.com.pl), 69 p.",
+      "reference": "https://spacex.com.pl/files/2017-10/falcon-9-users-guide-rev-2.0.pdf",
+      "url": "https://spacex.com.pl/files/2017-10/falcon-9-users-guide-rev-2.0.pdf",
+      "statut": "ouverte-primaire",
+      "localisation": "(numéros de pages du PDF) p. 8 : actionneurs au kérosène ; p. 11 : « up to 756 kN (170,000 lbf) thrust per engine … 6,804 kN » ; tableau 2-1 : « Throttle capability : Yes (170,000 lbf to 119,000 lbf sea level) » ; MVac 934 kN vide",
+      "valeurs": "756 kN par moteur ; régulation 170 000 à 119 000 lbf (70 %)",
+      "reserve": "Édition de 2015 : Merlin 1D de la version 1.1, poussée de 756 kN (non celle du Block 5). Copie hébergée par un tiers (spacex.com.pl). À ne pas utiliser pour le Block 5."
+    },
+    {
+      "lue_le": "2026-12-13",
+      "id": "V52",
+      "titre": "Mueller, T. J. (SpaceX), brevet US 7 503 511 B2, « Pintle injector tip with active cooling » (17 mars 2009), 7 p.",
+      "reference": "https://patents.google.com/patent/US7503511B2/en",
+      "url": "https://patents.google.com/patent/US7503511B2/en",
+      "statut": "ouverte-primaire",
+      "localisation": "texte intégral du brevet (dépôt 4 août 2005, priorité 8 septembre 2004)",
+      "valeurs": "géométrie et refroidissement de la pointe de l'injecteur à aiguille",
+      "reserve": "Aucune donnée de masse, de poussée ni d'inertie du moteur ; utile seulement pour l'architecture de l'injecteur (pintle) et la régulation de poussée."
+    },
+    {
+      "lue_le": "2026-12-13",
+      "id": "V53",
+      "titre": "Li B., Zhang R., Zhang M., Wang H., Li C., Wang K., « A Review of Throttling Technology Development for Large-Thrust Liquid Rocket Engines » (revue chinoise, 2021), 11 p.",
+      "reference": "https://www.zghtywbjournal.cn/CN/article/downloadArticleFile.do?attachType=PDF&id=396",
+      "url": "https://www.zghtywbjournal.cn/CN/article/downloadArticleFile.do?attachType=PDF&id=396",
+      "statut": "ouverte-secondaire",
+      "localisation": "p. 2 : « can modulate thrust between 60% and 100% of the rated level » ; p. 5 : « can be reduced to 75% of the rated level » ; pintle à section variable",
+      "valeurs": "régulation du Merlin 1D : 60 %, puis 75 % dans le même article",
+      "reserve": "Revue secondaire qui se contredit (60 % puis 75 %) et que le guide officiel (57 %, V49) contredit : à ne pas retenir pour la valeur numérique ; utile pour la description des moyens de régulation (vannes du générateur de gaz et pintle à section variable)."
+    },
+    {
+      "lue_le": "2026-12-13",
+      "id": "V54",
+      "titre": "Gilbert A., Mesmer B., Watson M. D., « Exergy Analysis of Rocket Systems » (NASA MSFC, NTRS 20150009419), 6 p.",
+      "reference": "https://ntrs.nasa.gov/api/citations/20150009419/downloads/20150009419.pdf",
+      "url": "https://ntrs.nasa.gov/api/citations/20150009419/downloads/20150009419.pdf",
+      "statut": "ouverte-secondaire",
+      "localisation": "p. 3 : « The first stage consists of nine Merlin engines while the second stage consist of one Merlin vacuum »",
+      "valeurs": "aucune donnée utile sur le Merlin 1D",
+      "reserve": "Analyse générale de l'exergie : ne contient pas de paramètres du Merlin 1D, contrairement à ce qu'annonçait le résumé de recherche."
+    },
+    {
+      "lue_le": "2026-12-13",
+      "id": "V55",
+      "titre": "Bjelde B., Shotwell G. et al., « The Falcon 1 Launch Vehicle: Demonstration Flights, Status, Manifest, and Upgrade Path » / « Falcon 1 Flight-003 Jumpstart Mission Integration Summary » (SmallSat 2008), 7 p., et Couluris G., Garvey J., « SpaceX Mission Operations » (SpaceOps 2010), 7 p.",
+      "reference": "https://digitalcommons.usu.edu/cgi/viewcontent.cgi?article=1407&context=smallsat ; https://arc.aiaa.org/doi/pdf/10.2514/6.2010-1937",
+      "url": "https://digitalcommons.usu.edu/cgi/viewcontent.cgi?article=1407&context=smallsat",
+      "statut": "ouverte-primaire",
+      "localisation": "Falcon 1 : Merlin 1C, 78 400 lbf (349 kN) au niveau de la mer ; SpaceOps : neuf Merlin (4,9 MN) et un Merlin-vacuum",
+      "valeurs": "Merlin 1C : 349 kN",
+      "reserve": "Merlin 1C et Falcon 9 de 2010, pas le Merlin 1D ; aucune masse ni inertie."
+    },
+    {
+      "id": "V56",
+      "titre": "Mécanique orbitale képlérienne et équation de Tsiolkovsky avec pertes (Bate, Mueller et White ; Vallado ; cours de mécanique spatiale)",
+      "reference": "identités de cours, non tirées d'un document ouvert",
+      "url": "—",
+      "statut": "memoire-non-ouverte",
+      "lue_le": "—",
+      "localisation": "—",
+      "valeurs": "ε = v²/2 − µ/r ; h = r × v ; a = −µ/2ε ; e² = 1 + 2εh²/µ² ; r_p = p/(1+e) ; Δv = vₑ ln(m₀/m) − pertes ; précession du nœud −(3/2) J₂ (R/p)² n cos i.",
+      "reserve": "Aucun manuel ouvert : formules recalculées ici et confrontées à des orbites construites par rotations. Les valeurs de µ, R_E et J₂ viennent des constantes WGS-84 du projet (vérifiées à la fiche 44)."
+    },
+    {
+      "id": "V57",
+      "titre": "Gabarit de Nichols (exclusion autour du point critique) et programmation de gain : identités de cours",
+      "reference": "identités de cours, non tirées d'un document ouvert",
+      "url": "—",
+      "statut": "memoire-non-ouverte",
+      "lue_le": "—",
+      "localisation": "—",
+      "valeurs": "ellipse de demi-axes 30° et 6 dB ; f(x) = 10x³ − 15x⁴ + 6x⁵.",
+      "reserve": "Aucun document ouvert : la forme exacte du gabarit « NASA/ESA » (±6 dB, ±30°) n'a pas été retrouvée ; seule la cohérence interne du polygone et son intégration à la courbe sont vérifiées."
+    },
+    {
+      "id": "V58",
+      "titre": "Perceptrons multicouches : propagation avant, rétropropulsion et optimiseur Adam (Kingma et Ba) ; gain statique d'une récurrence linéaire",
+      "reference": "identités de cours, non tirées d'un document ouvert",
+      "url": "—",
+      "statut": "memoire-non-ouverte",
+      "lue_le": "—",
+      "localisation": "—",
+      "valeurs": "a = tanh(W a + b) ; y = W a + b (sortie) ; gain statique = Σ numérateur / (1 − p₁ − p₂).",
+      "reserve": "Aucun article ouvert : formules recalculées et confrontées à une écriture indépendante. Les poids amorcés et les échelles de normalisation sont des choix du projet."
+    },
+    {
+      "id": "V59",
+      "titre": "Identités de la mécanique du vol : équation de Tsiolkovsky, pression dynamique q = ½ρV² = ½γpM² (gaz parfait), énergie spécifique orbitale ½v² − μ/r",
+      "reference": "identités de cours, non tirées d'un document ouvert",
+      "url": "—",
+      "statut": "memoire-non-ouverte",
+      "lue_le": "—",
+      "localisation": "—",
+      "valeurs": "Δv = g₀·Isp·ln(m₀/m_f) ; q = ½γpM² avec γ = 1,4 ; ε = ½v² − μ/r avec μ = 3,986004418·10¹⁴ m³/s².",
+      "reserve": "Formules recalculées par l'épreuve ; aucune confrontation à une télémétrie de vol."
+    },
+    {
+      "id": "V60",
+      "titre": "Critères de conformité du banc de réglage : incidence < 20°, braquage sous la butée, déflexion de pointe < 50 mm, marges ≥ 6 dB / 30° / 100 ms, critères de pose du retour (v ≤ 3 m/s, v latérale ≤ 1,5 m/s, ≤ 25 m, ≤ 5°)",
+      "reference": "critères du projet (fiches 64 à 68, 83) ; seuils de pose du fichier de l'étage récupérable",
+      "url": "—",
+      "statut": "memoire-non-ouverte",
+      "lue_le": "—",
+      "localisation": "—",
+      "valeurs": "seuils déclarés dans tuning_bench.ts et dans data/vehicles/*.json",
+      "reserve": "Seuils choisis par le projet, sans norme citée (le gabarit de Nichols est une alerte, pas un critère)."
+    }
+  ]
+}

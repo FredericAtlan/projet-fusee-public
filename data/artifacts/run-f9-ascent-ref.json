@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0",
+  "id": "run-f9-ascent-ref",
+  "kind": "sim_run",
+  "label": "Run référence — Ascension 6-DOF LC-39A → MECO",
+  "status": "pass",
+  "parentIds": [
+    "param-ascent-f9-ref",
+    "study-f9-mission-complete"
+  ],
+  "vehicleId": "veh-falcon9-b5",
+  "provenance": {
+    "createdAtIso": "2026-12-09T20:05:23.941Z",
+    "createdBy": "ui_run",
+    "originNote": "Run exécuté dans study-f9-mission-complete avec param-ascent-f9-ref"
+  },
+  "scenario": {
+    "mode": "ascent",
+    "tEndS": 162
+  },
+  "metrics": {
+    "altMecoKm": 83.2,
+    "vMecoMS": 2916,
+    "maxQkPa": 30.5,
+    "twr0": 1.41
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "@projetfusee/cli",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "dependencies": {
+    "@projetfusee/specs": "0.1.0",
+    "@projetfusee/kernel": "0.1.0",
+    "@projetfusee/gnc": "0.1.0",
+    "@projetfusee/analysis": "0.1.0"
+  }
+}

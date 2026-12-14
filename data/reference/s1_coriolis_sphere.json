@@ -1,0 +1,42 @@
+{
+  "scenario_id": "S1",
+  "title": "Sphère en chute libre sur Terre WGS-84 tournante avec J2 et traînée US76 (proche cas NASA 6)",
+  "provenance": {
+    "tool": "prototypes/launchsim-vv-n2/scripts/export_oracle_references.py",
+    "command": "python3 prototypes/launchsim-vv-n2/scripts/export_oracle_references.py",
+    "python_version": "3.9.6",
+    "numpy_version": "1.26.4",
+    "scipy_version": "1.13.1",
+    "generated_utc": "2026-12-08T17:54:38Z"
+  },
+  "inputs": {
+    "t_span_s": [
+      0.0,
+      30.0
+    ],
+    "dt_out_s": 0.5,
+    "lat_deg": 0.0,
+    "lon_deg": 0.0,
+    "alt_0_m": 9144.0,
+    "mass_kg": 14.5939,
+    "s_ref_m2": 0.01824,
+    "cd_0": 0.1,
+    "enable_j2": true,
+    "enable_earth_rotation": true,
+    "enable_atmosphere": true,
+    "enable_jet_damping": false
+  },
+  "invariants": {
+    "final_alt_m": 4991.560993523337,
+    "final_lon_deg": 5.2837945402125186e-05,
+    "final_v_down_m_s": 254.61298351652061,
+    "max_q_norm_err": 0.0
+  },
+  "tolerances": {
+    "pos_m": 0.001,
+    "vel_m_s": 0.0001,
+    "q_norm_err": 1e-12
+  },
+  "csv_file": "s1_coriolis_sphere.csv",
+  "n_rows": 61
+}

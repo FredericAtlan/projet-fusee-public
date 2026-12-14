@@ -1,0 +1,43 @@
+{
+  "schema": "verification/1",
+  "id": "integration",
+  "titre": "Avancer dans le temps (intégration numérique)",
+  "verifie_le": "2026-12-12",
+  "verifie_par": "Claude (Sonnet 5.5) — pas un tiers indépendant du projet",
+  "statut_global": "Ordre de convergence et conservation vérifiés par une solution exacte. Les discontinuités et le système raide de l'actionneur ne sont PAS couverts ici.",
+  "identite": {
+    "resume": "Intégrateur de Runge-Kutta d'ordre 4 à pas fixe découpé en sous-pas, avec renormalisation du quaternion à chaque sous-pas.",
+    "code": [
+      { "fichier": "packages/kernel/src/kernel.ts", "symboles": ["RocketKernel.step_frame", "RocketKernel.rk4StepN1"] }
+    ],
+    "drapeaux": []
+  },
+  "hypotheses": [
+    "Pas fixe : un cadre d'affichage dtFrame est découpé en ⌈dtFrame / dtInternal⌉ sous-pas égaux ; dtInternal est plafonné à 4 ms si la flexion ou le ballottement sont actifs.",
+    "Le second membre est évalué à droite et à gauche des discontinuités connues (creux de poussée, lâcher des pinces) pour éviter une erreur d'ordre inférieur.",
+    "Le quaternion est renormalisé après chaque sous-pas ; la masse est bornée par la masse sèche ; la position du ballottement est bornée par les parois (hors périmètre de cette épreuve)."
+  ],
+  "equations": [
+    { "latex": "k_1=f(t_n,y_n),\\ k_2=f(t_n+\\tfrac h2,\\,y_n+\\tfrac h2k_1),\\ k_3=f(t_n+\\tfrac h2,\\,y_n+\\tfrac h2k_2),\\ k_4=f(t_n+h,\\,y_n+hk_3)", "lecture": "quatre évaluations de la pente par pas", "sources": ["V7"] },
+    { "latex": "y_{n+1}=y_n+\\tfrac h6\\,(k_1+2k_2+2k_3+k_4)", "lecture": "combinaison pondérée ; erreur locale en O(h⁵), erreur cumulée en O(h⁴)", "sources": ["V7"] },
+    { "latex": "v_c=\\sqrt{\\mu/r_0},\\qquad T=2\\pi\\sqrt{r_0^3/\\mu}", "lecture": "orbite circulaire de Kepler : solution exacte servant de référence", "sources": [] }
+  ],
+  "sources": ["V7"],
+  "calcul_main": "int-calcul-main",
+  "epreuves": [
+    { "id": "int-orbite-rk4", "runner": "int-orbite-rk4", "titre": "Orbite circulaire à 400 km : ordre de convergence et conservation de l'énergie", "niveau": "A", "niveau_texte": "solution exacte (Kepler)", "objectif": "Le point matériel doit revenir à son point de départ après une période. L'erreur, mesurée pour des pas décroissants, doit suivre une pente 4." }
+  ],
+  "interrupteurs": [],
+  "non_verifie": [
+    "Le comportement de l'intégrateur sous les discontinuités (creux de poussée, lâcher des pinces) et avec la flexion active (pas ≤ 4 ms).",
+    "Le système raide de l'actionneur (pôle à −2077 s⁻¹), traité par une exponentielle exacte de Strang : physique 12.",
+    "La renormalisation du quaternion et la précision de l'attitude : physique 1 (mouvement 6-DOF)."
+  ],
+  "pieges": [
+    "L'ordre 4 n'est observé que si la solution est lisse : une discontinuité de la poussée dégrade localement l'ordre.",
+    "Le plancher d'erreur vers 3×10⁻⁷ m n'est pas de l'intégration mais de l'arrondi en double précision sur une position de 6,8×10⁶ m."
+  ],
+  "historique": [
+    { "date": "2026-12-12", "texte": "Mon premier test affichait une erreur constante de 2 881 m pour les pas de 2 s et 1 s : c'était MON test (nombre de pas arrondi au lieu d'être tronqué, donc une période dépassée), pas le noyau. Corrigé avant la fiche 43." }
+  ]
+}

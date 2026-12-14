@@ -1,0 +1,280 @@
+{{Short description|none}}
+[[File:Gravity anomalies on Earth.jpg|thumb|upright=1.35|Earth's gravity measured by NASA [[Gravity Recovery and Climate Experiment|GRACE]] mission, showing deviations from the [[theoretical gravity]] of an idealized, smooth [[Earth ellipsoid]]. The deviations toward stronger gravity are colored red; deviations toward weaker gravity are colored blue.<ref>{{cite web|last=NASA/JPL/University of Texas Center for Space Research|title=PIA12146: GRACE Global Gravity Animation|url=http://photojournal.jpl.nasa.gov/catalog/PIA12146|work=Photojournal|publisher=NASA Jet Propulsion Laboratory|access-date=30 December 2013}}</ref><ref>{{Cite web |title=GRACE Fact Sheet |url=https://www2.csr.utexas.edu/grace/publications/fact_sheet/3.html |archive-url=https://web.archive.org/web/20240710165957/https://www2.csr.utexas.edu/grace/publications/fact_sheet/3.html |archive-date=2024-07-10 |access-date=2026-06-01 |website=www2.csr.utexas.edu|url-status=dead }}</ref>]]
+{{Geophysics}}
+
+The '''gravity of Earth''', denoted by '''{{mvar|g}}''', is the [[net force|net]] [[acceleration]] that is imparted to objects due to the combined effect of [[gravitation]] (from [[mass distribution]] within [[Earth]]) and the [[centrifugal force]] (from the [[Earth's rotation]]).<ref name="Boynton"/><ref>{{cite book |last1=Hofmann-Wellenhof |first1=B. |last2=Moritz |first2=H. |year=2006 |title=Physical Geodesy |publisher=Springer |edition=2nd |isbn=978-3-211-33544-4}} § 2.1: "The total force acting on a body at rest on the earth's surface is the resultant of gravitational force and the centrifugal force of the earth's rotation and is called gravity."</ref>
+It is a [[Euclidean vector|vector]] quantity, whose direction coincides with a [[plumb bob]] and strength or magnitude is given by the [[Euclidean norm|norm]] <math>g=\|\mathit{\mathbf{g}}\|</math>.
+
+In [[International System of Units|SI units]], this acceleration is expressed in [[metre per second squared|metres per second squared]] (in symbols, [[metre|m]]/[[second|s]]<sup>2</sup> or m·s<sup>−2</sup>) or equivalently in [[Newton (unit)|newtons]] per [[kilogram]] (N/kg or N·kg<sup>−1</sup>). Near Earth's surface, the acceleration due to gravity, accurate to 2 [[significant figures]], is {{convert|9.8|m/s2|abbr=on}}. This means that, ignoring the effects of [[drag (physics)|air resistance]], the vertical component of [[velocity]] of an object [[free fall|falling freely]] will increase in the downwards direction by about {{convert|9.8|m/s|ft/s}} every second.
+
+The precise strength of Earth's gravity varies with location. The conventional value for {{nowrap|[[standard gravity]]}} is {{physconst|g0}} by definition, originally adopted by the [[CGPM]] in 1901.<ref name="SIBrochure9thEd">{{citation |last=International Bureau of Weights and Measures |title=The International System of Units (SI) |date=Dec 2022 |url=https://www.bipm.org/documents/20126/41483022/SI-Brochure-9-EN.pdf |volume=2 |issue=1 |archive-url=https://web.archive.org/web/20211018184555/https://www.bipm.org/documents/20126/41483022/SI-Brochure-9.pdf/fcf090b2-04e6-88cc-1149-c3e029ad8232 |url-status=live |edition=9th |isbn=978-92-822-2272-0 |archive-date=18 October 2021 |author-link=New SI}}</ref>{{rp|page=159}} This quantity is denoted variously as {{math|''g''<sub>n</sub>}}, {{math|''g''<sub>e</sub>}}, {{math|''g''<sub>0</sub>}}, or simply {{mvar|g}} (which is also used for the variable local value).
+
+The [[weight]] of an object on Earth's surface is the downwards force on that object, given by [[Newton's laws of motion#Newton's second law|Newton's second law of motion]], or {{nowrap|{{math|1=''F'' = ''m'' ''a''}}}} ({{nowrap|''force'' {{=}} ''mass'' × ''acceleration''}}). [[Gravitational acceleration]] contributes to the total gravity acceleration, but other factors, such as the rotation of Earth, also contribute, and, therefore, affect the weight of the object. Gravity does not normally include the gravitational pull of the Moon and Sun, which are accounted for in terms of [[tide|tidal effects]].
+
+== Magnitude {{anchor|Variation in magnitude}} ==
+A non-rotating perfect [[sphere]] of uniform mass density, or whose density varies solely with distance from the centre ([[spherical symmetry]]), would produce a [[gravitational field]] of uniform magnitude at all points on its [[planetary surface|surface]]. The Earth is rotating and is also not spherically symmetric; rather, it is slightly flatter at the poles while bulging at the Equator: an [[oblate spheroid]]. There are consequently slight deviations in the magnitude of gravity across its surface.
+
+Gravity on the Earth's surface varies by around 0.7%, from 9.7639&nbsp;m/s<sup>2</sup> on the [[Nevado Huascarán]] mountain in Peru to 9.8337&nbsp;m/s<sup>2</sup> at the surface of the [[Arctic Ocean]].<ref>{{cite journal |last1=Hirt |first1=Christian |last2=Claessens |first2=Sten |last3=Fecher |first3=Thomas |last4=Kuhn |first4=Michael |last5=Pail |first5=Roland |last6=Rexer |first6=Moritz |title=New ultrahigh-resolution picture of Earth's gravity field |journal=Geophysical Research Letters |date=August 28, 2013 |volume=40 |issue=16 |pages=4279–4283 |doi=10.1002/grl.50838 |bibcode=2013GeoRL..40.4279H |hdl=20.500.11937/46786 |s2cid=54867946 |hdl-access=free}}</ref> [[#Comparative values worldwide|In large cities, it ranges]] from 9.7806&nbsp;m/s<sup>2 </sup><ref name="Wolfram Alpha">[https://www.wolframalpha.com/input/?i=gravity+in+kuala+lampur "Wolfram|Alpha Gravity in Kuala Lumpur", Wolfram Alpha, accessed November 2020]</ref> in [[Kuala Lumpur]], [[Mexico City]], and [[Singapore]] to 9.825&nbsp;m/s<sup>2</sup> in [[Oslo]] and [[Helsinki]].
+
+=== Conventional value ===
+In 1901, the third [[General Conference on Weights and Measures]] defined a standard gravitational acceleration for the surface of the Earth: ''g''<sub>n</sub>&nbsp;=&nbsp;9.80665&nbsp;m/s<sup>2</sup>. It was based on measurements at the [[Pavillon de Breteuil]] near Paris in 1888, with a theoretical correction applied in order to convert to a latitude of 45° at sea level.<ref>{{cite book |title=From Artefacts to Atoms: The BIPM and the Search for Ultimate Measurement Standards |author=Terry Quinn |page=127 |publisher=[[Oxford University Press]] |year=2011 |isbn=978-0-19-530786-3}}</ref> This definition is thus not a value of any particular place or carefully worked out average, but an agreement for a value to use if a better actual local value is not known or not important.<ref>Resolution of the 3rd CGPM (1901), page 70 (in cm/s<sup>2</sup>). [https://www.doi.org/10.59161/CGPM1901DECL2E BIPM – Resolution of the 3rd CGPM]</ref> It is also used to define the units [[kilogram force]] and [[pound force]].
+
+=== Latitude ===
+The surface of the Earth is rotating, so it is [[Non-inertial reference frame|not an inertial frame of reference]]. At latitudes nearer the Equator, the outward [[Centrifugal force (rotating reference frame)|centrifugal force]] produced by Earth's rotation is larger than at polar latitudes. This counteracts the Earth's gravity to a small degree – up to a maximum of 0.3% at the Equator – and reduces the apparent downward acceleration of falling objects.
+
+The second major reason for the difference in gravity at different latitudes is that the Earth's [[equatorial bulge]] (itself also caused by centrifugal force from rotation) causes objects at the Equator to be further from the planet's center than objects at the poles. The force due to gravitational attraction between two masses (a piece of the Earth and the object being weighed) varies inversely with the square of the distance between them. The distribution of mass is also different below someone on the equator and below someone at a pole. The net result is that an object at the Equator experiences a weaker gravitational pull than an object on one of the poles.
+
+In combination, the equatorial bulge and the effects of the surface centrifugal force due to rotation mean that sea-level gravity increases from about 9.780&nbsp;m/s<sup>2</sup> at the Equator to about 9.832&nbsp;m/s<sup>2</sup> at the poles, so an object will weigh approximately 0.5% more at the poles than at the Equator.<ref name="Boynton">{{cite conference |last=Boynton |first=Richard |date=2001 |title=''Precise Measurement of Mass'' |book-title=Sawe Paper No. 3147 |publisher=S.A.W.E., Inc. |location=Arlington, Texas |url=http://www.space-electronics.com/Literature/Precise_Measurement_of_Mass.PDF |access-date=22 December 2023 |archive-date=27 February 2007 |archive-url=https://web.archive.org/web/20070227132140/http://www.space-electronics.com/Literature/Precise_Measurement_of_Mass.PDF |url-status=dead }}</ref><ref>{{cite web |url=https://curious.astro.cornell.edu/question.php?number=310 |title=Curious About Astronomy? |website= Cornell University |access-date=22 December 2023 |archive-date=28 July 2013 |archive-url=https://web.archive.org/web/20130728125707/http://curious.astro.cornell.edu/question.php?number=310}}</ref>
+
+=== Altitude ===
+[[File:Earth gravity vs. altitude.svg|thumb|300px|alt=The gravity of a body is inversely proportional to the distance form that body. This graph displays this relation as the distance changes from the surface ({{val|0|u=km}}) to {{val|30,000|u=km}}.|Earth's gravity vs. distance from it, from the surface to {{val|30,000|u=km}}]]
+[[File:Earth vs Mars gravity at elevation.webp|thumb|300px|[[Earth]] vs [[Gravity of Mars|Mars]] vs [[Gravity of the Moon|Moon]] [[gravity]] at [[elevation]]]]
+Gravity decreases with altitude as one rises above the Earth's surface because greater altitude means greater distance from the Earth's centre. All other things being equal, an increase in altitude from sea level to {{convert|30000|ft|m|sigfig=1|order=flip}} causes a weight decrease of about 0.29%.
+
+For heights <math>h>0</math> above the Earth's surface, gravitational acceleration can be computed by an inverse-square formula:<ref>{{Cite web |title=Earth Orbits |url=http://hyperphysics.phy-astr.gsu.edu/hbase/orbv.html |access-date=2026-05-12 |website=hyperphysics.phy-astr.gsu.edu}}</ref>
+
+{| class="wikitable" style="float: right; margin-right:15px;"
+|+ Calculator
+|-
+| {{math|''R''<sub>e</sub>}} || 6,371.00877&nbsp;km
+|-
+| {{math|''g''<sub>0</sub>}} || 9.80665&nbsp;m/s<sup>2</sup>
+|-
+| {{calculator label|{{mvar|h}}|for=height}} || {{calculator|id=height|size=5|default=0}} km
+|-
+| '''{{math|''g''<sub>h</sub>}}''' 
+| '''{{calculator|id=gravAtAlt|type=plain|formula=round(9.80665*pow(6371.00877/(6371.00877+height),2),5)|default=9.80665|style=min-width:7ch;display:inline-block}} m/s<sup>2</sup>'''
+|-
+| '''{{math|{{frac|''g''<sub>h</sub>|''g''<sub>0</sub>}}}}''' 
+| '''{{calculator|id=fraction|type=plain|formula=round(9.80665*pow(6371.00877/(6371.00877+height),2)/9.80665,5)|default=1.00000|style=min-width:7ch;display:inline-block}} '''
+|}
+
+: <math>g_h=g_0\left(\frac{R_\mathrm{e}}{R_\mathrm{e}+h}\right)^2</math>
+where
+* {{math|''g<sub>h</sub>''}} is the gravitational acceleration at height {{mvar|h}} above sea level.
+* {{math|''R''<sub>e</sub>}} is the [[Earth radius|Earth's mean radius]].
+* {{math|''g''<sub>0</sub>}} is the [[standard gravitational acceleration]]. The formula treats the Earth as a perfect sphere with a radially symmetric distribution of mass.
+
+It is a common misconception that astronauts in orbit are weightless because they have flown high enough to escape the Earth's gravity. In fact, at an altitude of {{convert|400|km|mi}}, equivalent to a typical orbit of the [[International Space Station|ISS]], gravity is still nearly 90% as strong as at the Earth's surface. Weightlessness actually occurs because orbiting objects are in [[free-fall]].<ref>[https://science.nasa.gov/science-news/science-at-nasa/2003/24jan_micro-g/ "The G's in the Machine"] {{Webarchive|url=https://web.archive.org/web/20200921171228/https://science.nasa.gov/science-news/science-at-nasa/2003/24jan_micro-g/ |date=2020-09-21 }}, NASA, see "Editor's note #2"</ref>
+
+=== Depth ===
+[[File:Earth-G-force.png|thumb|upright=1.35|Gravity at different internal layers of Earth (1 = continental crust, 2 = oceanic crust, 3 = upper mantle, 4 = lower mantle, 5+6 = core, A = crust-mantle boundary)]]
+
+An approximate value for gravity at a distance {{mvar|r}} from the center of the Earth can be obtained by assuming that the Earth's density is spherically symmetric. The force of gravity at a radius {{mvar|r}} depends only on the mass inside the sphere of that radius.  All the contributions from outside cancel out as a consequence of the [[inverse-square law]] of gravitation. Another consequence is that the gravity is the same as if all the mass were concentrated at the center. Thus, the gravitational acceleration at this radius is<ref>{{cite book|last=Tipler|first=Paul A.|title=Physics for scientists and engineers.|date=1999|publisher=W.H. Freeman/Worth Publishers|location=New York|isbn=9781572594913|pages=336&ndash;337|edition=4th}}</ref>
+: <math>g(r) = -\frac{GM}{r^2}.</math>
+where {{mvar|G}} is the [[gravitational constant]] and {{math|''M''}} is the total mass enclosed within radius {{mvar|r}}. This result is known as the [[Shell theorem]]; it took [[Isaac Newton]] 20 years to prove this result, delaying his work on gravity.<ref name=Weinberg-1972>{{cite book |last=Weinberg |first=Steven |url=https://archive.org/details/gravitationcosmo00stev_0 |title=Gravitation and cosmology |date=1972 |publisher=John Wiley & Sons |isbn=9780471925675 |author-link=Steven Weinberg |url-access=registration}}</ref>{{rp|13}}
+
+If the Earth had a constant density {{mvar|ρ}}, the mass would be {{math|1=''M''(''r'') = (4/3)''πρr''<sup>3</sup>}} and the dependence of gravity on depth would be
+: <math>g(r) = \frac{4\pi}{3} G \rho r.</math>
+The gravity {{math|''g′''}} at depth {{mvar|d}} is given by {{math|1=''g′'' = ''g''(1 − ''d''/''R'')}} where {{mvar|g}} is acceleration due to gravity on the surface of the Earth, {{mvar|d}} is depth and {{mvar|R}} is the radius of the [[Earth]].
+If the density decreased linearly with increasing radius from a density {{math|''ρ''<sub>0</sub>}} at the center to {{math|''ρ''<sub>1</sub>}} at the surface, then {{math|1=''ρ''(''r'') = ''ρ''<sub>0</sub> − (''ρ''<sub>0</sub> − ''ρ''<sub>1</sub>) ''r'' / ''R''}}, and the dependence would be
+: <math>g(r) = \frac{4\pi}{3} G \rho_0 r - \pi G \left(\rho_0-\rho_1\right) \frac{r^2}{R}.</math>
+
+The actual depth dependence of density and gravity, inferred from seismic travel times (see [[Adams–Williamson equation]]), is shown in the graphs below.
+{{Multiple image
+|total_width = 600
+| align=center
+| image1=RadialDensityPREM.jpg
+| caption1=Earth's radial density distribution according to the [[Preliminary Reference Earth Model]] (PREM).<ref name="prem">{{cite journal|author=A. M. Dziewonski, D. L. Anderson|title=Preliminary reference Earth model |journal=Physics of the Earth and Planetary Interiors|date= 1981|volume=25|issue=4|pages=297–356|doi=10.1016/0031-9201(81)90046-7|issn=0031-9201|bibcode = 1981PEPI...25..297D}}</ref>
+| image2=EarthGravityPREM.svg
+| caption2=Earth's gravity according to the Preliminary Reference Earth Model (PREM).<ref name=prem/> Two models for a spherically symmetric Earth are included for comparison. The dark green straight line is for a constant density equal to the Earth's average density. The light green curved line is for a density that decreases linearly from center to surface. The density at the center is the same as in the PREM, but the surface density is chosen so that the mass of the sphere equals the mass of the real Earth.}}
+{{clear}}
+
+=== Local topography and geology ===
+[[Image:Southern ocean gravity hg.png|thumb|upright=1.4|The differences of Earth's gravity around the Antarctic continent.]]
+{{See also|Physical geodesy}}
+{{Further|Gravity anomaly#Computation}}
+
+Local differences in [[topography]] (such as the presence of mountains), [[geology]] (such as the density of rocks in the vicinity), and deeper [[Plate tectonics|tectonic structure]] cause local and regional differences in the Earth's gravitational field, known as [[Gravity anomaly|gravity anomalies]].<ref>{{cite journal |first1=A. B. |last1=Watts |first2=S. F. |last2=Daly |title=Long wavelength gravity and topography anomalies |journal=Annual Review of Earth and Planetary Sciences |volume=9 |pages=415–418 |date=May 1981 |doi=10.1146/annurev.ea.09.050181.002215 |bibcode=1981AREPS...9..415W }}</ref> Some of these anomalies can be very extensive, resulting in bulges in [[sea level]], and throwing [[pendulum]] clocks out of synchronisation.
+
+The study of these anomalies forms the basis of gravitational [[geophysics]]. The fluctuations are measured with highly sensitive [[gravimeter]]s, the effect of topography and other known factors is subtracted, and from the resulting data conclusions are drawn. Such techniques are now used by [[prospectors]] to find [[oil]] and [[mineral deposits]]. Denser rocks (often containing mineral [[ore]]s) cause higher than normal local gravitational fields on the Earth's surface. Less dense [[sedimentary rock]]s cause the opposite.
+
+== Atmosphere ==
+The magnitude of gravity on Earth is a key factor in creating and sustaining Earth's [[atmosphere]] which in turn is essential for maintaining water in the oceans. The force of gravity works opposite to the kinetic energy of gas molecules energized by the Sun. On the one hand, Earth's gravity is small enough to allow light gases like [[hydrogen]] to escape, unlike large planets like [[Jupiter]]. On the other hand, Earth gravity is strong enough to retain larger molecules. Moreover, this balance is dynamic, creating weather as the Earth receives different amounts of heat during daily and yearly cycles.<ref>{{Cite book |last=Schutz |first=Bernard |title=Gravity from the Ground Up: An Introductory Guide to Gravity and General Relativity |date=December 4, 2003 |publisher=Cambridge University Press |isbn=978-0-521-45506-0 |edition=1 |doi=10.1017/cbo9780511807800.009}}</ref>{{rp|71}}
+
+== Direction ==
+{{Main|Vertical direction}}
+[[File:Plumb bob.jpg|thumb|upright|A plumb bob determines the local vertical direction]]
+
+Gravity acceleration is a [[vector quantity]], with [[direction (geometry)|direction]] in addition to [[magnitude (mathematics)|magnitude]]. In a spherically symmetric Earth, gravity would point directly towards the sphere's centre. As the [[Earth's figure]] is slightly flatter, there are consequently significant deviations in the direction of gravity: essentially the difference between [[geodetic latitude]] and [[geocentric latitude]]. Smaller deviations, called [[vertical deflection]], are caused by local mass anomalies, such as mountains.
+
+== Comparative values worldwide ==
+Tools exist for calculating the strength of gravity at various cities around the world.<ref name=wolfram>[http://www.wolframalpha.com/widgets/view.jsp?id=d34e8683df527e3555153d979bcda9cf Gravitational Fields Widget as of Oct 25th, 2012]  – [[WolframAlpha]]</ref> The effect of latitude can be clearly seen with gravity in high-latitude cities: Anchorage (9.826&nbsp;m/s<sup>2</sup>), Helsinki (9.825&nbsp;m/s<sup>2</sup>), being about 0.5% greater than that in cities near the equator: Kuala Lumpur (9.776&nbsp;m/s<sup>2</sup>).<!-- (| V1 - V2 | / ((V1 + V2)/2)) * 100 = 0.52038% -->  The effect of altitude can be seen in Mexico City (9.776&nbsp;m/s<sup>2</sup>; altitude {{convert|2240|m|ft|}}), and by comparing Denver (9.798&nbsp;m/s<sup>2</sup>; {{convert|1616|m|ft}}) with Washington, D.C. (9.801&nbsp;m/s<sup>2</sup>; {{convert|30|m|ft}}), both of which are near 39°&nbsp;N. Measured values can be obtained from Physical and Mathematical Tables by T.M. Yarwood and F. Castle, Macmillan, revised edition 1970.<ref>T.M. Yarwood and F. Castle, ''Physical and Mathematical Tables'', revised edition, Macmillan and Co LTD, London and Basingstoke, Printed in Great Britain by The University Press, Glasgow, 1970, pp. 22 & 23.</ref>
+
+{|class="wikitable mw-collapsible mw-collapsed"
+|+ class="nowrap" | Acceleration due to gravity in various cities
+|-
+! Location !! m/s<sup>2</sup>!! ft/s<sup>2</sup>
+|rowspan=18|
+! Location !! m/s<sup>2</sup>!! ft/s<sup>2</sup>
+|rowspan=18|
+! Location !! m/s<sup>2</sup>!! ft/s<sup>2</sup>
+|rowspan=18|
+! Location !! m/s<sup>2</sup>!! ft/s<sup>2</sup>
+|-
+|[[Anchorage]]        || {{convert | 9.826 |m|ft||disp=tablecen}}
+|[[Helsinki]]         || {{convert | 9.825 |m|ft||disp=tablecen}}
+|[[Oslo]]             || {{convert | 9.825 |m|ft||disp=tablecen}}
+|[[Copenhagen]]       || {{convert | 9.821 |m|ft||disp=tablecen}}
+|-
+|[[Stockholm]]        || {{convert | 9.818 |m|ft||disp=tablecen}}
+|[[Manchester]]       || {{convert | 9.818 |m|ft||disp=tablecen}}
+|[[Amsterdam]]        || {{convert | 9.817 |m|ft||disp=tablecen}}
+|[[Kotagiri]]         || {{convert | 9.817 |m|ft||disp=tablecen}}
+|-
+|[[Birmingham]]       || {{convert | 9.817 |m|ft||disp=tablecen}}
+|[[London]]           || {{convert | 9.816 |m|ft||disp=tablecen}}
+|[[Brussels]]         || {{convert | 9.815 |m|ft||disp=tablecen}}
+|[[Frankfurt]]        || {{convert | 9.814 |m|ft||disp=tablecen}}
+|-
+|[[Seattle]]          || {{convert | 9.811 |m|ft||disp=tablecen}}
+|[[Paris]]            || {{convert | 9.809 |m|ft||disp=tablecen}}
+|[[Montréal]]         || {{convert | 9.809 |m|ft||disp=tablecen}}
+|[[Vancouver]]        || {{convert | 9.809 |m|ft||disp=tablecen}}
+|-
+|[[Istanbul]]         || {{convert | 9.808 |m|ft||disp=tablecen}}
+|[[Toronto]]          || {{convert | 9.807 |m|ft||disp=tablecen}}
+|[[Zurich]]           || {{convert | 9.807 |m|ft||disp=tablecen}}
+|[[Ottawa]]           || {{convert | 9.806 |m|ft||disp=tablecen}}
+|-
+|[[Skopje]]           || {{convert | 9.804 |m|ft||disp=tablecen}}
+|[[Chicago]]          || {{convert | 9.804 |m|ft||disp=tablecen}}
+|[[Rome]]             || {{convert | 9.803 |m|ft||disp=tablecen}}
+|[[Wellington]]       || {{convert | 9.803 |m|ft||disp=tablecen}}
+|-
+|[[New York City]]    || {{convert | 9.802 |m|ft||disp=tablecen}}
+|[[Lisbon]]           || {{convert | 9.801 |m|ft||disp=tablecen}}
+|[[Washington, D.C.]] || {{convert | 9.801 |m|ft||disp=tablecen}}
+|[[Athens]]           || {{convert | 9.800 |m|ft||disp=tablecen}}
+|-
+|[[Madrid]]           || {{convert | 9.800 |m|ft||disp=tablecen}}
+|[[Melbourne]]        || {{convert | 9.800 |m|ft||disp=tablecen}}
+|[[Auckland]]         || {{convert | 9.799 |m|ft||disp=tablecen}}
+|[[Denver]]           || {{convert | 9.798 |m|ft||disp=tablecen}}
+|-
+|[[Tokyo]]            || {{convert | 9.798 |m|ft||disp=tablecen}}
+|[[Buenos Aires]]     || {{convert | 9.797 |m|ft||disp=tablecen}}
+|[[Sydney]]           || {{convert | 9.797 |m|ft||disp=tablecen}}
+|[[Nicosia]]          || {{convert | 9.797 |m|ft||disp=tablecen}}
+|-
+|[[Los Angeles]]      || {{convert | 9.796 |m|ft||disp=tablecen}}
+|[[Cape Town]]        || {{convert | 9.796 |m|ft||disp=tablecen}}
+|[[Perth]]            || {{convert | 9.794 |m|ft||disp=tablecen}}
+|[[Kuwait City]]      || {{convert | 9.792 |m|ft||disp=tablecen}}
+|-
+|[[Taipei]]           || {{convert | 9.790 |m|ft||disp=tablecen}}
+|[[Rio de Janeiro]]   || {{convert | 9.788 |m|ft||disp=tablecen}}
+|[[Havana]]           || {{convert | 9.786 |m|ft||disp=tablecen}}
+|[[Kolkata]]          || {{convert | 9.785 |m|ft||disp=tablecen}}
+|-
+|[[Hong Kong]]        || {{convert | 9.785 |m|ft||disp=tablecen}}
+|[[Bangkok]]          || {{convert | 9.780 |m|ft||disp=tablecen}}
+|[[Manila]]           || {{convert | 9.780 |m|ft||disp=tablecen}}
+|[[Jakarta]]          || {{convert | 9.777 |m|ft||disp=tablecen}}
+|-
+|[[Kuala Lumpur]]     || {{convert | 9.776 |m|ft||disp=tablecen}}
+|[[Singapore]]        || {{convert | 9.776 |m|ft||disp=tablecen}}
+|[[Mexico City]]      || {{convert | 9.776 |m|ft||disp=tablecen}}
+|[[Murcia]]           || {{convert | 9.780 |m|ft||disp=tablecen}}
+|-
+|}
+
+== Mathematical models ==
+{{Main|Theoretical gravity}}
+
+If the terrain is at sea level, we can estimate, for the Geodetic Reference System 1980, <math>g\{\phi\}</math>, the acceleration at latitude <math>\phi</math>:
+: <math>\begin{align}
+g\{\phi\} & = 9.780327\,\,\mathrm{m}{\cdot}\mathrm{s}^{-2} \,\, \left(1 + 0.0053024\,\sin^2\phi - 0.0000058\,\sin^2 2\phi         \right), \\
+          & = 9.780327\,\,\mathrm{m}{\cdot}\mathrm{s}^{-2} \,\, \left(1 + 0.0052792\,\sin^2\phi + 0.0000232\,\sin^4  \phi         \right), \\
+          & = 9.780327\,\,\mathrm{m}{\cdot}\mathrm{s}^{-2} \,\, \left(1.0053024 - 0.0053256\,\cos^2\phi + 0.0000232\,\cos^4  \phi \right), \\
+          & = 9.780327\,\,\mathrm{m}{\cdot}\mathrm{s}^{-2} \,\, \left(1.0026454 - 0.0026512\,\cos 2\phi + 0.0000058\,\cos^2 2\phi \right) 
+\end{align}</math>
+
+This is the [[International Gravity Formula]] 1967, the 1967 Geodetic Reference System Formula, Helmert's equation or [[Clairaut's theorem (gravity)#Formula|Clairaut's formula]].<ref name="IGF">[http://geophysics.ou.edu/solid_earth/notes/potential/igf.htm International Gravity formula] {{webarchive|url=https://web.archive.org/web/20080820093812/http://geophysics.ou.edu/solid_earth/notes/potential/igf.htm |date=2008-08-20 }}</ref>
+
+An alternative formula for ''g'' as a function of latitude is the WGS ([[World Geodetic System]]) 84 Ellipsoidal [[gravity formula|Gravity Formula]]:<ref name="DoD-WGS84">{{Cite web |url=http://earth-info.nga.mil/GandG/publications/tr8350.2/wgs84fin.pdf |title=''Department of Defense World Geodetic System 1984 – Its Definition and Relationships with Local Geodetic Systems'', NIMA TR8350.2, 3rd ed., Tbl. 3.4, Eq. 4-1 |access-date=2015-10-15 |archive-date=2014-04-11 |archive-url=https://web.archive.org/web/20140411101805/http://earth-info.nga.mil/GandG/publications/tr8350.2/wgs84fin.pdf |url-status=dead }}</ref>
+: <math>g\{\phi\}= \mathbb{G}_\text{e}\left[\frac{1+k\sin^2\phi}{\sqrt{1-e^2\sin^2\phi}}\right],</math>
+where
+* <math>e^2 = 1 - (b/a)^2</math> is the spheroid's [[Eccentricity (mathematics)|eccentricity]], squared;
+* <math>\mathbb{G}_\text{e},\,\mathbb{G}_\text{p}\,</math> is the defined gravity at the equator and poles, respectively;
+* <math>k = \frac{b\,\mathbb{G}_\text{p} - a\,\mathbb{G}_\text{e}}{a\,\mathbb{G}_\text{e}}</math> (formula constant);
+* <math>a,\,b</math> are the equatorial and polar semi-axes, respectively;
+
+then, where <math>\mathbb{G}_\text{p} = 9.8321849378 \,\,\mathrm{m{\cdot}s}^{-2}</math>,<ref name="DoD-WGS84"/>
+: <math>g\{\phi\}= 9.7803253359\,\,\mathrm{m{\cdot}s}^{-2} \left[\frac{ 1 + 0.001931852652\,\sin^2\phi}{\sqrt{1 - 0.0066943799901\,\sin^2\phi}}\right]</math>
+where the semi-axes of the earth are:
+: <math>a = 6378137.0 \,\,\mathrm{m} </math>
+: <math>b = 6356752.314245 \,\,\mathrm{m} </math>
+
+The difference between the WGS-84 formula and Helmert's equation is less than 0.68&nbsp;&mu;m·s<sup>−2</sup>.
+
+Further reductions are applied to obtain gravity anomalies (see ''{{section link|Gravity anomaly#Computation}}'').
+
+== Estimating ''g'' from the law of universal gravitation ==
+From the [[law of universal gravitation]], the force on a body acted upon by Earth's gravitational force is given by
+: <math>F=G\frac{m_1m_2}{r^2} = \left(G\frac{M_\oplus}{r^2}\right)m</math>
+
+where ''r'' is the distance between the centre of the Earth and the body (see below), and here we take <math>M_\oplus</math> to be the mass of the Earth and ''m'' to be the mass of the body.
+
+Additionally, [[Newton's second law]], ''F'' = ''ma'', where ''m'' is mass and ''a'' is acceleration, here tells us that
+: <math>F=mg</math>
+
+Comparing the two formulas it is seen that:
+: <math>g=G\frac{M_\oplus}{r^2}</math>
+
+So, to find the acceleration due to gravity at sea level, substitute the values of the [[gravitational constant]], ''G'', the Earth's [[mass]] (in kilograms), ''m''<sub>1</sub>, and the Earth's [[radius]] (in metres), ''r'', to obtain the value of ''g'':<ref>{{Cite web |title=The Value of g |url=https://www.physicsclassroom.com/class/circles/lesson-3/the-value-of-g |access-date=2025-11-07 |website=www.physicsclassroom.com}}</ref>
+: <math>g=G\frac{M_\oplus}{r^2}=6.67 \times 10^{-11}\ \mathrm{{m}^3{\cdot}{kg}^{-1}{\cdot}{s}^{-2}} \times \frac{5.98\times 10^{24}\ \mathrm{kg}}{(6.38\times 10^6\ \mathrm{m})^2} \approx 9.8 \ \mathrm{{m}{\cdot}{s}^{-2}}</math>
+This formula works because the gravity of a uniform spherical body, as measured on or above its surface, is the same as if all its mass were concentrated at a point at its centre. This is what allows us to use the Earth's radius for ''r''.
+
+The value obtained agrees approximately with the measured value of ''g''. The difference may be attributed to several factors, mentioned above under "[[#Variation in magnitude|Variation in magnitude]]":
+* The Earth is not [[Homogeneous (chemistry)|homogeneous]]
+* The Earth is not a perfect sphere, and an average value must be used for its radius
+* This calculated value of ''g'' only includes true gravity. It does not include the reduction of constraint force that we perceive as a reduction of gravity due to the rotation of Earth, and some of gravity being counteracted by centrifugal force.
+There are significant uncertainties in the values of ''r'' and ''m''<sub>1</sub> as used in this calculation, and the value of ''[[Gravitational constant|G]]'' is also rather difficult to measure precisely.
+
+If ''G'', ''g'' and ''r'' are known then a reverse calculation will give an estimate of the mass of the Earth. This method was used by [[Henry Cavendish]].
+
+== Measurement ==
+{{Main|Gravimetry}}
+
+The measurement of Earth's gravity is called ''[[gravimetry]]''.
+
+=== Satellite measurements ===
+{{excerpt|Gravimetry|Satellite gravimetry}}
+
+== See also ==
+{{Portal|Earth sciences}}
+{{div col}}
+* {{annotated link|Escape velocity}}
+** {{annotated link|Atmospheric escape}}
+* {{annotated link|Figure of the Earth}}
+* {{annotated link|Geopotential}}
+** {{annotated link|Geopotential model}}
+** {{annotated link|Bouguer anomaly}}
+* {{annotated link|Gravitation of the Moon}}
+* {{annotated link|Gravitational acceleration}}
+* {{annotated link|Gravity}}
+* {{annotated link|Gravity anomaly}}
+* {{annotated link|Gravity of Mars}}
+* {{annotated link|Newton's law of universal gravitation}}
+* {{annotated link|Vertical deflection}}
+{{div col end}}
+
+== References ==
+{{reflist|30em}}
+
+== External links ==
+* [http://hyperphysics.phy-astr.gsu.edu/hbase/orbv.html Altitude gravity calculator]
+* [http://www.csr.utexas.edu/grace/ GRACE – Gravity Recovery and Climate Experiment] {{webarchive|url=https://web.archive.org/web/20091201022216/http://www.csr.utexas.edu/grace/ |date=2009-12-01 }}
+* [https://web.archive.org/web/20140210113408/http://geodesy.curtin.edu.au/research/models/GGMplus/  GGMplus high resolution data (2013)]
+* [https://www.universetoday.com/116801/the-potsdam-gravity-potato-shows-earths-gravity-variations/ Geoid 2011 model] Potsdam Gravity Potato
+
+{{Geodesy navbox|state=uncollapsed}}
+{{Geophysics navbox}}
+{{Earth}}
+{{Authority control}}
+
+[[Category:Gravimetry of objects]]
+[[Category:Gravity|Earth]]
+[[Category:Earth]]
+[[Category:Geodesy]]

@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hoverslam 3D</title>
+<style>
+  :root {
+    --fond: #0b1018; --carte: #121a26; --texte: #e8edf3; --doux: #93a1b3; --trait: #263243;
+    --bleu: #5aa9f0; --orange: #f2a14a; --vert: #4cc38a; --rouge: #ef6a5b; --violet: #b394e0; --cyan: #4fd1d9;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fond); color: var(--texte);
+         font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  header { padding: 18px 16px 6px; max-width: 1400px; margin: auto; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  header p { margin: 0; color: var(--doux); max-width: 980px; }
+  header a { color: var(--bleu); }
+  main { max-width: 1400px; margin: auto; padding: 10px 16px 30px;
+         display: grid; gap: 14px; grid-template-columns: 300px minmax(0, 1fr) 340px; }
+  @media (max-width: 1150px) { main { grid-template-columns: 300px minmax(0, 1fr); } }
+  @media (max-width: 760px) { main { grid-template-columns: minmax(0, 1fr); } }
+  .carte { background: var(--carte); border: 1px solid var(--trait); border-radius: 10px; padding: 12px 14px; min-width: 0; }
+  .carte h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--doux); margin: 0 0 8px; }
+  canvas { display: block; width: 100%; }
+  #vue { position: relative; height: 640px; border-radius: 8px; overflow: hidden; background: #050a12; touch-action: none; }
+  @media (max-width: 760px) { #vue { height: 460px; } }
+  #vue canvas { width: 100% !important; height: 100% !important; cursor: grab; }
+  #cadran { position: absolute; left: 10px; top: 8px; font: 600 13px/1.5 ui-monospace, Menlo, monospace;
+            color: #e8edf3; text-shadow: 0 1px 2px #000; pointer-events: none; white-space: pre; }
+  #legende3d { position: absolute; right: 10px; bottom: 8px; font-size: 12px; color: #c9d3df; text-shadow: 0 1px 2px #000;
+               pointer-events: none; text-align: right; }
+  #sans3d { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; padding: 30px;
+            text-align: center; color: var(--doux); }
+  .camera { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; align-items: center; font-size: 13px; }
+  .reglage { margin: 9px 0; }
+  .reglage label { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; }
+  .reglage output { font-variant-numeric: tabular-nums; font-weight: 600; }
+  .reglage input[type=range] { width: 100%; }
+  .aide { font-size: 12px; color: var(--doux); margin-top: 1px; }
+  .hyp { font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: var(--orange);
+         border: 1px solid var(--orange); border-radius: 4px; padding: 0 3px; margin-left: 4px; white-space: nowrap; }
+  .modes { display: flex; gap: 6px; margin-bottom: 6px; }
+  button, select { border: 1px solid var(--trait); background: #0d141e; color: var(--texte);
+         border-radius: 7px; padding: 6px 8px; font: inherit; font-size: 13px; cursor: pointer; }
+  .modes button { flex: 1; font-size: 14px; }
+  button.actif { background: var(--bleu); color: #06101c; border-color: var(--bleu); font-weight: 600; }
+  .boutons { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .boutons button { flex: 1 1 45%; }
+  .boutons button.principal { background: var(--vert); border-color: var(--vert); color: #06140c; font-weight: 700;
+                               flex-basis: 100%; font-size: 15px; }
+  details summary { cursor: pointer; font-weight: 600; margin: 10px 0 4px; }
+  #verdict { font-size: 20px; font-weight: 700; margin: 2px 0 6px; }
+  #verdict.pose { color: var(--vert); } #verdict.bad { color: var(--rouge); }
+  #explication { margin: 0 0 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+  td { padding: 3px 0; border-bottom: 1px solid var(--trait); vertical-align: top; }
+  td:last-child { text-align: right; font-weight: 600; padding-left: 8px; }
+  .graphe { height: 112px; margin-bottom: 6px; }
+  #traj { height: 230px; } #phase { height: 200px; }
+  .legende { font-size: 12px; color: var(--doux); margin: 4px 0 0; }
+  .colonne { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  #lecture { display: flex; gap: 8px; align-items: center; margin-top: 8px; font-size: 13px; }
+  #lecture input { flex: 1; min-width: 0; }
+  #bas { grid-column: 1 / -1; display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); }
+  @media (max-width: 760px) { #bas { grid-template-columns: minmax(0, 1fr); } }
+  .eq { font-family: "STIX Two Math", "Cambria Math", Georgia, serif; font-size: 16px; margin: 8px 0 0; }
+  .eq + p { margin: 2px 0 6px; font-size: 13px; color: var(--doux); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Hoverslam 3D : ramener le premier étage sur la barge</h1>
+  <p>L'étage tombe moteurs en avant à 250 m/s, décalé de la barge. Un seul moteur, qui ne descend pas sous son ralenti
+     et ne peut donc pas planer, doit à la fois freiner pile pour le sol et pousser de côté pour rejoindre le pont.
+     Pour pousser de côté, le cardan incline la tuyère, ce qui fait pivoter l'étage, et c'est l'inclinaison de l'étage
+     qui dévie la poussée. Physique plane (position horizontale, altitude, tangage), vue en 3D. Valeurs
+     <span class="hyp">hypothèse</span> = ordres de grandeur. Version verticale seule : <a href="1d.html">1d.html</a>.</p>
+</header>
+
+<main>
+  <!-- ======================= Réglages ======================= -->
+  <section class="carte">
+    <h2>Commande</h2>
+    <div class="modes">
+      <button id="m-manuel">Manuel</button>
+      <button id="m-guidage" class="actif">Guidage</button>
+    </div>
+    <div class="aide" id="aide-mode"></div>
+    <div id="bloc-manuel" hidden>
+      <div class="reglage"><label>Altitude d'allumage <output id="o-hAllumage"></output></label>
+        <input id="hAllumage" type="range" min="200" max="4000" step="1"></div>
+      <div class="reglage"><label>Poussée <output id="o-poussee"></output></label>
+        <input id="poussee" type="range" min="0.57" max="1" step="0.01">
+        <div class="aide">Fixe. Le pilote automatique garde seulement l'étage vertical.</div></div>
+    </div>
+    <div id="bloc-guidage">
+      <div class="reglage"><label>Allumage dans le couloir <output id="o-couloir"></output></label>
+        <input id="couloir" type="range" min="0" max="1" step="0.05"></div>
+      <div class="reglage"><label><span><input id="estimation" type="checkbox"> Masse corrigée par l'accéléromètre</span></label></div>
+      <div class="reglage"><label><span><input id="guidageLateral" type="checkbox"> Viser la barge</span></label></div>
+      <div class="reglage"><label>Loi latérale
+        <select id="loiLaterale"><option value="ressort">ressort amorti</option><option value="zemzev">ZEM/ZEV naïve</option></select></label>
+        <div class="aide">« Ressort » : rappel lent vers la barge, plus lent que l'étage ne sait pivoter. « ZEM/ZEV » :
+          vise le point au temps restant, sans tenir compte du temps qu'il faut pour incliner l'étage.</div></div>
+    </div>
+
+    <div class="boutons">
+      <button class="principal" id="b-lancer">▶ Lancer</button>
+      <button data-scen="nominal">Nominal</button>
+      <button data-scen="vent">Vent 15 m/s</button>
+      <button data-scen="aveugle">Sans viser</button>
+      <button data-scen="zemzev">ZEM/ZEV naïve</button>
+      <button data-scen="loin">Décalé de 400 m</button>
+      <button data-scen="manuel">Manuel</button>
+    </div>
+
+    <details open>
+      <summary>Arrivée et vent</summary>
+      <div class="reglage"><label>Décalage horizontal <output id="o-x0"></output></label>
+        <input id="x0" type="range" min="-450" max="450" step="5"></div>
+      <div class="reglage"><label>Vitesse horizontale <output id="o-vx0"></output></label>
+        <input id="vx0" type="range" min="-30" max="30" step="1"></div>
+      <div class="reglage"><label>Inclinaison de départ <output id="o-theta0"></output></label>
+        <input id="theta0" type="range" min="-10" max="10" step="0.5"></div>
+      <div class="reglage"><label>Vent <span class="hyp">uniforme</span> <output id="o-vent"></output></label>
+        <input id="vent" type="range" min="-25" max="25" step="1"></div>
+    </details>
+    <details>
+      <summary>Ce que le calculateur ignore</summary>
+      <div class="reglage"><label>Erreur sur la masse <output id="o-erreurMasse"></output></label>
+        <input id="erreurMasse" type="range" min="-0.2" max="0.2" step="0.01"></div>
+      <div class="reglage"><label>Erreur sur la poussée <output id="o-erreurPoussee"></output></label>
+        <input id="erreurPoussee" type="range" min="-0.1" max="0.1" step="0.01"></div>
+    </details>
+    <details>
+      <summary>Étage</summary>
+      <div class="reglage"><label>Vitesse verticale <output id="o-v0"></output></label>
+        <input id="v0" type="range" min="-350" max="-100" step="5"></div>
+      <div class="reglage"><label>Masse <span class="hyp">hypothèse</span> <output id="o-masse"></output></label>
+        <input id="masse" type="range" min="20000" max="45000" step="500"></div>
+      <div class="reglage"><label>Ergols <span class="hyp">hypothèse</span> <output id="o-ergols"></output></label>
+        <input id="ergols" type="range" min="1000" max="10000" step="100"></div>
+      <div class="reglage"><label>Ralenti du moteur <output id="o-ralenti"></output></label>
+        <input id="ralenti" type="range" min="0.3" max="0.8" step="0.01"></div>
+      <div class="reglage"><label>Braquage max du cardan <span class="hyp">hypothèse</span> <output id="o-cardanMax"></output></label>
+        <input id="cardanMax" type="range" min="1" max="10" step="0.5"></div>
+      <div class="reglage"><label><span><input id="trainee" type="checkbox"> Traînée de l'air</span> <span class="hyp">Cd 0,8</span></label></div>
+    </details>
+  </section>
+
+  <!-- ======================= Vue 3D ======================= -->
+  <section class="carte">
+    <h2>Vue 3D</h2>
+    <div id="vue"><div id="cadran"></div><div id="legende3d"></div>
+      <div id="sans3d">La vue 3D a besoin de three.js, chargé depuis cdnjs. Sans réseau, le reste de la page fonctionne.</div></div>
+    <div class="camera">Caméra :
+      <button data-cam="poursuite" class="actif">Poursuite</button>
+      <button data-cam="barge">Depuis la barge</button>
+      <button data-cam="cote">De côté</button>
+      <span class="aide">glisser pour tourner, molette pour zoomer</span></div>
+    <div id="lecture">
+      <span>Relecture</span>
+      <input id="curseur" type="range" min="0" max="1000" step="1" value="0">
+      <select id="vitesse"><option value="0.5">× 0,5</option><option value="1" selected>× 1</option>
+        <option value="2">× 2</option><option value="4">× 4</option></select>
+    </div>
+  </section>
+
+  <!-- ======================= Résultats ======================= -->
+  <div class="colonne">
+    <section class="carte">
+      <h2>Résultat</h2>
+      <div id="verdict"></div>
+      <p id="explication"></p>
+      <table id="chiffres"></table>
+    </section>
+    <section class="carte">
+      <h2>Trajectoire vue de côté</h2>
+      <canvas id="traj"></canvas>
+      <p class="legende">Altitude selon la position horizontale (échelles différentes). La barge est en 0, sa largeur utile
+        en gris. Point orange : allumage.</p>
+    </section>
+  </div>
+
+  <div id="bas">
+    <section class="carte">
+      <h2>Au fil du temps</h2>
+      <canvas class="graphe" id="g-z"></canvas>
+      <canvas class="graphe" id="g-x"></canvas>
+      <canvas class="graphe" id="g-th"></canvas>
+      <canvas class="graphe" id="g-f"></canvas>
+      <canvas id="phase"></canvas>
+      <p class="legende">Dernier graphe : plan de phase vertical (altitude selon vitesse de descente). Entre la courbe
+        <b style="color:var(--orange)">plein gaz</b> et la courbe <b style="color:var(--violet)">ralenti</b> : le couloir
+        d'allumage.</p>
+    </section>
+    <section class="carte">
+      <h2>Les équations, en clair</h2>
+      <p class="eq">m ẍ = T sin(θ + δ) + D<sub>x</sub> &nbsp;&nbsp; m z̈ = T cos(θ + δ) + D<sub>z</sub> − m g</p>
+      <p>La poussée T suit l'axe de l'étage (inclinaison θ) plus le braquage du cardan δ. Pencher l'étage, c'est prendre
+        un peu de poussée à la verticale pour pousser de côté (d'où la priorité donnée à la verticale).</p>
+      <p class="eq">I θ̈ = − T · l<sub>moteur</sub> · sin δ, &nbsp; I = m L² / 12</p>
+      <p>Le cardan, à 15 m sous le centre de masse, fait pivoter l'étage : c'est le seul « volant ». Avec 5° de braquage,
+        l'étage met environ 2 s pour changer son inclinaison de 10°. Tout le guidage doit respecter ce délai.</p>
+      <p class="eq">D = − ½ ρ |v<sub>air</sub>| v<sub>air</sub> C<sub>d</sub> A, &nbsp; v<sub>air</sub> = v − vent</p>
+      <p>La traînée dépend de la vitesse par rapport à l'air : le vent pousse l'étage de côté pendant toute la chute.</p>
+      <p class="eq">a<sub>z</sub> = v<sub>z</sub>² / (2z), &nbsp; a<sub>x</sub> = − ω² x − 2 ζ ω v<sub>x</sub></p>
+      <p>Guidage : freiner juste assez pour arriver à zéro au sol (comme en 1D) et, de côté, un ressort amorti qui
+        ramène vers la barge. On en déduit la direction de poussée voulue φ = atan(F<sub>x</sub>/F<sub>z</sub>),
+        limitée à 12° puis réduite sous 100 m pour toucher droit.</p>
+      <p class="eq">δ = [ω<sub>n</sub>² (θ − φ) + 2 ζ ω<sub>n</sub> θ̇] / b, &nbsp; b = T l<sub>moteur</sub> / I</p>
+      <p>Pilotage : un PD sur l'écart d'inclinaison, dont les gains suivent la poussée, comme dans le cours de pilotage.
+        Le braquage est borné à 5° : quand il sature, l'étage pivote moins vite que demandé.</p>
+      <p class="eq">ZEM/ZEV : a<sub>x</sub> = − 6 x / t<sub>go</sub>² − 4 v<sub>x</sub> / t<sub>go</sub></p>
+      <p>La loi « temps restant », classique en guidage, demande des accélérations qui grandissent à l'approche du sol.
+        Sans tenir compte du temps de pivotement, elle dépasse la cible : essayez le bouton « ZEM/ZEV naïve ». Les vrais
+        lanceurs résolvent ce problème par optimisation (fiche 27).</p>
+    </section>
+  </div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="plan.js"></script>
+<script>
+(function () {
+  'use strict';
+  const Q = window.HoverslamPlan, DEG = Q.DEG;
+  const P = Q.parametresParDefaut();
+  P.hAllumage = Q.allumageIdeal(P);
+  const DEFAUT = Object.assign({}, P);
+  const $ = (id) => document.getElementById(id);
+  const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const fr = (x, d = 0) => x.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const signe = (x, d = 0) => (x > 0 ? '+' : '') + fr(x, d);
+
+  // ------------------------------------------------------------ réglages
+  const formats = {
+    hAllumage: (x) => fr(x) + ' m', poussee: (x) => fr(x * 100) + ' %', couloir: (x) => fr(x, 2),
+    x0: (x) => signe(x) + ' m', vx0: (x) => signe(x) + ' m/s', theta0: (x) => signe(x, 1) + '°', vent: (x) => signe(x) + ' m/s',
+    erreurMasse: (x) => signe(x * 100) + ' %', erreurPoussee: (x) => signe(x * 100) + ' %',
+    v0: (x) => fr(-x) + ' m/s', masse: (x) => fr(x / 1000, 1) + ' t', ergols: (x) => fr(x / 1000, 1) + ' t',
+    ralenti: (x) => fr(x * 100) + ' %', cardanMax: (x) => fr(x, 1) + '°'
+  };
+  const cases = ['estimation', 'guidageLateral', 'trainee'];
+  function versInterface() {
+    for (const k in formats) { $(k).value = P[k]; $('o-' + k).textContent = formats[k](P[k]); }
+    for (const k of cases) $(k).checked = P[k];
+    $('loiLaterale').value = P.loiLaterale; $('poussee').min = P.ralenti;
+    $('m-manuel').classList.toggle('actif', P.mode === 'manuel');
+    $('m-guidage').classList.toggle('actif', P.mode === 'guidage');
+    $('bloc-manuel').hidden = P.mode !== 'manuel'; $('bloc-guidage').hidden = P.mode !== 'guidage';
+    $('aide-mode').textContent = P.mode === 'manuel'
+      ? 'Vous choisissez l\'allumage ; poussée fixe, étage tenu vertical, aucune visée de la barge.'
+      : 'Le calculateur choisit l\'allumage, règle la poussée et incline l\'étage vers la barge (boucle fermée).';
+  }
+  for (const k in formats) $(k).addEventListener('input', () => {
+    P[k] = parseFloat($(k).value); $('o-' + k).textContent = formats[k](P[k]);
+    if (k === 'ralenti') { $('poussee').min = P.ralenti; P.poussee = Math.max(P.poussee, P.ralenti); }
+    calculer(false);
+  });
+  for (const k of cases) $(k).addEventListener('change', () => { P[k] = $(k).checked; calculer(false); });
+  $('loiLaterale').addEventListener('change', () => { P.loiLaterale = $('loiLaterale').value; calculer(false); });
+  $('m-manuel').onclick = () => { P.mode = 'manuel'; P.hAllumage = Q.allumageIdeal(P) ?? P.hAllumage; versInterface(); calculer(true); };
+  $('m-guidage').onclick = () => { P.mode = 'guidage'; versInterface(); calculer(true); };
+  $('b-lancer').onclick = () => calculer(true);
+  const SCEN = {
+    nominal: {}, vent: { vent: 15 }, aveugle: { guidageLateral: false }, zemzev: { loiLaterale: 'zemzev' },
+    loin: { x0: 400 }, manuel: { mode: 'manuel' }
+  };
+  document.querySelectorAll('[data-scen]').forEach((b) => b.onclick = () => {
+    Object.assign(P, DEFAUT, SCEN[b.dataset.scen]);
+    if (P.mode === 'manuel') P.hAllumage = Q.allumageIdeal(P) ?? P.hAllumage;
+    versInterface(); calculer(true);
+  });
+
+  // ------------------------------------------------------------ simulation et relecture
+  let S = null, R = null, idx = 0, joue = false, tDepart = 0, tDebut = 0;
+  function calculer(animer) {
+    S = Q.simuler(P); R = S.resultat; afficherResultat(); construireTrace();
+    if (animer) { joue = true; tDepart = performance.now(); tDebut = 0; idx = 0; }
+    else { joue = false; idx = S.t.length - 1; }
+    majCurseur(); dessiner2D();
+  }
+  const majCurseur = () => { $('curseur').value = Math.round(1000 * idx / (S.t.length - 1)); };
+  $('curseur').addEventListener('input', () => {
+    joue = false; idx = Math.round(parseFloat($('curseur').value) / 1000 * (S.t.length - 1)); dessiner2D();
+  });
+  function avancer(maintenant) {
+    if (!joue) return;
+    const tSim = tDebut + (maintenant - tDepart) / 1000 * parseFloat($('vitesse').value);
+    const avant = idx;
+    while (idx < S.t.length - 1 && S.t[idx + 1] <= tSim) idx++;
+    if (idx === S.t.length - 1) joue = false;
+    if (idx !== avant) { majCurseur(); dessiner2D(); }
+  }
+
+  const VERDICTS = { pose: 'Posé', ecrase: 'Écrasé', retombe: 'Arrêté en l\'air, retombé', hors_barge: 'À côté de la barge',
+    bascule: 'Posé de travers', sans_allumage: 'Jamais allumé', temps: 'Simulation trop longue' };
+  function afficherResultat() {
+    const v = $('verdict'); v.className = R.issue === 'pose' ? 'pose' : 'bad';
+    v.textContent = VERDICTS[R.issue];
+    let txt = 'Contact : ' + fr(Math.abs(R.vContact), 1) + ' m/s vers le bas, ' + fr(Math.abs(R.vxContact), 1) +
+      ' m/s de côté, à ' + fr(Math.abs(R.xContact), 1) + ' m du centre, incliné de ' + fr(Math.abs(R.thContact), 1) + '°. ';
+    if (R.issue === 'pose') txt += 'Dans les limites supposées : 3 m/s vertical, ' + P.vLatMax + ' m/s latéral, ' + P.inclContactMax + '°.';
+    else if (R.issue === 'hors_barge') txt += 'Le pont utile fait ±' + P.demiBarge + ' m : l\'étage tombe à l\'eau.';
+    else if (R.issue === 'bascule') txt += 'Trop de vitesse de côté ou trop penché au contact : les jambes ne tiennent pas.';
+    else if (R.issue === 'retombe') txt += 'Arrêté à ' + fr(R.hArret) + ' m : il ne peut pas planer, il retombe.';
+    else if (R.issue === 'ecrase') txt += R.panneErgols ? 'Ergols épuisés.' : 'Freinage trop tardif ou trop faible.';
+    $('explication').textContent = txt;
+    const dmax = Math.max(...S.delta.map(Math.abs)) / DEG, imax = Math.max(...S.th.map(Math.abs)) / DEG;
+    const lignes = [
+      ['Allumage', R.hAllumage === null ? '—' : fr(R.hAllumage) + ' m'],
+      ['Durée de combustion', fr(R.dureeCombustion, 1) + ' s'],
+      ['Ergols brûlés', fr(R.consommes) + ' / ' + fr(P.ergols) + ' kg'],
+      ['Inclinaison maximale', fr(imax, 1) + '°'],
+      ['Braquage maximal du cardan', fr(dmax, 1) + '° sur ' + fr(P.cardanMax, 1) + '°'],
+      ['Poussée/poids au ralenti', fr(P.ralenti * P.Tmax / (P.masse * Q.G0), 2)]
+    ];
+    $('chiffres').innerHTML = lignes.map(([a, b]) => '<tr><td>' + a + '</td><td>' + b + '</td></tr>').join('');
+  }
+
+  // ------------------------------------------------------------ graphes 2D
+  function prep(cv) {
+    const r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+    if (cv.width !== Math.round(r.width * d) || cv.height !== Math.round(r.height * d)) {
+      cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d);
+    }
+    const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, r.width, r.height);
+    return [g, r.width, r.height];
+  }
+  const graduer = (min, max, n) => {
+    const brut = (max - min) / n, p = Math.pow(10, Math.floor(Math.log10(brut || 1)));
+    const s = [1, 2, 2.5, 5, 10].map((k) => k * p).find((k) => k >= brut); const t = [];
+    for (let x = Math.ceil(min / s) * s; x <= max + 1e-9; x += s) t.push(Math.abs(x) < 1e-9 ? 0 : x); return t;
+  };
+  function repere(g, W, Hh, xmin, xmax, ymin, ymax, xlab, ylab) {
+    const m = { l: 42, r: 8, t: 14, b: 18 };
+    const X = (x) => m.l + (W - m.l - m.r) * (x - xmin) / (xmax - xmin);
+    const Y = (y) => Hh - m.b - (Hh - m.t - m.b) * (y - ymin) / (ymax - ymin);
+    g.strokeStyle = css('--trait'); g.fillStyle = css('--doux'); g.font = '11px sans-serif'; g.lineWidth = 1;
+    for (const x of graduer(xmin, xmax, 6)) { g.beginPath(); g.moveTo(X(x), m.t); g.lineTo(X(x), Hh - m.b); g.stroke(); g.fillText(fr(x), X(x) - 8, Hh - m.b + 13); }
+    for (const y of graduer(ymin, ymax, 3)) { g.beginPath(); g.moveTo(m.l, Y(y)); g.lineTo(W - m.r, Y(y)); g.stroke(); g.fillText(fr(y), 2, Y(y) + 4); }
+    g.fillText(xlab, W - m.r - g.measureText(xlab).width - 2, Hh - m.b - 4);
+    g.fillText(ylab, m.l + 4, m.t - 3);
+    return [X, Y, m];
+  }
+  function courbe(g, X, Y, xs, ys, coul, jusqua, pasI = 3) {
+    g.strokeStyle = coul; g.lineWidth = 2; g.beginPath();
+    const n = Math.min(jusqua ?? xs.length - 1, xs.length - 1);
+    for (let i = 0; i <= n; i += pasI) i === 0 ? g.moveTo(X(xs[i]), Y(ys[i])) : g.lineTo(X(xs[i]), Y(ys[i]));
+    g.lineTo(X(xs[n]), Y(ys[n])); g.stroke();
+  }
+  function graphe(id, series, lab, fixe) {
+    const [g, W, Hh] = prep($(id));
+    let ymin = Infinity, ymax = -Infinity;
+    for (const [ys] of series) for (const y of ys) { if (y < ymin) ymin = y; if (y > ymax) ymax = y; }
+    if (fixe) [ymin, ymax] = [Math.min(ymin, fixe[0]), Math.max(ymax, fixe[1])];
+    if (ymax - ymin < 1e-6) ymax = ymin + 1;
+    const pad = (ymax - ymin) * 0.08; ymin -= pad; ymax += pad;
+    const tmax = S.t[S.t.length - 1] || 1;
+    const [X, Y, m] = repere(g, W, Hh, 0, tmax, ymin, ymax, 't (s)', lab);
+    for (const [ys, coul, pointille] of series) {
+      if (pointille) g.setLineDash([4, 3]);
+      courbe(g, X, Y, S.t, ys, coul); g.setLineDash([]);
+    }
+    g.strokeStyle = css('--texte'); g.globalAlpha = .45; g.beginPath(); g.moveTo(X(S.t[idx]), m.t); g.lineTo(X(S.t[idx]), Hh - m.b); g.stroke(); g.globalAlpha = 1;
+  }
+  function dessiner2D() {
+    // trajectoire vue de côté
+    {
+      const [g, W, Hh] = prep($('traj'));
+      let xmin = Math.min(-P.demiBarge * 2, ...S.x), xmax = Math.max(P.demiBarge * 2, ...S.x);
+      const pad = (xmax - xmin) * 0.08; xmin -= pad; xmax += pad;
+      const [X, Y] = repere(g, W, Hh, xmin, xmax, 0, P.h0 * 1.02, 'x (m)', 'altitude (m)');
+      g.fillStyle = 'rgba(150,160,175,.35)'; g.fillRect(X(-P.demiBarge), Y(0) - 5, X(P.demiBarge) - X(-P.demiBarge), 5);
+      courbe(g, X, Y, S.x, S.z, css('--trait'), undefined, 5);
+      courbe(g, X, Y, S.x, S.z, css('--bleu'), idx, 5);
+      if (R.hAllumage !== null) { const i = S.t.findIndex((t) => t >= R.tAllumage); g.fillStyle = css('--orange'); g.beginPath(); g.arc(X(S.x[i]), Y(S.z[i]), 4, 0, 7); g.fill(); }
+      g.fillStyle = css('--bleu'); g.beginPath(); g.arc(X(S.x[idx]), Y(S.z[idx]), 4, 0, 7); g.fill();
+    }
+    graphe('g-z', [[S.vz.map((v) => -v), css('--rouge')]], 'vitesse de descente (m/s)');
+    graphe('g-x', [[S.x, css('--bleu')], [S.vx, css('--cyan'), true]], 'x (m) — vx (m/s) en pointillé', [-5, 5]);
+    graphe('g-th', [[S.th.map((v) => v / DEG), css('--vert')], [S.phi.map((v) => v / DEG), css('--doux'), true], [S.delta.map((v) => v / DEG), css('--orange')]],
+      'inclinaison θ (vert), voulue φ (pointillé), cardan δ (orange) en °', [-2, 2]);
+    graphe('g-f', [[S.f.map((v) => v * 100), css('--orange')], [S.f.map(() => P.ralenti * 100), css('--violet'), true]], 'poussée (%)', [0, 100]);
+    // plan de phase vertical
+    {
+      const [g, W, Hh] = prep($('phase'));
+      const vmax = Math.max(300, ...S.vz.map(Math.abs));
+      const [X, Y] = repere(g, W, Hh, 0, vmax, 0, P.h0, 'vitesse de descente (m/s)', 'altitude (m)');
+      const c = Q.couloir(P);
+      const para = (a, coul) => { if (a <= 0) return; g.strokeStyle = coul; g.lineWidth = 2; g.beginPath();
+        for (let v = 0; v <= vmax; v += vmax / 100) { const h = v * v / (2 * a); v === 0 ? g.moveTo(X(v), Y(Math.min(h, P.h0))) : g.lineTo(X(v), Y(Math.min(h, P.h0))); if (h > P.h0) break; } g.stroke(); };
+      para(c.aMin, css('--violet')); para(c.aMax, css('--orange'));
+      courbe(g, X, Y, S.vz.map(Math.abs), S.z, css('--bleu'), idx, 3);
+    }
+    majCadran();
+  }
+
+  // ------------------------------------------------------------ vue 3D (three.js)
+  const T3 = window.THREE;
+  let rendu, scene, cam, etage, flamme, cardanG, jambes = [], trace, traceFond, flecheT, flecheD, flecheV, eau;
+  let camMode = 'poursuite', az = 0.9, el = 0.25, dist = 140;
+  function majCadran() {
+    if (!S) return;
+    const i = idx;
+    $('cadran').textContent =
+      't  = ' + fr(S.t[i], 1).padStart(6) + ' s\n' +
+      'h  = ' + fr(S.z[i]).padStart(6) + ' m\n' +
+      'x  = ' + signe(S.x[i], 1).padStart(6) + ' m\n' +
+      'vz = ' + fr(-S.vz[i], 1).padStart(6) + ' m/s ↓\n' +
+      'vx = ' + signe(S.vx[i], 1).padStart(6) + ' m/s\n' +
+      'θ  = ' + signe(S.th[i] / DEG, 1).padStart(6) + '°\n' +
+      'δ  = ' + signe(S.delta[i] / DEG, 1).padStart(6) + '°\n' +
+      'T  = ' + (S.f[i] > 0 ? fr(S.f[i] * 100) + ' %' : 'éteint').padStart(6);
+  }
+  function init3D() {
+    if (!T3) { $('sans3d').style.display = 'flex'; return false; }
+    const hote = $('vue');
+    rendu = new T3.WebGLRenderer({ antialias: true });
+    rendu.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    hote.insertBefore(rendu.domElement, hote.firstChild);
+    scene = new T3.Scene();
+    scene.background = new T3.Color(0x7fa6c9);
+    scene.fog = new T3.Fog(0x7fa6c9, 1500, 16000);
+    cam = new T3.PerspectiveCamera(45, 1, 0.5, 40000);
+    scene.add(new T3.HemisphereLight(0xdfeeff, 0x223344, 0.75));
+    const soleil = new T3.DirectionalLight(0xffffff, 0.9); soleil.position.set(-800, 1500, 1000); scene.add(soleil);
+    // mer
+    eau = new T3.Mesh(new T3.PlaneGeometry(60000, 60000), new T3.MeshStandardMaterial({ color: 0x1d4466, roughness: 0.65, metalness: 0.1 }));
+    eau.rotation.x = -Math.PI / 2; eau.position.y = -2; scene.add(eau);
+    // barge (≈ 91 × 52 m) avec la cible
+    const barge = new T3.Group();
+    const coque = new T3.Mesh(new T3.BoxGeometry(52, 6, 91), new T3.MeshStandardMaterial({ color: 0x3a3f46, roughness: 0.9 }));
+    coque.position.y = -3; barge.add(coque);
+    const pont = new T3.Mesh(new T3.PlaneGeometry(50, 89), new T3.MeshStandardMaterial({ color: 0x5b6169, roughness: 1 }));
+    pont.rotation.x = -Math.PI / 2; pont.position.y = 0.02; barge.add(pont);
+    const cercle = new T3.Mesh(new T3.RingGeometry(10, 11.5, 48), new T3.MeshBasicMaterial({ color: 0xf2f2f2 }));
+    cercle.rotation.x = -Math.PI / 2; cercle.position.y = 0.05; barge.add(cercle);
+    for (const a of [Math.PI / 4, -Math.PI / 4]) {
+      const b = new T3.Mesh(new T3.PlaneGeometry(2, 18), new T3.MeshBasicMaterial({ color: 0xf2f2f2 }));
+      b.rotation.x = -Math.PI / 2; b.rotation.z = a; b.position.y = 0.06; barge.add(b);
+    }
+    for (const s of [-1, 1]) {  // bords du pont utile ±25 m (axe x de la simulation)
+      const bord = new T3.Mesh(new T3.BoxGeometry(0.6, 1.2, 89), new T3.MeshStandardMaterial({ color: 0xd9a531 }));
+      bord.position.set(s * 25, 0.6, 0); barge.add(bord);
+    }
+    scene.add(barge);
+    // étage : origine au pied (altitude z de la simulation), axe vertical = y
+    etage = new T3.Group();
+    const blanc = new T3.MeshStandardMaterial({ color: 0xe9ebee, roughness: 0.55 });
+    const corps = new T3.Mesh(new T3.CylinderGeometry(1.85, 1.85, 41, 32), blanc); corps.position.y = 20.5 + 1.5; etage.add(corps);
+    const suie = new T3.Mesh(new T3.CylinderGeometry(1.86, 1.86, 14, 32), new T3.MeshStandardMaterial({ color: 0x4a4744, roughness: 0.9 }));
+    suie.position.y = 1.5 + 7; etage.add(suie);
+    const interetage = new T3.Mesh(new T3.CylinderGeometry(1.86, 1.86, 4, 32), new T3.MeshStandardMaterial({ color: 0x222428, roughness: 0.7 }));
+    interetage.position.y = 1.5 + 41 - 2; etage.add(interetage);
+    for (let k = 0; k < 4; k++) {   // ailerons à grille
+      const a = k * Math.PI / 2, ail = new T3.Mesh(new T3.BoxGeometry(1.4, 3, 0.25), new T3.MeshStandardMaterial({ color: 0x8b8f96, roughness: 0.6 }));
+      ail.position.set(Math.cos(a) * 2.6, 1.5 + 37, Math.sin(a) * 2.6); ail.rotation.y = -a + Math.PI / 2; etage.add(ail);
+    }
+    for (let k = 0; k < 4; k++) {   // jambes, pivot en haut
+      const a = k * Math.PI / 2 + Math.PI / 4, piv = new T3.Group();
+      piv.position.set(Math.cos(a) * 1.85, 1.5 + 9, Math.sin(a) * 1.85); piv.rotation.order = 'YXZ'; piv.rotation.y = -a;
+      const j = new T3.Mesh(new T3.BoxGeometry(0.5, 10.5, 0.5), new T3.MeshStandardMaterial({ color: 0x2b2d31 }));
+      j.position.y = -5.25; piv.add(j); etage.add(piv); jambes.push(piv);
+    }
+    // tuyère sur cardan, et flamme
+    cardanG = new T3.Group(); cardanG.position.y = 1.5; etage.add(cardanG);
+    const tuyere = new T3.Mesh(new T3.CylinderGeometry(0.45, 0.95, 2.2, 20, 1, true), new T3.MeshStandardMaterial({ color: 0x3b3b3b, side: T3.DoubleSide }));
+    tuyere.position.y = -0.6; cardanG.add(tuyere);
+    flamme = new T3.Mesh(new T3.ConeGeometry(1.1, 1, 20, 1, true),
+      new T3.MeshBasicMaterial({ color: 0xffb347, transparent: true, opacity: 0.85, blending: T3.AdditiveBlending, depthWrite: false, side: T3.DoubleSide }));
+    flamme.rotation.x = Math.PI; cardanG.add(flamme);
+    scene.add(etage);
+    // flèches de forces (repère monde)
+    flecheT = new T3.ArrowHelper(new T3.Vector3(0, 1, 0), new T3.Vector3(), 10, 0x4cc38a, 3, 1.5);
+    flecheD = new T3.ArrowHelper(new T3.Vector3(0, 1, 0), new T3.Vector3(), 10, 0xf2a14a, 3, 1.5);
+    flecheV = new T3.ArrowHelper(new T3.Vector3(1, 0, 0), new T3.Vector3(), 10, 0x4fd1d9, 3, 1.5);
+    scene.add(flecheT, flecheD, flecheV);
+    // trace de la trajectoire
+    traceFond = new T3.Line(new T3.BufferGeometry(), new T3.LineDashedMaterial({ color: 0xffffff, dashSize: 12, gapSize: 10, transparent: true, opacity: 0.35 }));
+    trace = new T3.Line(new T3.BufferGeometry(), new T3.LineBasicMaterial({ color: 0x5aa9f0 }));
+    scene.add(traceFond, trace);
+    // caméra à la souris / au doigt
+    let tire = null;
+    rendu.domElement.addEventListener('pointerdown', (e) => { tire = [e.clientX, e.clientY]; rendu.domElement.setPointerCapture(e.pointerId); });
+    rendu.domElement.addEventListener('pointermove', (e) => {
+      if (!tire) return; az -= (e.clientX - tire[0]) * 0.006; el = Math.max(-0.3, Math.min(1.45, el + (e.clientY - tire[1]) * 0.005)); tire = [e.clientX, e.clientY];
+    });
+    rendu.domElement.addEventListener('pointerup', () => { tire = null; });
+    rendu.domElement.addEventListener('wheel', (e) => { e.preventDefault(); dist = Math.max(40, Math.min(9000, dist * Math.exp(e.deltaY * 0.001))); }, { passive: false });
+    return true;
+  }
+  function construireTrace() {
+    if (!trace) return;
+    const pts = []; for (let i = 0; i < S.t.length; i += 5) pts.push(S.x[i], S.z[i] + 1.5, 0);
+    pts.push(S.x[S.t.length - 1], S.z[S.t.length - 1] + 1.5, 0);
+    const geo = new T3.BufferGeometry(); geo.setAttribute('position', new T3.Float32BufferAttribute(pts, 3));
+    traceFond.geometry.dispose(); traceFond.geometry = geo; traceFond.computeLineDistances();
+    const geo2 = new T3.BufferGeometry(); geo2.setAttribute('position', new T3.Float32BufferAttribute(pts.slice(), 3));
+    trace.geometry.dispose(); trace.geometry = geo2;
+  }
+  document.querySelectorAll('[data-cam]').forEach((b) => b.onclick = () => {
+    camMode = b.dataset.cam;
+    document.querySelectorAll('[data-cam]').forEach((c) => c.classList.toggle('actif', c === b));
+    if (camMode === 'poursuite') { az = 0.9; el = 0.25; dist = 140; }
+    if (camMode === 'cote') { az = 0; el = 0.05; dist = 5200; }
+  });
+  function rendre3D() {
+    if (!rendu) return;
+    const hote = $('vue'), W = hote.clientWidth, Hh = hote.clientHeight;
+    const c = rendu.domElement;
+    if (c.width !== Math.round(W * rendu.getPixelRatio()) || c.height !== Math.round(Hh * rendu.getPixelRatio())) {
+      rendu.setSize(W, Hh, false); cam.aspect = W / Hh; cam.updateProjectionMatrix();
+    }
+    const i = idx, x = S.x[i], z = S.z[i], th = S.th[i], d = S.delta[i], f = S.f[i];
+    etage.position.set(x, z, 0); etage.rotation.z = -th;
+    const loupe = camMode === 'cote' ? 12 : 1;      // vue de côté : étage agrandi pour rester visible à 5 km
+    etage.scale.setScalar(loupe);
+    cardanG.rotation.z = -d;
+    const lf = f > 0 ? 18 + 55 * f * (0.92 + 0.16 * Math.random()) : 0.001;
+    flamme.scale.set(1, lf, 1); flamme.position.y = -1.7 - lf / 2; flamme.visible = f > 0;
+    const dep = Math.min(1, Math.max(0, (400 - z) / 200));
+    jambes.forEach((j) => { j.rotation.z = dep * 0.6; });   // la jambe pivote vers l'extérieur (x local = radial)
+    // forces : poussée (vert), traînée (orange), vent (cyan), longueur ∝ module
+    const cg = new T3.Vector3(x + Math.sin(th) * 17, z + Math.cos(th) * 17, 0);
+    const Tn = f * P.Tmax * (1 + P.erreurPoussee), dir = th + d;
+    const echelle = 40 / P.Tmax;
+    if (Tn > 0) { flecheT.visible = true; flecheT.position.copy(cg); flecheT.setDirection(new T3.Vector3(Math.sin(dir), Math.cos(dir), 0)); flecheT.setLength(Math.max(Tn * echelle, 4), 4, 2); }
+    else flecheT.visible = false;
+    const Dn = Math.hypot(S.Dx[i], S.Dz[i]);
+    if (Dn > 1) { flecheD.visible = true; flecheD.position.copy(cg).add(new T3.Vector3(0, 6, 0)); flecheD.setDirection(new T3.Vector3(S.Dx[i] / Dn, S.Dz[i] / Dn, 0)); flecheD.setLength(Math.max(Dn * echelle, 4), 4, 2); }
+    else flecheD.visible = false;
+    if (Math.abs(P.vent) > 0.5) { flecheV.visible = true; flecheV.position.set(x - Math.sign(P.vent) * 30, z + 30, 0); flecheV.setDirection(new T3.Vector3(Math.sign(P.vent), 0, 0)); flecheV.setLength(Math.abs(P.vent) * 1.5 + 4, 4, 2); }
+    else flecheV.visible = false;
+    trace.geometry.setDrawRange(0, Math.floor(i / 5) + 1);
+    // caméras
+    const cible = new T3.Vector3(x, z + 20, 0);
+    if (camMode === 'barge') {
+      cam.position.set(-60, 8, 150); cam.lookAt(cible);
+    } else {
+      const centre = camMode === 'cote' ? new T3.Vector3(0, P.h0 / 2, 0) : cible;
+      cam.position.set(centre.x + dist * Math.cos(el) * Math.sin(az), Math.max(3, centre.y + dist * Math.sin(el)), centre.z + dist * Math.cos(el) * Math.cos(az));
+      cam.lookAt(centre);
+    }
+    $('legende3d').innerHTML = '<span style="color:#4cc38a">■</span> poussée &nbsp;<span style="color:#f2a14a">■</span> traînée' +
+      (Math.abs(P.vent) > 0.5 ? ' &nbsp;<span style="color:#4fd1d9">■</span> vent' : '') + '<br>bandes jaunes : pont utile ±' + P.demiBarge + ' m' + (camMode === 'cote' ? '<br>étage agrandi ×12' : '');
+    rendu.render(scene, cam);
+  }
+  function boucle(maintenant) {
+    avancer(maintenant);
+    if (!joue && $('cadran')) majCadran();
+    rendre3D();
+    requestAnimationFrame(boucle);
+  }
+
+  window.addEventListener('resize', dessiner2D);
+  const ok3D = init3D();
+  versInterface();
+  calculer(true);
+  if (!ok3D) $('cadran').style.display = 'none';
+  requestAnimationFrame(boucle);
+  window.__hoverslam = { P, get S() { return S; }, set idx(v) { idx = v; joue = false; majCurseur(); dessiner2D(); }, calculer };
+})();
+</script>
+</body>
+</html>

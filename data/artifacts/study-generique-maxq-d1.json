@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1.0",
+  "id": "study-generique-maxq-d1",
+  "kind": "study_case",
+  "label": "Micro-lanceur générique N2 — Étude Max-Q aéroservoélastique (D1 + Notch)",
+  "status": "verified",
+  "parentIds": [
+    "veh-generique-n2"
+  ],
+  "vehicleId": "veh-generique-n2",
+  "provenance": {
+    "createdAtIso": "2026-12-09T20:05:23.311Z",
+    "createdBy": "cli",
+    "originNote": "Cas d’étude de référence N2/N3 (charges aéro réparties 6 tronçons D1, EMA ordre 5, notch 3,6 Hz)"
+  },
+  "metrics": {
+    "vehicleId": "veh-generique-n2",
+    "activePhysics": 13,
+    "d1AeroFlex": true,
+    "retroScreening": true,
+    "gridFinTransonic": true
+  },
+  "study": {
+    "vehicleId": "veh-generique-n2",
+    "description": "Étude aéroservoélastique du micro-lanceur générique 18,5 t à Max-Q : synthèse PD + notch biquad sur 17 états couplés avec charges aéro réparties D1 et validation C4 marges <-> temporel.",
+    "physicsFlags": {
+      "earthJ2": true,
+      "earthRotation": true,
+      "atmosphere": true,
+      "jetDamping": true,
+      "aeroModel": "jorgensen",
+      "transonicDragBump": true,
+      "distributedAeroFlex": true,
+      "windAndDryden": true,
+      "padHoldDown": true,
+      "slosh3D": true,
+      "flexBending3D": true,
+      "tailWagsDog": true,
+      "emaActuator5thOrder": true,
+      "imuModalSlope": true
+    },
+    "returnPhysicsFlags": {
+      "enableRetroScreening": true,
+      "enableGridFinTransonicLoss": true,
+      "enableMassEstimator": true
+    },
+    "defaultAscentParamId": "param-ascent-gen-ref"
+  }
+}

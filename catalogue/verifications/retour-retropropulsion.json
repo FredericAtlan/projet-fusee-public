@@ -1,0 +1,150 @@
+{
+  "schema": "verification/1",
+  "verifie_le": "2026-12-13",
+  "verifie_par": "Claude (Sonnet 5.5) — pas un tiers indépendant du projet",
+  "sources": [
+    "V44"
+  ],
+  "calcul_main": "ret-calcul-main",
+  "id": "retour-retropropulsion",
+  "titre": "Retour complet du premier étage : retournement, freinage d'entrée, trajectoire",
+  "statut_global": "Le retour complet est exact là où une référence indépendante existe : le coup balistique conserve l'énergie (1,4·10⁻⁹) et le moment cinétique (1,9·10⁻⁸) et son apogée coïncide avec l'orbite képlérienne à 2 mm ; la poussée du freinage d'entrée suit F_vide − (F_vide − F_sol)·p/p₀ à 2·10⁻⁹, le débit vaut 3·F_vide/(Isp_vide·g₀) à 10⁻¹², la pression dynamique et le flux de chaleur de Sutton-Graves coïncident avec la référence US 1976 à 3·10⁻⁵ ; l'axe est opposé à la vitesse à moins de 2° après le retournement ; l'écran de rétropropulsion (facteur 0,35, seuil Mach 1,2) est confirmé en isolant la traînée (moteurs éteints) à 10⁻¹⁵. 19 mutants du code sur 21 détectés ; 2 survivent : le seuil de Mach 1,2 de l'écran n'est jamais décisif (le freinage d'entrée est toujours à plus de Mach 4) et le couple des grid fins en descente n'est pas couvert. AUCUN défaut de calcul majeur. RÉSERVES : (1) bilan d'ergols faux d'au plus un pas (1,3 kg) au contact ; (2) le débit d'un moteur diffère de 1,9 % entre le freinage autonome (F_sol/Isp_sol = 305,6 kg/s) et le retour complet (F_vide/Isp_vide = 299,7 kg/s) : estimations publiques incohérentes ; (3) pression dynamique maximale de 146 kPa (Mach 3,4) très supérieure aux 30-40 kPa habituellement cités : à confronter à une source ; (4) le cas « vent −15 m/s » bascule (vitesse latérale au contact 2,61 m/s pour 1,5) et le nominal est à 83 % de la limite latérale ; (5) l'ES d'atterrissage n'a aucune garde sur le retour complet. BILAN D'ERGOLS (corrigé le 13/12, fiche 76) : au pas de contact le noyau comptait tout l'ergol du pas alors que la masse est interpolée (ergol restant sous-estimé de 1,3 kg) ; le bilan restants + utilisés = ergols à la séparation est maintenant exact à 0 kg, avec ou sans erreur de masse (+4 %, −3 %) ; 3 mutants détectés. GARDE D'ERGOLS (fiche 83) : restants et nécessaires estimés à l'allumage d'atterrissage (7 427 contre 4 599 kg au nominal ; l'estimation est prudente de 13 % ; panne d'ergols en dessous de 3 000 kg à la séparation) ; 3 mutants détectés. RETOUR DU MICRO-LANCEUR (hypothèses déclarées, data/vehicles/generique_retour.json) : retour propulsif d'un vol suborbital quasi vertical (coupure à 12 km, 500 m/s, 89°, 1 500 kg d'ergols, ralenti 30 %) ; pose à −1,70 m/s, 0,03 m/s latéral, 0,6 m de la cible ; ne tolère que ±2 m/s de vent (±5 m/s : dérive latérale de 32 m/s non rattrapée), ±5 % de poussée ; bascule pour ±5 % de masse et ±20 % de traînée.",
+  "identite": {
+    "resume": "Modèle 2D dans le plan orbital, Terre sphérique non tournante (µ = 3,986·10¹⁴, R = 6371 km), atmosphère US 1976, traînée Cd(Mach) × aire × pression dynamique, intégrateur RK4. Phases : séparation, retournement par jets froids, coup balistique, freinage d'entrée à 3 moteurs avec écran de rétropropulsion, descente sous grid fins, freinage final (hoverslam) par loi de guidage interchangeable.",
+    "code": [
+      {
+        "fichier": "packages/kernel/src/physics/first_stage_return.ts",
+        "symboles": [
+          "simulateFullReturn",
+          "computeNominalReturnReference",
+          "boosterRetroCd"
+        ]
+      }
+    ],
+    "drapeaux": [
+      "enableRetroScreening",
+      "enableGridFinTransonicLoss",
+      "enableMassEstimator"
+    ]
+  },
+  "hypotheses": [
+    "Terre sphérique non tournante, plan orbital, pas de vent au-dessus de 15 km.",
+    "Cd(Mach) de la forme moteurs en avant, sans incidence (traînée alignée sur la vitesse air).",
+    "Facteur d'écran de 0,35 pendant le freinage d'entrée supersonique : hypothèse sans CFD.",
+    "Rayon de nez de Sutton-Graves = D/2.",
+    "Inertie m L²/12 (barre).",
+    "Poussées et Isp : estimations publiques non cohérentes entre elles (1,9 %)."
+  ],
+  "equations": [
+    {
+      "latex": "E=\\tfrac12 v^2-\\dfrac{\\mu}{r},\\quad h=r\\,v_t,\\quad r_{apo}=\\dfrac{-\\mu-\\sqrt{\\mu^2+2Eh^2}}{2E}",
+      "lecture": "conservation en vol balistique ; apogée képlérienne",
+      "sources": [
+        "V44"
+      ]
+    },
+    {
+      "latex": "\\dot q=k\\sqrt{\\dfrac{\\rho}{R_n}}\\,v^3,\\quad k=1{,}7415\\times10^{-4}",
+      "lecture": "flux de chaleur de point d'arrêt de Sutton-Graves",
+      "sources": [
+        "V44"
+      ]
+    },
+    {
+      "latex": "F(p)=F_{vide}-(F_{vide}-F_{sol})\\dfrac{p}{p_0}",
+      "lecture": "poussée d'un moteur selon la pression ambiante",
+      "sources": [
+        "V44"
+      ]
+    }
+  ],
+  "epreuves": [
+    {
+      "id": "ret-orbite",
+      "runner": "ret-orbite",
+      "titre": "Coup balistique : énergie, moment cinétique, apogée képlérienne",
+      "niveau": "A",
+      "niveau_texte": "solution exacte (orbite képlérienne)",
+      "objectif": "Dérive d'énergie et de moment cinétique ≤ 10⁻⁵ (mesurée 10⁻⁹ et 10⁻⁸) ; apogée à 50 m (mesurée 2 mm)."
+    },
+    {
+      "id": "ret-retour",
+      "runner": "ret-retour",
+      "titre": "Retour nominal complet : phases, poussée, débit, q, flux de chaleur, écran, alignement, distance",
+      "niveau": "B",
+      "niveau_texte": "références indépendantes (US 1976, Sutton-Graves, géométrie)",
+      "objectif": "Toutes les grandeurs de la trace contre leur formule à 10⁻³ ou mieux."
+    },
+    {
+      "id": "ret-cas",
+      "runner": "ret-cas",
+      "titre": "Cinq cas standards du retour complet",
+      "niveau": "B",
+      "niveau_texte": "résultat figé",
+      "objectif": "pose, pose, bascule (vent −15), pose, pose ; absence de garde du retour complet pour l'ES."
+    },
+    {
+      "id": "ret-coherence",
+      "runner": "ret-coherence",
+      "titre": "Cohérence poussée / Isp du Merlin 1D et sensibilité du retour",
+      "niveau": "B",
+      "niveau_texte": "identités de la tuyère + expérience sur le noyau",
+      "objectif": "Débit sol 305,6 kg/s contre vide 299,7 kg/s (1,96 %) ; Isp vide cohérente 305,0 s ou poussée vide 932 kN ; effet sur les ergols du retour +1,4 % (204 kg) ; freinage autonome inchangé par l'Isp dans le vide."
+    },
+    {
+      "id": "ret-micro",
+      "runner": "ret-micro",
+      "titre": "Retour du micro-lanceur (hypothèses déclarées) : pose, limites, sensibilités",
+      "niveau": "C",
+      "niveau_texte": "hypothèses sans source + simulation",
+      "objectif": "Pose à −1,70 m/s et 0,03 m/s latéral ; tolère ±2 m/s de vent et ±5 % de poussée ; ne tolère pas ±5 % de masse, ±20 % de traînée ni 5 m/s de vent ; non-régression du Falcon 9."
+    },
+    {
+      "id": "ret-calcul-main",
+      "runner": "ret-calcul-main",
+      "titre": "Calcul à la main : chute libre, débit, perte de masse, Sutton-Graves",
+      "niveau": "A",
+      "niveau_texte": "identités",
+      "objectif": "Chiffres à la main contre le noyau."
+    }
+  ],
+  "interrupteurs": [
+    {
+      "flag": "enableRetroScreening",
+      "attendu": "Sans écran, la traînée du freinage d'entrée est celle de Cd(Mach).",
+      "epreuve": "ret-retour"
+    }
+  ],
+  "non_verifie": [
+    "Les valeurs de Cd(Mach), du facteur d'écran, des poussées et Isp : sans source ni mesure.",
+    "La pression dynamique maximale de 146 kPa : plausibilité non établie.",
+    "Le couple des grid fins en descente (autorité de l'attitude).",
+    "Un retour avec rotation de la Terre, vent en altitude, ou incidence : hors du modèle 2D.",
+    "Une garde du retour complet pour l'ES d'atterrissage.",
+    "La vraie valeur de l'Isp dans le vide (305 ou 311 s) et de la poussée dans le vide (914 ou 932 kN) : aucun des huit documents archivés ne la donne ; une cote de sortie de tuyère publiée trancherait (0,93 m avec 914 kN, 1,05 m avec 932 kN).",
+    "Toutes les valeurs du retour du micro-lanceur (ergols, ralenti, ailettes, conditions de coupure) sont des hypothèses sans source ; le retour est quasi vertical : une trajectoire plus inclinée (70°) n'est pas posée avec les lois actuelles."
+  ],
+  "pieges": [
+    "Mon premier critère de débit du freinage final moyennait deux accélérateurs différents (écart de 6 %) : corrigé en ne comparant que des points consécutifs à accélérateur constant.",
+    "Mon premier critère d'ergols voulait des cinq cas posés : le cas vent −15 m/s bascule ; résultat figé.",
+    "Le seuil de Mach 1,2 de l'écran n'est jamais décisif en freinage d'entrée (toujours supersonique élevé) : mutant sans effet, pas un trou de test."
+  ],
+  "historique": [
+    {
+      "date": "2026-12-13",
+      "texte": "Première version (fiche 67). Aucun défaut de calcul majeur ; réserves sur les hypothèses et sur le cas vent −15 m/s."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "Correction du bilan d'ergols au contact (fiche 76) : tolérance de 3,1 kg ramenée à 10⁻⁶ kg ; deux cas avec erreur de masse ajoutés."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "Épreuve ret-coherence (fiche 77) : l'incohérence poussée/Isp du fichier de données est mesurée (1,96 % sur le débit) et son effet chiffré (+204 kg sur 14 650 kg du retour complet) ; donnée non modifiée faute de source ; 3 mutants sur 4 détectés."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "Garde d'ergols et retour du micro-lanceur (fiche 83) ; 6 scénarios sur 6 au test de bout en bout du CLI."
+    }
+  ]
+}

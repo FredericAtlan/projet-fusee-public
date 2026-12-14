@@ -1,0 +1,114 @@
+{
+  "schema": "verification/1",
+  "id": "linearisation",
+  "titre": "Pôles et marges de stabilité (modèle à 17 états)",
+  "verifie_le": "2026-12-13",
+  "verifie_par": "Claude (Sonnet 5.5) — pas un tiers indépendant du projet",
+  "statut_global": "L'extraction des marges (linéarisation par différences centrées, valeurs propres, réponse en fréquence directe, Brent) est confrontée à une SIMULATION EN TEMPS de la boucle fermée (RK4 0,5 ms, 30 s) qui n'emploie ni la linéarisation ni les marges, sur 2 lanceurs (19 m, modes 3,6/10,2 Hz ; modes bas 2,15/5,8 Hz). Résultats : (1) la linéarisation reproduit la plante non linéaire en boucle ouverte à 4×10⁻¹⁵ près (frottement coulombien nul : plante linéaire) ; (2) gains critiques bas et haut retrouvés à ± 5 % : la boucle décroît à 0,95×/1,05× à l'intérieur et croît à l'extérieur ; (3) marge de retard confirmée à ± 10 % par un retard pur ; (4) la pente de décroissance mesurée coïncide à 5 % avec une valeur propre lente. 3 mutants de margins.ts sur 3 détectés. AUCUN défaut de calcul. Deux enseignements : le gain haut du micro-lanceur est limité par le MODE DE FLEXION 2 (9,8 Hz) et non par le mode 1 ; et le mode le plus lent de la boucle n'est pas forcément visible sur θ capteur. Les marges sont des marges du MODÈLE à 5 ddl, pas du noyau 6-DOF. MARGES EN PLUSIEURS POINTS DE VOL (fiche 84, gains par défaut de l'application kp 1,35 ; kd 0,75 ; coupe-bande 3,95 Hz) : avec la programmation par l'autorité, post_liftoff, pre_maxq, maxq et après Max-Q (hypothèse) sont conformes ; sans elle, après Max-Q (phase 20,7°, retard 43 ms) et fin de combustion (instable) sortent des critères ; en fin de combustion la butée basse 0,25 de la programmation laisse un retard de 83 ms (< 100) ; au décollage le critère de pôle (< −0,01 s⁻¹) n'est pas tenu (−0,0033). Écart de 2 à 4 dB et 30 à 80 ms avec les marges du fichier de conception (outil Python) non élucidé.",
+  "identite": {
+    "resume": "Au point de vol figé, la plante à 15 états (5 coordonnées modales/rigides, 5 vitesses, actionneur d'ordre 5) est linéarisée ; avec la loi PD sur la mesure du capteur et le coupe-bande (2 états) on obtient la boucle à 17 états. Pôles = valeurs propres de A − kBC ; marges de gain = k critiques (Brent) ; marge de phase et de retard = au croisement |L| = 1.",
+    "code": [
+      {
+        "fichier": "packages/analysis/src/margins.ts",
+        "symboles": [
+          "linearizePlant15",
+          "assembleOpenLoop17",
+          "evaluateExactMargins17",
+          "evaluateClosedLoopSpectrum17"
+        ]
+      }
+    ],
+    "drapeaux": []
+  },
+  "hypotheses": [
+    "Point de vol figé (paramètres constants) : les marges le long de la trajectoire ne sont pas évaluées ici.",
+    "Frottement coulombien de l'actionneur nul pour la comparaison (la linéarisation l'ignore par construction).",
+    "Le modèle à 5 degrés de liberté, pas le noyau 6-DOF.",
+    "Retard pur ajouté en tampon à pas de 0,5 ms ; durée d'essai de 30 s pour juger de la croissance."
+  ],
+  "equations": [
+    {
+      "latex": "\\dot x=(A-kBC)x,\\quad \\text{pôles}=\\operatorname{spec}(A-kBC)",
+      "lecture": "stable si toutes les parties réelles sont négatives",
+      "sources": [
+        "V41"
+      ]
+    },
+    {
+      "latex": "\\text{LFGM}=-20\\log_{10}k_{bas},\\quad \\text{HFGM}=20\\log_{10}k_{haut},\\quad DM=\\dfrac{PM}{\\omega_c}",
+      "lecture": "marges de gain bas et haut, marge de retard au croisement",
+      "sources": [
+        "V41"
+      ]
+    }
+  ],
+  "sources": [
+    "V41"
+  ],
+  "calcul_main": "marg-calcul-main",
+  "epreuves": [
+    {
+      "id": "marg-gains",
+      "runner": "marg-gains",
+      "titre": "Gains critiques bas et haut contre la simulation en temps de la boucle fermée",
+      "niveau": "B",
+      "niveau_texte": "seconde méthode indépendante (intégration RK4)",
+      "objectif": "À 0,95× et 1,05× de chaque gain critique, l'enveloppe décroît à l'intérieur et croît à l'extérieur, sur 2 lanceurs ; chaque mode de flexion est excité séparément."
+    },
+    {
+      "id": "marg-retard",
+      "runner": "marg-retard",
+      "titre": "Marge de retard contre un retard pur simulé",
+      "niveau": "B",
+      "niveau_texte": "seconde méthode indépendante",
+      "objectif": "Stable à 0,9× et instable à 1,1× de la marge de retard annoncée."
+    },
+    {
+      "id": "marg-lineaire",
+      "runner": "marg-lineaire",
+      "titre": "Linéarisation contre la plante non linéaire ; pente de décroissance contre les valeurs propres",
+      "niveau": "B",
+      "niveau_texte": "seconde méthode indépendante",
+      "objectif": "Écart relatif ≤ 10⁻⁴ en boucle ouverte (mesuré 10⁻¹⁵) ; pente d'enveloppe à 5 % d'une valeur propre lente."
+    },
+    {
+      "id": "marg-points",
+      "runner": "marg-points",
+      "titre": "Marges en six points de vol du micro-lanceur, avec et sans programmation par l'autorité",
+      "niveau": "B",
+      "niveau_texte": "recalcul à chaque point + recoupement avec l'outil du fichier de conception",
+      "objectif": "4 points conformes sur 4 avec la programmation par l'autorité ; fin de combustion hors critères (retard 83 ms) ; écart non élucidé avec l'outil Python du fichier."
+    },
+    {
+      "id": "marg-calcul-main",
+      "runner": "marg-calcul-main",
+      "titre": "Calcul à la main : décibels, retard = phase / pulsation",
+      "niveau": "A",
+      "niveau_texte": "identités",
+      "objectif": "Les décibels recalculés à partir des gains critiques coïncident à 10⁻⁹."
+    }
+  ],
+  "interrupteurs": [],
+  "non_verifie": [
+    "Les marges le long de la trajectoire (point de vol figé seulement).",
+    "Les marges du noyau 6-DOF (modèle à 5 ddl).",
+    "Le frottement coulombien de l'actionneur (ignoré par la linéarisation).",
+    "L'effet de l'échantillonnage du régulateur (retard discret) : seulement un retard pur continu.",
+    "Les valeurs des gains de la boucle, sans source."
+  ],
+  "pieges": [
+    "Premier critère de pente (« égale la plus grande partie réelle ») contredit sur le lanceur à modes bas (écart 46 %) : le mode le plus lent est à peine excité par θ ; critère remplacé par « égale une valeur propre lente à 5 % » AVANT toute autre correction, déclaré dans la ligne.",
+    "Premier essai du gain haut : l'instabilité du micro-lanceur est à 9,8 Hz (mode 2), non excité au départ : croissance invisible ; chaque mode est maintenant excité séparément.",
+    "Avec le seul mode 1 excité, la métrique de flexion était dominée par un mode qui décroît."
+  ],
+  "historique": [
+    {
+      "date": "2026-12-13",
+      "texte": "Première version. Gains, retard et linéarisation confirmés par la simulation en temps ; 3 mutants de margins.ts détectés."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "Épreuve marg-points (fiche 84) : marges à six points de vol ; 3 mutants sur 3 détectés (un équivalent)."
+    }
+  ]
+}

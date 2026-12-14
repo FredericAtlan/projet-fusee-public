@@ -1,0 +1,158 @@
+{
+  "schema": "verification/1",
+  "id": "ballottement",
+  "titre": "Ballottement des ergols (pendule équivalent, réservoir cylindrique)",
+  "verifie_le": "2026-12-12",
+  "verifie_par": "Claude (Sonnet 5.5) — pas un tiers indépendant du projet",
+  "statut_global": "Le modèle masse-ressort du noyau transcrit exactement les équations de NASA SP-106 (pulsation, masse modale, hauteur, amortissement de Miles : 10⁻¹²) et le ballottement libre du noyau suit la solution exacte (3×10⁻¹² relatif). La vérification a trouvé UN DÉFAUT, corrigé : la 4ᵉ racine ξ₄ du noyau (11,705996) annulait J₁' à 2×10⁻⁶ près au lieu de 11,706005 (sans effet en vol : seul le mode 1 est utilisé). LIMITE CONSTATÉE puis RECALÉE (décision de Fred) : la corrélation de Miles à préfacteur 2,83 SURESTIMAIT l'amortissement mesuré par SP-106 (tableau 4.1, 81 mesures : médiane ×0,79, jusqu'à ×0,47). Le noyau porte maintenant 2,23 (médiane des préfacteurs implicites) : mesuré/prédit de ×0,60 à ×1,78. C'est un AJUSTEMENT sur une seule expérience à échelle réduite, pas une validation indépendante. Le noyau néglige aussi le recul du réservoir (2 % sur la pulsation en vol). Géométrie du réservoir, fraction de liquide, cloison et gravité effective en microgravité : hypothèses sans source.",
+  "identite": {
+    "resume": "Le liquide du réservoir principal est remplacé par un oscillateur masse-ressort (modèle de NASA SP-106, théorie linéaire de l'écoulement potentiel dans un cylindre vertical) : pulsation ω² = (ξ₁ a/R)·tanh(ξ₁ h/R), masse modale m₁ = m_T·2R·tanh(ξ₁h/R)/[ξ₁(ξ₁²−1)h], amortissement par cloison annulaire de Miles. La masse ballotte dans les deux plans (états 14 à 17), son accélération d'excitation est l'accélération latérale du véhicule, et sa réaction (force et moment par rapport au CG) s'applique au corps. Rayon, hauteur de liquide, fraction de liquide, cloison et position du réservoir sont des constantes du noyau (0,48·D ; 0,36·L·fraction ; 55 % des ergols ; w = 0,08 R, d_s = 0,1 R ; fond à 78 % de L).",
+    "code": [
+      {
+        "fichier": "packages/kernel/src/physics/slosh.ts",
+        "symboles": [
+          "computeCylindricalSloshModeOut",
+          "computeCylindricalSloshMode",
+          "SLOSH_XI_MODES"
+        ]
+      },
+      {
+        "fichier": "packages/kernel/src/kernel.ts",
+        "symboles": [
+          "RocketKernel.evaluateRhs (section 6b, ballottement 3D)"
+        ]
+      }
+    ],
+    "drapeaux": [
+      "slosh3D"
+    ]
+  },
+  "hypotheses": [
+    "Théorie linéaire (petites amplitudes), réservoir cylindrique vertical rigide, liquide non visqueux et incompressible hors de la couche de la cloison (SP-106, hypothèses du chapitre 6).",
+    "Seul le mode 1 est utilisé ; rayon 0,48·D, hauteur de liquide 0,36·L·(fraction d'ergols), liquide = 55 % des ergols, tous dans UN réservoir : constantes du noyau sans source.",
+    "Cloison annulaire w = 0,08 R, profondeur d_s = 0,1 R, amplitude de l'onde z̄ = 0,05 R, préfacteur de Miles 2,23 recalé sur SP-106 tableau 4.1 (SP-106 imprime 2,83 ; ancienne plage de dispersion [2,25 ; 4,50]) : hypothèses ; sans cloison, ζ = 0,002 (sans source).",
+    "Gravité effective = poussée/masse avec un PLANCHER de 0,5 m/s² : en microgravité la capillarité domine et la théorie ne s'applique plus.",
+    "Position de la masse de ballottement par la formule « AIAA 2021 » (non ouverte) ; le fond du réservoir est à 78 % de la longueur depuis le nez (hypothèse).",
+    "L'équation de ballottement ne tient pas compte du recul du réservoir sous la force de ballottement (erreur de pulsation ≈ m_s/(2M))."
+  ],
+  "equations": [
+    {
+      "latex": "J_1'(\\xi_n)=0,\\qquad \\omega_n^2=\\frac{\\xi_n\\,g}{R}\\tanh\\!\\left(\\frac{\\xi_n h}{R}\\right)",
+      "lecture": "pulsations propres du liquide dans un cylindre de rayon R et de hauteur h (SP-106 éq. 6.18) ; ξ₁ = 1,841 ; ξ₂ = 5,331 ; ξ₃ = 8,536 ; ξ₄ = 11,706",
+      "sources": [
+        "V33"
+      ]
+    },
+    {
+      "latex": "\\frac{m_n}{m_T}=\\frac{2R\\tanh(\\xi_n h/R)}{\\xi_n(\\xi_n^2-1)\\,h},\\qquad \\frac{h_n}{h}=\\frac12-\\frac{2R}{\\xi_n h}\\tanh\\frac{\\xi_n h}{2R}",
+      "lecture": "masse du ressort-masse et sa hauteur au-dessus du centre du liquide (SP-106 éq. 6.27 et 6.28)",
+      "sources": [
+        "V33"
+      ]
+    },
+    {
+      "latex": "\\gamma=2{,}83\\,e^{-4{,}6\\,d_s/R}\\,C_1^{3/2}\\sqrt{\\bar z/R},\\qquad C_1=\\frac wR\\left(2-\\frac wR\\right),\\quad 2{,}83=\\frac{0{,}473\\times15}{\\sqrt{2\\pi}}",
+      "lecture": "amortissement (fraction de l'amortissement critique) par un anneau plat (Miles ; SP-106 éq. 4.14 à 4.16)",
+      "sources": [
+        "V33",
+        "V34"
+      ]
+    },
+    {
+      "latex": "\\ddot\\rho=-\\omega^2\\rho-2\\zeta\\omega\\dot\\rho-a_{\\text{lat}},\\qquad \\vec F_{\\text{corps}}=m_s(\\omega^2\\rho+2\\zeta\\omega\\dot\\rho)",
+      "lecture": "dynamique de la masse de ballottement ρ (déplacement relatif au réservoir) et force de réaction sur le corps",
+      "sources": []
+    },
+    {
+      "latex": "\\sum_{n\\ge1}\\frac{2}{\\xi_n^2-1}=1",
+      "lecture": "identité de Rayleigh sur les zéros de J₁' : à faible remplissage tout le liquide ballotte ; elle valide la normalisation de la masse modale (vérifiée numériquement à 8×10⁻⁸)",
+      "sources": [
+        "V34"
+      ]
+    }
+  ],
+  "sources": [
+    "V33",
+    "V34"
+  ],
+  "calcul_main": "slo-calcul-main",
+  "epreuves": [
+    {
+      "id": "slo-modes",
+      "runner": "slo-modes",
+      "titre": "Racines de J₁', pulsation, masse et hauteur du ressort-masse contre SP-106 ; limites profonde et peu profonde ; identité de Rayleigh",
+      "niveau": "A",
+      "niveau_texte": "formules imprimées dans SP-106 et identités exactes, recalculées ici",
+      "objectif": "Les zéros de J₁' sont recalculés (intégrale de Bessel + bissection) et comparés aux valeurs imprimées dans SP-106 et à la table du noyau : écart de la 4ᵉ racine de 9×10⁻⁶ DÉCOUVERT PAR CETTE ÉPREUVE puis corrigé. Le noyau est comparé aux équations 6.18, 6.27 et 6.28 sur 216 cas à 10⁻⁹ ; limites profonde et peu profonde et somme de Rayleigh vérifiées."
+    },
+    {
+      "id": "slo-miles-algebre",
+      "runner": "slo-miles-algebre",
+      "titre": "Amortissement de Miles : algèbre du préfacteur et transcription par le noyau",
+      "niveau": "A",
+      "niveau_texte": "identité algébrique",
+      "objectif": "Le préfacteur 2,83 est recalculé en substituant (4.15) dans (4.14) : 0,473·15/√(2π) = 2,8326 ; le noyau transcrit l'équation 4.16 à 10⁻¹² sur 48 cas. Le ζ par défaut du noyau est vérifié avec le préfacteur recalé."
+    },
+    {
+      "id": "slo-miles-mesures",
+      "runner": "slo-miles-mesures",
+      "titre": "Amortissement mesuré (SP-106 tableau 4.1, 81 mesures) contre Miles : valeur imprimée 2,83 puis préfacteur recalé 2,23",
+      "niveau": "C",
+      "niveau_texte": "mesures publiées d'une expérience (eau, R = 15,1 cm, anneau plat)",
+      "objectif": "Avec 2,83 (valeur imprimée), la force d'entraînement tombait à ×0,47, sous le critère ×0,5 à ×2 fixé avant le calcul (médiane ×0,79). Le noyau a été recalé à 2,23, médiane des préfacteurs implicites : les 4 méthodes tiennent la bande (×0,60 à ×1,78). L'épreuve n'est plus une validation indépendante : le recalage utilise ces mêmes mesures."
+    },
+    {
+      "id": "slo-couplage",
+      "runner": "slo-couplage",
+      "titre": "Couplage au véhicule : dynamique exacte de deux corps, ballottement libre du noyau, interrupteur, recul négligé",
+      "niveau": "B",
+      "niveau_texte": "seconde dynamique (deux corps exacts) et solution analytique",
+      "objectif": "Une référence de deux corps est validée (quantité de mouvement conservée, pulsation exacte de la masse réduite) ; le noyau en vol libre suit la solution exacte de l'oscillateur à 3×10⁻¹² ; l'interrupteur slosh3D fige l'état. L'erreur due au recul négligé reste sous 2,1 % de pulsation le long d'un vol du lanceur du dépôt."
+    },
+    {
+      "id": "slo-calcul-main",
+      "runner": "slo-calcul-main",
+      "titre": "Calcul à la main : ω₁ et m₁ du lanceur du dépôt",
+      "niveau": "A",
+      "niveau_texte": "calcul à la main",
+      "objectif": "ω₁ et m₁ recalculés pas à pas pour le réservoir plein du lanceur du dépôt et comparés au noyau."
+    }
+  ],
+  "interrupteurs": [
+    {
+      "flag": "slosh3D",
+      "attendu": "Sans le drapeau, l'état de ballottement ρ ne bouge pas et aucune force ni moment de ballottement ne s'applique au corps.",
+      "epreuve": "slo-couplage"
+    }
+  ],
+  "non_verifie": [
+    "Le réservoir réel : forme (ellipsoïdes, bulkhead commun LOX/RP-1), deux ergols, rayon, hauteur et fraction de liquide : constantes du noyau, non confrontées à un lanceur.",
+    "La cloison réelle (largeur, profondeur) et l'amortissement de paroi ζ = 0,002 sans cloison : aucune source.",
+    "La correction « AIAA 2021 » de la hauteur du ressort-masse : article non ouvert ; elle diffère de SP-106 d'environ 1 m.",
+    "Le ballottement non linéaire (grandes amplitudes, rotation en giration, swirl) et la microgravité (capillarité) : hors du domaine de la théorie linéaire de SP-106.",
+    "Les modes 2 à 4 : calculés mais non utilisés par le noyau.",
+    "Le couplage boucle fermée avec le pilotage (stabilité du ballottement sous régulateur) : autres physiques.",
+    "La mesure du tableau 4.1 est UNE expérience à échelle réduite avec de l'eau ; aucune mesure d'ergols cryogéniques ni de lanceur réel n'a été ouverte."
+  ],
+  "pieges": [
+    "γ de SP-106 est le rapport à l'amortissement critique (comme le ζ du noyau) : la comparaison ne demande aucune conversion.",
+    "Quand l'épreuve a signalé un écart de 9×10⁻⁶ sur une racine du noyau, j'ai d'abord soupçonné ma propre intégrale de Bessel : je l'ai remplacée par la règle des trapèzes (convergence géométrique pour cet intégrande périodique) SANS changer le résultat, puis recoupée avec scipy (jnp_zeros) : la table du noyau était bien fausse, pour ξ₄ seulement (ξ₁ à ξ₃ exactes à 10⁻¹⁵).",
+    "La masse de ballottement ne représente que 1,3 % de la masse totale du lanceur du dépôt à pleine charge (3,2 % du liquide du réservoir principal) : l'erreur de recul est petite pour ce lanceur, pas pour un étage dont le liquide est une grande part de la masse.",
+    "Le plancher de gravité effective 0,5 m/s² fixe ω ≈ 0,72 rad/s en vol balistique : valeur sans signification physique en microgravité.",
+    "Le recalage du préfacteur de Miles (2,83 → 2,23) fait passer l'épreuve des mesures PAR CONSTRUCTION (médiane = 1) : ne pas le citer comme une validation. Seule la dispersion résiduelle (×0,60 à ×1,78) renseigne sur l'incertitude."
+  ],
+  "historique": [
+    {
+      "date": "2026-12-12",
+      "texte": "Première version. Le noyau transcrit exactement SP-106 (ω, m, hauteur, Miles : 10⁻¹²) ; défaut trouvé et corrigé : ξ₄ = 11,705996 → 11,706005 (sans effet en vol, mode 4 non utilisé). Limite constatée : la corrélation de Miles surestime l'amortissement mesuré (médiane ×0,79, minimum ×0,47) ; critère ×0,5 à ×2 fixé avant le calcul, non assoupli. NASA SP-106 (40 830 259 octets) conservé localement, hors dépôt."
+    },
+    {
+      "date": "2026-12-12",
+      "texte": "Hypothèse écartée : j'ai cru que mon intégrale de Bessel (Simpson) était en cause dans l'écart de ξ₄ ; la règle des trapèzes donne le même résultat à tous les chiffres affichés, et scipy confirme ξ₄ = 11,7060049 : le défaut était dans le noyau."
+    },
+    {
+      "date": "2026-12-12",
+      "texte": "Sur demande de Fred : préfacteur de Miles du noyau recalé de 2,83 à 2,23 (MILES_PREFACTOR_NOMINAL, slosh.ts ; utilisé par kernel.ts et coupled_flex.ts). L'ancien défaut connu est retiré du test et remplacé par une ligne d'information qui garde le résultat à 2,83. Plage du Monte Carlo recalée de la même façon : [1,34 ; 3,97]."
+    }
+  ]
+}

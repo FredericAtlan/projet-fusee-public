@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Tests (physique gelée, vérifications, banc de réglage)
+        run: npx vitest run --maxWorkers=2
+      - name: Test de bout en bout du CLI (décollage et retour des deux appareils)
+        run: npx tsx packages/cli/src/index.ts e2e-batch
+      - name: Build web
+        run: npx vite build

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": "1.0",
+  "id": "study-f9-mission-complete",
+  "kind": "study_case",
+  "label": "Falcon 9 Block 5 — Mission complète (Ascension + Retour barge)",
+  "status": "verified",
+  "parentIds": [
+    "veh-falcon9-b5"
+  ],
+  "vehicleId": "veh-falcon9-b5",
+  "provenance": {
+    "createdAtIso": "2026-12-09T20:05:23.311Z",
+    "createdBy": "cli",
+    "originNote": "Cas d’étude de référence (Ascension 6-DOF LC-39A -> MECO + Retour 180° + Hoverslam)"
+  },
+  "metrics": {
+    "vehicleId": "veh-falcon9-b5",
+    "activePhysics": 13,
+    "d1AeroFlex": true,
+    "retroScreening": true,
+    "gridFinTransonic": true
+  },
+  "study": {
+    "vehicleId": "veh-falcon9-b5",
+    "description": "Étude complète du Falcon 9 Block 5 : lancement 6-DOF jusqu’à MECO (83 km) puis retour du 1er étage sur barge (582 km) avec écrantage rétropropulsif, perte transsonique des grid fins et comparaison des 3 lois d’atterrissage.",
+    "physicsFlags": {
+      "earthJ2": true,
+      "earthRotation": true,
+      "atmosphere": true,
+      "jetDamping": true,
+      "aeroModel": "jorgensen",
+      "transonicDragBump": true,
+      "distributedAeroFlex": true,
+      "windAndDryden": true,
+      "padHoldDown": true,
+      "slosh3D": true,
+      "flexBending3D": true,
+      "tailWagsDog": true,
+      "emaActuator5thOrder": true,
+      "imuModalSlope": true
+    },
+    "returnPhysicsFlags": {
+      "enableRetroScreening": true,
+      "enableGridFinTransonicLoss": true,
+      "enableMassEstimator": true
+    },
+    "defaultAscentParamId": "param-ascent-f9-ref",
+    "defaultLandingParamId": "param-landing-convex-ref"
+  }
+}

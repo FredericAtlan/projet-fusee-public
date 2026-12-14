@@ -1,0 +1,104 @@
+{
+  "schema": "verification/1",
+  "verifie_le": "2026-12-13",
+  "verifie_par": "Claude (Sonnet 5.5) — pas un tiers indépendant du projet",
+  "sources": [
+    "V44"
+  ],
+  "calcul_main": "ret-calcul-main",
+  "id": "guidage-hoverslam-convexe",
+  "titre": "Freinage final (hoverslam) : dynamique, estimateur de masse, loi convexe",
+  "statut_global": "La dynamique du freinage final est exacte contre des solutions analytiques : chute libre (4·10⁻⁴ m), combustion verticale de Tsiolkovsky avec pesanteur (vitesse 1,5·10⁻⁵ m/s, masse 4·10⁻¹⁴), couple de cardan avec inertie m L²/12 (2,5·10⁻⁸), traînée quadratique avec vent (3·10⁻⁶), poussée au niveau de la mer et à 3 km (10⁻⁶), chute avec traînée (tanh, 2·10⁻⁷), seuils d'issue au contact (vitesse 3 m/s, barge 25 m, vitesse latérale 1,5 m/s, inclinaison 5°), réserve d'ergols. L'estimateur de masse converge : facteur 1,10 pour une erreur de masse de +10 % (3·10⁻¹⁵), 0,90 pour −10 %, 1/0,95 pour une poussée de −5 % (il confond masse et poussée, sans conséquence pour le guidage). La loi convexe pose les 5 dispersions testées. Sans estimateur, une masse de +10 % écrase (−25,6 m/s). 9 mutants sur 9 détectés. AUCUN défaut de calcul. RÉSERVES : traînée à Cd = 0,8 constant (hypothèse) ; inertie en barre ; masse de départ 30 t.",
+  "identite": {
+    "resume": "Modèle 2D (x, z, θ) d'un étage en chute puis en freinage : poussée F(p) d'un moteur à débit constant, cardan, traînée quadratique avec vent, inertie m L²/12, estimateur de masse par l'accéléromètre, loi de guidage interchangeable (convexe à temps final libre par défaut).",
+    "code": [
+      {
+        "fichier": "packages/kernel/src/physics/first_stage_return.ts",
+        "symboles": [
+          "simulateLandingBurn"
+        ]
+      },
+      {
+        "fichier": "packages/gnc/src/landing_guidance.ts",
+        "symboles": [
+          "ConvexFreeTfGuidance",
+          "createLandingGuidanceFromParams"
+        ]
+      }
+    ],
+    "drapeaux": [
+      "enableMassEstimator"
+    ]
+  },
+  "hypotheses": [
+    "Pesanteur constante g₀ ; Cd = 0,8 constant ; aire π D²/4 ; inertie m L²/12.",
+    "Débit d'un moteur = F_sol/(Isp_sol·g₀) (305,6 kg/s), indépendant de la pression.",
+    "Masse de départ 30 t (masse sèche + 4,4 t), 6 t d'ergols disponibles.",
+    "L'estimateur de masse suppose que l'écart d'accélération vient de la masse."
+  ],
+  "equations": [
+    {
+      "latex": "v(t)=v_0+\\dfrac{F}{\\dot m}\\ln\\dfrac{m_0}{m(t)}-g\\,t",
+      "lecture": "combustion verticale avec pesanteur",
+      "sources": [
+        "V44"
+      ]
+    },
+    {
+      "latex": "\\omega(t)=-\\dfrac{12\\,F\\,l\\,\\sin\\delta}{L^2\\dot m}\\ln\\dfrac{m_0}{m(t)}",
+      "lecture": "couple d'un braquage constant sur une barre",
+      "sources": [
+        "V44"
+      ]
+    }
+  ],
+  "epreuves": [
+    {
+      "id": "ret-freinage",
+      "runner": "ret-freinage",
+      "titre": "Dynamique du freinage final contre des solutions analytiques et seuils d'issue",
+      "niveau": "A",
+      "niveau_texte": "solutions exactes",
+      "objectif": "Chute libre, Tsiolkovsky, couple, traînée, poussée selon la pression, chute avec traînée, issues."
+    },
+    {
+      "id": "ret-estimateur",
+      "runner": "ret-estimateur",
+      "titre": "Estimateur de masse et freinage avec la loi convexe",
+      "niveau": "B",
+      "niveau_texte": "résultats algébriques et vols",
+      "objectif": "Facteur de masse 1,10 / 0,90 / 1/0,95 ; ergols ≥ borne de Tsiolkovsky ; cinq dispersions posées ; sans estimateur : écrasement."
+    },
+    {
+      "id": "ret-calcul-main",
+      "runner": "ret-calcul-main",
+      "titre": "Calcul à la main (partagé avec le retour complet)",
+      "niveau": "A",
+      "niveau_texte": "identités",
+      "objectif": "Voir la page du retour complet."
+    }
+  ],
+  "interrupteurs": [
+    {
+      "flag": "enableMassEstimator",
+      "attendu": "Désactivé : une erreur de masse de +10 % écrase l'étage.",
+      "epreuve": "ret-estimateur"
+    }
+  ],
+  "non_verifie": [
+    "Le réalisme de Cd = 0,8 et de l'inertie m L²/12.",
+    "La loi convexe elle-même (optimalité) : seulement son issue.",
+    "L'allumage multi-moteurs et les pertes de poussée à la coupure.",
+    "Les jambes et la mécanique du contact (seuils seulement)."
+  ],
+  "pieges": [
+    "Ma borne basse d'ergols de Tsiolkovsky est violée à 96 % : la traînée aide (6 m/s² vers 1 km) ; borne prise à 85 %, ce n'est pas une inégalité stricte.",
+    "Un moteur qui commence à vz = 0 est coupé tout de suite (règle vz ≥ 0 ⇒ coupure) : les essais partent à −1 m/s."
+  ],
+  "historique": [
+    {
+      "date": "2026-12-13",
+      "texte": "Première version (fiche 67). Aucun défaut de calcul majeur ; réserves sur les hypothèses et sur le cas vent −15 m/s."
+    }
+  ]
+}

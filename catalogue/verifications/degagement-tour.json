@@ -1,0 +1,63 @@
+{
+  "schema": "verification/1",
+  "id": "degagement-tour",
+  "titre": "Dégagement de la tour sous vent latéral",
+  "verifie_le": "2026-12-13",
+  "verifie_par": "Claude (Sonnet 5.5) — pas un tiers indépendant du projet",
+  "statut_global": "La simulation simulateTowerClearanceUnderWind (montée verticale le long de la tour avec vent latéral, excentrement de poussée et régulateur PD+I) est un modèle simplifié à 3 degrés de liberté intégré par Euler semi-implicite à 10 ms. Confrontée à une intégration RK4 à 1 ms des MÊMES équations (écrites ici), le dégagement minimal du Falcon 9 (vent de 0, 4, 8 et 12 m/s vers la tour : 10,70 ; 10,59 ; 10,28 ; 9,76 m) diffère de 2,3 mm (critère 5 cm) ; il décroît bien avec le vent. MAIS toutes ses constantes sont sans source (poussée = max(m × 11,8 ; poussée niveau mer), écart initial 11,5 m, excentrement 0,08 m, centre de poussée aérodynamique à 8 % de la longueur, Cd latéral 1,15) et elle n'est pas branchée sur le noyau 6-DOF.",
+  "identite": {
+    "resume": "Montée verticale de z = 0 au sommet de la tour : poussée inclinée de θ, déviation TVC par le régulateur PD+I, traînée latérale du vent, moment d'excentrement ; le dégagement est l'écart initial moins la dérive vers la tour et l'inclinaison du bas du lanceur.",
+    "code": [
+      {
+        "fichier": "packages/analysis/src/calibration_scenarios.ts",
+        "symboles": [
+          "simulateTowerClearanceUnderWind"
+        ]
+      }
+    ],
+    "drapeaux": []
+  },
+  "hypotheses": [
+    "Constantes en dur sans source (voir le statut).",
+    "Plan unique (tangage), pas de flexion ni de ballottement ni d'actionneur.",
+    "Euler semi-implicite au pas de 10 ms."
+  ],
+  "equations": [
+    {
+      "latex": "m\\ddot y=T\\sin\\theta-T\\sin\\beta+F_{vent},\\quad I\\ddot\\theta=T\\,l\\,\\beta+F_{vent}\\,h_{cp}-T e",
+      "lecture": "équations de la montée le long de la tour",
+      "sources": []
+    }
+  ],
+  "sources": [
+    "V40"
+  ],
+  "calcul_main": "pad-calcul-main",
+  "epreuves": [
+    {
+      "id": "pad-tour",
+      "runner": "pad-tour",
+      "titre": "Dégagement sous vent : Euler 10 ms contre RK4 1 ms ; monotonie",
+      "niveau": "B",
+      "niveau_texte": "second calcul (intégrateur fin, mêmes équations)",
+      "objectif": "Écart de 2,3 mm entre les deux intégrations sur 4 vents ; le dégagement décroît avec le vent."
+    }
+  ],
+  "interrupteurs": [],
+  "non_verifie": [
+    "Toutes les constantes : sans source.",
+    "Le lien avec le noyau 6-DOF : la montée réelle du noyau n'utilise pas cette simulation (elle a son propre dégagement en vol, étape 64).",
+    "L'effet de la flexion, du ballottement et de l'actionneur sur le dégagement.",
+    "Le vent cisaillé ou en rafale près de la tour."
+  ],
+  "pieges": [
+    "La référence réécrit les mêmes équations : elle ne détecte qu'une erreur d'intégration, pas une erreur de modèle.",
+    "Les valeurs du dégagement (≈ 10 m) dépendent presque entièrement de l'écart initial de 11,5 m, hypothèse."
+  ],
+  "historique": [
+    {
+      "date": "2026-12-13",
+      "texte": "Première version : intégration confirmée, constantes sans source, modèle à côté du noyau."
+    }
+  ]
+}

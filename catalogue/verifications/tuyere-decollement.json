@@ -1,0 +1,103 @@
+{
+  "schema": "verification/1",
+  "id": "tuyere-decollement",
+  "titre": "Tuyère : décollement et charges latérales",
+  "verifie_le": "2026-12-12",
+  "verifie_par": "Claude (Sonnet 5.5) — pas un tiers indépendant du projet",
+  "statut_global": "Partiel. Vérifiés : les critères de Schmucker (éq. 11) et de Kalt-Bendall (éq. 10) contre les formules imprimées dans NASA TM-77396, la position du décollement contre un algorithme indépendant, le contour de la tuyère. Écart relevé : constante de Summerfield 0,35 dans le modèle contre 0,4 dans le rapport (sans effet par défaut). NON vérifiés : le critère de Stark, les charges latérales (coefficients non sourcés) et toute confrontation à une tuyère réelle.",
+  "identite": {
+    "resume": "Le modèle calcule l'écoulement 1D isentropique dans une tuyère en cloche (contour de Bézier d'ordre 2 de type Rao, 80 stations), repère la première station où la pression pariétale idéale passe sous la pression critique de décollement (moyenne des critères de Schmucker et de Stark par défaut), corrige la poussée en conséquence et ajoute des charges latérales empiriques (modes FSS et RSS).",
+    "code": [
+      {
+        "fichier": "prototypes/launchsim-vv-n2/src/launchsim/physics/propulsion_0d.py",
+        "symboles": [
+          "separation_pressure_ratio",
+          "evaluate_nozzle_1d",
+          "solve_supersonic_mach",
+          "NozzleGeometry"
+        ]
+      }
+    ],
+    "drapeaux": []
+  },
+  "hypotheses": [
+    "Écoulement 1D isentropique sans couche limite ; le décollement apparaît à la première station dont la pression pariétale idéale passe sous le critère.",
+    "Le critère par défaut est la moyenne de Schmucker et de Stark ; Stark (π/(3M), borné à 0,95) n'est pas vérifié.",
+    "Au-delà du point de décollement, la pression pariétale remonte exponentiellement vers 0,96 p_a (loi de recompression empirique).",
+    "Les charges latérales sont des formules empiriques à coefficients fixés (0,08 ; 0,14 ; 0,72/0,28 ; 0,032 ; 14,5 Hz) sans source ouverte.",
+    "Facteur de divergence λ = ½(1 + cos θ_moyen) appliqué à la quantité de mouvement."
+  ],
+  "equations": [
+    {
+      "latex": "\\frac{p_s}{p_a}=(1{,}88\\,M_s-1)^{-0{,}64}",
+      "lecture": "critère empirique de Schmucker (éq. 11 de NASA TM-77396) : p_s pression pariétale au décollement, M_s Mach local",
+      "sources": [
+        "V26"
+      ]
+    },
+    {
+      "latex": "\\frac{p_s}{p_a}=0{,}667\\left(\\frac{p_c}{p_a}\\right)^{-0{,}2}",
+      "lecture": "critère de Kalt-Bendall (éq. 10)",
+      "sources": [
+        "V26"
+      ]
+    },
+    {
+      "latex": "\\frac{p_s}{p_a}\\approx0{,}4\\quad(p_c/p_a\\approx15\\text{ à }20)",
+      "lecture": "critère de Summerfield (éq. 7) : le rapport précise que la valeur décroît à plus haute pression",
+      "sources": [
+        "V26"
+      ]
+    },
+    {
+      "latex": "p_w(x)=p_c\\left(1+\\tfrac{\\gamma-1}2M(x)^2\\right)^{-\\frac\\gamma{\\gamma-1}}",
+      "lecture": "pression pariétale idéale (attachée) le long du divergent",
+      "sources": [
+        "V27"
+      ]
+    }
+  ],
+  "sources": [
+    "V26",
+    "V27"
+  ],
+  "calcul_main": "mot-calcul-main",
+  "epreuves": [
+    {
+      "id": "mot-tuyere-ideale",
+      "runner": "mot-tuyere-ideale",
+      "titre": "Tuyère idéale recalculée ici contre la table exportée",
+      "niveau": "B",
+      "niveau_texte": "seconde formulation (bissection aire-Mach)",
+      "objectif": "Mach de sortie, vitesse d'éjection et poussées recalculés indépendamment contre la table que lit le noyau ; aucun décollement au sol à pleine puissance, conformément au critère de Schmucker."
+    },
+    {
+      "id": "mot-decollement",
+      "runner": "mot-decollement",
+      "titre": "Critères de décollement contre les formules imprimées, position du décollement et contour",
+      "niveau": "C",
+      "niveau_texte": "formules imprimées d'une source primaire (NASA TM-77396) et algorithme indépendant",
+      "objectif": "Schmucker et Kalt-Bendall contre le rapport, position du décollement contre un algorithme indépendant (5 pressions), contour de la tuyère ; Summerfield et Stark signalés."
+    }
+  ],
+  "interrupteurs": [],
+  "non_verifie": [
+    "Le critère de Stark (moitié du critère par défaut) : article non ouvert.",
+    "La loi de recompression au-delà du décollement (0,96 p_a) et la poussée de la zone décollée : empiriques, non confrontées.",
+    "Les charges latérales FSS/RSS : coefficients non sourcés (Östlund et Dumnov non ouverts).",
+    "Toute confrontation à des mesures de tuyère réelle (décollement observé, pression pariétale mesurée).",
+    "L'accord des critères eux-mêmes avec les mesures : Schmucker donne une corrélation MOYENNE sur des moteurs à propergols chimiques, pas la position du décollement d'une tuyère donnée (le rapport l'écrit lui-même).",
+    "Les valeurs absolues du décollement hors de l'isentropique 1D (couche limite, contour réel)."
+  ],
+  "pieges": [
+    "Une tuyère peut décoller sans que la poussée du modèle le montre fortement : la zone décollée n'est qu'une correction de pression d'ordre 1.",
+    "La constante de Summerfield 0,35 du modèle n'est pas la valeur 0,4 du rapport mais n'est utilisée que si on sélectionne ce critère.",
+    "L'OCR du PDF dégrade l'éq. 11 (« 0064 » pour −0,64) : la lecture s'appuie sur le contexte et l'accord exact avec le modèle."
+  ],
+  "historique": [
+    {
+      "date": "2026-12-12",
+      "texte": "Première version. Critères de Schmucker et de Kalt-Bendall retrouvés dans NASA TM-77396 (conservé, 3,28 Mo) ; position du décollement identique à celle d'un algorithme indépendant. Écart relevé : Summerfield 0,35 dans le modèle, 0,4 dans le rapport."
+    }
+  ]
+}

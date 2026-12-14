@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hoverslam 1D</title>
+<style>
+  :root {
+    --fond: #f6f5f1; --carte: #ffffff; --texte: #1d1d1b; --doux: #6b6a64; --trait: #dcdad3;
+    --ciel-haut: #cfe0ef; --ciel-bas: #eef3f6; --sol: #b9b3a3;
+    --bleu: #2f6fb3; --orange: #e07b20; --vert: #2e8b57; --rouge: #c0392b; --violet: #7d55b0;
+    --flamme1: #ffd25a; --flamme2: #f07a1a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fond: #17181a; --carte: #222326; --texte: #ecebe6; --doux: #a3a29b; --trait: #3a3b3f;
+      --ciel-haut: #0f1d2c; --ciel-bas: #24313b; --sol: #4b473f;
+      --bleu: #6aa6e8; --orange: #f0a050; --vert: #5cc38a; --rouge: #ec6b5d; --violet: #b394e0;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fond); color: var(--texte);
+         font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  header { padding: 18px 16px 6px; max-width: 1280px; margin: auto; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  header p { margin: 0; color: var(--doux); max-width: 860px; }
+  main { max-width: 1280px; margin: auto; padding: 10px 16px 30px;
+         display: grid; gap: 14px; grid-template-columns: 300px 1fr 330px; }
+  @media (max-width: 1100px) { main { grid-template-columns: 1fr 1fr; } #scene-carte { grid-row: span 2; } }
+  #equations { grid-column: span 2; }
+  @media (max-width: 720px) { main { grid-template-columns: 1fr; } #scene-carte { grid-row: auto; } #equations { grid-column: auto; } }
+  .carte { background: var(--carte); border: 1px solid var(--trait); border-radius: 10px; padding: 12px 14px; min-width: 0; }
+  .carte h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--doux); margin: 0 0 8px; }
+  canvas { display: block; width: 100%; }
+  #scene { height: 740px; border-radius: 8px; }
+  @media (max-width: 720px) { #scene { height: 560px; } }
+  .reglage { margin: 9px 0; }
+  .reglage label { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; }
+  .reglage output { font-variant-numeric: tabular-nums; font-weight: 600; }
+  .reglage input[type=range] { width: 100%; }
+  .aide { font-size: 12px; color: var(--doux); margin-top: 1px; }
+  .hyp { font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: var(--orange);
+         border: 1px solid var(--orange); border-radius: 4px; padding: 0 3px; margin-left: 4px; }
+  .modes { display: flex; gap: 6px; margin-bottom: 6px; }
+  .modes button, .boutons button {
+    flex: 1; border: 1px solid var(--trait); background: var(--fond); color: var(--texte);
+    border-radius: 7px; padding: 7px 8px; font: inherit; font-size: 14px; cursor: pointer; }
+  .modes button.actif { background: var(--bleu); color: #fff; border-color: var(--bleu); }
+  .boutons { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .boutons button { flex: 1 1 45%; font-size: 13px; }
+  .boutons button.principal { background: var(--vert); border-color: var(--vert); color: #fff; flex-basis: 100%; font-size: 15px; }
+  details summary { cursor: pointer; font-weight: 600; margin: 10px 0 4px; }
+  #verdict { font-size: 20px; font-weight: 700; margin: 2px 0 6px; }
+  #verdict.pose { color: var(--vert); } #verdict.ecrase, #verdict.retombe, #verdict.sans_allumage { color: var(--rouge); }
+  #explication { margin: 0 0 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+  td { padding: 3px 0; border-bottom: 1px solid var(--trait); }
+  td:last-child { text-align: right; font-weight: 600; }
+  .graphe { height: 120px; margin-bottom: 8px; }
+  #phase { height: 280px; }
+  .legende { font-size: 12px; color: var(--doux); }
+  .legende b { font-weight: 600; }
+  .eq { font-family: "STIX Two Math", "Cambria Math", Georgia, serif; font-size: 16px; margin: 6px 0 0; }
+  .eq + p { margin: 2px 0 10px; font-size: 13px; color: var(--doux); }
+  #lecture { display: flex; gap: 8px; align-items: center; margin-top: 8px; font-size: 13px; }
+  #lecture input { flex: 1; }
+  .colonne { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Hoverslam : le freinage final d'un premier étage</h1>
+  <p>L'étage tombe moteurs en avant à 250 m/s. Un seul moteur, même au ralenti, pousse plus fort que le poids de l'étage
+     presque vide : il ne peut pas planer. Il faut allumer au bon moment pour arriver à vitesse nulle <em>pile</em> au sol.
+     Trop tôt, il s'arrête en l'air et retombe. Trop tard, il s'écrase. Modèle 1D vertical ; valeurs marquées
+     <span class="hyp">hypothèse</span> = ordres de grandeur, pas des données d'un vrai lanceur.</p>
+</header>
+
+<main>
+  <!-- ======================= Réglages ======================= -->
+  <section class="carte" id="reglages">
+    <h2>Commande</h2>
+    <div class="modes">
+      <button id="m-manuel" class="actif">Manuel</button>
+      <button id="m-guidage">Guidage</button>
+    </div>
+    <div class="aide" id="aide-mode"></div>
+
+    <div id="bloc-manuel">
+      <div class="reglage"><label>Altitude d'allumage <output id="o-hAllumage"></output></label>
+        <input id="hAllumage" type="range" min="200" max="4000" step="1"></div>
+      <div class="reglage"><label>Poussée <output id="o-poussee"></output></label>
+        <input id="poussee" type="range" min="0.57" max="1" step="0.01">
+        <div class="aide">Fixe pendant tout le freinage. Le moteur ne descend pas sous le ralenti.</div></div>
+    </div>
+    <div id="bloc-guidage" hidden>
+      <div class="reglage"><label>Allumage dans le couloir <output id="o-couloir"></output></label>
+        <input id="couloir" type="range" min="0" max="1" step="0.05">
+        <div class="aide">0 = allumer dès qu'on pourrait freiner au ralenti (tôt), 1 = attendre la limite plein gaz (tard, économe, sans marge).</div></div>
+      <div class="reglage"><label><span><input id="estimation" type="checkbox"> Corriger la masse par l'accéléromètre</span></label>
+        <div class="aide">Après l'allumage, le calculateur compare l'accélération mesurée à celle qu'il attendait.</div></div>
+    </div>
+
+    <div class="boutons">
+      <button class="principal" id="b-lancer">▶ Lancer</button>
+      <button id="b-ideal">Allumage idéal</button>
+      <button id="b-tot">Trop tôt (+60 m)</button>
+      <button id="b-tard">Trop tard (−60 m)</button>
+      <button id="b-erreur">Masse fausse de +10 %</button>
+    </div>
+
+    <details open>
+      <summary>Ce que le calculateur ignore</summary>
+      <div class="reglage"><label>Erreur sur la masse <output id="o-erreurMasse"></output></label>
+        <input id="erreurMasse" type="range" min="-0.2" max="0.2" step="0.01">
+        <div class="aide">Masse réelle = masse supposée × (1 + erreur).</div></div>
+      <div class="reglage"><label>Erreur sur la poussée <output id="o-erreurPoussee"></output></label>
+        <input id="erreurPoussee" type="range" min="-0.1" max="0.1" step="0.01"></div>
+    </details>
+    <details>
+      <summary>Étage et conditions</summary>
+      <div class="reglage"><label>Vitesse de départ <output id="o-v0"></output></label>
+        <input id="v0" type="range" min="-350" max="-100" step="5"></div>
+      <div class="reglage"><label>Masse au début <span class="hyp">hypothèse</span> <output id="o-masse"></output></label>
+        <input id="masse" type="range" min="20000" max="45000" step="500"></div>
+      <div class="reglage"><label>Ergols pour freiner <span class="hyp">hypothèse</span> <output id="o-ergols"></output></label>
+        <input id="ergols" type="range" min="1000" max="10000" step="100"></div>
+      <div class="reglage"><label>Ralenti du moteur <output id="o-ralenti"></output></label>
+        <input id="ralenti" type="range" min="0.3" max="0.8" step="0.01">
+        <div class="aide">Sources publiques : 40 à 57 % pour ce type de moteur.</div></div>
+      <div class="reglage"><label><span><input id="trainee" type="checkbox"> Traînée de l'air</span> <span class="hyp">hypothèse Cd 0,8</span></label></div>
+    </details>
+  </section>
+
+  <!-- ======================= Scène ======================= -->
+  <section class="carte" id="scene-carte">
+    <h2>Descente</h2>
+    <canvas id="scene"></canvas>
+    <div id="lecture">
+      <span>Relecture</span>
+      <input id="curseur" type="range" min="0" max="1000" step="1" value="1000">
+      <select id="vitesse">
+        <option value="0.5">× 0,5</option><option value="1" selected>× 1</option>
+        <option value="2">× 2</option><option value="4">× 4</option>
+      </select>
+    </div>
+  </section>
+
+  <!-- ======================= Résultats ======================= -->
+  <div class="colonne">
+    <section class="carte">
+      <h2>Résultat</h2>
+      <div id="verdict"></div>
+      <p id="explication"></p>
+      <table id="chiffres"></table>
+    </section>
+    <section class="carte">
+      <h2>Plan de phase : altitude selon vitesse</h2>
+      <canvas id="phase"></canvas>
+      <p class="legende">La trajectoire (<b style="color:var(--bleu)">bleu</b>) tombe d'abord en accélérant, puis doit
+        rejoindre l'origine (sol, vitesse nulle). Entre la courbe <b style="color:var(--orange)">plein gaz</b> et la courbe
+        <b style="color:var(--violet)">ralenti</b> : le couloir où l'on peut allumer. Sous plein gaz, c'est trop tard.
+        Au-dessus du ralenti, c'est trop tôt. Courbes tracées sans traînée, masse supposée.</p>
+    </section>
+  </div>
+
+  <section class="carte">
+    <h2>Au fil du temps</h2>
+    <canvas class="graphe" id="g-h"></canvas>
+    <canvas class="graphe" id="g-v"></canvas>
+    <canvas class="graphe" id="g-f"></canvas>
+  </section>
+
+  <section class="carte" id="equations">
+    <h2>Les équations, en clair</h2>
+    <p class="eq">a = T / m − g</p>
+    <p>Décélération : la poussée divisée par la masse, moins la pesanteur. Plus l'étage est léger, plus le même moteur le freine fort.</p>
+    <p class="eq">d = v² / (2a) &nbsp;&nbsp; et &nbsp;&nbsp; t = v / a</p>
+    <p>Distance et durée pour arrêter une vitesse v avec une décélération constante a. Avec 250 m/s et 18 m/s² :
+      environ 1,7 km et 14 s. C'est la formule de cours ; la simulation y ajoute la traînée et la masse qui baisse.</p>
+    <p class="eq">ṁ = − T / (Isp · g₀)</p>
+    <p>Le moteur brûle ses ergols ; l'étage s'allège pendant le freinage, donc il freine de plus en plus fort.</p>
+    <p class="eq">T<sub>ralenti</sub> / (m g) &gt; 1</p>
+    <p>Au ralenti, la poussée dépasse déjà le poids : impossible de planer. D'où le pari : un seul allumage, minuté au plus juste.</p>
+    <p class="eq">guidage : a<sub>voulue</sub> = v² / (2h), &nbsp; T = m<sub>estimée</sub> (a<sub>voulue</sub> + g) − D</p>
+    <p>En mode guidage, le calculateur recalcule à chaque pas la décélération qui ferait arriver à vitesse nulle au sol,
+      et règle la poussée en conséquence : c'est une boucle fermée. Elle ne marche que s'il reste de la marge de poussée
+      des deux côtés. Les vrais lanceurs utilisent un guidage plus riche (trajectoire optimisée en 3D), voir la fiche 27.</p>
+  </section>
+</main>
+
+<script src="hoverslam.js"></script>
+<script>
+(function () {
+  'use strict';
+  const H = window.Hoverslam;
+  const P = H.parametresParDefaut();
+  P.hAllumage = H.allumageIdeal(P);   // valeur exacte : 1 m d'écart change déjà la vitesse de contact
+  const $ = (id) => document.getElementById(id);
+  const css = (nom) => getComputedStyle(document.documentElement).getPropertyValue(nom).trim();
+  const fr = (x, d = 0) => x.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+  // ------------------------------------------------------------ réglages
+  const formats = {
+    hAllumage: (x) => fr(x) + ' m', poussee: (x) => fr(x * 100) + ' %', couloir: (x) => fr(x, 2),
+    erreurMasse: (x) => (x > 0 ? '+' : '') + fr(x * 100) + ' %', erreurPoussee: (x) => (x > 0 ? '+' : '') + fr(x * 100) + ' %',
+    v0: (x) => fr(-x) + ' m/s', masse: (x) => fr(x / 1000, 1) + ' t', ergols: (x) => fr(x / 1000, 1) + ' t',
+    ralenti: (x) => fr(x * 100) + ' %'
+  };
+  function versInterface() {
+    for (const k in formats) { $(k).value = P[k]; $('o-' + k).textContent = formats[k](P[k]); }
+    $('poussee').min = P.ralenti;
+    $('trainee').checked = P.trainee; $('estimation').checked = P.estimation;
+    $('m-manuel').classList.toggle('actif', P.mode === 'manuel');
+    $('m-guidage').classList.toggle('actif', P.mode === 'guidage');
+    $('bloc-manuel').hidden = P.mode !== 'manuel'; $('bloc-guidage').hidden = P.mode !== 'guidage';
+    $('aide-mode').textContent = P.mode === 'manuel'
+      ? 'Vous choisissez l\'altitude d\'allumage ; la poussée ne bouge plus ensuite (boucle ouverte).'
+      : 'Le calculateur choisit l\'allumage puis ajuste la poussée en continu (boucle fermée).';
+  }
+  for (const k in formats) $(k).addEventListener('input', () => {
+    P[k] = parseFloat($(k).value); $('o-' + k).textContent = formats[k](P[k]);
+    if (k === 'ralenti') { $('poussee').min = P.ralenti; P.poussee = Math.max(P.poussee, P.ralenti); }
+    calculer(false);
+  });
+  $('trainee').addEventListener('change', () => { P.trainee = $('trainee').checked; calculer(false); });
+  $('estimation').addEventListener('change', () => { P.estimation = $('estimation').checked; calculer(false); });
+  $('m-manuel').onclick = () => { P.mode = 'manuel'; versInterface(); calculer(true); };
+  $('m-guidage').onclick = () => { P.mode = 'guidage'; versInterface(); calculer(true); };
+  $('b-lancer').onclick = () => calculer(true);
+  const ideal = () => H.allumageIdeal(P);
+  $('b-ideal').onclick = () => {
+    P.mode = 'manuel'; const h = ideal();
+    if (h !== null) P.hAllumage = h; versInterface(); calculer(true);
+  };
+  $('b-tot').onclick = () => { P.mode = 'manuel'; P.erreurMasse = 0; P.erreurPoussee = 0; const h = ideal(); if (h !== null) P.hAllumage = h + 60; versInterface(); calculer(true); };
+  $('b-tard').onclick = () => { P.mode = 'manuel'; P.erreurMasse = 0; P.erreurPoussee = 0; const h = ideal(); if (h !== null) P.hAllumage = h - 60; versInterface(); calculer(true); };
+  $('b-erreur').onclick = () => { P.mode = 'manuel'; P.erreurMasse = 0.10; const h = ideal(); if (h !== null) P.hAllumage = h; versInterface(); calculer(true); };
+
+  // ------------------------------------------------------------ simulation et relecture
+  let S = null, R = null, idx = 0, anim = null, tDepart = 0;
+  function calculer(animer) {
+    S = H.simuler(P); R = S.resultat;
+    afficherResultat();
+    if (anim) cancelAnimationFrame(anim), anim = null;
+    if (animer) { tDepart = performance.now(); idx = 0; anim = requestAnimationFrame(pas); }
+    else { idx = S.t.length - 1; $('curseur').value = 1000; dessiner(); }
+  }
+  function pas(maintenant) {
+    const tSim = (maintenant - tDepart) / 1000 * parseFloat($('vitesse').value);
+    while (idx < S.t.length - 1 && S.t[idx + 1] <= tSim) idx++;
+    $('curseur').value = Math.round(1000 * idx / (S.t.length - 1));
+    dessiner();
+    anim = idx < S.t.length - 1 ? requestAnimationFrame(pas) : null;
+  }
+  $('curseur').addEventListener('input', () => {
+    if (anim) cancelAnimationFrame(anim), anim = null;
+    idx = Math.round(parseFloat($('curseur').value) / 1000 * (S.t.length - 1)); dessiner();
+  });
+
+  const VERDICTS = {
+    pose: 'Posé', ecrase: 'Écrasé', retombe: 'Arrêté en l\'air, retombé',
+    sans_allumage: 'Jamais allumé', temps: 'Simulation trop longue'
+  };
+  function afficherResultat() {
+    const v = $('verdict'); v.className = R.issue;
+    v.textContent = VERDICTS[R.issue] + ' — ' + fr(Math.abs(R.vContact), 1) + ' m/s au contact';
+    let txt = '';
+    if (R.issue === 'pose') txt = 'Vitesse de contact sous ' + P.vContactMax + ' m/s (limite supposée des jambes).';
+    else if (R.issue === 'retombe') txt = 'Freinage trop fort ou trop tôt : vitesse nulle à ' + fr(R.hArret) +
+      ' m du sol. Le moteur ne peut pas descendre sous le ralenti, l\'étage ne peut pas planer : il retombe en chute libre.';
+    else if (R.issue === 'ecrase') txt = R.panneErgols ? 'Les ergols se sont épuisés avant la fin du freinage.'
+      : 'Allumage trop tardif ou poussée insuffisante : même plein gaz, la distance restante ne suffisait plus.';
+    else if (R.issue === 'sans_allumage') txt = 'L\'altitude d\'allumage n\'a pas été atteinte avant le sol.';
+    if (P.erreurMasse || P.erreurPoussee) txt += ' Le calculateur se trompe de ' +
+      formats.erreurMasse(P.erreurMasse) + ' sur la masse et ' + formats.erreurPoussee(P.erreurPoussee) + ' sur la poussée.';
+    $('explication').textContent = txt;
+    const c = H.couloir(Object.assign({}, P));
+    const lignes = [
+      ['Allumage', R.hAllumage === null ? '—' : fr(R.hAllumage) + ' m, ' + fr(Math.abs(R.vAllumage)) + ' m/s'],
+      ['Durée de combustion', fr(R.dureeCombustion, 1) + ' s'],
+      ['Ergols brûlés', fr(R.consommes) + ' / ' + fr(P.ergols) + ' kg'],
+      ['Poussée/poids au ralenti', fr(H.rapportPousseePoids(P, P.ralenti), 2)],
+      ['Décélération ralenti → plein gaz', fr(c.aMin, 1) + ' → ' + fr(c.aMax, 1) + ' m/s²'],
+      ['Formule de cours', fr(H.formuleSimple(P).distance) + ' m, ' + fr(H.formuleSimple(P).duree, 1) + ' s']
+    ];
+    $('chiffres').innerHTML = lignes.map(([a, b]) => '<tr><td>' + a + '</td><td>' + b + '</td></tr>').join('');
+  }
+
+  // ------------------------------------------------------------ dessin
+  function prep(cv) {
+    const r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+    if (cv.width !== Math.round(r.width * d) || cv.height !== Math.round(r.height * d)) {
+      cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d);
+    }
+    const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, r.width, r.height);
+    return [g, r.width, r.height];
+  }
+
+  function dessiner() { dessinerScene(); dessinerPhase(); dessinerGraphes(); }
+
+  function dessinerScene() {
+    const [g, W, Hh] = prep($('scene'));
+    const L = 96, l = 14, sol = Hh - 40, haut = L + 18;
+    // échelle non linéaire (racine) : le dernier kilomètre prend plus de place
+    const y = (h) => sol - (sol - haut) * Math.sqrt(Math.max(h, 0) / P.h0);
+    const ciel = g.createLinearGradient(0, 0, 0, sol);
+    ciel.addColorStop(0, css('--ciel-haut')); ciel.addColorStop(1, css('--ciel-bas'));
+    g.fillStyle = ciel; g.fillRect(0, 0, W, sol);
+    g.fillStyle = css('--sol'); g.fillRect(0, sol, W, Hh - sol);
+    // graduations
+    g.font = '11px sans-serif'; g.fillStyle = css('--doux'); g.strokeStyle = css('--trait'); g.lineWidth = 1;
+    for (const h of [0, 100, 250, 500, 1000, 1500, 2000, 3000, 4000]) {
+      if (h > P.h0) continue;
+      g.beginPath(); g.moveTo(42, y(h)); g.lineTo(W, y(h)); g.globalAlpha = .5; g.stroke(); g.globalAlpha = 1;
+      g.fillText(h >= 1000 ? fr(h / 1000, h % 1000 ? 1 : 0) + ' km' : h + ' m', 4, y(h) + 4);
+    }
+    // repère d'allumage (manuel) ou d'allumage réel
+    const hA = R.hAllumage ?? (P.mode === 'manuel' ? P.hAllumage : null);
+    if (hA !== null) {
+      g.strokeStyle = css('--orange'); g.setLineDash([5, 4]); g.beginPath(); g.moveTo(42, y(hA)); g.lineTo(W, y(hA)); g.stroke(); g.setLineDash([]);
+      g.fillStyle = css('--orange'); g.fillText('allumage ' + fr(hA) + ' m', W - 110, y(hA) - 4);
+    }
+    if (R.hArret !== null) {
+      g.strokeStyle = css('--rouge'); g.setLineDash([2, 3]); g.beginPath(); g.moveTo(42, y(R.hArret)); g.lineTo(W, y(R.hArret)); g.stroke(); g.setLineDash([]);
+      g.fillStyle = css('--rouge'); g.fillText('vitesse nulle ici', W - 110, y(R.hArret) - 4);
+    }
+    // barge
+    const cx = 42 + (W - 42) / 2;
+    g.fillStyle = '#555'; g.fillRect(cx - 70, sol - 6, 140, 8);
+    // étage
+    const h = S.h[idx], f = S.f[idx], v = S.v[idx];
+    const yb = y(h) - 4;
+    if (f > 0) {
+      const lf = 20 + 70 * f * (0.9 + 0.2 * Math.random());
+      const gr = g.createLinearGradient(0, yb, 0, yb + lf);
+      gr.addColorStop(0, css('--flamme1') || '#ffd25a'); gr.addColorStop(1, 'rgba(240,122,26,0)');
+      g.fillStyle = gr; g.beginPath(); g.moveTo(cx - 6, yb); g.lineTo(cx + 6, yb); g.lineTo(cx, yb + lf); g.closePath(); g.fill();
+    }
+    g.fillStyle = '#e9e9e4'; g.strokeStyle = '#6d6d68'; g.lineWidth = 1;
+    g.fillRect(cx - l / 2, yb - L, l, L); g.strokeRect(cx - l / 2, yb - L, l, L);
+    g.fillStyle = '#2b2b2b'; g.fillRect(cx - l / 2, yb - L * 0.55, l, 4);
+    // ailerons à grille et jambes (dépliées sous 300 m)
+    g.fillStyle = '#7a7a75'; g.fillRect(cx - l / 2 - 6, yb - L + 6, 6, 5); g.fillRect(cx + l / 2, yb - L + 6, 6, 5);
+    g.strokeStyle = '#3d3d3a'; g.lineWidth = 2;
+    const dep = Math.min(1, Math.max(0, (300 - h) / 150));
+    g.beginPath();
+    g.moveTo(cx - l / 2, yb - 22); g.lineTo(cx - l / 2 - 16 * dep - 1, yb + 2 * dep);
+    g.moveTo(cx + l / 2, yb - 22); g.lineTo(cx + l / 2 + 16 * dep + 1, yb + 2 * dep);
+    g.stroke();
+    // cadran
+    g.fillStyle = css('--texte'); g.font = '600 13px sans-serif';
+    const tx = 52, ty = 22;
+    g.fillText('t = ' + fr(S.t[idx], 1) + ' s', tx, ty);
+    g.fillText('h = ' + fr(h) + ' m', tx, ty + 17);
+    g.fillText('v = ' + fr(Math.abs(v), 1) + ' m/s ' + (v < 0 ? '↓' : v > 0 ? '↑' : ''), tx, ty + 34);
+    g.fillText('poussée ' + (f > 0 ? fr(f * 100) + ' %' : 'éteint'), tx, ty + 51);
+    g.fillText('décélération ' + fr(S.a[idx] / H.G0, 1) + ' g', tx, ty + 68);
+    if (P.mode === 'guidage' && P.estimation) g.fillText('masse vue ×' + fr(S.kMasse[idx], 3), tx, ty + 85);
+    g.font = '11px sans-serif'; g.fillStyle = css('--doux');
+    g.fillText('échelle verticale compressée (racine de l\'altitude)', 46, Hh - 12);
+  }
+
+  function axes(g, W, Hh, m, xmax, ymax, xlab, ylab, xt, yt, xfmt, yfmt) {
+    const X = (x) => m.l + (W - m.l - m.r) * x / xmax, Y = (yv) => Hh - m.b - (Hh - m.t - m.b) * yv / ymax;
+    g.strokeStyle = css('--trait'); g.fillStyle = css('--doux'); g.font = '11px sans-serif'; g.lineWidth = 1;
+    for (const x of xt) { g.beginPath(); g.moveTo(X(x), m.t); g.lineTo(X(x), Hh - m.b); g.stroke(); g.fillText(xfmt(x), X(x) - 8, Hh - m.b + 13); }
+    for (const yv of yt) { g.beginPath(); g.moveTo(m.l, Y(yv)); g.lineTo(W - m.r, Y(yv)); g.stroke(); g.fillText(yfmt(yv), 2, Y(yv) + 4); }
+    g.fillText(xlab, W - m.r - g.measureText(xlab).width - 2, Hh - m.b - 4);
+    g.fillText(ylab, m.l + 4, m.t - 3);
+    return [X, Y];
+  }
+  const graduer = (max, n) => { const brut = max / n, p = Math.pow(10, Math.floor(Math.log10(brut)));
+    const s = [1, 2, 2.5, 5, 10].map((k) => k * p).find((k) => k >= brut); const t = []; for (let x = 0; x <= max + 1e-9; x += s) t.push(x); return t; };
+
+  function dessinerPhase() {
+    const [g, W, Hh] = prep($('phase'));
+    const vmax = Math.max(300, Math.ceil(Math.max(...S.v.map(Math.abs)) / 50) * 50), hmax = P.h0;
+    const [X, Y] = axes(g, W, Hh, { l: 40, r: 8, t: 14, b: 18 }, vmax, hmax, 'vitesse (m/s)', 'altitude (m)',
+      graduer(vmax, 5), graduer(hmax, 4), (x) => fr(x), (y) => fr(y));
+    const c = H.couloir(P);
+    const courbe = (a, coul) => {
+      g.strokeStyle = coul; g.lineWidth = 2; g.beginPath();
+      for (let v = 0; v <= vmax; v += vmax / 100) { const h = v * v / (2 * a); const yy = Y(Math.min(h, hmax)); v === 0 ? g.moveTo(X(v), yy) : g.lineTo(X(v), yy); if (h > hmax) break; }
+      g.stroke();
+    };
+    if (c.aMin > 0) courbe(c.aMin, css('--violet'));
+    courbe(c.aMax, css('--orange'));
+    g.strokeStyle = css('--bleu'); g.lineWidth = 2; g.beginPath();
+    for (let i = 0; i <= idx; i += 2) { const xx = X(Math.abs(S.v[i])), yy = Y(S.h[i]); i === 0 ? g.moveTo(xx, yy) : g.lineTo(xx, yy); }
+    g.stroke();
+    g.fillStyle = css('--bleu'); g.beginPath(); g.arc(X(Math.abs(S.v[idx])), Y(S.h[idx]), 4, 0, 7); g.fill();
+    if (R.hAllumage !== null) { g.fillStyle = css('--orange'); g.beginPath(); g.arc(X(Math.abs(R.vAllumage)), Y(R.hAllumage), 4, 0, 7); g.fill(); }
+  }
+
+  function dessinerGraphes() {
+    const tmax = S.t[S.t.length - 1] || 1;
+    const series = [
+      ['g-h', S.h, 'altitude (m)', css('--bleu'), Math.max(...S.h), (y) => fr(y)],
+      ['g-v', S.v.map(Math.abs), 'vitesse (m/s)', css('--rouge'), Math.max(...S.v.map(Math.abs)), (y) => fr(y)],
+      ['g-f', S.f.map((x) => x * 100), 'poussée (% du maximum)', css('--orange'), 100, (y) => fr(y)]
+    ];
+    for (const [id, ys, lab, coul, ymax, yf] of series) {
+      const [g, W, Hh] = prep($(id));
+      const [X, Y] = axes(g, W, Hh, { l: 40, r: 8, t: 14, b: 18 }, tmax, ymax || 1, 't (s)', lab, graduer(tmax, 6), graduer(ymax || 1, 3), (x) => fr(x), yf);
+      if (id === 'g-f') { g.strokeStyle = css('--violet'); g.setLineDash([4, 3]); g.beginPath(); g.moveTo(X(0), Y(P.ralenti * 100)); g.lineTo(X(tmax), Y(P.ralenti * 100)); g.stroke(); g.setLineDash([]); }
+      g.strokeStyle = coul; g.lineWidth = 2; g.beginPath();
+      for (let i = 0; i < ys.length; i += 3) { i === 0 ? g.moveTo(X(S.t[i]), Y(ys[i])) : g.lineTo(X(S.t[i]), Y(ys[i])); }
+      g.lineTo(X(S.t[ys.length - 1]), Y(ys[ys.length - 1])); g.stroke();
+      g.strokeStyle = css('--texte'); g.globalAlpha = .4; g.beginPath(); g.moveTo(X(S.t[idx]), 14); g.lineTo(X(S.t[idx]), Hh - 18); g.stroke(); g.globalAlpha = 1;
+    }
+  }
+
+  window.addEventListener('resize', dessiner);
+  versInterface();
+  calculer(true);
+})();
+</script>
+</body>
+</html>

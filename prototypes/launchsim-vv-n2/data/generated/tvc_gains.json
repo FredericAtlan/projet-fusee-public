@@ -1,0 +1,1186 @@
+{
+  "schema_version": "3.0",
+  "origin": "synthétisé et vérifié par scripts/stage1_design_gnc.py",
+  "provenance": {
+    "tool": "scripts/stage1_design_gnc.py",
+    "model": "launchsim.physics.coupled_flex + launchsim.physics.ema_tvc (17 états)",
+    "margin_method": "balayage k dans A - k*B*C + brentq (LFGM/HFGM) ; |L(jw)| = 1 + brentq (PM/DM)",
+    "python_version": "3.10.16",
+    "numpy_version": "1.26.3",
+    "scipy_version": "1.12.0",
+    "command": "python scripts/stage1_design_gnc.py",
+    "generated_utc": "2026-12-06T21:16:23Z"
+  },
+  "synthesis": {
+    "method": "scipy.optimize.minimize(method='Nelder-Mead')",
+    "starting_point_x0": {
+      "kp": 1.2,
+      "kd": 0.8,
+      "f0_hz": 3.6,
+      "zeta_den": 1.0
+    },
+    "fixed_parameters": {
+      "zeta_num": 0.02
+    },
+    "bounds": {
+      "kp": [
+        0.5,
+        3.5
+      ],
+      "kd": [
+        0.3,
+        2.0
+      ],
+      "f0_hz": [
+        2.8,
+        5.0
+      ],
+      "zeta_den": [
+        0.4,
+        2.5
+      ]
+    },
+    "objective": "maximiser min(LFGM/6 dB, HFGM/6 dB, PM/30 deg, DM/100 ms) + 0.01*sum(ratios) sur 81 cas",
+    "options": {
+      "maxiter": 250,
+      "xatol": 0.001,
+      "fatol": 0.0001
+    },
+    "converged": true,
+    "nit": 103,
+    "nfev": 178
+  },
+  "thresholds_applied_to_dispersed_worst_case": {
+    "lfgm_min_dB": 6.0,
+    "hfgm_min_dB": 6.0,
+    "phase_margin_min_deg": 30.0,
+    "delay_margin_min_ms": 100.0,
+    "max_closed_loop_re_s_inv": -0.01
+  },
+  "controller": {
+    "kp": 0.9204,
+    "kd": 0.6676
+  },
+  "notch": {
+    "f0_hz": 4.2057,
+    "zeta_num": 0.02,
+    "zeta_den": 1.3674
+  },
+  "margins_nominal_envelope": {
+    "lfgm_min_dB": 8.24,
+    "hfgm_min_dB": 10.28,
+    "phase_margin_min_deg": 40.99,
+    "delay_margin_min_ms": 215.8,
+    "worst_closed_loop_re_s_inv": -0.02004,
+    "worst_oscillatory_re_s_inv": -0.19976
+  },
+  "margins_dispersed_envelope": {
+    "lfgm_min_dB": 8.18,
+    "hfgm_min_dB": 8.17,
+    "phase_margin_min_deg": 40.93,
+    "delay_margin_min_ms": 159.4,
+    "worst_closed_loop_re_s_inv": -0.02004,
+    "worst_oscillatory_re_s_inv": -0.1959
+  },
+  "dispersed_worst_cases": {
+    "lfgm_min_dB": {
+      "flight_point": "maxq",
+      "f1_scale": 0.8,
+      "psi_imu_scale": 0.75,
+      "value": 8.18
+    },
+    "hfgm_min_dB": {
+      "flight_point": "post_liftoff",
+      "f1_scale": 1.2,
+      "psi_imu_scale": 1.25,
+      "value": 8.17
+    },
+    "phase_margin_min_deg": {
+      "flight_point": "post_liftoff",
+      "f1_scale": 0.8,
+      "psi_imu_scale": 1.25,
+      "value": 40.93
+    },
+    "delay_margin_min_ms": {
+      "flight_point": "post_liftoff",
+      "f1_scale": 0.9,
+      "psi_imu_scale": 1.25,
+      "value": 159.4
+    },
+    "worst_closed_loop_re_s_inv": {
+      "flight_point": "post_liftoff",
+      "f1_scale": 0.8,
+      "psi_imu_scale": 1.0,
+      "value": -0.02004
+    },
+    "worst_oscillatory_re_s_inv": {
+      "flight_point": "post_liftoff",
+      "f1_scale": 1.2,
+      "psi_imu_scale": 1.25,
+      "value": -0.1959
+    }
+  },
+  "flight_points_nominal": [
+    {
+      "flight_point": "post_liftoff",
+      "f1_scale": 1.0,
+      "psi_imu_scale": 1.0,
+      "lfgm_dB": 24.35,
+      "hfgm_dB": 10.28,
+      "phase_margin_deg": 41.01,
+      "delay_margin_ms": 215.8,
+      "max_closed_loop_re_s_inv": -0.02004,
+      "max_oscillatory_re_s_inv": -0.19976
+    },
+    {
+      "flight_point": "pre_maxq",
+      "f1_scale": 1.0,
+      "psi_imu_scale": 1.0,
+      "lfgm_dB": 12.87,
+      "hfgm_dB": 10.28,
+      "phase_margin_deg": 41.07,
+      "delay_margin_ms": 229.1,
+      "max_closed_loop_re_s_inv": -0.05582,
+      "max_oscillatory_re_s_inv": -0.19985
+    },
+    {
+      "flight_point": "maxq",
+      "f1_scale": 1.0,
+      "psi_imu_scale": 1.0,
+      "lfgm_dB": 8.24,
+      "hfgm_dB": 10.28,
+      "phase_margin_deg": 40.99,
+      "delay_margin_ms": 245.3,
+      "max_closed_loop_re_s_inv": -0.1026,
+      "max_oscillatory_re_s_inv": -0.19985
+    }
+  ],
+  "dispersed_grid": {
+    "flight_points": [
+      "post_liftoff",
+      "pre_maxq",
+      "maxq"
+    ],
+    "f1_scale_grid": [
+      0.8,
+      0.85,
+      0.9,
+      0.95,
+      1.0,
+      1.05,
+      1.1,
+      1.15,
+      1.2
+    ],
+    "psi_imu_scale_grid": [
+      0.75,
+      1.0,
+      1.25
+    ],
+    "n_cases_checked": 81,
+    "cases": [
+      {
+        "flight_point": "post_liftoff",
+        "f1_scale": 0.8,
+        "psi_imu_scale": 0.75,
+        "lfgm_dB": 24.29,
+        "hfgm_dB": 13.03,
+        "phase_margin_deg": 41.02,
+        "delay_margin_ms": 184.2,
+        "max_closed_loop_re_s_inv": -0.02005,
+        "max_oscillatory_re_s_inv": -0.19897
+      },
+      {
+        "flight_point": "post_liftoff",
+        "f1_scale": 0.8,
+        "psi_imu_scale": 1.0,
+        "lfgm_dB": 24.29,
+        "hfgm_dB": 10.32,
+        "phase_margin_deg": 40.98,
+        "delay_margin_ms": 172.8,
+        "max_closed_loop_re_s_inv": -0.02004,
+        "max_oscillatory_re_s_inv": -0.19771
+      },
+      {
+        "flight_point": "post_liftoff",
+        "f1_scale": 0.8,
+        "psi_imu_scale": 1.25,
+        "lfgm_dB": 24.3,
+        "hfgm_dB": 8.27,
+        "phase_margin_deg": 40.93,
+        "delay_margin_ms": 166.2,
+        "max_closed_loop_re_s_inv": -0.02004,
+        "max_oscillatory_re_s_inv": -0.19643
+      },
+      {
+        "flight_point": "post_liftoff",
+        "f1_scale": 0.85,
+        "psi_imu_scale": 0.75,
+        "lfgm_dB": 24.31,
+        "hfgm_dB": 13.02,
+        "phase_margin_deg": 41.02,
+        "delay_margin_ms": 184.2,
+        "max_closed_loop_re_s_inv": -0.02005,
+        "max_oscillatory_re_s_inv": -0.19947
+      },
+      {
+        "flight_point": "post_liftoff",
+        "f1_scale": 0.85,
+        "psi_imu_scale": 1.0,
+        "lfgm_dB": 24.31,
+        "hfgm_dB": 10.32,
+        "phase_margin_deg": 40.99,
+        "delay_margin_ms": 168.8,
+        "max_closed_loop_re_s_inv": -0.02004,
+        "max_oscillatory_re_s_inv": -0.19838
+      },
+      {
+        "flight_point": "post_liftoff",
+        "f1_scale": 0.85,
+        "psi_imu_scale": 1.25,
+        "lfgm_dB": 24.31,
+        "hfgm_dB": 8.26,
+        "phase_margin_deg": 40.95,
+        "delay_margin_ms": 160.7,
+        "max_closed_loop_re_s_inv": -0.02004,
+        "max_oscillatory_re_s_inv": -0.19728
+      },
+      {
+        "flight_point": "post_liftoff",
+        "f1_scale": 0.9,
+        "psi_imu_scale": 0.75,
+        "lfgm_dB": 24.32,
+        "hfgm_dB": 13.01,
+        "phase_margin_deg": 41.03,
+        "delay_margin_ms": 216.6,
+        "max_closed_loop_re_s_inv": -0.02005,
+        "max_oscillatory_re_s_inv": -0.19988
+      },
+      {
+        "flight_point": "post_liftoff",
+        "f1_scale": 0.9,
+        "psi_imu_scale": 1.0,
+        "lfgm_dB": 24.33,
+        "hfgm_dB": 10.31,
+        "phase_margin_deg": 41.0,
+        "delay_margin_ms": 171.1,
+        "max_closed_loop_re_s_inv": -0.02004,
+        "max_oscillatory_re_s_inv": -0.19893
+      },
+      {
+        "flight_point": "post_liftoff",
+        "f1_scale": 0.9,
+        "psi_imu_scale": 1.25,
+        "lfgm_dB": 24.33,
+        "hfgm_dB": 8.25,
+        "phase_margin_deg": 40.96,
+        "delay_margin_ms": 159.4,
+        "max_closed_loop_re_s_inv": -0.02004,
+        "max_oscillatory_re_s_inv": -0.19797
+      },
+      {
+        "flight_point": "post_liftoff",
+        "f1_scale": 0.95,
+        "psi_imu_scale": 0.75,
+        "lfgm_dB": 24.34,
+        "hfgm_dB": 13.0,
+        "phase_margin_deg": 41.03,
+        "delay_margin_ms": 216.8,
+        "max_closed_loop_re_s_inv": -0.02005,
+        "max_oscillatory_re_s_inv": -0.20022
+      },
+      {
+        "flight_point": "post_liftoff",
+        "f1_scale": 0.95,
+        "psi_imu_scale": 1.0,
+        "lfgm_dB": 24.34,
+        "hfgm_dB": 10.3,
+        "phase_margin_deg": 41.0,
+        "delay_margin_ms": 215.5,
+        "max_closed_loop_re_s_inv": -0.02004,
+        "max_oscillatory_re_s_inv": -0.19938
+      },
+      {
+        "flight_point": "post_liftoff",
+        "f1_scale": 0.95,
+        "psi_imu_scale": 1.25,
+        "lfgm_dB": 24.34,
+        "hfgm_dB": 8.24,
+        "phase_margin_deg": 40.97,
+        "delay_margin_ms": 167.2,
+        "max_closed_loop_re_s_inv": -0.02004,
+        "max_oscillatory_re_s_inv": -0.19854
+      },
+      {
+        "flight_point": "post_liftoff",
+        "f1_scale": 1.0,
+        "psi_imu_scale": 0.75,
+        "lfgm_dB": 24.35,
+        "hfgm_dB": 12.99,
+        "phase_margin_deg": 41.03,
+        "delay_margin_ms": 216.9,
+        "max_closed_loop_re_s_inv": -0.02005,
+        "max_oscillatory_re_s_inv": -0.2005
+      },
+      {
+        "flight_point": "post_liftoff",
+        "f1_scale": 1.0,
+        "psi_imu_scale": 1.0,
+        "lfgm_dB": 24.35,
+        "hfgm_dB": 10.28,
+        "phase_margin_deg": 41.01,
+        "delay_margin_ms": 215.8,
+        "max_closed_loop_re_s_inv": -0.02004,
+        "max_oscillatory_re_s_inv": -0.19976
+      },
+      {
+        "flight_point": "post_liftoff",
+        "f1_scale": 1.0,
+        "psi_imu_scale": 1.25,
+        "lfgm_dB": 24.35,
+        "hfgm_dB": 8.23,
+        "phase_margin_deg": 40.98,
+        "delay_margin_ms": 214.6,
+        "max_closed_loop_re_s_inv": -0.02004,
+        "max_oscillatory_re_s_inv": -0.19901
+      },
+      {
+        "flight_point": "post_liftoff",
+        "f1_scale": 1.05,
+        "psi_imu_scale": 0.75,
+        "lfgm_dB": 24.36,
+        "hfgm_dB": 12.98,
+        "phase_margin_deg": 41.04,
+        "delay_margin_ms": 217.0,
+        "max_closed_loop_re_s_inv": -0.02004,
+        "max_oscillatory_re_s_inv": -0.20074
+      },
+      {
+        "flight_point": "post_liftoff",
+        "f1_scale": 1.05,
+        "psi_imu_scale": 1.0,
+        "lfgm_dB": 24.36,
+        "hfgm_dB": 10.27,
+        "phase_margin_deg": 41.01,
+        "delay_margin_ms": 216.0,
+        "max_closed_loop_re_s_inv": -0.02004,
+        "max_oscillatory_re_s_inv": -0.20008
+      },
+      {
+        "flight_point": "post_liftoff",
+        "f1_scale": 1.05,
+        "psi_imu_scale": 1.25,
+        "lfgm_dB": 24.36,
+        "hfgm_dB": 8.21,
+        "phase_margin_deg": 40.99,
+        "delay_margin_ms": 215.0,
+        "max_closed_loop_re_s_inv": -0.02004,
+        "max_oscillatory_re_s_inv": -0.19942
+      },
+      {
+        "flight_point": "post_liftoff",
+        "f1_scale": 1.1,
+        "psi_imu_scale": 0.75,
+        "lfgm_dB": 24.37,
+        "hfgm_dB": 12.96,
+        "phase_margin_deg": 41.04,
+        "delay_margin_ms": 217.1,
+        "max_closed_loop_re_s_inv": -0.02004,
+        "max_oscillatory_re_s_inv": -0.20095
+      },
+      {
+        "flight_point": "post_liftoff",
+        "f1_scale": 1.1,
+        "psi_imu_scale": 1.0,
+        "lfgm_dB": 24.37,
+        "hfgm_dB": 10.26,
+        "phase_margin_deg": 41.02,
+        "delay_margin_ms": 216.2,
+        "max_closed_loop_re_s_inv": -0.02004,
+        "max_oscillatory_re_s_inv": -0.20036
+      },
+      {
+        "flight_point": "post_liftoff",
+        "f1_scale": 1.1,
+        "psi_imu_scale": 1.25,
+        "lfgm_dB": 24.37,
+        "hfgm_dB": 8.2,
+        "phase_margin_deg": 41.0,
+        "delay_margin_ms": 215.3,
+        "max_closed_loop_re_s_inv": -0.02004,
+        "max_oscillatory_re_s_inv": -0.19976
+      },
+      {
+        "flight_point": "post_liftoff",
+        "f1_scale": 1.15,
+        "psi_imu_scale": 0.75,
+        "lfgm_dB": 24.37,
+        "hfgm_dB": 12.95,
+        "phase_margin_deg": 41.04,
+        "delay_margin_ms": 217.2,
+        "max_closed_loop_re_s_inv": -0.02004,
+        "max_oscillatory_re_s_inv": -0.20112
+      },
+      {
+        "flight_point": "post_liftoff",
+        "f1_scale": 1.15,
+        "psi_imu_scale": 1.0,
+        "lfgm_dB": 24.37,
+        "hfgm_dB": 10.24,
+        "phase_margin_deg": 41.02,
+        "delay_margin_ms": 216.4,
+        "max_closed_loop_re_s_inv": -0.02004,
+        "max_oscillatory_re_s_inv": -0.20059
+      },
+      {
+        "flight_point": "post_liftoff",
+        "f1_scale": 1.15,
+        "psi_imu_scale": 1.25,
+        "lfgm_dB": 24.37,
+        "hfgm_dB": 8.19,
+        "phase_margin_deg": 41.0,
+        "delay_margin_ms": 215.6,
+        "max_closed_loop_re_s_inv": -0.02004,
+        "max_oscillatory_re_s_inv": -0.20006
+      },
+      {
+        "flight_point": "post_liftoff",
+        "f1_scale": 1.2,
+        "psi_imu_scale": 0.75,
+        "lfgm_dB": 24.38,
+        "hfgm_dB": 12.93,
+        "phase_margin_deg": 41.04,
+        "delay_margin_ms": 217.3,
+        "max_closed_loop_re_s_inv": -0.02004,
+        "max_oscillatory_re_s_inv": -0.20128
+      },
+      {
+        "flight_point": "post_liftoff",
+        "f1_scale": 1.2,
+        "psi_imu_scale": 1.0,
+        "lfgm_dB": 24.38,
+        "hfgm_dB": 10.23,
+        "phase_margin_deg": 41.03,
+        "delay_margin_ms": 216.6,
+        "max_closed_loop_re_s_inv": -0.02004,
+        "max_oscillatory_re_s_inv": -0.2008
+      },
+      {
+        "flight_point": "post_liftoff",
+        "f1_scale": 1.2,
+        "psi_imu_scale": 1.25,
+        "lfgm_dB": 24.38,
+        "hfgm_dB": 8.17,
+        "phase_margin_deg": 41.01,
+        "delay_margin_ms": 215.8,
+        "max_closed_loop_re_s_inv": -0.02004,
+        "max_oscillatory_re_s_inv": -0.1959
+      },
+      {
+        "flight_point": "pre_maxq",
+        "f1_scale": 0.8,
+        "psi_imu_scale": 0.75,
+        "lfgm_dB": 12.81,
+        "hfgm_dB": 13.03,
+        "phase_margin_deg": 41.08,
+        "delay_margin_ms": 184.1,
+        "max_closed_loop_re_s_inv": -0.0559,
+        "max_oscillatory_re_s_inv": -0.19904
+      },
+      {
+        "flight_point": "pre_maxq",
+        "f1_scale": 0.8,
+        "psi_imu_scale": 1.0,
+        "lfgm_dB": 12.82,
+        "hfgm_dB": 10.32,
+        "phase_margin_deg": 41.06,
+        "delay_margin_ms": 172.8,
+        "max_closed_loop_re_s_inv": -0.05584,
+        "max_oscillatory_re_s_inv": -0.19771
+      },
+      {
+        "flight_point": "pre_maxq",
+        "f1_scale": 0.8,
+        "psi_imu_scale": 1.25,
+        "lfgm_dB": 12.83,
+        "hfgm_dB": 8.27,
+        "phase_margin_deg": 40.93,
+        "delay_margin_ms": 166.2,
+        "max_closed_loop_re_s_inv": -0.05578,
+        "max_oscillatory_re_s_inv": -0.19635
+      },
+      {
+        "flight_point": "pre_maxq",
+        "f1_scale": 0.85,
+        "psi_imu_scale": 0.75,
+        "lfgm_dB": 12.83,
+        "hfgm_dB": 13.02,
+        "phase_margin_deg": 41.08,
+        "delay_margin_ms": 184.2,
+        "max_closed_loop_re_s_inv": -0.05588,
+        "max_oscillatory_re_s_inv": -0.19956
+      },
+      {
+        "flight_point": "pre_maxq",
+        "f1_scale": 0.85,
+        "psi_imu_scale": 1.0,
+        "lfgm_dB": 12.83,
+        "hfgm_dB": 10.32,
+        "phase_margin_deg": 41.06,
+        "delay_margin_ms": 168.8,
+        "max_closed_loop_re_s_inv": -0.05583,
+        "max_oscillatory_re_s_inv": -0.19841
+      },
+      {
+        "flight_point": "pre_maxq",
+        "f1_scale": 0.85,
+        "psi_imu_scale": 1.25,
+        "lfgm_dB": 12.84,
+        "hfgm_dB": 8.26,
+        "phase_margin_deg": 41.04,
+        "delay_margin_ms": 160.7,
+        "max_closed_loop_re_s_inv": -0.05578,
+        "max_oscillatory_re_s_inv": -0.19724
+      },
+      {
+        "flight_point": "pre_maxq",
+        "f1_scale": 0.9,
+        "psi_imu_scale": 0.75,
+        "lfgm_dB": 12.84,
+        "hfgm_dB": 13.01,
+        "phase_margin_deg": 41.08,
+        "delay_margin_ms": 230.1,
+        "max_closed_loop_re_s_inv": -0.05587,
+        "max_oscillatory_re_s_inv": -0.19998
+      },
+      {
+        "flight_point": "pre_maxq",
+        "f1_scale": 0.9,
+        "psi_imu_scale": 1.0,
+        "lfgm_dB": 12.85,
+        "hfgm_dB": 10.31,
+        "phase_margin_deg": 41.07,
+        "delay_margin_ms": 171.1,
+        "max_closed_loop_re_s_inv": -0.05583,
+        "max_oscillatory_re_s_inv": -0.19898
+      },
+      {
+        "flight_point": "pre_maxq",
+        "f1_scale": 0.9,
+        "psi_imu_scale": 1.25,
+        "lfgm_dB": 12.85,
+        "hfgm_dB": 8.25,
+        "phase_margin_deg": 41.05,
+        "delay_margin_ms": 159.4,
+        "max_closed_loop_re_s_inv": -0.05578,
+        "max_oscillatory_re_s_inv": -0.19796
+      },
+      {
+        "flight_point": "pre_maxq",
+        "f1_scale": 0.95,
+        "psi_imu_scale": 0.75,
+        "lfgm_dB": 12.85,
+        "hfgm_dB": 13.0,
+        "phase_margin_deg": 41.08,
+        "delay_margin_ms": 230.2,
+        "max_closed_loop_re_s_inv": -0.05586,
+        "max_oscillatory_re_s_inv": -0.20034
+      },
+      {
+        "flight_point": "pre_maxq",
+        "f1_scale": 0.95,
+        "psi_imu_scale": 1.0,
+        "lfgm_dB": 12.86,
+        "hfgm_dB": 10.3,
+        "phase_margin_deg": 41.07,
+        "delay_margin_ms": 228.8,
+        "max_closed_loop_re_s_inv": -0.05582,
+        "max_oscillatory_re_s_inv": -0.19945
+      },
+      {
+        "flight_point": "pre_maxq",
+        "f1_scale": 0.95,
+        "psi_imu_scale": 1.25,
+        "lfgm_dB": 12.86,
+        "hfgm_dB": 8.24,
+        "phase_margin_deg": 41.05,
+        "delay_margin_ms": 167.2,
+        "max_closed_loop_re_s_inv": -0.05578,
+        "max_oscillatory_re_s_inv": -0.19856
+      },
+      {
+        "flight_point": "pre_maxq",
+        "f1_scale": 1.0,
+        "psi_imu_scale": 0.75,
+        "lfgm_dB": 12.86,
+        "hfgm_dB": 12.99,
+        "phase_margin_deg": 41.09,
+        "delay_margin_ms": 230.4,
+        "max_closed_loop_re_s_inv": -0.05585,
+        "max_oscillatory_re_s_inv": -0.20063
+      },
+      {
+        "flight_point": "pre_maxq",
+        "f1_scale": 1.0,
+        "psi_imu_scale": 1.0,
+        "lfgm_dB": 12.87,
+        "hfgm_dB": 10.28,
+        "phase_margin_deg": 41.07,
+        "delay_margin_ms": 229.1,
+        "max_closed_loop_re_s_inv": -0.05582,
+        "max_oscillatory_re_s_inv": -0.19985
+      },
+      {
+        "flight_point": "pre_maxq",
+        "f1_scale": 1.0,
+        "psi_imu_scale": 1.25,
+        "lfgm_dB": 12.87,
+        "hfgm_dB": 8.23,
+        "phase_margin_deg": 41.06,
+        "delay_margin_ms": 227.9,
+        "max_closed_loop_re_s_inv": -0.05578,
+        "max_oscillatory_re_s_inv": -0.19906
+      },
+      {
+        "flight_point": "pre_maxq",
+        "f1_scale": 1.05,
+        "psi_imu_scale": 0.75,
+        "lfgm_dB": 12.87,
+        "hfgm_dB": 12.98,
+        "phase_margin_deg": 41.09,
+        "delay_margin_ms": 230.5,
+        "max_closed_loop_re_s_inv": -0.05585,
+        "max_oscillatory_re_s_inv": -0.20088
+      },
+      {
+        "flight_point": "pre_maxq",
+        "f1_scale": 1.05,
+        "psi_imu_scale": 1.0,
+        "lfgm_dB": 12.87,
+        "hfgm_dB": 10.27,
+        "phase_margin_deg": 41.08,
+        "delay_margin_ms": 229.4,
+        "max_closed_loop_re_s_inv": -0.05581,
+        "max_oscillatory_re_s_inv": -0.20018
+      },
+      {
+        "flight_point": "pre_maxq",
+        "f1_scale": 1.05,
+        "psi_imu_scale": 1.25,
+        "lfgm_dB": 12.88,
+        "hfgm_dB": 8.21,
+        "phase_margin_deg": 41.06,
+        "delay_margin_ms": 228.3,
+        "max_closed_loop_re_s_inv": -0.05578,
+        "max_oscillatory_re_s_inv": -0.19948
+      },
+      {
+        "flight_point": "pre_maxq",
+        "f1_scale": 1.1,
+        "psi_imu_scale": 0.75,
+        "lfgm_dB": 12.88,
+        "hfgm_dB": 12.96,
+        "phase_margin_deg": 41.09,
+        "delay_margin_ms": 230.6,
+        "max_closed_loop_re_s_inv": -0.05584,
+        "max_oscillatory_re_s_inv": -0.2011
+      },
+      {
+        "flight_point": "pre_maxq",
+        "f1_scale": 1.1,
+        "psi_imu_scale": 1.0,
+        "lfgm_dB": 12.88,
+        "hfgm_dB": 10.26,
+        "phase_margin_deg": 41.08,
+        "delay_margin_ms": 229.6,
+        "max_closed_loop_re_s_inv": -0.05581,
+        "max_oscillatory_re_s_inv": -0.20047
+      },
+      {
+        "flight_point": "pre_maxq",
+        "f1_scale": 1.1,
+        "psi_imu_scale": 1.25,
+        "lfgm_dB": 12.88,
+        "hfgm_dB": 8.2,
+        "phase_margin_deg": 41.07,
+        "delay_margin_ms": 228.6,
+        "max_closed_loop_re_s_inv": -0.05578,
+        "max_oscillatory_re_s_inv": -0.19984
+      },
+      {
+        "flight_point": "pre_maxq",
+        "f1_scale": 1.15,
+        "psi_imu_scale": 0.75,
+        "lfgm_dB": 12.88,
+        "hfgm_dB": 12.95,
+        "phase_margin_deg": 41.09,
+        "delay_margin_ms": 230.7,
+        "max_closed_loop_re_s_inv": -0.05584,
+        "max_oscillatory_re_s_inv": -0.20128
+      },
+      {
+        "flight_point": "pre_maxq",
+        "f1_scale": 1.15,
+        "psi_imu_scale": 1.0,
+        "lfgm_dB": 12.89,
+        "hfgm_dB": 10.24,
+        "phase_margin_deg": 41.08,
+        "delay_margin_ms": 229.8,
+        "max_closed_loop_re_s_inv": -0.05581,
+        "max_oscillatory_re_s_inv": -0.20072
+      },
+      {
+        "flight_point": "pre_maxq",
+        "f1_scale": 1.15,
+        "psi_imu_scale": 1.25,
+        "lfgm_dB": 12.89,
+        "hfgm_dB": 8.19,
+        "phase_margin_deg": 41.07,
+        "delay_margin_ms": 228.9,
+        "max_closed_loop_re_s_inv": -0.05578,
+        "max_oscillatory_re_s_inv": -0.20015
+      },
+      {
+        "flight_point": "pre_maxq",
+        "f1_scale": 1.2,
+        "psi_imu_scale": 0.75,
+        "lfgm_dB": 12.89,
+        "hfgm_dB": 12.93,
+        "phase_margin_deg": 41.09,
+        "delay_margin_ms": 230.8,
+        "max_closed_loop_re_s_inv": -0.05583,
+        "max_oscillatory_re_s_inv": -0.20144
+      },
+      {
+        "flight_point": "pre_maxq",
+        "f1_scale": 1.2,
+        "psi_imu_scale": 1.0,
+        "lfgm_dB": 12.89,
+        "hfgm_dB": 10.23,
+        "phase_margin_deg": 41.08,
+        "delay_margin_ms": 229.9,
+        "max_closed_loop_re_s_inv": -0.05581,
+        "max_oscillatory_re_s_inv": -0.20093
+      },
+      {
+        "flight_point": "pre_maxq",
+        "f1_scale": 1.2,
+        "psi_imu_scale": 1.25,
+        "lfgm_dB": 12.9,
+        "hfgm_dB": 8.17,
+        "phase_margin_deg": 41.07,
+        "delay_margin_ms": 229.1,
+        "max_closed_loop_re_s_inv": -0.05578,
+        "max_oscillatory_re_s_inv": -0.1959
+      },
+      {
+        "flight_point": "maxq",
+        "f1_scale": 0.8,
+        "psi_imu_scale": 0.75,
+        "lfgm_dB": 8.18,
+        "hfgm_dB": 13.03,
+        "phase_margin_deg": 40.99,
+        "delay_margin_ms": 184.1,
+        "max_closed_loop_re_s_inv": -0.10297,
+        "max_oscillatory_re_s_inv": -0.19903
+      },
+      {
+        "flight_point": "maxq",
+        "f1_scale": 0.8,
+        "psi_imu_scale": 1.0,
+        "lfgm_dB": 8.2,
+        "hfgm_dB": 10.32,
+        "phase_margin_deg": 41.0,
+        "delay_margin_ms": 172.8,
+        "max_closed_loop_re_s_inv": -0.10271,
+        "max_oscillatory_re_s_inv": -0.19763
+      },
+      {
+        "flight_point": "maxq",
+        "f1_scale": 0.8,
+        "psi_imu_scale": 1.25,
+        "lfgm_dB": 8.21,
+        "hfgm_dB": 8.27,
+        "phase_margin_deg": 40.93,
+        "delay_margin_ms": 166.2,
+        "max_closed_loop_re_s_inv": -0.10245,
+        "max_oscillatory_re_s_inv": -0.1962
+      },
+      {
+        "flight_point": "maxq",
+        "f1_scale": 0.85,
+        "psi_imu_scale": 0.75,
+        "lfgm_dB": 8.2,
+        "hfgm_dB": 13.02,
+        "phase_margin_deg": 40.99,
+        "delay_margin_ms": 184.2,
+        "max_closed_loop_re_s_inv": -0.1029,
+        "max_oscillatory_re_s_inv": -0.19957
+      },
+      {
+        "flight_point": "maxq",
+        "f1_scale": 0.85,
+        "psi_imu_scale": 1.0,
+        "lfgm_dB": 8.21,
+        "hfgm_dB": 10.32,
+        "phase_margin_deg": 41.0,
+        "delay_margin_ms": 168.8,
+        "max_closed_loop_re_s_inv": -0.10267,
+        "max_oscillatory_re_s_inv": -0.19836
+      },
+      {
+        "flight_point": "maxq",
+        "f1_scale": 0.85,
+        "psi_imu_scale": 1.25,
+        "lfgm_dB": 8.22,
+        "hfgm_dB": 8.26,
+        "phase_margin_deg": 41.0,
+        "delay_margin_ms": 160.7,
+        "max_closed_loop_re_s_inv": -0.10245,
+        "max_oscillatory_re_s_inv": -0.19713
+      },
+      {
+        "flight_point": "maxq",
+        "f1_scale": 0.9,
+        "psi_imu_scale": 0.75,
+        "lfgm_dB": 8.21,
+        "hfgm_dB": 13.01,
+        "phase_margin_deg": 40.99,
+        "delay_margin_ms": 246.3,
+        "max_closed_loop_re_s_inv": -0.10285,
+        "max_oscillatory_re_s_inv": -0.2
+      },
+      {
+        "flight_point": "maxq",
+        "f1_scale": 0.9,
+        "psi_imu_scale": 1.0,
+        "lfgm_dB": 8.22,
+        "hfgm_dB": 10.31,
+        "phase_margin_deg": 40.99,
+        "delay_margin_ms": 171.1,
+        "max_closed_loop_re_s_inv": -0.10265,
+        "max_oscillatory_re_s_inv": -0.19895
+      },
+      {
+        "flight_point": "maxq",
+        "f1_scale": 0.9,
+        "psi_imu_scale": 1.25,
+        "lfgm_dB": 8.23,
+        "hfgm_dB": 8.25,
+        "phase_margin_deg": 41.0,
+        "delay_margin_ms": 159.4,
+        "max_closed_loop_re_s_inv": -0.10245,
+        "max_oscillatory_re_s_inv": -0.19788
+      },
+      {
+        "flight_point": "maxq",
+        "f1_scale": 0.95,
+        "psi_imu_scale": 0.75,
+        "lfgm_dB": 8.22,
+        "hfgm_dB": 13.0,
+        "phase_margin_deg": 40.99,
+        "delay_margin_ms": 246.5,
+        "max_closed_loop_re_s_inv": -0.1028,
+        "max_oscillatory_re_s_inv": -0.20037
+      },
+      {
+        "flight_point": "maxq",
+        "f1_scale": 0.95,
+        "psi_imu_scale": 1.0,
+        "lfgm_dB": 8.23,
+        "hfgm_dB": 10.3,
+        "phase_margin_deg": 40.99,
+        "delay_margin_ms": 245.0,
+        "max_closed_loop_re_s_inv": -0.10262,
+        "max_oscillatory_re_s_inv": -0.19944
+      },
+      {
+        "flight_point": "maxq",
+        "f1_scale": 0.95,
+        "psi_imu_scale": 1.25,
+        "lfgm_dB": 8.24,
+        "hfgm_dB": 8.24,
+        "phase_margin_deg": 40.99,
+        "delay_margin_ms": 167.2,
+        "max_closed_loop_re_s_inv": -0.10244,
+        "max_oscillatory_re_s_inv": -0.1985
+      },
+      {
+        "flight_point": "maxq",
+        "f1_scale": 1.0,
+        "psi_imu_scale": 0.75,
+        "lfgm_dB": 8.23,
+        "hfgm_dB": 12.99,
+        "phase_margin_deg": 40.99,
+        "delay_margin_ms": 246.6,
+        "max_closed_loop_re_s_inv": -0.10276,
+        "max_oscillatory_re_s_inv": -0.20067
+      },
+      {
+        "flight_point": "maxq",
+        "f1_scale": 1.0,
+        "psi_imu_scale": 1.0,
+        "lfgm_dB": 8.24,
+        "hfgm_dB": 10.28,
+        "phase_margin_deg": 40.99,
+        "delay_margin_ms": 245.3,
+        "max_closed_loop_re_s_inv": -0.1026,
+        "max_oscillatory_re_s_inv": -0.19985
+      },
+      {
+        "flight_point": "maxq",
+        "f1_scale": 1.0,
+        "psi_imu_scale": 1.25,
+        "lfgm_dB": 8.24,
+        "hfgm_dB": 8.23,
+        "phase_margin_deg": 40.99,
+        "delay_margin_ms": 243.9,
+        "max_closed_loop_re_s_inv": -0.10244,
+        "max_oscillatory_re_s_inv": -0.19902
+      },
+      {
+        "flight_point": "maxq",
+        "f1_scale": 1.05,
+        "psi_imu_scale": 0.75,
+        "lfgm_dB": 8.23,
+        "hfgm_dB": 12.98,
+        "phase_margin_deg": 40.99,
+        "delay_margin_ms": 246.7,
+        "max_closed_loop_re_s_inv": -0.10273,
+        "max_oscillatory_re_s_inv": -0.20093
+      },
+      {
+        "flight_point": "maxq",
+        "f1_scale": 1.05,
+        "psi_imu_scale": 1.0,
+        "lfgm_dB": 8.24,
+        "hfgm_dB": 10.27,
+        "phase_margin_deg": 40.99,
+        "delay_margin_ms": 245.5,
+        "max_closed_loop_re_s_inv": -0.10258,
+        "max_oscillatory_re_s_inv": -0.2002
+      },
+      {
+        "flight_point": "maxq",
+        "f1_scale": 1.05,
+        "psi_imu_scale": 1.25,
+        "lfgm_dB": 8.25,
+        "hfgm_dB": 8.21,
+        "phase_margin_deg": 40.99,
+        "delay_margin_ms": 244.3,
+        "max_closed_loop_re_s_inv": -0.10244,
+        "max_oscillatory_re_s_inv": -0.19946
+      },
+      {
+        "flight_point": "maxq",
+        "f1_scale": 1.1,
+        "psi_imu_scale": 0.75,
+        "lfgm_dB": 8.24,
+        "hfgm_dB": 12.96,
+        "phase_margin_deg": 40.99,
+        "delay_margin_ms": 246.8,
+        "max_closed_loop_re_s_inv": -0.1027,
+        "max_oscillatory_re_s_inv": -0.20115
+      },
+      {
+        "flight_point": "maxq",
+        "f1_scale": 1.1,
+        "psi_imu_scale": 1.0,
+        "lfgm_dB": 8.25,
+        "hfgm_dB": 10.26,
+        "phase_margin_deg": 40.99,
+        "delay_margin_ms": 245.8,
+        "max_closed_loop_re_s_inv": -0.10257,
+        "max_oscillatory_re_s_inv": -0.2005
+      },
+      {
+        "flight_point": "maxq",
+        "f1_scale": 1.1,
+        "psi_imu_scale": 1.25,
+        "lfgm_dB": 8.25,
+        "hfgm_dB": 8.2,
+        "phase_margin_deg": 40.99,
+        "delay_margin_ms": 244.7,
+        "max_closed_loop_re_s_inv": -0.10244,
+        "max_oscillatory_re_s_inv": -0.19984
+      },
+      {
+        "flight_point": "maxq",
+        "f1_scale": 1.15,
+        "psi_imu_scale": 0.75,
+        "lfgm_dB": 8.25,
+        "hfgm_dB": 12.95,
+        "phase_margin_deg": 40.99,
+        "delay_margin_ms": 246.9,
+        "max_closed_loop_re_s_inv": -0.10267,
+        "max_oscillatory_re_s_inv": -0.20134
+      },
+      {
+        "flight_point": "maxq",
+        "f1_scale": 1.15,
+        "psi_imu_scale": 1.0,
+        "lfgm_dB": 8.25,
+        "hfgm_dB": 10.24,
+        "phase_margin_deg": 40.99,
+        "delay_margin_ms": 245.9,
+        "max_closed_loop_re_s_inv": -0.10255,
+        "max_oscillatory_re_s_inv": -0.20075
+      },
+      {
+        "flight_point": "maxq",
+        "f1_scale": 1.15,
+        "psi_imu_scale": 1.25,
+        "lfgm_dB": 8.26,
+        "hfgm_dB": 8.19,
+        "phase_margin_deg": 40.99,
+        "delay_margin_ms": 244.9,
+        "max_closed_loop_re_s_inv": -0.10244,
+        "max_oscillatory_re_s_inv": -0.20016
+      },
+      {
+        "flight_point": "maxq",
+        "f1_scale": 1.2,
+        "psi_imu_scale": 0.75,
+        "lfgm_dB": 8.25,
+        "hfgm_dB": 12.93,
+        "phase_margin_deg": 40.98,
+        "delay_margin_ms": 247.0,
+        "max_closed_loop_re_s_inv": -0.10265,
+        "max_oscillatory_re_s_inv": -0.20151
+      },
+      {
+        "flight_point": "maxq",
+        "f1_scale": 1.2,
+        "psi_imu_scale": 1.0,
+        "lfgm_dB": 8.26,
+        "hfgm_dB": 10.23,
+        "phase_margin_deg": 40.99,
+        "delay_margin_ms": 246.1,
+        "max_closed_loop_re_s_inv": -0.10254,
+        "max_oscillatory_re_s_inv": -0.20098
+      },
+      {
+        "flight_point": "maxq",
+        "f1_scale": 1.2,
+        "psi_imu_scale": 1.25,
+        "lfgm_dB": 8.26,
+        "hfgm_dB": 8.17,
+        "phase_margin_deg": 40.99,
+        "delay_margin_ms": 245.2,
+        "max_closed_loop_re_s_inv": -0.10244,
+        "max_oscillatory_re_s_inv": -0.1959
+      }
+    ]
+  },
+  "phases": {
+    "note": "Gains par phase (socle N2). Max-Q = bloc « controller » ci-dessus, inchangé.",
+    "pas_de_tir": {
+      "loi": "PD + dérive : beta = kp(theta − theta_ref) + kd theta_dot ; theta_ref = −(ky y + kyd y_dot), borné à ±theta_ref_max",
+      "kp": 2.8,
+      "kd": 1.8,
+      "ky_rad_m": 0.04,
+      "kyd_rad_s_m": 0.08,
+      "theta_ref_max_deg": 4.0,
+      "provenance": {
+        "propose_par": "Gemini, trace de la v7 (variante B), non livrée",
+        "verifie_par": "Claude, 60 tirages LHS graine 2026 + pire coin, modèle de pas de tir v6 (07/12)",
+        "degagement_min_60_tirages_m": 2.554,
+        "pire_coin_m": 2.044,
+        "braquage_max_deg": 1.88,
+        "marges": "non vérifiées (modèle linéarisé du pas de tir absent de la v6)"
+      }
+    },
+    "vol_n2": {
+      "loi": "PD attitude + coupe-bande (même structure que « controller »), réglée sur la montée N2 avec virage gravitaire",
+      "kp": 1.261,
+      "kd": 0.6728,
+      "notch": {
+        "f0_hz": 4.0551,
+        "zeta_num": 0.02,
+        "zeta_den": 1.1644
+      },
+      "profil": "PROGRAMME_N2 : bascule 8° à 8 s, creux de poussée 100 % → 60 % entre q = 20 et 30 kPa (avant 75 s) — hypothèse",
+      "points_de_vol": [
+        {
+          "nom": "post_liftoff",
+          "t_s": 12.75,
+          "q_pa": 4051.1802083823163,
+          "v_m_s": 83.38058402096406,
+          "alt_m": 516.3824961809441,
+          "p_amb_pa": 95273.93341922377,
+          "masse_kg": 17213.261622622398,
+          "poussee_frac": 1.0
+        },
+        {
+          "nom": "pre_maxq",
+          "t_s": 25.25,
+          "q_pa": 16212.106146208827,
+          "v_m_s": 180.65222150458536,
+          "alt_m": 2129.382149115205,
+          "p_amb_pa": 78233.38737618393,
+          "masse_kg": 15951.753409507117,
+          "poussee_frac": 1.0
+        },
+        {
+          "nom": "maxq",
+          "t_s": 46.0,
+          "q_pa": 26890.89178948273,
+          "v_m_s": 303.0662589524521,
+          "alt_m": 7066.864144138992,
+          "p_amb_pa": 40720.686389743234,
+          "masse_kg": 14231.470201547902,
+          "poussee_frac": 0.7243643284206909
+        }
+      ],
+      "marges_dispersees_81_cas": {
+        "lfgm_min_dB": 6.68,
+        "hfgm_min_dB": 6.68,
+        "phase_margin_min_deg": 33.41,
+        "delay_margin_min_ms": 120.5,
+        "worst_closed_loop_re_s_inv": -0.03728,
+        "worst_oscillatory_re_s_inv": -0.12304
+      },
+      "gains_v6_sur_ces_points": {
+        "conforme": false,
+        "enveloppe_dispersee": {
+          "lfgm_min_dB": 4.22,
+          "hfgm_min_dB": 8.49,
+          "phase_margin_min_deg": 34.32,
+          "delay_margin_min_ms": 142.6,
+          "worst_closed_loop_re_s_inv": -0.03812,
+          "worst_oscillatory_re_s_inv": -0.18044
+        }
+      },
+      "reglage_precedent_montee_verticale": {
+        "kp": 1.234,
+        "kd": 0.6243,
+        "notch": {
+          "f0_hz": 4.0609,
+          "zeta_num": 0.02,
+          "zeta_den": 1.1174
+        },
+        "marges_sur_montee_verticale": {
+          "lfgm_min_dB": 6.48,
+          "hfgm_min_dB": 6.43,
+          "phase_margin_min_deg": 32.38,
+          "delay_margin_min_ms": 110.3,
+          "worst_closed_loop_re_s_inv": -0.03735,
+          "worst_oscillatory_re_s_inv": -0.12005
+        },
+        "marges_sur_virage": {
+          "lfgm_min_dB": 6.45,
+          "hfgm_min_dB": 7.13,
+          "phase_margin_min_deg": 33.59,
+          "delay_margin_min_ms": 130.1,
+          "worst_closed_loop_re_s_inv": -0.03733,
+          "worst_oscillatory_re_s_inv": -0.12816
+        }
+      },
+      "provenance": {
+        "outil": "scripts/n2_marges_gnc.py --synthese (Nelder-Mead de stage1_design_gnc, départ = gains v6)",
+        "modele": "coupled_flex + ema_tvc (17 états), véhicule dérivé de data/vehicle/generique.json à chaque point (masse et poussée réduite lues sur la trajectoire)",
+        "par": "Claude, 07/12"
+      }
+    }
+  }
+}

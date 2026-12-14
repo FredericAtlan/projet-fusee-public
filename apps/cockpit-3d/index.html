@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cockpit 3D + Régulateur Live — Projet Fusée</title>
+  <link rel="stylesheet" href="../shared/theme.css" />
+  <style>
+    .workbench { display: grid; grid-template-columns: 1fr 390px; gap: 1rem; align-items: start; }
+    @media (max-width: 1120px) { .workbench { grid-template-columns: 1fr; } }
+
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      height: 635px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      background: #060b14;
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+    }
+    #viewport3d { width: 100%; height: 100%; }
+
+    /* HUD avionique incrusté sur le rendu 3D */
+    .hud-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 0.65rem;
+    }
+    .hud-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.6rem;
+    }
+    .hud-box {
+      background: rgba(5, 11, 22, 0.72);
+      border: 1px solid rgba(56, 189, 248, 0.34);
+      border-radius: 6px;
+      padding: 0.45rem 0.65rem;
+      backdrop-filter: blur(4px);
+      min-width: 215px;
+      color: #d7f3ff;
+      font-size: 0.72rem;
+      line-height: 1.38;
+    }
+    .hud-title {
+      font-size: 0.64rem;
+      letter-spacing: 0.12em;
+      color: #38bdf8;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+      padding-bottom: 0.18rem;
+      margin-bottom: 0.28rem;
+      display: flex;
+      justify-content: space-between;
+    }
+    .hud-row { display: flex; justify-content: space-between; gap: 0.65rem; }
+    .hud-k { color: #87adc9; }
+    .hud-v { color: #ecfeff; font-weight: 700; text-align: right; }
+    .hud-v.ok { color: #34d399; }
+    .hud-v.warn { color: #fbbf24; }
+    .hud-v.err { color: #f87171; }
+
+    .phase-ribbon {
+      display: flex;
+      gap: 0.28rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      background: rgba(5, 11, 22, 0.72);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      border-radius: 999px;
+      padding: 0.24rem 0.55rem;
+      backdrop-filter: blur(4px);
+    }
+    .phase-pill {
+      font-size: 0.63rem;
+      letter-spacing: 0.08em;
+      padding: 0.12rem 0.42rem;
+      border-radius: 999px;
+      color: #6b88a8;
+    }
+    .phase-pill.done { color: #34d399; }
+    .phase-pill.active {
+      background: rgba(56, 189, 248, 0.24);
+      color: #e0f7ff;
+      border: 1px solid #38bdf8;
+      font-weight: 700;
+    }
+
+    .bar-track {
+      height: 5px;
+      background: rgba(148, 163, 184, 0.2);
+      border-radius: 3px;
+      overflow: hidden;
+      margin: 0.15rem 0 0.25rem;
+    }
+    .bar-fill { height: 100%; background: #38bdf8; transition: width 0.05s linear; }
+    .bar-fill.fuel { background: #34d399; }
+    .bar-fill.warn { background: #fbbf24; }
+    .gimbal-track {
+      position: relative;
+      height: 6px;
+      background: rgba(148, 163, 184, 0.2);
+      border-radius: 3px;
+      margin: 0.15rem 0 0.25rem;
+    }
+    .gimbal-center { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: #64748b; }
+    .gimbal-dot {
+      position: absolute;
+      top: -2px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #fbbf24;
+      transform: translateX(-50%);
+    }
+
+    .gate-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.22rem;
+      margin-top: 0.28rem;
+    }
+    .gate-led {
+      text-align: center;
+      font-size: 0.6rem;
+      padding: 0.12rem 0.15rem;
+      border-radius: 3px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      color: #94a3b8;
+    }
+    .gate-led.ok { border-color: #34d399; color: #34d399; background: rgba(52, 211, 153, 0.14); }
+    .gate-led.err { border-color: #f87171; color: #f87171; background: rgba(248, 113, 113, 0.14); }
+
+    .hud-bottom {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 0.65rem;
+    }
+    .attitude-dial {
+      width: 92px;
+      height: 92px;
+      background: rgba(5, 11, 22, 0.74);
+      border: 1px solid rgba(56, 189, 248, 0.36);
+      border-radius: 50%;
+      backdrop-filter: blur(4px);
+      flex-shrink: 0;
+    }
+    .transport-bar {
+      pointer-events: auto;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: rgba(5, 11, 22, 0.82);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      border-radius: 8px;
+      padding: 0.42rem 0.65rem;
+      backdrop-filter: blur(5px);
+    }
+    .transport-bar button {
+      padding: 0.32rem 0.62rem;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      white-space: nowrap;
+    }
+    .transport-bar input[type="range"] { flex: 1; min-width: 90px; }
+    .speed-pills { display: flex; gap: 0.2rem; }
+    .speed-pills button { padding: 0.22rem 0.4rem; font-size: 0.68rem; }
+    .speed-pills button.active { border-color: var(--accent); background: rgba(56, 189, 248, 0.25); color: #fff; }
+
+    /* Panneau régulateur live à droite */
+    .reg-panel { display: flex; flex-direction: column; gap: 0.75rem; max-height: calc(100vh - 82px); overflow-y: auto; }
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 0.85rem;
+    }
+    .section-card h3 {
+      margin: 0 0 0.55rem 0;
+      font-size: 0.84rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+    .btn-row button { font-size: 0.78rem; padding: 0.38rem 0.62rem; }
+    .mini-kpi {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.32rem;
+      margin-top: 0.45rem;
+    }
+    .mini-kpi div {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 0.3rem 0.35rem;
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+    }
+    .mini-kpi span { display: block; font-size: 0.6rem; color: var(--muted); }
+    .toast {
+      font-size: 0.76rem;
+      padding: 0.45rem 0.6rem;
+      border-radius: 6px;
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      background: rgba(52, 211, 153, 0.12);
+      color: #a7f3d0;
+      display: none;
+    }
+    table.cmp { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 0.74rem; margin-top: 0.45rem; }
+    table.cmp th, table.cmp td { border: 1px solid var(--border); padding: 0.28rem 0.4rem; text-align: right; }
+    table.cmp th:first-child, table.cmp td:first-child { text-align: left; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span>COCKPIT 3D + RÉGULATEUR LIVE — FALCON 9</span>
+      <span class="badge" id="outcome-badge">PRÊT</span>
+      <span class="badge ok" id="storage-badge">STOCKAGE…</span>
+    </div>
+    <nav class="tabs">
+      <a href="../index.html">1. Bibliothèque</a>
+      <a href="../etude/index.html?new=1">2. Cas d'étude (2a→2d)</a>
+      <a href="../tracabilite/index.html">Traçabilité (Graphe)</a>
+      <a href="../physiques/index.html">Catalogue physiques</a>
+      <a href="../verification/index.html">Vérification</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="workbench">
+      <!-- COLONNE GAUCHE : SCENE 3D + HUD AVIONIQUE + PLAY/STOP/TIMELINE -->
+      <section style="display: flex; flex-direction: column; gap: 0.85rem;">
+        <div class="stage-wrap">
+          <div id="viewport3d"></div>
+
+          <div class="hud-layer">
+            <!-- Bandeau supérieur HUD -->
+            <div class="hud-top">
+              <!-- Bloc gauche : Cinématique & Aéro -->
+              <div class="hud-box">
+                <div class="hud-title"><span>FLIGHT / AERO</span><span id="hud-clock">T+000.0 s</span></div>
+                <div class="hud-row"><span class="hud-k">ALT</span><span class="hud-v" id="hud-alt">0.00 km</span></div>
+                <div class="hud-row"><span class="hud-k">DOWNRANGE</span><span class="hud-v" id="hud-dr">0.0 km</span></div>
+                <div class="hud-row"><span class="hud-k">V_AIR</span><span class="hud-v" id="hud-vair">0 m/s</span></div>
+                <div class="hud-row"><span class="hud-k">VZ / VX</span><span class="hud-v" id="hud-vzvx">0 / 0 m/s</span></div>
+                <div class="hud-row"><span class="hud-k">MACH / Q</span><span class="hud-v" id="hud-machq">M 0.00 · 0.0 kPa</span></div>
+                <div class="hud-row"><span class="hud-k">α / Q·α</span><span class="hud-v" id="hud-qalpha">0.0° · 0.0 kPa·°</span></div>
+                <div class="hud-row"><span class="hud-k" id="hud-extra1-k">P_AMB</span><span class="hud-v" id="hud-extra1-v">101.3 kPa</span></div>
+                <div class="hud-row"><span class="hud-k" id="hud-extra2-k">POS GEO</span><span class="hud-v" id="hud-extra2-v">28.61°N 80.60°W</span></div>
+              </div>
+
+              <!-- Frise centrale des phases -->
+              <div class="phase-ribbon" id="hud-phases"></div>
+
+              <!-- Bloc droit : Propulsion, Charge, GNC & Conformité -->
+              <div class="hud-box">
+                <div class="hud-title"><span>PROP / GNC</span><span id="hud-eng">9× MERLIN</span></div>
+                <div class="hud-row"><span class="hud-k">THRUST / T/W</span><span class="hud-v" id="hud-thrust">0 kN · 0.00</span></div>
+                <div class="bar-track"><div class="bar-fill" id="hud-thr-bar" style="width:0%"></div></div>
+                <div class="hud-row"><span class="hud-k">LOAD N_G</span><span class="hud-v" id="hud-ng">1.00 g</span></div>
+                <div class="hud-row"><span class="hud-k">PROP / MASS</span><span class="hud-v" id="hud-prop">100% · 549.1 t</span></div>
+                <div class="bar-track"><div class="bar-fill fuel" id="hud-fuel-bar" style="width:100%"></div></div>
+                <div class="hud-row"><span class="hud-k">PITCH θ / ω</span><span class="hud-v" id="hud-pitch">0.0° · 0.0°/s</span></div>
+                <div class="hud-row"><span class="hud-k">TVC β</span><span class="hud-v" id="hud-tvc">0.00°</span></div>
+                <div class="gimbal-track"><div class="gimbal-center"></div><div class="gimbal-dot" id="hud-tvc-dot" style="left:50%"></div></div>
+                <div class="hud-row"><span class="hud-k" id="hud-gnc-k">MDOT / LAW</span><span class="hud-v" id="hud-gnc-v">0 kg/s</span></div>
+                <div class="gate-grid" id="hud-gates" style="display:none;">
+                  <div class="gate-led" id="gate-x">|X|≤25m</div>
+                  <div class="gate-led" id="gate-vz">|VZ|≤3</div>
+                  <div class="gate-led" id="gate-vx">|VX|≤1.5</div>
+                  <div class="gate-led" id="gate-th">|θ|≤5°</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bandeau inférieur : Horizon artificiel + Play/Stop/Timeline -->
+            <div class="hud-bottom">
+              <svg class="attitude-dial" viewBox="-50 -50 100 100" aria-label="Indicateur d'assiette">
+                <circle cx="0" cy="0" r="46" fill="none" stroke="rgba(56,189,248,0.35)" stroke-width="1" />
+                <line x1="-42" y1="0" x2="42" y2="0" stroke="rgba(148,163,184,0.35)" stroke-width="1" stroke-dasharray="3 3" />
+                <line x1="0" y1="-42" x2="0" y2="42" stroke="rgba(148,163,184,0.25)" stroke-width="1" />
+                <g id="hud-att-needle">
+                  <line x1="0" y1="24" x2="0" y2="-30" stroke="#38bdf8" stroke-width="2.5" />
+                  <polygon points="0,-36 -5,-26 5,-26" fill="#38bdf8" />
+                  <line x1="-12" y1="0" x2="12" y2="0" stroke="#34d399" stroke-width="1.5" />
+                  <line id="hud-att-tvc" x1="0" y1="24" x2="0" y2="38" stroke="#fbbf24" stroke-width="2" />
+                </g>
+              </svg>
+
+              <div class="transport-bar">
+                <button id="btn-play-pause" class="primary">⏸ Pause</button>
+                <button id="btn-stop">■ Stop</button>
+                <input type="range" id="in-timeline" min="0" max="1000" step="1" value="0" />
+                <span class="mono" id="hud-time-pct" style="font-size:0.72rem; color:#93c5fd; min-width:52px; text-align:right;">0.0 s</span>
+                <div class="speed-pills" id="speed-pills">
+                  <button data-speed="0.5">0.5×</button>
+                  <button data-speed="1">1×</button>
+                  <button data-speed="2">2×</button>
+                  <button data-speed="5" class="active">5×</button>
+                  <button data-speed="15">15×</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" id="cmp-panel" style="display: none;">
+          <h2>Comparaison instantanée des 3 lois (même scénario)</h2>
+          <div id="cmp-table"></div>
+        </div>
+      </section>
+
+      <!-- COLONNE DROITE : SCÉNARIO + RÉGULATEUR LIVE + PRÉCALCUL BATCH + TRAÇABILITÉ -->
+      <aside class="reg-panel">
+        <div class="section-card">
+          <h3><span>1. Scénario de vol</span><span class="badge" id="mode-tag">ASCENSION</span></h3>
+          <div class="control-group">
+            <label><span>Phase / Use-case</span></label>
+            <select id="in-mode">
+              <option value="ascent">1. Lancement 6-DOF Falcon 9 (LC-39A → MECO)</option>
+              <option value="full_return">2. Retour complet avec retournement 180° (MECO → Barge)</option>
+              <option value="hoverslam">3. Hoverslam terminal (4 km → Barge)</option>
+            </select>
+          </div>
+          <div id="scen-return-inputs" style="display: none;">
+            <div class="control-group" id="grp-x0">
+              <label><span>Décalage initial x₀ [m]</span><strong id="val-x0">150</strong></label>
+              <input type="range" id="in-x0" min="-225" max="225" step="15" value="150" />
+            </div>
+            <div class="control-group">
+              <label><span>Vent horizontal [m/s]</span><strong id="val-wind">0</strong></label>
+              <input type="range" id="in-wind" min="-20" max="20" step="1" value="0" />
+            </div>
+            <div class="control-group" id="grp-merr">
+              <label><span>Erreur masse inconnue [%]</span><strong id="val-merr">0</strong></label>
+              <input type="range" id="in-merr" min="-10" max="10" step="1" value="0" />
+            </div>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <h3><span>2. Jeu de paramètres (Traçabilité)</span><span class="badge" id="dirty-badge">CHARGÉ</span></h3>
+          <div class="control-group">
+            <label><span>Jeu sauvegardé (data/artifacts/)</span></label>
+            <select id="in-param-set"></select>
+          </div>
+          <div class="muted" id="param-lineage" style="font-size:0.74rem; margin-bottom:0.55rem;">—</div>
+          <div class="btn-row">
+            <button id="btn-precompute" class="primary">Précalculer en batch</button>
+            <button id="btn-save-params">Sauver révision</button>
+            <button id="btn-save-run">Enregistrer run</button>
+          </div>
+          <div class="toast" id="artifact-toast" style="margin-top:0.5rem;"></div>
+        </div>
+
+        <!-- RÉGULATEUR LIVE : ASCENSION 6-DOF + MARGES 17 ÉTATS -->
+        <div class="section-card" id="reg-ascent-card">
+          <h3><span>3. Régulateur Ascension (Live)</span><span class="badge ok" id="ascent-margin-badge">4 MARGES</span></h3>
+          <div class="control-group">
+            <label><span>Gain proportionnel k_p (live)</span><strong id="val-asc-kp">4.50</strong></label>
+            <input type="range" id="in-asc-kp" min="1.2" max="8.0" step="0.1" value="4.5" />
+          </div>
+          <div class="control-group">
+            <label><span>Gain dérivé k_d (live)</span><strong id="val-asc-kd">3.60</strong></label>
+            <input type="range" id="in-asc-kd" min="0.8" max="6.5" step="0.1" value="3.6" />
+          </div>
+          <div class="control-group">
+            <label><span>Bascule pitchover [°]</span><strong id="val-asc-kick">4.5</strong></label>
+            <input type="range" id="in-asc-kick" min="1.5" max="9.0" step="0.5" value="4.5" />
+          </div>
+          <div class="control-group">
+            <label><span>Creux poussée Max-Q [%]</span><strong id="val-asc-thr">72</strong></label>
+            <input type="range" id="in-asc-thr" min="55" max="100" step="1" value="72" />
+          </div>
+          <div class="control-group">
+            <label><span>Notch Max-Q f₀ [Hz]</span><strong id="val-asc-f0">3.60</strong></label>
+            <input type="range" id="in-asc-f0" min="2.8" max="4.4" step="0.05" value="3.6" />
+          </div>
+          <div style="display:flex; gap:0.75rem; font-size:0.76rem; margin-bottom:0.45rem;">
+            <label><input type="checkbox" id="in-asc-notch" checked /> Notch</label>
+            <label><input type="checkbox" id="in-asc-d1" checked /> Aéro D1 (6 st.)</label>
+          </div>
+          <div class="mini-kpi">
+            <div><span>LFGM</span><strong id="mk-lfgm">—</strong></div>
+            <div><span>HFGM</span><strong id="mk-hfgm">—</strong></div>
+            <div><span>PM</span><strong id="mk-pm">—</strong></div>
+            <div><span>DM</span><strong id="mk-dm">—</strong></div>
+          </div>
+          <div class="btn-row" style="margin-top:0.55rem;">
+            <button id="btn-replay-t0">Rejouer depuis T+0</button>
+          </div>
+        </div>
+
+        <!-- RÉGULATEUR LIVE : RETOUR / HOVERSLAM -->
+        <div class="section-card" id="reg-landing-card" style="display: none;">
+          <h3><span>3. Régulateur Guidage Retour (Live)</span><span class="badge" id="land-law-badge">CONVEXE</span></h3>
+          <div class="control-group">
+            <label><span>Loi de guidage (@projetfusee/gnc)</span></label>
+            <select id="in-land-law">
+              <option value="convex-free-tf">Convexe à temps final libre t_f*</option>
+              <option value="closed-form-spring">Forme fermée (ZEM/ZEV + ressort)</option>
+              <option value="hoverslam-1d-vertical">Hoverslam 1D vertical seul</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label><span>Couloir d'allumage [0..1]</span><strong id="val-land-corr">0.50</strong></label>
+            <input type="range" id="in-land-corr" min="0.20" max="0.80" step="0.02" value="0.50" />
+          </div>
+          <div class="control-group">
+            <label><span>Inclinaison max [°]</span><strong id="val-land-tilt">32</strong></label>
+            <input type="range" id="in-land-tilt" min="6" max="36" step="1" value="32" />
+          </div>
+          <div class="control-group">
+            <label><span>Porte verticale terminale [m]</span><strong id="val-land-gate">70</strong></label>
+            <input type="range" id="in-land-gate" min="20" max="140" step="5" value="70" />
+          </div>
+          <div class="control-group">
+            <label><span>Avance latérale t_lead [s]</span><strong id="val-land-lead">2.5</strong></label>
+            <input type="range" id="in-land-lead" min="0.5" max="4.5" step="0.1" value="2.5" />
+          </div>
+          <div class="control-group">
+            <label><span>Pulsation ressort ω_lat [rad/s]</span><strong id="val-land-wlat">0.50</strong></label>
+            <input type="range" id="in-land-wlat" min="0.25" max="0.85" step="0.02" value="0.50" />
+          </div>
+          <div class="btn-row">
+            <button id="btn-compare">Comparer les 3 lois</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script type="module" src="./src/main.ts"></script>
+</body>
+</html>

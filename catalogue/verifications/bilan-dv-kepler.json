@@ -1,0 +1,96 @@
+{
+  "schema": "verification/1",
+  "id": "bilan-dv-kepler",
+  "titre": "Bilan de vitesse (Tsiolkovsky et pertes) et orbite osculatrice képlérienne",
+  "verifie_le": "2026-12-13",
+  "verifie_par": "Claude (Sonnet 5.5) — pas un tiers indépendant du projet",
+  "statut_global": "Les éléments osculateurs sont exacts : 360 orbites construites à partir de leurs éléments (e de 0 à 0,95, inclinaison de 0° à 180°, trois demi-grands axes, quatre positions) sont retrouvées à 2·10⁻¹⁴ près (demi-grand axe, énergie, moment cinétique, périgée, apogée, inclinaison), ainsi que l'hyperbole, la parabole, la trajectoire suborbitale et l'état dégénéré. En vol libre de 3000 s (≈ 0,54 période) sans J2 ni rotation de la Terre, l'énergie, le moment cinétique et le demi-grand axe sont conservés à 4·10⁻¹⁵ et les cinq diagnostics (énergie en MJ/kg, excentricité, apogée et périgée en km, inclinaison) coïncident avec une voie indépendante (énergie et moment cinétique) à 10⁻¹² ; la précession du nœud avec J2 est de −4,61 mrad contre −4,31 mrad pour la théorie séculaire (7 %, partie périodique). Le bilan de vitesse du noyau (60 s d'ascension) est exact : vitesse idéale = Σ vₑ ln(mᵢ/mᵢ₊₁) à 9·10⁻⁸ et identité vitesse atteinte = idéal − gravité − traînée − pilotage à 1,4·10⁻¹⁰. 10 mutants du code détectés sur 10 (le terme de pilotage n'a été détecté qu'après resserrement de la tolérance). AUCUN défaut de calcul. LIMITES : l'altitude d'apogée et de périgée du noyau est comptée à partir du rayon ÉQUATORIAL de la Terre (6 378 137 m) : au-dessus d'une orbite polaire l'altitude réelle au-dessus du sol diffère de jusqu'à 21 km ; la parabole et l'hyperbole fixent l'apogée à 10⁹ m par convention ; modèle képlérien osculateur (pas de perturbations autres que J2 dans le noyau).",
+  "identite": {
+    "resume": "À chaque image le noyau calcule les éléments osculateurs képlériens à partir de la position et de la vitesse inertielles (énergie ε = v²/2 − µ/r, moment cinétique h = r × v, vecteur excentricité, demi-grand axe, apogée et périgée, inclinaison) et intègre quatre cumuls de vitesse : idéal ∫ T/m dt, perte de gravité, perte de traînée, perte de pilotage.",
+    "code": [
+      {
+        "fichier": "packages/kernel/src/physics/orbital_mechanics.ts",
+        "symboles": [
+          "computeOsculatingOrbit",
+          "tsiolkovskyDeltaV"
+        ]
+      },
+      {
+        "fichier": "packages/kernel/src/kernel.ts",
+        "symboles": [
+          "RocketKernel.evaluateRhs (dvRates)"
+        ]
+      }
+    ],
+    "drapeaux": []
+  },
+  "hypotheses": [
+    "Terre sphérique pour l'altitude d'apogée et de périgée : rayon équatorial WGS-84 soustrait au rayon géocentrique.",
+    "Éléments osculateurs képlériens instantanés : pas de moyennage des perturbations.",
+    "Pertes de gravité, de traînée et de pilotage projetées sur la direction de la vitesse relative à la Terre."
+  ],
+  "equations": [
+    {
+      "latex": "\\varepsilon=\\dfrac{v^2}{2}-\\dfrac{\\mu}{r},\\quad \\mathbf h=\\mathbf r\\times\\mathbf v,\\quad a=-\\dfrac{\\mu}{2\\varepsilon},\\quad e=\\sqrt{1+\\dfrac{2\\varepsilon h^2}{\\mu^2}}",
+      "lecture": "éléments d'une orbite képlérienne",
+      "sources": [
+        "V56"
+      ]
+    },
+    {
+      "latex": "\\Delta v=\\int\\dfrac{T}{m}dt-\\int g\\cdot\\hat u\\,dt-\\int\\dfrac{D}{m}dt-\\text{(pilotage)},\\quad \\Delta v_{ideal}=\\sum_i v_{e,i}\\ln\\dfrac{m_i}{m_{i+1}}",
+      "lecture": "bilan de vitesse d'une ascension",
+      "sources": [
+        "V56"
+      ]
+    }
+  ],
+  "sources": [
+    "V56"
+  ],
+  "calcul_main": "dv-bilan",
+  "epreuves": [
+    {
+      "id": "orb-elements",
+      "runner": "orb-elements",
+      "titre": "Éléments osculateurs : problème inverse sur 360 orbites, hyperbole, parabole, suborbital",
+      "niveau": "A",
+      "niveau_texte": "solution exacte par construction",
+      "objectif": "Retour des éléments à 10⁻¹⁴ ; branches non liée et dégénérée."
+    },
+    {
+      "id": "orb-coup",
+      "runner": "orb-coup",
+      "titre": "Vol libre : conservation et câblage des diagnostics ; précession du nœud avec J2",
+      "niveau": "B",
+      "niveau_texte": "conservation + voie indépendante + théorie séculaire",
+      "objectif": "Énergie et moment cinétique à 4·10⁻¹⁵ ; diagnostics à 10⁻¹² ; nœud à 7 % de la théorie."
+    },
+    {
+      "id": "dv-bilan",
+      "runner": "dv-bilan",
+      "titre": "Bilan de vitesse : Tsiolkovsky par morceaux et identité des pertes ; calculs à la main",
+      "niveau": "B",
+      "niveau_texte": "identités exactes",
+      "objectif": "ΔV idéal à 9·10⁻⁸ ; identité du bilan à 10⁻¹⁰ ; Tsiolkovsky et vitesse circulaire à la main."
+    }
+  ],
+  "interrupteurs": [],
+  "non_verifie": [
+    "Le bilan sous rotation de la Terre (la vitesse relative n'est plus la vitesse inertielle : l'identité n'est vérifiée que sans rotation).",
+    "Les éléments osculateurs avec perturbations (traînée, poussée) : seulement en vol libre.",
+    "La signification d'une altitude d'apogée à partir du rayon équatorial.",
+    "Le bilan de vitesse d'un vol avec poussée à plusieurs étages ou à la rentrée."
+  ],
+  "pieges": [
+    "Mon premier test de vol libre utilisait les composantes DR_ECI de l'état comme positions : ce sont des déplacements depuis la position initiale ; la position inertielle est la somme de la position initiale (géodésique → ECEF, calculée ici) et du déplacement.",
+    "Le terme de pilotage (0,2 m/s sur 387) ne passait pas la tolérance de 5·10⁻³ sur l'identité du bilan ; resserrée à 10⁻⁶ (mesuré 10⁻¹⁰).",
+    "Ma valeur à la main de Tsiolkovsky (3350,66 m/s) était fausse ; la bonne vaut 3350,62 m/s."
+  ],
+  "historique": [
+    {
+      "date": "2026-12-13",
+      "texte": "Première version (fiche 71). Aucun défaut de calcul ; altitude d'apogée/périgée comptée depuis le rayon équatorial."
+    }
+  ]
+}

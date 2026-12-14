@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "1.0",
+  "id": "param-ascent-f9-ref",
+  "kind": "param_set",
+  "label": "Falcon 9 Ascension — Nominale calibrée (kp=4.5, kd=3.6)",
+  "status": "verified",
+  "parentIds": [
+    "study-f9-mission-complete",
+    "batch-maxq-d1-ref"
+  ],
+  "vehicleId": "veh-falcon9-b5",
+  "provenance": {
+    "createdAtIso": "2026-12-09T20:05:23.310Z",
+    "createdBy": "cli",
+    "originNote": "Gains adaptés à l’inertie Falcon 9 (I_yy = 1,8e8 kg·m²) + marges D1 vérifiées",
+    "command": "npm run cli -- seed-artifacts"
+  },
+  "metrics": {
+    "lfgmDb": 6.58,
+    "hfgmDb": 8.05,
+    "pmDeg": 37.9,
+    "dmMs": 127.9,
+    "compliant": true
+  },
+  "params": {
+    "domain": "ascent",
+    "kp": 4.5,
+    "kd": 3.6,
+    "betaMaxDeg": 6,
+    "tKickS": 12,
+    "kickDeg": 4.5,
+    "kickDurationS": 10,
+    "qBucketStartPa": 22000,
+    "qLimitPa": 34000,
+    "throttleMin": 0.72,
+    "tBucketEndS": 82,
+    "ki": 0.08,
+    "notchF0Hz": 2.25,
+    "notchZetaNum": 0.02,
+    "notchZetaDen": 0.9,
+    "useNotch": true,
+    "distributedAeroFlex": true
+  }
+}

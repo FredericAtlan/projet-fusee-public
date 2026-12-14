@@ -1,0 +1,131 @@
+{
+  "schema": "verification/1",
+  "id": "capteur",
+  "titre": "Centrale inertielle : contamination par la pente modale de flexion",
+  "verifie_le": "2026-12-13",
+  "verifie_par": "Claude (Sonnet 5.5) — pas un tiers indépendant du projet",
+  "statut_global": "La seule physique du capteur dans le noyau est la contamination par la flexion : le régulateur reçoit s = ψ₁η₁ + ψ₂η₂ (angle) et ṡ (vitesse) et les ajoute à l'attitude et à la vitesse mesurées. Vérifiée : formule à 0 d'écart sur 3 véhicules (18,5 t/19 m, 549 t/70 m, 5 t/8 m), 4 états de flexion, tangage et lacet ; lois d'échelle en √(18 500/m₀) et 19/L ; interrupteurs ; signe de la correction dans le régulateur (e − s, ω + ṡ) ; symétries de la poutre libre-libre (pentes aux extrémités opposées pour le mode 1, égales pour le mode 2). 4 mutants du noyau sur 4 et 5 mutants de la référence sur 5 détectés. AUCUN défaut de calcul. MAIS : le drapeau s'appelle « pente modale ET BRUIT » et aucun bruit n'est implémenté (ni biais, ni retard, ni bande passante, ni quantification) ; les constantes ψ sont sans source ; la position du capteur est inconnue (le rapport pente-capteur/pente-cardan du mode 2 est 4,5 fois trop faible pour un capteur à l'extrémité d'une poutre uniforme). REVUE INDÉPENDANTE (C4) : tolérance de la formule resserrée de 10⁻⁴ à 10⁻⁹ avec normalisation par grandeur (la première version mélangeait rad et rad/s et son justificatif était faux), calcul à la main rendu réel (la ligne d'échelle n'appelait pas le noyau) ; la symétrie de la poutre est une identité d'une AUTRE fonction : elle n'éprouve pas le noyau (dit en clair). La convention « le capteur mesure θ + s » est postulée, non démontrée contre la dynamique en boucle fermée (fiche 64).",
+  "identite": {
+    "resume": "Le capteur est supposé parfait sauf la pente de flexion de la structure à son emplacement : il mesure θ + s au lieu de θ, ω + ṡ au lieu de ω. Les pentes modales ψ₁, ψ₂ (à masse modale unitaire) se mettent à l'échelle avec la masse et la longueur du véhicule ; le régulateur retranche s de l'erreur et ajoute ṡ à la vitesse.",
+    "code": [
+      {
+        "fichier": "packages/kernel/src/kernel.ts",
+        "symboles": [
+          "RocketKernel.reset (flexPsiImu1, flexPsiImu2)",
+          "RocketKernel.evaluateRhs (imuFlexPitchRad, imuFlexYawRad et vitesses)"
+        ]
+      },
+      {
+        "fichier": "packages/gnc/src/controllers.ts",
+        "symboles": [
+          "GravityTurnController.compute (ePitchMeas, omegaYMeas)"
+        ]
+      }
+    ],
+    "drapeaux": [
+      "imuModalSlope",
+      "flexBending3D"
+    ]
+  },
+  "hypotheses": [
+    "Pas de bruit, de biais, de retard, de bande passante ni de quantification du capteur.",
+    "Pentes modales de référence ψ_imu = (0,002 ; 0,001) pour un véhicule de 19 m et 18,5 t, mises à l'échelle en √(18 500/m₀)·(19/L) (m₀ initial, pas la masse courante).",
+    "Même ψ en tangage et en lacet, aucune différence de signe entre les deux plans.",
+    "La position du capteur sur la structure n'est pas documentée."
+  ],
+  "equations": [
+    {
+      "latex": "\\theta_{mes}=\\theta+\\psi_1\\eta_1+\\psi_2\\eta_2,\\quad \\omega_{mes}=\\omega+\\psi_1\\dot\\eta_1+\\psi_2\\dot\\eta_2",
+      "lecture": "le capteur voit la pente locale de la structure",
+      "sources": [
+        "V39"
+      ]
+    },
+    {
+      "latex": "e_{mes}=e-(\\psi_1\\eta_1+\\psi_2\\eta_2)",
+      "lecture": "erreur ressentie par le régulateur",
+      "sources": []
+    },
+    {
+      "latex": "\\psi_k=\\psi_k^{ref}\\sqrt{\\frac{18\\,500}{m_0}}\\,\\frac{19}{L}",
+      "lecture": "lois d'échelle des pentes (masse modale unitaire et déformée homothétique)",
+      "sources": []
+    }
+  ],
+  "sources": [
+    "V39"
+  ],
+  "calcul_main": "imu-calcul-main",
+  "epreuves": [
+    {
+      "id": "imu-formule",
+      "runner": "imu-formule",
+      "titre": "Pente modale exposée au régulateur contre la formule et les lois d'échelle ; interrupteurs ; mutants",
+      "niveau": "A",
+      "niveau_texte": "identité cinématique et lois d'échelle",
+      "objectif": "0 d'écart sur 48 grandeurs (3 véhicules × 4 états modaux × tangage/lacet × angle/vitesse) ; interrupteurs exactement nuls ; 5 mutants de la référence tués, 4 mutants du noyau tués (signe, mode 2, échelle de longueur, signe d'un terme de lacet)."
+    },
+    {
+      "id": "imu-signe",
+      "runner": "imu-signe",
+      "titre": "Signe de la correction dans le régulateur",
+      "niveau": "A",
+      "niveau_texte": "convention vérifiée algébriquement",
+      "objectif": "Le régulateur répond à PD(e − s, ω + ṡ) exactement ; un corps aligné dont le capteur voit une pente de 0,01 rad reçoit une commande k_p·s : c'est la contamination."
+    },
+    {
+      "id": "imu-poutre",
+      "runner": "imu-poutre",
+      "titre": "Symétries de la poutre libre-libre et position du capteur",
+      "niveau": "A",
+      "niveau_texte": "identité de symétrie",
+      "objectif": "Pentes aux extrémités : rapport −1 (mode 1) et +1 (mode 2) exacts ; les constantes du noyau donnent −0,91 et +0,22 (capteur hors de l'extrémité ?)."
+    },
+    {
+      "id": "imu-calcul-main",
+      "runner": "imu-calcul-main",
+      "titre": "Exemple à la main",
+      "niveau": "A",
+      "niveau_texte": "calcul à la main",
+      "objectif": "η₁ = 1 mm donne 2×10⁻⁶ rad au véhicule de référence."
+    }
+  ],
+  "interrupteurs": [
+    {
+      "flag": "imuModalSlope",
+      "attendu": "Sans lui, la contamination est exactement nulle ; avec lui (et la flexion), s = ψ₁η₁ + ψ₂η₂.",
+      "epreuve": "imu-formule"
+    },
+    {
+      "flag": "flexBending3D",
+      "attendu": "Sans flexion il n'y a pas de pente modale : contamination nulle.",
+      "epreuve": "imu-formule"
+    }
+  ],
+  "non_verifie": [
+    "Le bruit, le biais, le retard, la bande passante et la quantification : non implémentés.",
+    "Les valeurs de ψ et la position du capteur : sans source.",
+    "Le gyromètre et l'accéléromètre distincts : le noyau expose directement l'attitude et la vitesse angulaires vraies.",
+    "L'effet de la contamination sur la boucle fermée : marges (fiche 64).",
+    "La différence éventuelle de signe de la pente entre tangage et lacet."
+  ],
+  "pieges": [
+    "Le premier essai de l'épreuve des mutants utilisait un état dont les deux modes se compensaient exactement (pente nulle) : aucun mutant n'était détectable ; corrigé (état et véhicule changés).",
+    "Le nom du drapeau « pente modale ET BRUIT » promet un bruit qui n'existe pas.",
+    "Les ψ sont mis à l'échelle avec la masse INITIALE m₀, alors que la fréquence de flexion suit la masse courante."
+  ],
+  "historique": [
+    {
+      "date": "2026-12-13",
+      "texte": "Première version. Aucun défaut de calcul ; nom de drapeau trompeur signalé ; 4 mutants du noyau et 5 mutants de la référence détectés."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "Revue indépendante : tolérance 10⁻⁴ → 10⁻⁹, normalisation par grandeur, calcul à la main réel."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "Drapeau renommé imuModalSlopeAndNoise → imuModalSlope (il n'ajoute aucun bruit : décision de Fred, fiche 80)."
+    }
+  ]
+}

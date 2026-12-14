@@ -1,0 +1,253 @@
+{{Short description|Mathematical model of Earth's gravity}}
+In [[geodesy]] and [[geophysics]], '''theoretical gravity''' or '''normal gravity''' is an approximation of [[Earth's gravity]], on or near its surface, by means of a [[mathematical model]]. The most common theoretical model is a rotating [[Earth ellipsoid]] of revolution (i.e., a [[spheroid]]).
+
+Other representations of gravity can be used in the study and analysis of other bodies, such as [[asteroid]]s. Widely used representations of a gravity field in the context of geodesy include [[spherical harmonics]], mascon models, and polyhedral gravity representations.<ref>{{Cite journal |last1=Izzo |first1=Dario |last2=Gómez |first2=Pablo |date=2022-12-28 |title=Geodesy of irregular small bodies via neural density fields |journal=Communications Engineering |language=en |volume=1 |issue=1 |page=48 |doi=10.1038/s44172-022-00050-3 |issn=2731-3395|doi-access=free |pmc=10956048 |arxiv=2105.13031 |bibcode=2022CmEng...1...48I }}</ref>
+
+==Principles==
+{{cleanup merge|21=section|Gravitational acceleration|date=January 2022}}
+
+The type of gravity model used for the Earth depends upon the degree of fidelity required for a given problem.  For many problems such as aircraft simulation, it may be sufficient to consider gravity to be a constant, defined as:<ref name=Stevens&Lewis>
+{{cite book
+ | author1=Brian L. Stevens
+ | author2=Frank L. Lewis
+ | title=Aircraft Control And Simulation, 2nd Ed.
+ | date=2003
+ | publisher=[[John Wiley & Sons, Inc.]]
+ | location=Hoboken, New Jersey
+ | isbn = 978-0-471-37145-8
+}}</ref>
+
+:<math>g=g_{45}=</math> {{convert|9.80665|m/s2|ft/s2|abbr=on}}
+
+based upon data from ''World Geodetic System 1984'' ([[World Geodetic System|WGS-84]]), where <math>g</math> is understood to be pointing 'down' in the local frame of reference.
+
+If it is desirable to model an object's weight on Earth as a function of [[latitude]], one could use the following:<ref name=Stevens&Lewis/>{{rp|41}}
+
+:<math>g=g_{45} - \tfrac{1}{2}(g_{\mathrm{poles}}-g_{\mathrm{equator}}) \cos\left(2\, \varphi \cdot \frac{\pi}{180}\right)</math>
+
+where
+* <math>g_{\mathrm{poles}}</math> = {{convert|9.832|m/s2|ft/s2|abbr=on}}
+* <math>g_{45}</math> = {{convert|9.806|m/s2|ft/s2|abbr=on}}
+* <math>g_{\mathrm{equator}}</math> = {{convert|9.780|m/s2|ft/s2|abbr=on}}
+* <math>\varphi</math> = latitude, between −90° and +90°
+
+Neither of these accounts for changes in gravity with changes in altitude, but the model with the cosine function does take into account the centrifugal relief that is produced by the rotation of the Earth. On the rotating sphere, the sum of the force of the gravitational field and the [[centrifugal force]] yields an angular deviation of approximately 
+::<math>\frac{\sin(2\varphi)}{2g}{R\Omega^2}
+  </math> 
+(in radians) between the direction of the gravitational field and the direction measured by a plumb line; the plumb line appears to point southwards on the northern hemisphere and northwards on the southern hemisphere. <math>\Omega\approx 7.29\times 10^{-5}</math> rad/s is the diurnal angular speed of the Earth axis, and <math>R\approx 6370</math> km the radius of the reference sphere, and <math>R\sin\varphi</math> the distance of the point on the Earth crust to the Earth axis.<ref>{{cite journal| first1=M. |last1=de Icaza-Herrera | first2=V. M. |last2=Castano|title=Generalized Lagrangian of the parametric Foucault pendulum with dissipative forces|year=2011|journal= Acta Mech.| volume=218 |issue=1–2 |pages=45–64|doi=10.1007/s00707-010-0392-8}}</ref>
+
+For the mass attraction effect by itself, the gravitational acceleration at the equator is about 0.18% less than that at the poles due to being located farther from the mass center.  When the rotational component is included (as above), the gravity at the equator is about 0.53% less than that at the poles, with gravity at the poles being unaffected by the rotation.  So the rotational component of change due to latitude (0.35%) is about twice as significant as the mass attraction change due to latitude (0.18%), but both reduce strength of gravity at the equator as compared to gravity at the poles.
+
+Note that for satellites, orbits are decoupled from the rotation of the Earth so the [[orbital period]] is not necessarily one day, but also that errors can accumulate over multiple orbits so that accuracy is important.  For such problems, the rotation of the Earth would be immaterial unless variations with longitude are modeled.  Also, the variation in gravity with altitude becomes important, especially for highly elliptical orbits.
+
+The ''Earth Gravitational Model 1996'' ([[EGM96]]) contains 130,676 coefficients that refine the model of the Earth's gravitational field.<ref name=Stevens&Lewis/>{{rp|40}}  The most significant correction term is about two orders of magnitude more significant than the next largest term.<ref name=Stevens&Lewis/>{{rp|40}}  That coefficient is referred to as the <math>J_2</math> term, and accounts for the flattening of the poles, or the [[oblate spheroid|oblateness]], of the Earth. A gravitational potential function can be written for the change in potential energy for a unit mass that is brought from infinity into proximity to the Earth.  Taking partial derivatives of that function with respect to a  coordinate system will then resolve the directional components of the gravitational acceleration vector, as a function of location.  The component due to the [[Earth's rotation]] can then be included, if appropriate, based on a [[sidereal time|sidereal]] day relative to the stars (≈366.24 days/year) rather than on a [[solar time|solar]] day (≈365.24 days/year). That component is perpendicular to the axis of rotation rather than to the surface of the Earth.
+
+A similar model adjusted for the geometry and gravitational field for Mars can be found in publication NASA SP-8010.<ref name=SP8010>
+{{citation
+ | author1=Richard B. Noll
+ | author2=Michael B. McElroy
+ | title=Models of Mars' Atmosphere [1974]
+ | journal=Space Vehicle Design Criteria (Environment)
+ | date=1974
+ | publisher=NASA Goddard Space Flight Center
+ | location=Greenbelt, Maryland
+ | bibcode=1974svdc.rept......
+ | id=SP-8010.
+}}</ref>
+
+The [[Center of mass|barycentric]] gravitational acceleration at a point in space is given by:
+
+:<math>\mathbf{g}=-{G M \over r^2}\mathbf{\hat{r}}</math>
+where:
+
+''M'' is the mass of the attracting object, <math>\scriptstyle \mathbf{\hat{r}}</math> is the [[unit vector]] from center-of-mass of the attracting object to the center-of-mass of the object being accelerated, ''r'' is the distance between the two objects, and ''G'' is the [[gravitational constant]].
+
+When this calculation is done for objects on the surface of the Earth, or aircraft that rotate with the Earth, one has to account for the fact that the Earth is rotating and the centrifugal acceleration has to be subtracted from this.  For example, the equation above gives the acceleration at 9.820&nbsp;m/s<sup>2</sup>, when {{nowrap|1= ''GM'' = 3.986 × 10<sup>14</sup> m<sup>3</sup>/s<sup>2</sup>}}, and {{nowrap|1= ''R'' = 6.371 × 10<sup>6</sup> m.}}  The centripetal radius is {{nowrap|1= ''r'' = ''R'' cos(''φ'')}}, and the centripetal time unit is approximately {{nowrap|1= (''day'' / 2''{{pi}}''),}} reduces this, for {{nowrap|1= ''r'' = 5 × 10<sup>6</sup> metres,}} to 9.79379&nbsp;m/s<sup>2</sup>, which is closer to the observed value. {{citation needed|date=February 2019}}
+
+==Basic formulas==
+Various, successively more refined, formulas for computing the theoretical gravity are referred to as the ''International Gravity Formula'', the first of which was proposed in 1930 by the [[International Association of Geodesy]]. The general shape of that formula is:
+
+:<math>g(\phi)= g_e\left( 1 + A \sin^2(\phi) - B \sin^2(2 \phi) \right), </math>
+in which {{mvar|g}}(''&phi;'') is the gravity as a function of the [[geographic latitude]] ''&phi;'' of the position whose gravity is to be determined, <math>g_e</math> denotes the gravity at the equator (as determined by measurement), and the coefficients {{mvar|A}} and {{mvar|B}} are parameters that must be selected to produce a good global fit to true gravity.<ref name=GaME>{{cite book |title=Gravity and Magnetic Exploration: Principles, Practices, and Applications |author=William J. Hinze |author2=Ralph R. B. von Frese |author-link2=Ralph von Frese |author3=Afif H. Saad |page=130 |publisher=[[Cambridge University Press]] |year=2013 |isbn=978-1-107-32819-8}}</ref>
+
+Using the values of the [[GRS80]] reference system, a commonly used specific instantiation of the formula above is given by:
+
+:<math>g(\phi)= 9.780327 \left(1+0.0053024\sin^2(\phi) - 0.0000058\sin^2(2 \phi) \right)\,\mathrm{ms}^{-2}.</math><ref name=GaME/>
+
+Using the appropriate [[double-angle formula]] in combination with the [[Pythagorean identity]], this can be rewritten in the equivalent forms
+
+:<math>\begin{align}g(\phi)&= 9.780327 \left(1+0.0052792\sin^2(\phi)+0.0000232\sin^4(\phi)\right)\,\mathrm{ms}^{-2},\\
+&=9.780327\left(1.0053024-.0053256\cos^2(\phi)+.0000232\cos^4(\phi)\right)\,\mathrm{ms}^{-2},\\
+&=9.780327\left(1.0026454-0.0026512\cos(2\phi)+
+.0000058\cos^2(2\phi)\right)\,\mathrm{ms}^{-2}
+.\end{align}\,\!</math>
+
+Up to the 1960s, formulas based on the [[Hayford ellipsoid]] (1924) and of the famous German geodesist [[Helmert]] (1906) were often used.{{citation needed|date=September 2015}} The difference between the semi-major axis (equatorial radius) of the Hayford ellipsoid and that of the modern [[WGS84]] ellipsoid is {{val|251|u=m}}; for Helmert's ellipsoid it is only {{val|63|u=m}}.
+
+==Somigliana equation==
+{{See also|Clairaut's theorem (gravity)}}
+A more recent theoretical formula for gravity as a function of latitude is the International Gravity Formula 1980 (IGF80), also based on the GRS80 ellipsoid but now using the Somigliana equation (after [[Carlo Somigliana]] (1860–1955)<ref>[http://www.torinoscienza.it/accademia/personaggi/carlo_somigliana_20033 Biografie Somiglianas] {{webarchive|url=https://web.archive.org/web/20101207145309/http://www.torinoscienza.it/accademia/personaggi/carlo_somigliana_20033|date=2010-12-07}} (ital.)</ref>):
+:<math>g(\phi)=g_e\left[\frac{1+k\sin^2(\phi)}{\sqrt{1-e^2 \sin^2(\phi)}}\right],\,\!</math>
+
+where,<ref name=DoD-WGS84>[http://earth-info.nga.mil/GandG/publications/tr8350.2/wgs84fin.pdf '''''Department of Defense World Geodetic System 1984 — Its Definition and Relationships with Local Geodetic Systems''''',NIMA TR8350.2, 3rd ed., Tbl. 3.4, Eq. 4-1]</ref>
+
+*<math>k=\frac{b g_p-a g_e}{a g_e}</math> (formula constant);
+*<math>g_e,g_p</math> is the defined gravity at the equator and poles, respectively;
+*<math>a,b</math> are the equatorial and polar semi-axes, respectively;
+*<math>e^2=\frac{a^2-b^2}{a^2}</math> is the spheroid's squared [[Eccentricity (mathematics)|eccentricity]];
+
+providing,
+
+:<math>g(\phi)= 9.7803267715\left[\frac{1+0.001931851353\sin^2(\phi)}{\sqrt{1-0.0066943800229\sin^2(\phi)}}\right]\,\mathrm{ms}^{-2}.</math><ref name=GaME/>
+
+A later refinement, based on the [[WGS84]] ellipsoid, is the WGS ([[World Geodetic System]]) 1984 Ellipsoidal Gravity Formula:<ref name="DoD-WGS84"/>
+
+:<math>g(\phi)=9.7803253359\left[\frac{1+0.00193185265241\sin^2(\phi)}{\sqrt{1-0.00669437999013\sin^2(\phi)}}\right] \,\mathrm{ms}^{-2}.</math>
+
+(where <math>g_p</math> = 9.8321849378 ms<sup>−2</sup>)
+
+The difference with IGF80 is insignificant when used for [[geophysical]] purposes,<ref name=GaME/> but may be significant for other uses.
+
+===Further details===
+For the normal gravity <math>\gamma_0</math> of the sea level ellipsoid, i.e., elevation ''h'' = 0, this formula by Somigliana (1929) applies:
+
+:<math>\gamma_0(\varphi) = \frac{a \cdot \gamma_a \cdot \cos^2 \varphi + b \cdot \gamma_b \cdot \sin^2 \varphi}{\sqrt{a^2 \cdot \cos^2 \varphi + b^2 \cdot \sin^2 \varphi}}</math>
+
+with
+* <math>\gamma_a</math> = Normal gravity at Equator
+* <math>\gamma_b</math> = Normal gravity at poles
+* ''a'' = [[Semi-major and semi-minor axes|semi-major axis]] (Equator radius)
+* ''b'' = [[Semi-major and semi-minor axes|semi-minor axis]] (pole radius)
+* <math>\varphi</math> = [[latitude]]
+
+Due to [[Numerical analysis|numerical]] issues, the formula is simplified to this:
+
+:<math>\gamma_0 (\varphi) = \gamma_a \cdot \frac{1+p\cdot \sin^2\varphi}{\sqrt{1 - e^2 \cdot \sin^2 \varphi}}</math>
+
+with
+* <math>p = \frac{b \cdot \gamma_b}{a \cdot \gamma_a} - 1</math>
+* <math>e^2 = 1 - \frac{b^2}{a^2}; \quad</math>(''e'' is the [[Eccentricity (mathematics)|eccentricity]])
+
+
+For the [[GRS 80|Geodetic Reference System 1980 (GRS&nbsp;80)]] the parameters are set to these values:
+
+:<math>a = 6\,378\,137 \, \mathrm{m} \quad \quad \quad            \quad b = 6\,356\,752{.}314\,1 \, \mathrm{m}</math>
+
+:<math> \gamma_a = 9{.}780\,326\,771\,5 \, \mathrm{\frac{m}{s^2}} \quad \gamma_b = 9{.}832\,186\,368\,5 \, \mathrm{\frac{m}{s^2}}</math>
+
+<math>\Rightarrow p = 1{.}931\,851\,353 \cdot 10^{-3}             \quad e^2 = 6{.}694\,380\,022\,90 \cdot 10^{-3}</math>
+
+== Approximation formula from series expansions ==
+The Somigliana formula was approximated through different [[series expansion]]s, following this scheme:
+
+:<math>\gamma_0(\varphi) = \gamma_a \cdot (1 + \beta \cdot \sin^2 \varphi + \beta_1 \cdot \sin^2 2\varphi + \dots)</math>
+
+=== International gravity formula 1930 ===
+The normal gravity formula by [[Gino Cassinis]] was determined in 1930 by [[International Union of Geodesy and Geophysics]] as international gravity formula along with [[Hayford ellipsoid]]. The parameters are:
+
+:<math>\gamma_a = 9{.}78049 \frac{\mathrm{m}}{\mathrm{s}^2} \quad \beta = 5{.}2884 \cdot 10^{-3} \quad \beta_1 = -5{.}9 \cdot 10^{-6}</math>
+
+In the course of time the values were improved again with newer knowledge and more exact measurement methods.
+
+[[Harold Jeffreys]] improved the values in 1948 at:
+
+:<math>\gamma_a = 9{.}780373 \frac{\mathrm{m}}{\mathrm{s}^2} \quad \beta = 5{.}2891 \cdot 10^{-3} \quad \beta_1 = -5{.}9 \cdot 10^{-6}</math>
+
+=== International gravity formula 1967 ===
+The normal gravity formula of Geodetic Reference System 1967 is defined with the values:
+
+:<math>\gamma_a = 9{.}780318 \frac{\mathrm{m}}{\mathrm{s}^2} \quad \beta = 5{.}3024 \cdot 10^{-3} \quad \beta_1 = -5{.}9 \cdot 10^{-6}</math>
+
+=== International gravity formula 1980 ===
+From the parameters of GRS 80 comes the classic series expansion:
+
+:<math>\gamma_a = 9{.}780327 \frac{\mathrm{m}}{\mathrm{s}^2} \quad \beta = 5{.}3024 \cdot 10^{-3} \quad \beta_1 = -5{.}8 \cdot 10^{-6}</math>
+
+The accuracy is about ±10<sup>−6</sup> m/s<sup>2</sup>.
+
+With GRS 80 the following series expansion is also introduced:
+
+:<math>\gamma_0(\varphi) = \gamma_a \cdot (1 + c_1 \cdot \sin^2 \varphi + c_2 \cdot \sin^4 \varphi + c_3 \cdot \sin^6 \varphi + c_4 \cdot \sin^8\varphi + \dots)</math>
+
+As such the parameters are:
+* ''c''<sub>1</sub>&nbsp;= 5.279&nbsp;0414·10<sup>−3</sup>
+* ''c''<sub>2</sub>&nbsp;= 2.327&nbsp;18·10<sup>−5</sup>
+* ''c''<sub>3</sub>&nbsp;= 1.262·10<sup>−7</sup>
+* ''c''<sub>4</sub>&nbsp;= 7·10<sup>−10</sup>
+
+The accuracy is at about ±10<sup>−9</sup> m/s<sup>2</sup> exact. When the exactness is not required, the terms at further back can be omitted. But it is recommended to use this finalized formula.
+
+== Height dependence ==
+Cassinis determined the height dependence, as:
+
+: <math>g(\varphi, h) = g_0(\varphi) - \left( 3{.}08 \cdot 10^{-6} \, \frac{1}{\mathrm{s}^2} - 4{.}19 \cdot 10^{-7} \, \frac{\mathrm{cm}^3}{\mathrm{g}\cdot \mathrm{s}^2} \cdot \rho \right) \cdot h</math>
+
+The average rock [[density]]&nbsp;ρ is no longer considered.
+
+Since GRS 1967 the dependence on the [[Elevation|ellipsoidal elevation]]&nbsp;''h'' is:
+
+:<math>\begin{align}
+g(\varphi, h) & = g_0(\varphi) - \left( 1 - 1{.}39 \cdot 10^{-3} \cdot \sin^2(\varphi) \right) \cdot 3{.}0877 \cdot 10^{-6} \, \frac{1}{\mathrm{s}^2} \cdot h + 7{.}2 \cdot 10^{-13} \, \frac{1}{\mathrm{m} \cdot \mathrm{s}^2} \cdot h^2\\
+              & = g_0(\varphi) - \left( 3{.}0877 \cdot 10^{-6} - 4{.}3 \cdot 10^{-9} \cdot \sin^2(\varphi) \right) \, \frac{1}{\mathrm{s}^2} \cdot h + 7{.}2 \cdot 10^{-13} \, \frac{1}{\mathrm{m} \cdot \mathrm{s}^2} \cdot h^2
+\end{align}</math>
+
+Another expression is:
+
+:<math>g(\varphi,h) = g_0(\varphi) \cdot (1 - (k_1 - k_2 \cdot \sin^2 \varphi) \cdot h + k_3 \cdot h^2)</math>
+
+with the parameters derived from GRS80:
+* <math>k_1 = 2 \cdot (1 + f + m) /  a    = 3{.}157\,04\cdot10^{-7}  \, \mathrm{m^{-1}}</math>
+* <math>k_2 = 4 \cdot      f      /  a    = 2{.}102\,69\cdot10^{-9}  \, \mathrm{m^{-1}}</math>
+* <math>k_3 = 3                   / (a^2) = 7{.}374\,52\cdot10^{-14} \, \mathrm{m^{-2}}</math>
+
+where <math>m</math> with <math>\omega = 7.2921150 \cdot 10^{-5} \ rad \cdot s^{-1}</math>:<ref>{{cite web|title=Tutorial: Ellipsoid, geoid, gravity, geodesy, and geophysics|url=https://geored2.sgc.gov.co/Articulos%20y%20documentacion/Li_G_Tut.pdf|access-date=29 March 2024|last=Xiong Li; Hans-Jürgen Götzez|language=en}} 988kB</ref>
+:<math>m = \frac{\omega^2 \cdot a^2 \cdot b}{GM} </math>
+
+This adjustment is about right for common heights in [[aviation]]; but for heights up to [[outer space]] (over ca. 100&nbsp;kilometers) it is [[Limit of a function|out of range]].
+
+== WELMEC formula ==
+In all German [[Standards organization|standards offices]] the free-fall acceleration&nbsp;''g'' is calculated in respect to the average latitude&nbsp;&phi; and the average [[Sea level|height above sea level]]&nbsp;''h'' with the [[WELMEC]]–Formel:
+
+:<math>g(\varphi, h) = \left( 1 + 0{.}0053024 \cdot \sin^2(\varphi) - 0{.}0000058 \cdot \sin^2(2 \varphi) \right) \cdot 9{.}780318 \frac{\mathrm{m}}{\mathrm{s}^2} - 0{.}000003085 \, \frac{1}{\mathrm{s}^2} \cdot h</math>
+
+The formula is based on the International gravity formula from&nbsp;1967.
+
+The scale of free-fall acceleration at a certain place must be determined with precision measurement of several mechanical magnitudes. [[Weighing scale]]s, the mass of which does measurement because of the weight, relies on the free-fall acceleration, thus for use they must be prepared with different constants in different places of use. Through the concept of so-called gravity zones, which are divided with the use of normal gravity, a weighing scale can be calibrated by the manufacturer before use.<ref>{{cite web|title=Das europäische Gravitationszonenkonzept nach WELMEC|url=http://www.ptb.de/de/org/1/11/115/doc/gravzonen.pdf|access-date=26 February 2011|last=Roman Schwartz, Andreas Lindau|language=de}} 700kB</ref>
+
+== Example ==
+''[[Free fall|Free-fall acceleration]] in [[Schweinfurt]]:''
+
+''Data:''
+* Latitude: 50°&nbsp;3′&nbsp;24″&nbsp;= 50.0567°
+* Height above sea level: 229.7&nbsp;m
+* Density of the rock plates: ca. 2.6&nbsp;g/cm<sup>3</sup>
+* Measured free-fall acceleration: g&nbsp;=&nbsp;9.8100 ±&nbsp;0.0001&nbsp;m/s<sup>2</sup>
+
+''Free-fall acceleration, calculated through normal gravity formulas:''
+* Cassinis: ''g''&nbsp;=&nbsp;9.81038&nbsp;m/s<sup>2</sup>
+* Jeffreys: ''g''&nbsp;=&nbsp;9.81027&nbsp;m/s<sup>2</sup>
+* WELMEC: ''g''&nbsp;=&nbsp;9.81004&nbsp;m/s<sup>2</sup>
+
+==See also==
+*[[Gravity anomaly]]
+*[[Reference ellipsoid]]
+*[[EGM96]] (Earth Gravitational Model 1996)
+*[[Standard gravity]] :  9.806 65 m/s<sup>2</sup>
+*[[Normal potential]]
+
+==References==
+{{reflist}}
+
+== Further reading ==
+* [[Karl Ledersteger]]: ''Astronomische und [[physical geodesy|physikalische Geodäsie]]''. Handbuch der Vermessungskunde Band 5, 10. Auflage. Metzler, Stuttgart 1969
+* B.Hofmann-Wellenhof, [[Helmut Moritz]]: ''Physical Geodesy'', {{ISBN|3-211-23584-1}}, Springer-Verlag Wien 2006.
+* [[Wolfgang Torge]]: ''Geodäsie''. 2. Auflage. Walter de Gruyter, Berlin u.a. 2003. {{ISBN|3-11-017545-2}}
+* [[Wolfgang Torge]]: ''Geodäsie''. Walter de Gruyter, Berlin u.a. 1975 {{ISBN|3-11-004394-7}}
+
+== External links ==
+* [http://www.ptb.de/cartoweb3/SISproject.php Gravity Information System] der [[Physikalisch-Technische Bundesanstalt|Physikalisch-Technischen Bundesanstalt]], engl.
+* [http://www.in-dubio-pro-geo.de/index.php?file=ellip/ngrav0 Online-Berechnung der Normalschwere mit verschiedenen Normalschwereformeln]
+
+[[Category:Gravimetry]]
+[[Category:Geodesy]]
+[[Category:Geophysics]]

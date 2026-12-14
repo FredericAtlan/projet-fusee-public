@@ -1,0 +1,58 @@
+{
+  "schema": "verification/1",
+  "id": "mouvement-6dof",
+  "titre": "Mouvement de la fusée (6 degrés de liberté)",
+  "verifie_le": "2026-12-12",
+  "verifie_par": "Claude (Sonnet 5.5) — pas un tiers indépendant du projet",
+  "statut_global": "Vérifié par des solutions exactes, des invariants et une seconde formulation indépendante : équations d'Euler, quaternion, angles d'Euler, chaîne de repères et translation sous poussée sont corrects, sans défaut trouvé. Les effets de l'inertie variable, du couple de gradient de gravité et des moments d'inertie non principaux ne sont pas modélisés ou pas vérifiés ici.",
+  "identite": {
+    "resume": "Le noyau intègre 14 états rigides : position et vitesse inertielles (ECI), quaternion d'attitude, vitesse angulaire dans le corps, masse. Les forces (poussée, air, ballottement) sont exprimées dans le corps puis ramenées dans l'inertiel par la matrice du quaternion ; les moments suivent les équations d'Euler avec inertie diagonale.",
+    "code": [
+      { "fichier": "packages/kernel/src/kernel.ts", "symboles": ["RocketKernel.evaluateRhs (sections 7, 8, 9)", "RocketKernel.rk4StepN1", "RocketKernel.reset (attitude initiale)"] },
+      { "fichier": "packages/kernel/src/physics/wgs84.ts", "symboles": ["quatToDcm", "dcmToQuat", "quatDerivative", "dcmBNedToEulerZyx"] }
+    ],
+    "drapeaux": []
+  },
+  "hypotheses": [
+    "Corps rigide à inertie diagonale (axes principaux = axes du corps) ; l'inertie varie linéairement avec la masse restante entre les valeurs « plein » et « sec ».",
+    "Aucun couple de gradient de gravité : la gravité s'applique au centre de masse seulement. Pour un lanceur de 70 m en orbite basse cet effet n'est pas négligeable à très long terme, mais il l'est sur un vol de quelques minutes.",
+    "Le terme İ·ω de l'inertie variable n'est pris en compte que par le jet damping en tangage et lacet (physique « jet-damping », vérifiée à part) ; il manque en roulis.",
+    "La matrice C_{corps/inertiel} est celle du quaternion (convention de Shuster : v_corps = C v_inertiel) ; la matrice vers le repère NED est obtenue en la composant avec les rotations de la Terre et de l'ellipsoïde.",
+    "Le quaternion est renormalisé après chaque sous-pas ; un rappel de Baumgarte doux ajoute (1 − |q|)/2 · q à sa dérivée."
+  ],
+  "equations": [
+    { "latex": "I\\,\\dot{\\vec\\omega}=\\vec M-\\vec\\omega\\times(I\\vec\\omega),\\qquad I=\\mathrm{diag}(I_x,I_y,I_z)", "lecture": "équations d'Euler de la rotation d'un corps rigide (composantes dans le corps)", "sources": ["V23"] },
+    { "latex": "\\dot C=-[\\vec\\omega\\times]\\,C", "lecture": "cinématique de la matrice de passage C (inertiel → corps), seconde formulation de référence, sans quaternion", "sources": ["V22"] },
+    { "latex": "\\dot q=\\tfrac12\\,\\Omega(\\vec\\omega)\\,q,\\qquad C(q)=(w^2-|\\vec v|^2)I+2\\vec v\\vec v^{\\,T}-2w[\\vec v\\times]", "lecture": "cinématique du quaternion q = (w, v) et sa matrice (convention de Shuster)", "sources": ["V22"] },
+    { "latex": "\\vec L_{\\text{inertiel}}=C^{T}\\,I\\,\\vec\\omega=\\text{constante},\\qquad T=\\tfrac12\\vec\\omega^{T}I\\vec\\omega=\\text{constante}\\quad(\\vec M=\\vec 0)", "lecture": "invariants du solide libre : ils testent ENSEMBLE la dynamique et la cinématique", "sources": ["V23"] },
+    { "latex": "\\lambda=\\frac{I_t-I_x}{I_t}\\,\\omega_x,\\quad \\omega_y+i\\omega_z\\propto e^{-i\\lambda t}", "lecture": "solide de révolution libre : solution exacte servant de référence", "sources": ["V23"] },
+    { "latex": "C_{\\text{corps/NED}}=R_x(\\varphi)\\,R_y(\\theta)\\,R_z(\\psi),\\qquad \\theta=\\arcsin(-C_{13}),\\ \\varphi=\\mathrm{atan2}(C_{23},C_{33}),\\ \\psi=\\mathrm{atan2}(C_{12},C_{11})", "lecture": "angles d'Euler 3-2-1 (lacet, tangage, roulis) et leur extraction", "sources": [] },
+    { "latex": "m\\,\\dot{\\vec v}=\\vec F_{\\text{poussée}}+\\vec F_{\\text{aéro}}+m\\,\\vec g,\\qquad \\Delta v=I_{sp}\\,g_0\\ln\\frac{m_0}{m_f}", "lecture": "translation en repère inertiel et équation de Tsiolkovski", "sources": [] }
+  ],
+  "sources": ["V22", "V23"],
+  "calcul_main": "mvt-calcul-main",
+  "epreuves": [
+    { "id": "mvt-rotation-libre", "runner": "mvt-rotation-libre", "titre": "Solide libre : solution exacte, invariants L et T, et intégration indépendante en matrice de cosinus directeurs", "niveau": "A + B", "niveau_texte": "solution exacte et seconde formulation (DCM, sans quaternion)", "objectif": "Sans couple, ω suit la solution d'Euler, le moment cinétique inertiel et l'énergie restent constants, et l'orientation égale celle d'une intégration écrite autrement. Une erreur de signe dans le quaternion ou dans le terme gyroscopique serait détectée." },
+    { "id": "mvt-cinematique-ordre", "runner": "mvt-cinematique-ordre", "titre": "Cinématique : rotation uniforme de 2,5 tours, ordre de convergence en pas de temps", "niveau": "A", "niveau_texte": "solution exacte (rotation d'axe fixe)", "objectif": "L'erreur d'orientation doit décroître comme h⁴ (RK4) et rester sous la borne théorique." },
+    { "id": "mvt-angles-euler", "runner": "mvt-angles-euler", "titre": "Angles d'Euler, quaternion, blocage de cardan et attitude initiale", "niveau": "A", "niveau_texte": "identité (matrices de rotations élémentaires)", "objectif": "14 580 orientations : angles → matrice → quaternion → angles, blocage de cardan, et attitude initiale des scénarios contre la géométrie de l'ellipsoïde." },
+    { "id": "mvt-translation-poussee", "runner": "mvt-translation-poussee", "titre": "Translation sous poussée : noyau contre masse ponctuelle indépendante et Tsiolkovski", "niveau": "B", "niveau_texte": "seconde formulation (masse ponctuelle, direction de poussée tirée de l'ellipsoïde)", "objectif": "La poussée tourne correctement du corps à l'inertiel, la masse suit ṁ·t, et le ΔV du noyau égale Isp·g₀·ln(m₀/m_f)." }
+  ],
+  "interrupteurs": [],
+  "non_verifie": [
+    "L'effet de l'inertie variable en roulis (terme İ·ω) et la validité de l'interpolation linéaire de l'inertie sur la masse restante : hypothèse, non confrontée à une mesure.",
+    "Le décalage du centre de gravité pendant la combustion : l'inertie reste calculée au centre de gravité de référence ; le moment correspondant n'est pas vérifié ici (physique « migration CG/CP »).",
+    "Les couples dus à la poussée désalignée, à l'aérodynamique, au jet damping, au ballottement et à la flexion : autres physiques, vérifiées une à une ensuite.",
+    "La rotation de la Terre sur l'attitude vue dans le repère NED : la chaîne est celle de la page Terre (matrice NED vérifiée) ; le transport complet d'une orientation inertielle fixe n'a pas été confronté à une référence indépendante.",
+    "Les durées de plusieurs heures : seule l'orbite de 90 minutes est couverte par la page d'intégration ; la dérive lente d'attitude sur plusieurs orbites n'est pas mesurée.",
+    "Les tenseurs d'inertie non diagonaux (produits d'inertie) : le noyau ne les a pas."
+  ],
+  "pieges": [
+    "Le blocage de cardan à θ = ±90° n'est pas un défaut : au sommet du tangage, roulis et lacet ne sont plus séparables. Le noyau garde l'attitude (quaternion) correcte et n'impose φ = 0 que pour l'affichage.",
+    "Un solide qui tourne autour de son axe intermédiaire se retourne (effet Djanibekov) sans aucun couple : l'épreuve triaxiale l'exploite exprès comme test sévère.",
+    "Un ΔV de Tsiolkovski n'est pas la vitesse gagnée : il ne tient pas compte de la gravité ni de l'air (le bilan de pertes est une autre physique)."
+  ],
+  "historique": [
+    { "date": "2026-12-12", "texte": "Première version : quatre épreuves et un calcul à la main. Aucun défaut du noyau trouvé : ω(t) exact à 3×10⁻¹¹ rad/s, dérive de L à 5×10⁻¹³, orientation à 2×10⁻¹⁰ de l'intégration indépendante, ordre 3,8 à 4,0, 14 580 orientations à 10⁻¹⁵, poussée à 10⁻⁶ m et Tsiolkovski à 2×10⁻¹⁴." },
+    { "date": "2026-12-12", "texte": "Mon premier seuil de l'erreur d'orientation au pas de 0,25 s (10⁻⁷) était arbitraire et faux : l'ordre 4 est bien là (3,8 puis 4,0) mais, à 0,2 rad de rotation par pas, l'erreur théorique de RK4 est de l'ordre de 2×10⁻⁴. Seuil remplacé par cette borne, avec son calcul affiché." }
+  ]
+}

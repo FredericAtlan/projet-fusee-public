@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0",
+  "id": "veh-falcon9-b5",
+  "kind": "vehicle",
+  "label": "Falcon 9 Block 5 (549 t)",
+  "status": "verified",
+  "parentIds": [],
+  "vehicleId": "veh-falcon9-b5",
+  "provenance": {
+    "createdAtIso": "2026-12-09T20:05:23.310Z",
+    "createdBy": "cli",
+    "originNote": "data/vehicles/falcon9.json (officiel spacex.com + hypothèses internes)",
+    "command": "npm run cli -- seed-artifacts"
+  },
+  "metrics": {
+    "m0Kg": 549054,
+    "lengthM": 70,
+    "diameterM": 3.7
+  }
+}

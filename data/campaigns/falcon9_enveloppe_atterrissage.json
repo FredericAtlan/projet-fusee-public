@@ -1,0 +1,8 @@
+{
+  "kind": "falcon9_landing_grid",
+  "name": "Enveloppe hoverslam Falcon 9 (décalage x0 x vent horizontal)",
+  "laws": ["hoverslam-1d-vertical", "closed-form-spring", "convex-free-tf"],
+  "x0ValuesM": [-150, -75, 0, 75, 150, 225],
+  "windValuesMS": [-15, 0, 15],
+  "massErrorFrac": 0.0
+}

@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "batch-f9-enveloppe-ref",
+  "kind": "batch_campaign",
+  "label": "Enveloppe hoverslam Falcon 9 (décalage x0 x vent horizontal)",
+  "status": "pass",
+  "parentIds": [
+    "study-f9-mission-complete"
+  ],
+  "vehicleId": "veh-falcon9-b5",
+  "provenance": {
+    "createdAtIso": "2026-12-09T20:05:23.845Z",
+    "createdBy": "cli",
+    "originNote": "Grille headless 6×3 × 3 lois (54 vols)"
+  },
+  "metrics": {
+    "totalFlights": 54,
+    "bestLaw": "closed-form-spring",
+    "bestSuccessPct": 83,
+    "bestMeanPropKg": 3576
+  }
+}

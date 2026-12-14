@@ -1,0 +1,77 @@
+{
+  "schema": "verification/1",
+  "verifie_le": "2026-12-13",
+  "verifie_par": "Claude (Sonnet 5.5) — pas un tiers indépendant du projet",
+  "id": "notch",
+  "titre": "Filtre coupe-bande (notch) du régulateur",
+  "statut_global": "Le coupe-bande du régulateur PID est vérifié dans la page « régulateur » (fiche 61, épreuves reg-notch et reg-calcul-main) : profondeur exacte à 7·10⁻⁷ sur les quatre appels de chaque pas RK4 (défaut corrigé le 13/12 par la revue indépendante : creux 2,2 fois trop peu profond à h = 4 ms), forme de la réponse, dépendance du pas, filtre continu, 4 mutants du code détectés. Le réseau d'ascension intègre son propre coupe-bande dans ses poids (page « régulateur par réseau de neurones », fidélité à 5 %). La stabilité à f₁ ± 20 % annoncée dans le catalogue (fiches 15 et 19) est une mesure du modèle de marges (page « linéarisation »), pas du filtre seul.",
+  "identite": {
+    "resume": "Filtre numérique d'ordre 2 à zéros complexes de pulsation f₀, d'amortissement du numérateur ζ_n et du dénominateur ζ_d, discrétisé par la transformation bilinéaire (Tustin) et appliqué à la commande de braquage de chaque axe.",
+    "code": [
+      {
+        "fichier": "packages/gnc/src/controllers.ts",
+        "symboles": [
+          "GravityTurnController.applyNotchAxis",
+          "GravityTurnController.compute (notch)"
+        ]
+      }
+    ],
+    "drapeaux": [
+      "useNotch"
+    ]
+  },
+  "hypotheses": [
+    "f₀ = 3,95 Hz (micro-lanceur), ζ_n = 0,02, ζ_d = 1,05 : réglages sans source."
+  ],
+  "equations": [
+    {
+      "latex": "H(s)=\\dfrac{s^2+2\\zeta_n\\omega_0 s+\\omega_0^2}{s^2+2\\zeta_d\\omega_0 s+\\omega_0^2}",
+      "lecture": "coupe-bande continu",
+      "sources": [
+        "V38"
+      ]
+    }
+  ],
+  "sources": [
+    "V38"
+  ],
+  "calcul_main": "reg-calcul-main",
+  "epreuves": [
+    {
+      "id": "reg-notch",
+      "runner": "reg-notch",
+      "titre": "Coupe-bande : profondeur, réponse, dépendance du pas, quatre appels RK4",
+      "niveau": "B",
+      "niveau_texte": "référence indépendante",
+      "objectif": "Profondeur à 7·10⁻⁷ sur les quatre appels ; gain 4·10⁻⁴ à f₀."
+    },
+    {
+      "id": "reg-calcul-main",
+      "runner": "reg-calcul-main",
+      "titre": "Calcul à la main du régulateur",
+      "niveau": "A",
+      "niveau_texte": "identités",
+      "objectif": "Voir la page « régulateur »."
+    }
+  ],
+  "interrupteurs": [
+    {
+      "flag": "useNotch",
+      "attendu": "Désactivé : le braquage n'est pas filtré.",
+      "epreuve": "reg-notch"
+    }
+  ],
+  "non_verifie": [
+    "Le choix de f₀, ζ_n, ζ_d (sans source).",
+    "La stabilité de l'ensemble : page « linéarisation » (marges)."
+  ],
+  "pieges": [
+    "Cette page réutilise des épreuves de la page « régulateur » : les comptes d'épreuves de l'onglet Vérification les comptent deux fois."
+  ],
+  "historique": [
+    {
+      "date": "2026-12-13",
+      "texte": "Page de renvoi vers les épreuves du régulateur (fiche 61)."
+    }
+  ]
+}

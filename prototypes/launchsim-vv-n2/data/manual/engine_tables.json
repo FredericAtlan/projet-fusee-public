@@ -1,0 +1,171 @@
+{
+  "schema_version": "1.0",
+  "origin": "saisie \u00e0 la main (non g\u00e9n\u00e9r\u00e9 par RocketCEA/CoolProp)",
+  "source": "Grille 5x4 d'ordres de grandeur LOX/LCH4 issue de Sutton & Biblarz (Rocket Propulsion Elements, 9e \u00e9d.) et propri\u00e9t\u00e9s liquides cryog\u00e9niques NIST Chemistry WebBook (LOX \u00e0 90 K / 4 bar, LCH4 \u00e0 111 K / 4 bar). Pour g\u00e9n\u00e9rer une grille thermochimique r\u00e9elle, ex\u00e9cuter `python scripts/stage1_build_engine_tables.py` avec RocketCEA et CoolProp.",
+  "cea": {
+    "propellants": {
+      "ox": "LOX",
+      "fuel": "CH4"
+    },
+    "expansion_ratio": 16.0,
+    "pc_bar": [
+      10.0,
+      30.0,
+      60.0,
+      90.0,
+      120.0
+    ],
+    "mr": [
+      2.6,
+      3.0,
+      3.4,
+      3.8
+    ],
+    "Tc_K": [
+      [
+        3160.0,
+        3315.0,
+        3390.0,
+        3330.0
+      ],
+      [
+        3270.0,
+        3440.0,
+        3530.0,
+        3465.0
+      ],
+      [
+        3345.0,
+        3525.0,
+        3620.0,
+        3555.0
+      ],
+      [
+        3390.0,
+        3575.0,
+        3675.0,
+        3610.0
+      ],
+      [
+        3420.0,
+        3610.0,
+        3715.0,
+        3645.0
+      ]
+    ],
+    "gamma_chamber": [
+      [
+        1.148,
+        1.138,
+        1.132,
+        1.135
+      ],
+      [
+        1.154,
+        1.143,
+        1.137,
+        1.14
+      ],
+      [
+        1.159,
+        1.148,
+        1.142,
+        1.145
+      ],
+      [
+        1.162,
+        1.151,
+        1.145,
+        1.148
+      ],
+      [
+        1.165,
+        1.154,
+        1.148,
+        1.151
+      ]
+    ],
+    "mol_wt_g_mol": [
+      [
+        19.4,
+        20.6,
+        21.8,
+        22.8
+      ],
+      [
+        19.6,
+        20.9,
+        22.1,
+        23.1
+      ],
+      [
+        19.8,
+        21.1,
+        22.4,
+        23.4
+      ],
+      [
+        19.9,
+        21.3,
+        22.6,
+        23.6
+      ],
+      [
+        20.0,
+        21.4,
+        22.7,
+        23.7
+      ]
+    ],
+    "cstar_m_s": [
+      [
+        1815.0,
+        1835.0,
+        1810.0,
+        1760.0
+      ],
+      [
+        1830.0,
+        1852.0,
+        1830.0,
+        1780.0
+      ],
+      [
+        1842.0,
+        1865.0,
+        1844.0,
+        1795.0
+      ],
+      [
+        1850.0,
+        1874.0,
+        1852.0,
+        1804.0
+      ],
+      [
+        1855.0,
+        1880.0,
+        1858.0,
+        1810.0
+      ]
+    ]
+  },
+  "feedline_fluids": {
+    "LOX": {
+      "T_K": 90.0,
+      "P_tank_Pa": 400000.0,
+      "rho_kg_m3": 1141.8,
+      "sound_speed_m_s": 905.0,
+      "viscosity_Pa_s": 0.000196,
+      "vapor_pressure_Pa": 99350.0
+    },
+    "LCH4": {
+      "T_K": 111.0,
+      "P_tank_Pa": 400000.0,
+      "rho_kg_m3": 423.5,
+      "sound_speed_m_s": 1352.0,
+      "viscosity_Pa_s": 0.000119,
+      "vapor_pressure_Pa": 96200.0
+    }
+  }
+}

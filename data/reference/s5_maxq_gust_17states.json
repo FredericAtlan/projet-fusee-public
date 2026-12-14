@@ -1,0 +1,80 @@
+{
+  "scenario_id": "S5",
+  "title": "Rafale 1-cosinus (15 m/s) à Max-Q N2 sur modèle couplé 17 états (Orr + EMA ordre 5 + notch + PD)",
+  "provenance": {
+    "tool": "prototypes/launchsim-vv-n2/scripts/export_oracle_references.py",
+    "command": "python3 prototypes/launchsim-vv-n2/scripts/export_oracle_references.py",
+    "python_version": "3.9.6",
+    "numpy_version": "1.26.4",
+    "scipy_version": "1.13.1",
+    "generated_utc": "2026-12-08T17:54:40Z"
+  },
+  "inputs": {
+    "flight_point": {
+      "nom": "maxq",
+      "t_s": 46.0,
+      "q_pa": 26890.89178948273,
+      "v_m_s": 303.0662589524521,
+      "alt_m": 7066.864144138992,
+      "p_amb_pa": 40720.686389743234,
+      "masse_kg": 14231.470201547902,
+      "poussee_frac": 0.7243643284206909
+    },
+    "flex_params": {
+      "m_fixed": 8315.73510077395,
+      "i_fixed": 247090.32952954492,
+      "thrust_n": 226221.77723377696,
+      "l_gimbal": 7.0,
+      "tank_liquid_mass_kg": 5915.735100773951,
+      "q_dyn_pa": 26890.89178948273,
+      "v_air_m_s": 303.0662589524521,
+      "s_ref_m2": 2.0106192982974678,
+      "c_na_per_rad": 2.0001153075979325,
+      "x_cp_m": 8.409814325920776,
+      "freq_modes_hz": [
+        3.6,
+        10.2
+      ],
+      "zeta_modes": [
+        0.008,
+        0.012
+      ],
+      "psi_imu": [
+        0.002,
+        0.001
+      ]
+    },
+    "gains_vol_n2": {
+      "kp": 1.261,
+      "kd": 0.6728,
+      "notch_f0_hz": 4.0551,
+      "notch_zeta_num": 0.02,
+      "notch_zeta_den": 1.1644
+    },
+    "use_notch": true,
+    "wind_gust_m_s": 15.0,
+    "gust_window_s": [
+      0.5,
+      2.0
+    ],
+    "t_span_s": [
+      0.0,
+      6.0
+    ],
+    "dt_out_s": 0.005
+  },
+  "invariants": {
+    "max_abs_theta_deg": 1.3480589453651706,
+    "max_abs_beta_deg": 2.5155997955389973,
+    "max_abs_eta_1": 0.2513948142039316,
+    "max_abs_iq_a": 0.8354639198169738,
+    "final_abs_theta_deg": 0.15995573661631576,
+    "nfev_radau": 8230
+  },
+  "tolerances": {
+    "theta_deg": 0.05,
+    "beta_deg": 0.05
+  },
+  "csv_file": "s5_maxq_gust_17states.csv",
+  "n_rows": 1201
+}

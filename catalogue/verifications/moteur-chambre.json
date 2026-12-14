@@ -1,0 +1,217 @@
+{
+  "schema": "verification/1",
+  "id": "moteur-chambre",
+  "titre": "Moteur : démarrage 0D, poussée, débit et braquage de tuyère",
+  "verifie_le": "2026-12-12",
+  "verifie_par": "Claude (Sonnet 5.5) — pas un tiers indépendant du projet",
+  "statut_global": "Le moteur 0D tourne maintenant à 100 % dans le navigateur (portage TypeScript du modèle de Gemini, intégrateur Radau IIA d'ordre 5 écrit pour l'occasion) et reproduit l'oracle Python à 3×10⁻⁷ près sur 8 s de démarrage. Vérifié : cohérence INTERNE du modèle (bilans de masse et d'énergie, débit bloqué, équilibres d'arbre et d'hydraulique, conservation de la masse, auto-convergence de l'intégration, tuyère isentropique recalculée à 3×10⁻⁹ de la table), direction et couple du braquage de tuyère, poussée en régime établi. NON vérifié face à un moteur réel : la grille thermochimique est saisie à la main, les constantes de turbopompe, de démarreur et de vannes n'ont pas de source, aucune mesure de démarrage n'a été confrontée. Les durées du démarrage (90 % de la pression en 3,26 s) sont des conséquences d'hypothèses, pas des résultats. CONTRE DES MESURES (fiche 48 § 11) : deux démarrages publiés (RL10A-3-3A et SSME, lus à l'œil) encadrent la durée totale du modèle (80 % de la pression à 2,7 s contre 2,0 s et 3,2 s), mais la montée du modèle est 1,8 fois plus lente que celle du SSME et 8 fois plus lente que celle du RL10, et la turbopompe est 30 à 75 % plus lente : le modèle n'a ni séquence d'amorçage ni paliers. Ces moteurs ne sont pas le moteur modélisé.",
+  "identite": {
+    "resume": "Un modèle 0D à 6 équations différentielles couplées (chambre, énergie, conduites, arbre de turbopompe, mélange) donne le démarrage 0 → 8 s. Il existe en deux versions qui concordent : l'oracle Python (Radau de scipy) et le portage TypeScript du noyau (packages/kernel/src/physics/engine_0d.ts, Radau IIA(5) maison), qui tourne dans le navigateur. Le noyau 6-DOF lit une table de poussée exportée ; en régime établi il applique F = F_vide − p·A_e ; la poussée se braque en tangage et lacet autour du plan de sortie.",
+    "code": [
+      {
+        "fichier": "packages/kernel/src/physics/engine_0d.ts",
+        "symboles": [
+          "LiquidEngine0DModel.rhs",
+          "LiquidEngine0DModel.simulateStartup",
+          "EngineThermoTable",
+          "NotAKnotSpline",
+          "evaluateNozzle1D"
+        ]
+      },
+      {
+        "fichier": "packages/kernel/src/math/radau.ts",
+        "symboles": [
+          "Radau5"
+        ]
+      },
+      {
+        "fichier": "prototypes/launchsim-vv-n2/src/launchsim/physics/propulsion_0d.py",
+        "symboles": [
+          "LiquidEngine0DModel.rhs",
+          "LiquidEngine0DModel.simulate_startup",
+          "compute_throat_mdot",
+          "evaluate_nozzle_1d"
+        ]
+      },
+      {
+        "fichier": "packages/kernel/src/physics/propulsion.ts",
+        "symboles": [
+          "PropulsionTableModel.evaluate"
+        ]
+      },
+      {
+        "fichier": "packages/kernel/src/kernel.ts",
+        "symboles": [
+          "RocketKernel.evaluateRhs (sections 6 et 7)"
+        ]
+      },
+      {
+        "fichier": "data/tables/propulsion_0d_generique.json",
+        "symboles": [
+          "steady_state",
+          "startup_table"
+        ]
+      }
+    ],
+    "drapeaux": []
+  },
+  "hypotheses": [
+    "La chambre est un point sans géométrie (0D) ; l'énergie chimique est représentée par une enthalpie d'entrée à T_ad de la grille thermochimique, moins 3 % de pertes thermiques (q_paroi), d'où un c* effectif à 97 % de celui de la grille.",
+    "La grille thermochimique (T_c, γ, masse molaire, c*) est saisie à la main : « ordres de grandeur LOX/CH₄ » ; elle n'a pas été régénérée avec RocketCEA/CoolProp.",
+    "Les constantes de la turbopompe (inertie de l'arbre 0,38 kg·m², couple du démarreur 750 N·m, rendement 0,72), des conduites, des vannes et du démarrage n'ont pas de source : elles fixent les durées du démarrage.",
+    "En régime établi, p_e est fixe : F = F_vide − p_a·A_e (identité F = ṁ·v_e + (p_e − p_a)·A_e).",
+    "Les chiffres du Falcon 9 (7 605 kN au sol, 8 226 kN dans le vide, 2 697 kg/s, A_e = 6,13 m²) viennent du fichier data/vehicles/falcon9.json (spacex.com et estimations publiques) ; je ne les ai pas rouverts.",
+    "Le braquage de tuyère est instantané ici (l'actionneur est une autre physique) ; les braquages se composent en tangage puis lacet.",
+    "La poussée passe par le plan de sortie à l du centre de gravité, sans désalignement.",
+    "Le portage TypeScript reprend les équations, constantes et régularisations de l'oracle : il montre que les deux calculent la même chose, pas que le modèle est juste. Les écarts restants (3×10⁻⁷) sont ceux de deux intégrateurs à tolérance 10⁻⁶."
+  ],
+  "equations": [
+    {
+      "latex": "c^*=\\frac{\\sqrt{\\gamma R T_c}}{\\gamma\\left(\\frac{2}{\\gamma+1}\\right)^{\\frac{\\gamma+1}{2(\\gamma-1)}}},\\qquad \\dot m=\\frac{p_cA_t}{c^*}",
+      "lecture": "débit bloqué au col d'une tuyère (relation isentropique standard)",
+      "sources": [
+        "V27"
+      ]
+    },
+    {
+      "latex": "\\frac{A_e}{A_t}=\\frac1M\\left[\\frac2{\\gamma+1}\\left(1+\\frac{\\gamma-1}2M^2\\right)\\right]^{\\frac{\\gamma+1}{2(\\gamma-1)}},\\quad p_e=p_c\\left(1+\\tfrac{\\gamma-1}2M_e^2\\right)^{-\\frac\\gamma{\\gamma-1}}",
+      "lecture": "détente isentropique dans le divergent : nombre de Mach et pression de sortie",
+      "sources": [
+        "V27"
+      ]
+    },
+    {
+      "latex": "F=\\lambda\\,\\dot m\\,v_e+(p_e-p_a)A_e,\\qquad \\lambda=\\tfrac12\\left(1+\\cos\\tfrac{\\theta_n+\\theta_e}{2}\\right)",
+      "lecture": "poussée avec facteur de divergence d'une tuyère en cloche (hypothèse du modèle)",
+      "sources": [
+        "V27"
+      ]
+    },
+    {
+      "latex": "\\dot\\rho_c=\\frac{\\dot m_{in}-\\dot m_{noz}}{V_c},\\qquad \\dot{(\\rho u)}_c=\\frac{\\dot m_{in}c_pT_{in}(1-q)-\\dot m_{noz}c_pT_c}{V_c}",
+      "lecture": "continuité et énergie de la chambre 0D (Seymour et al., équations 1 et 2)",
+      "sources": [
+        "V27"
+      ]
+    },
+    {
+      "latex": "\\hat t=R_y(\\beta_p)\\,R_z(\\beta_y)\\,\\hat x=(\\cos\\beta_p\\cos\\beta_y,\\ \\sin\\beta_y,\\ -\\sin\\beta_p\\cos\\beta_y),\\qquad \\vec M=\\vec r\\times\\vec F",
+      "lecture": "direction de la poussée dans le corps pour les braquages β_p (tangage) et β_y (lacet), et couple au centre de gravité",
+      "sources": []
+    }
+  ],
+  "sources": [
+    "V27",
+    "V28",
+    "V29"
+  ],
+  "calcul_main": "mot-calcul-main",
+  "epreuves": [
+    {
+      "id": "mot-thermochimie",
+      "runner": "mot-thermochimie",
+      "titre": "Grille thermochimique saisie à la main : cohérence interne et constante R",
+      "niveau": "B",
+      "niveau_texte": "second calcul isentropique (cohérence interne)",
+      "objectif": "20 points : le c* tabulé doit être celui que donnent les relations isentropiques à partir de (T_c, γ, M) de la même grille."
+    },
+    {
+      "id": "mot-tuyere-ideale",
+      "runner": "mot-tuyere-ideale",
+      "titre": "Tuyère idéale recalculée ici contre la table exportée (poussées du vide et du niveau de la mer)",
+      "niveau": "B",
+      "niveau_texte": "seconde formulation (bissection aire-Mach, relations isentropiques)",
+      "objectif": "Mach de sortie, vitesse d'éjection et poussées recalculés indépendamment contre la table que lit le noyau (3×10⁻⁹)."
+    },
+    {
+      "id": "mot-regime-etabli",
+      "runner": "mot-regime-etabli",
+      "titre": "Régime établi à 8 s et conservation sur le démarrage (simulation TypeScript EN DIRECT)",
+      "niveau": "B",
+      "niveau_texte": "identités physiques recalculées sur la simulation TypeScript en direct",
+      "objectif": "Bilans de masse et d'énergie, débit bloqué, équilibres de l'arbre et de l'hydraulique, point fixe du système, conservation de la masse sur tout le transitoire."
+    },
+    {
+      "id": "mot-integrateur",
+      "runner": "mot-integrateur",
+      "titre": "Intégrateur Radau IIA(5) écrit en TypeScript : auto-convergence et PORTAGE contre l'oracle Python",
+      "niveau": "B",
+      "niveau_texte": "deux implémentations indépendantes (TypeScript et Python/scipy) des mêmes équations",
+      "objectif": "Le démarrage 0 → 8 s est calculé dans ce navigateur à deux tolérances ; il doit se recouper lui-même, retrouver l'oracle Python (pression de chambre à 3×10⁻⁷, poussée, arbre, température), reproduire la spline thermochimique de scipy (10⁻¹⁶) et la table exportée que lit le noyau."
+    },
+    {
+      "id": "mot-mesures",
+      "runner": "mot-mesures",
+      "titre": "Démarrage contre des MESURES publiées (RL10A-3-3A et SSME) : plausibilité des durées et des formes — LIMITE CONSTATÉE",
+      "niveau": "C",
+      "niveau_texte": "données publiées par un tiers (NASA), lues à l'œil sur des figures ; moteurs d'autre nature",
+      "objectif": "Confronter la durée et la forme du démarrage du modèle à deux démarrages mesurés. Le temps total est plausible (dans l'enveloppe des deux moteurs) ; la montée de pression est 1,8 fois plus lente que celle du SSME et 8 fois plus lente que celle du RL10 : le modèle lisse n'a ni séquence d'amorçage ni paliers. L'épreuve échoue volontairement sur ce critère (limite connue, ampleur figée par un test)."
+    },
+    {
+      "id": "fm-poussee-bilan",
+      "runner": "fm-poussee-bilan",
+      "titre": "Bilan de poussée : F = F_vide − p·A_e et cohérence interne des chiffres du fichier Falcon 9",
+      "niveau": "B",
+      "niveau_texte": "identités et cohérence interne",
+      "objectif": "La poussée du noyau suit la loi de pression à 5 pressions ; la différence F_vide − F_sol redonne A_e du fichier ; l'Isp du vide est 311 s ; l'Isp au sol déduite (287,5 s) diffère de celle citée (282 s)."
+    },
+    {
+      "id": "fm-tvc-poussee",
+      "runner": "fm-tvc-poussee",
+      "titre": "Braquage de tuyère : direction de la poussée et accélération angulaire contre (r × F)/I",
+      "niveau": "B",
+      "niveau_texte": "seconde formulation (rotations actives et produit vectoriel)",
+      "objectif": "Cinq braquages en tangage et lacet : l'accélération angulaire du noyau égale (r × F)/I à 10⁻⁵ ; le signe du braquage de tangage est celui attendu."
+    }
+  ],
+  "interrupteurs": [],
+  "non_verifie": [
+    "Toute comparaison à un moteur LOX/CH₄ à pompes : aucune mesure n'est publique à notre connaissance. La comparaison à deux moteurs LOX/LH₂ d'autres cycles (RL10, SSME) ne contrôle que la plausibilité ; la montée du modèle est trop lente et trop lisse par rapport à eux.",
+    "La grille thermochimique (T_c, γ, M, c*) : saisie à la main, non régénérée avec un code d'équilibre chimique ; elle n'est vérifiée que par sa cohérence interne (±2,3 %).",
+    "Les constantes de la turbopompe, du démarreur, des conduites, des vannes et de l'allumage (hypothèses).",
+    "Les références du modèle (Seymour et al., Gordon & McBride, Sutton & Biblarz) : non ouvertes (V27).",
+    "L'instabilité de combustion, la cavitation, la rampe de démarrage d'un vrai moteur, la poussée désalignée ou le basculement : non modélisés ou non couverts.",
+    "Les chiffres du Falcon 9 (spacex.com) : non rouverts. L'Isp au sol citée (282 s) n'est pas celle qui se déduit des poussées et du débit (287,5 s).",
+    "Le décollement de tuyère et les charges latérales : page « tuyère-décollement »."
+  ],
+  "pieges": [
+    "Les durées du démarrage ne sont pas des prédictions : elles sont fixées par des constantes d'inertie et de couple sans source. Le modèle est correct (au sens de ses équations) sans être calé sur un moteur.",
+    "Le c* de la grille n'est pas utilisé par les équations du moteur : le débit vient de (p_c, T_c, γ, R). Le c* effectif est 3 % sous la grille (1,5 % par les pertes thermiques de 3 %, 1,5 % parce que la grille est 1,5 % au-dessus du c* isentropique de ses propres T_c, γ, M).",
+    "Le signe du braquage dépend de la convention du corps (z vers le bas) : β_p > 0 dévie la poussée vers le haut au plan de sortie, ce qui fait piquer le nez.",
+    "Un « Isp » n'est pas une constante de moteur : au sol il est plus faible que dans le vide parce que la pression ambiante retranche p·A_e de la poussée."
+  ],
+  "historique": [
+    {
+      "date": "2026-12-12",
+      "texte": "Première version, partielle. Mon premier test du braquage de tuyère comparait une accélération mesurée avec une vitesse de rotation initiale non nulle à une valeur sans couplage gyroscopique : écart de 10 % qui n'était pas un défaut du noyau mais mon omission du terme d'Euler. Refait avec des vitesses de rotation nulles."
+    },
+    {
+      "date": "2026-12-12",
+      "texte": "Constat de cohérence des données : l'Isp au sol déduite de F_sol/(ṁ·g₀) vaut 287,5 s, pas les 282 s citées dans le même fichier (écart de 2 %). Ce n'est pas un défaut du noyau mais une incohérence entre chiffres publics."
+    },
+    {
+      "date": "2026-12-12",
+      "texte": "Extension au démarrage 0D (fiche 48). Aucun défaut du modèle trouvé : 16 comparaisons indépendantes réussies (tuyère isentropique à 3×10⁻⁹ de la table, débit bloqué à 3×10⁻⁹, conservation de la masse à 1×10⁻⁵, intégration recoupée à 10⁻⁷ par BDF et LSODA). Ce qui manque est une confrontation à un moteur réel, pas une erreur de calcul."
+    },
+    {
+      "date": "2026-12-12",
+      "texte": "Ces épreuves mélangent des calculs refaits ici (TypeScript) et des mesures précalculées par un script Python (prototypes/audit-independant-12-12/audit_moteur_0d.py), parce que le modèle est en Python : la page l'affiche et un test vérifie que l'empreinte du modèle et de la table d'entrée n'a pas changé depuis la mesure."
+    },
+    {
+      "date": "2026-12-12",
+      "texte": "PORTAGE en TypeScript sur demande de Fred (« tourner à 100 % dans le navigateur ») : EngineThermoTable (spline bicubique not-a-knot), tuyère 1D et décollement, modèle à 6 équations, Radau IIA d'ordre 5 (3 étages, jacobien numérique, doublement de pas). Validé contre l'oracle Python : thermochimie 7×10⁻¹⁶ (14 points), tuyère et décollement 10⁻⁹ (12 conditions), démarrage 3×10⁻⁷ sur p_c, poussée, arbre et température. Les épreuves du régime établi et de l'intégrateur ne dépendent plus de mesures précalculées : elles recalculent. Le script Python ne sert plus que de recoupement."
+    },
+    {
+      "date": "2026-12-12",
+      "texte": "Mon premier test de l'écart de vitesse de l'arbre donnait NaN : à t = 0 la vitesse de référence vaut 0 et le relatif divise par zéro. Plancher de 3 rad/s (un millième du régime établi) ajouté, avec son explication."
+    },
+    {
+      "date": "2026-12-12",
+      "texte": "Bac à sable « et si… » ajouté (section 7 bis) : 9 curseurs sur les constantes sans source du modèle, simulation recalculée dans le navigateur. Constat : doubler l'inertie de l'arbre (0,38 → 0,8 kg·m²) fait passer le 90 % de la pression de 3,3 s à 7,4 s ; l'ouverture des vannes joue peu (+0,2 s). En vide, le modèle donne 328,2 kN contre 326,07 kN pour la table (le couple de turbine dépend de p_c − p_a)."
+    },
+    {
+      "date": "2026-12-12",
+      "texte": "MESURES publiées (demande de Fred) : deux rapports NASA téléchargés et conservés (SSME start, AIAA 97-2687, 568 020 octets ; RL10A-3-3A, NASA CR-195478, 1 195 378 octets) ; pression de chambre et vitesse de pompe lues à l'œil sur leurs figures. Résultat : durée totale plausible, montée trop lente (×1,8 contre le SSME, ×8 contre le RL10). Mon critère « facteur ≤ 1,5 » avait été fixé avec un chiffre du SSME erroné (j'avais pris 80 % de la puissance nominale au lieu de 80 % de la valeur finale de la figure) ; le résultat réel est pire que celui que j'attendais et je ne l'ai pas assoupli."
+    }
+  ]
+}

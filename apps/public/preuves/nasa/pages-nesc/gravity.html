@@ -1,0 +1,177 @@
+ <!-- Authors:
+      Jesse Couch <jcouch@adaptiveaero.com, jesse.couch@nasa.gov>
+      Robert Bossinger <rbossinger@adaptiveaero.com, robert.l.bossinger@nasa.gov>
+      Kyler Brazukas <kbrazukas@adaptiveaero.com>
+      Trey Fiebelkorn <tfiebelkorn@adaptiveaero.com>
+ (c) 2024 Adaptive Aerospace Group, Inc. -->
+
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+					<meta name="description" content="">
+			<meta name="author" content="">
+		
+		<title>
+			NESC Expansion of Checkcases for 6DOF Simulation
+					</title>
+						<link rel="stylesheet" href="/build/vendors-node_modules_bootstrap_dist_js_bootstrap_esm_js-node_modules_fortawesome_fontawesome--07ef78.css"><link rel="stylesheet" href="/build/flightsim.css">
+		
+
+						<script src="/build/runtime.js" defer></script><script src="/build/vendors-node_modules_jquery_dist_jquery_js.js" defer></script><script src="/build/vendors-node_modules_core-js_internals_define-built-in_js.js" defer></script><script src="/build/vendors-node_modules_core-js_internals_export_js.js" defer></script><script src="/build/vendors-node_modules_bootstrap_dist_js_bootstrap_esm_js-node_modules_fortawesome_fontawesome--07ef78.js" defer></script><script src="/build/vendors-node_modules_core-js_internals_add-to-unscopables_js-node_modules_core-js_internals_a-16b3b2.js" defer></script><script src="/build/vendors-node_modules_core-js_internals_create-property_js-node_modules_core-js_internals_get--208ca5.js" defer></script><script src="/build/vendors-node_modules_core-js_internals_check-correctness-of-iteration_js-node_modules_core-js-5dbd3d.js" defer></script><script src="/build/vendors-node_modules_core-js_modules_es_array_from_js-node_modules_core-js_modules_es_array_i-2f81d4.js" defer></script><script src="/build/flightsim.js" defer></script>
+		
+			
+								<script type='text/javascript' src='https://pulse.nasa.gov/track.js'></script>
+			<script>
+				try {
+					Pulse.track("NAO", {
+						auid: "",
+						server: "prod",
+					});
+				} catch (e) {
+					var Pulse = (function () {
+						var module = {};
+						module.track = function () {};
+						module.logInfo = function () {};
+						module.logWarn = function () {};
+						module.logError = function () {};
+						module.event = function () {};
+						return module;
+					})();
+				}
+			</script>
+			</head>
+	<body>
+		<header class="container bg-white">
+			<nav class="navbar navbar-light navbar-expand-lg">
+				<img src="/images/NESClogo.png" alt="NESC Logo" class="d-inline-block align-text-top ms-3">
+				<div class="header-text me-auto">
+					<span class="fs-3 fw-light pe-1">NESC</span>
+					<span class="fs-3 text-primary fw-semibold">Academy Online</span><br>
+					<small class="text-danger fw-semibold">NASA Engineering and Safety Center</small>
+				</div>
+				<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+					<span class="navbar-toggler-icon"></span>
+				</button>
+				<div class="collapse navbar-collapse px-2 px-lg-0 bg-white justify-content-lg-end" id="navbarSupportedContent" style="z-index:1;">
+					<ul class="navbar-nav">
+																												<li class="nav-item">
+									<a class="nav-link " href="/flightsim/2015">2015 Assessment Home</a>
+								</li>	
+																																			<li class="nav-item dropdown">
+									<a class="nav-link dropdown-toggle  active" id="specDropdown" href="#" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Specifications</a>
+									<div class="dropdown-menu dropdown-menu-end" aria-labelledby="specDropdown" style="">
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/bodies">Bodies/Vehicles</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/datum_coordinate_system">Datums and Coordinate Systems</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/gravity">Gravitation Models</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmosphere">Atmosphere Models</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/output_specs">Output Specification</a>
+																			</div>
+								</li>
+																																			<li class="nav-item dropdown">
+									<a class="nav-link dropdown-toggle " id="specDropdown" href="#" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Atmospheric</a>
+									<div class="dropdown-menu dropdown-menu-end" aria-labelledby="specDropdown" style="">
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc01">Atmospheric Case 1: Dropped Sphere, Dragless</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc02">Atmospheric Case 2: Tumbling Brick, Dragless</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc03">Atmospheric Case 3: Tumbling Brick, Dragless w/ Aerodynamic Damping</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc04">Atmospheric Case 4: Dropped Sphere, Non-Rotating Spherical Earth</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc05">Atmospheric Case 5: Dropped Sphere, Rotating Spherical Earth</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc06">Atmospheric Case 6: Dropped Sphere, Rotating Ellipsoidal Earth</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc07">Atmospheric Case 7: Dropped Sphere, Steady Wind Field</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc08">Atmospheric Case 8: Dropped Sphere, Varying Wind Field</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc09">Atmospheric Case 9: Sphere, Eastward Ballistic Flight</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc10">Atmospheric Case 10: Sphere, Northward Ballistic Flight</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc11">Atmospheric Case 11: F-16, Subsonic Trim Flyout</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc12">Atmospheric Case 12: F-16, Supersonic Trim Flyout</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc13_p1">Atmospheric Case 13.1: F-16, Subsonic Altitude Change</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc13_p2">Atmospheric Case 13.2: F-16, Subsonic Velocity Change</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc13_p3">Atmospheric Case 13.3: F-16, Subsonic Course Change</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc13_p4">Atmospheric Case 13.4: F-16, Subsonic Lateral Offset Maneuver</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc15">Atmospheric Case 15: F-16, North Pole Circumnavigation</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc16">Atmospheric Case 16: F-16, Circular Flight around Equator-IDL Intersection</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc17">Atmospheric Case 17: Two-Stage Rocket, Sea-Level Launch</a>
+																			</div>
+								</li>
+																																			<li class="nav-item dropdown">
+									<a class="nav-link dropdown-toggle " id="specDropdown" href="#" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Orbital</a>
+									<div class="dropdown-menu dropdown-menu-end" aria-labelledby="specDropdown" style="">
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ02">Orbital Case 2: ISS, Orbit Propagation</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ03a">Orbital Case 3A: ISS, 4x4 Gravity Model</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ03b">Orbital Case 3B: ISS, 8x8 Gravity Model</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ04">Orbital Case 4: ISS, Third-Body Disturbances</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ05a">Orbital Case 5A: ISS, Minimal Solar Activity</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ05b">Orbital Case 5B: ISS, Mean Solar Activity</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ05c">Orbital Case 5C: ISS, Maximal Solar Activity</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ06a">Orbital Case 6A: Sphere, Fixed Drag</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ06b">Orbital Case 6B: Sphere, Dynamic Drag</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ06c">Orbital Case 6C: Cylinder, Plane Change Maneuver</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ06d">Orbital Case 6D: Cylinder, Earth Departure Maneuver</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ07a">Orbital Case 7A: Sphere, Dragless with 4x4 Gravity Model</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ07b">Orbital Case 7B: Sphere, Dragless with 8x8 Gravity Model</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ07c">Orbital Case 7C: Sphere, 4x4 Gravity Model</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ07d">Orbital Case 7D: Sphere, 8x8 Gravity Model</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ08a">Orbital Case 8A: ISS, Zero Initial Attitude Rate</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ08b">Orbital Case 8B: ISS, Non-Zero Initial Attitude Rate</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ09a">Orbital Case 9A: ISS, Zero Initial Attitude Rate with Torque</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ09b">Orbital Case 9B: ISS, Non-Zero Initial Attitude Rate with Torque</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ09c">Orbital Case 9C: ISS, Zero Initial Attitude Rate with Torque and Force</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ09d">Orbital Case 9D: ISS, Non-Zero Initial Attitude Rate with Torque and Force</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ10a">Orbital Case 10A: Cylinder, Circular Orbit with Gravity Gradient and Zero Initial Rotation Rate</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ10b">Orbital Case 10B: Cylinder, Circular Orbit with Gravity Gradient and Non-Zero Initial Rotation Rate</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ10c">Orbital Case 10C: Cylinder, Elliptical Orbit with Gravity Gradient and Zero Initial Rotation Rate</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ10d">Orbital Case 10D: Cylinder, Elliptical Orbit with Gravity Gradient and Non-Zero Initial Rotation Rate</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occfull">Orbital Case FULL: ISS, All Effects</a>
+																			</div>
+								</li>
+																																			<li class="nav-item">
+									<a class="nav-link " href="/flightsim/2023">2023 Assessment Website</a>
+								</li>	
+																		</ul>
+				</div>
+			</nav>
+		</header>
+
+		<main class="container bg-white main-container">
+                <h1>Gravity Models</h1>
+    <h2 id="const">Constant Gravity Model</h2>
+    <p>
+        The simplest gravity model which combines gravitation and centrifugal accelerations. The standard unit of acceleration due to gravity (g) at the Earth's surface is 9.80665 m/s<sup>2</sup>, defined in SI units. The English approximation is often cited as 32.174 ft/s<sup>2</sup>. These values should be used as a constant for scenarios where it is indicated.
+    </p>
+
+    <h2 id="invsquare">Inverse Square Gravitation</h2>
+    <p>
+        The simplest gravity model considered for the propagation of a space vehicle. The attractive force of two masses represents an equal and opposite attraction between the point masses. The magnitude is proportional to the product of the masses divided by the square of the distance, giving the "inverse square" nomenclature. For the purpose of simulating a vehicle mass (<i>m</i><sub>2</sub>) in a gravitational well of a planet (<i>m</i><sub>1</sub>), the simplification <i>m</i><sub>1</sub> >>> <i>m</i><sub>2</sub> results in a gravitational parameter (<span>&#181;</span>) equal to G<i>m</i><sub>1</sub>, where G is the universal gravitational constant.
+    </p>
+    <img src="/workshop/FlightSim/2015/images/inverse_square_gravitation.png" width="160" height="120" style="display: block; margin: 0 auto;" alt="gravity" class="img-fluid">
+    <p>Where the vector <i>R</i> represents the position of <i>m</i><sub>2</sub> with respect to their common center of mass.</p>
+
+    <h2 id="sphericalharmonic">Spherical Harmonic Gravitation</h2>
+    <p>
+        The spherical harmonic gravity model takes into account geometric irregularities such as flattening at the poles of the Earth. For higher-order models, the spherical harmonic model captures localized differences in the Earth's density. The coordinates are typically planet-fixed with respect to the planetary body and are generally non-inertial. An important special case of the spherical harmonic gravity model is the J<sub>2</sub> simplification which only includes the first two terms of the spherical harmonic expansion. This simplification results in gravitational potential that varies only with latitude and radius from the Earth's center when using only the first non-zero harmonic term for an oblate spheroid.
+    </p>
+    <p>
+        For more complex models, a higher-order harmonic can be implemented but requires greater computational resources. The higher-order harmonics used in select scenarios are the 4x4 and 8x8 gravity models. These have higher-fidelity modeling of mass concentration within the celestial body to simulate regional gravity field variations.
+    </p>
+    <p>More details are given in the report on relevant equations for this gravity model.</p>
+        </main>
+
+		<footer class="container border-top border-2 border-black bg-white">
+			<div class="p-2 d-flex justify-content-end">
+				<img src="/images/nasa-logo.svg" alt="NASA Meatball Logo" height="80">
+				<ul class="list-unstyled m-0">
+					<li>
+						<strong>Page Last Updated:</strong>
+						10 Sep 2025						
+					</li>
+					<li>NASA Official:
+						<a href="mailto:ryan.crowley@nasa.gov">Ryan Crowley</a>
+					</li>
+					<li>
+						<a href="http://www.larc.nasa.gov/privacy.html">Privacy Act Statement</a>
+					</li>
+				</ul>
+			</div>
+		</footer>
+    </body>
+</html>

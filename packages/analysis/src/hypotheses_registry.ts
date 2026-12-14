@@ -1,0 +1,39 @@
+/**
+ * Registre des hypothèses (fiche 87) : toutes les valeurs sans source dont dépendent les simulations, avec leur plage plausible et l'effet MESURÉ
+ * sur un résultat clé. Affiché par le banc de réglage et lié aux fiches de connaissances. Aucune valeur de ce registre n'est une donnée constructeur.
+ */
+export interface HypothesisEntry {
+  readonly id: string;
+  readonly domaine: 'moteur' | 'retour' | 'pilotage' | 'capteur' | 'vent' | 'données' | 'campagnes';
+  readonly vehicule: 'falcon9' | 'micro' | 'les deux';
+  readonly description: string;
+  readonly valeur: string;
+  readonly plage: string;
+  readonly source: string;
+  readonly effetMesure: string;
+  readonly fiche: string;
+}
+
+export const HYPOTHESES: readonly HypothesisEntry[] = [
+  { id: 'isp-vide', domaine: 'moteur', vehicule: 'falcon9', description: 'Isp et poussée dans le vide du Merlin 1D', valeur: 'Isp 311 s, poussée 914 kN (sol : 282 s, 845 kN)', plage: 'Isp vide 305 à 311 s, ou poussée vide 914 à 932 kN', source: '845 kN officiel (guide 2025) ; le reste : estimation publique', effetMesure: "débit de 1,96 % différent entre sol et vide ; corriger par l'Isp : +204 kg d'ergols (+1,4 %) sur 14 650 kg au retour", fiche: '77' },
+  { id: 'merlin-masse', domaine: 'moteur', vehicule: 'falcon9', description: 'Masse, bras, inertie, débattement du cardan du Merlin 1D', valeur: '9 × 470 kg, bras 1,0 m, inertie 7 190 kg·m²', plage: 'non évaluée', source: 'aucune source primaire (huit documents lus)', effetMesure: 'effet T·θ et terme axial quantifiés : 6,6·10⁻⁴ du couple', fiche: '69' },
+  { id: 'servo-bande', domaine: 'pilotage', vehicule: 'les deux', description: "Bande passante de l'actionneur de tuyère (hydraulique réel, électromécanique modélisé)", valeur: '10,1 Hz (modèle) ; servo de type hydraulique à 6 Hz (option)', plage: 'réglage conforme de 2,9 à 10,1 Hz', source: 'aucune (le guide dit seulement « hydraulique »)', effetMesure: 'instable à 17 Hz et au-delà ; marges perdues sous 3 Hz', fiche: '78' },
+  { id: 'psi-imu', domaine: 'capteur', vehicule: 'micro', description: 'Pente modale vue par la centrale inertielle (ψ_imu)', valeur: 'nominal × 1 (campagne ±25 %)', plage: 'critères tenus jusqu\'à × 1,5 (gains d\'avant le 13/12 ; à remesurer avec kp 1,3 ; kd 0,65)', source: 'aucune', effetMesure: 'gain haut 8,3 dB à × 1,25 ; 4,0 dB à × 2 (< 6 dB) ; phase 27,5° à × 2 (< 30°) ; instable entre × 3 et × 4', fiche: '82' },
+  { id: 'f1', domaine: 'pilotage', vehicule: 'les deux', description: 'Première fréquence de flexion f₁', valeur: '3,6 Hz (constante dans le modèle)', plage: 'conforme de × 0,75 à × 2,5 avec le coupe-bande de conception', source: 'aucune (loi en 1/√m à raideur constante non sourcée)', effetMesure: "micro-lanceur : f₁ ±20 % : gain haut 10,46 / 10,34 dB (presque rien), aucun estimateur nécessaire ; FALCON 9 : conforme seulement à f₁ nominal (2,15 Hz) : × 0,8 et × 1,2 sortent des critères (× 1,2 instable) et aucun coupe-bande testé n'élargit cela (fiche 94)", fiche: '81' },
+  { id: 'capteur-bruit', domaine: 'capteur', vehicule: 'les deux', description: 'Bruit, biais, retard et échantillonnage du capteur (option)', valeur: 'désactivé par défaut ; exemple 2 mrad/s, 0,5 mrad, 100 Hz, 20 ms', plage: 'le vol Falcon 9 tient avec 100 ms de retard', source: 'aucune', effetMesure: 'braquage max 0,30° sans capteur, 0,35° à 20 ms, 0,38° à 100 ms', fiche: '85' },
+  { id: 'retour-micro', domaine: 'retour', vehicule: 'micro', description: 'Conditions de coupure du micro-lanceur : 12 km, 500 m/s, 89°', valeur: '12 km, 500 m/s, 89° (quasi vertical)', plage: 'une coupure à 20 km, 1 000 m/s, 70° n\'est pas posée', source: 'aucune (concept)', effetMesure: 'pose à −1,70 m/s, 0,03 m/s latéral, 0,6 m', fiche: '83' },
+  { id: 'ergols-retour-micro', domaine: 'retour', vehicule: 'micro', description: "Ergols restants à la coupure du micro-lanceur", valeur: '1 500 kg', plage: 'pose de 300 à 2 500 kg', source: 'aucune', effetMesure: '293 kg brûlés ; estimation à la main 329 kg', fiche: '83' },
+  { id: 'ralenti-micro', domaine: 'retour', vehicule: 'micro', description: 'Ralenti minimal du moteur du micro-lanceur', valeur: '30 %', plage: '40 à 50 % : pose ; 20 % : bascule', source: 'aucune', effetMesure: 'poussée au ralenti / poids = 2,48 : hoverslam obligatoire', fiche: '83' },
+  { id: 'retour-fragilite', domaine: 'retour', vehicule: 'micro', description: "Tolérances du retour du micro-lanceur", valeur: 'vent ±2 m/s, masse ±5 %, traînée ±5 %, poussée ±10 %, ergols 200 à 2 500 kg, ralenti 20 à 50 %', plage: 'bascule pour vent ±3 m/s, masse ±8 %, traînée ±10 %', source: 'mesuré sur les hypothèses ci-dessus (lois réglées sur 432 combinaisons)', effetMesure: 'la dérive latérale de 80 s de chute au vent de 3 m/s et plus n\'est pas rattrapée pendant 7 s de freinage ; les ailettes ne l\'améliorent pas', fiche: '88' },
+  { id: 'vent-micro', domaine: 'vent', vehicule: 'micro', description: 'Limite de vent du micro-lanceur à la montée', valeur: 'guidage sur la vitesse air : ≈ 19,5 m/s', plage: '4,7 m/s avec le guidage sur la vitesse sol', source: 'mesuré ; profil de vent et jet-stream paramétriques sans source', effetMesure: 'incidence max 16,5° à 16 m/s ; bascule à 20 m/s', fiche: '86' },
+  { id: 'marges-fin', domaine: 'pilotage', vehicule: 'micro', description: 'Point de vol « fin de combustion » (masse 3 000 kg) et butée basse de la programmation par l\'autorité', valeur: 'butée 0,15 (0,25 avant le 13/12)', plage: 'six points de vol conformes avec la butée 0,15 ; retard 95 ms avec 0,25', source: 'points de vol hypothétiques', effetMesure: 'sans programmation : instable en fin de combustion', fiche: '88' },
+  { id: 'seuils-automate', domaine: 'pilotage', vehicule: 'les deux', description: "Seuils de l'automate de phases (Max-Q à 15 kPa, Mach 0,85 à 1,35, 3,5 km)", valeur: '15 kPa (maintien 12,5), Mach 0,85–1,35, 3,5 km', plage: 'non évaluée', source: 'aucune', effetMesure: "automate exact contre ses gardes imprimées (5,4 millions de cas)", fiche: '66' },
+  { id: 'ecran-retro', domaine: 'retour', vehicule: 'falcon9', description: "Facteur d'écran de la rétropropulsion supersonique et pertes des grid fins", valeur: '0,35 ; perte transsonique 0,45', plage: 'non évaluée', source: 'hypothèses (connaissances/27)', effetMesure: 'pression dynamique maximale du retour 146 kPa non confrontée à une source', fiche: '67' },
+  { id: 'gains-f9', domaine: 'pilotage', vehicule: 'falcon9', description: 'Gains du régulateur d\'ascension du Falcon 9 et points de vol de la trajectoire simulée pour les marges', valeur: 'kp 3,0 ; kd 2,5 ; coupe-bande 2,25 Hz (4,5 ; 3,6 avant le 13/12)', plage: 'six points de vol conformes : (3,0 ; 2,5) et (2,5 ; 2,5)', source: 'aucune (gains d\'étude) ; masse de liquide proportionnelle aux ergols restants : hypothèse', effetMesure: 'avec (4,5 ; 3,6) : 3 points sur 6 hors critères (phase 15 à 18°) alors que le vol est impeccable', fiche: '91' },
+  { id: 'dispersions-mc', domaine: 'campagnes', vehicule: 'les deux', description: 'Plages de dispersion des campagnes Monte Carlo (poussée ±2 %, masse ±1,2 %, jet 12 à 42 m/s…)', valeur: 'lois uniformes', plage: 'ψ_imu ±25 %, f₁ ±20 %, Miles 1,34 à 3,97', source: 'aucune (Miles : 81 mesures de SP-106)', effetMesure: 'campagne de marges : 300/300 conformes ; seule ψ_imu fait varier le gain haut', fiche: '82' },
+  { id: 'altitude-100s', domaine: 'données', vehicule: 'falcon9', description: 'Altitude du Falcon 9 à 100 s (25 km simulés)', valeur: '25,4 km', plage: 'non confrontée', source: 'aucune télémétrie', effetMesure: 'identités croisées exactes, mais aucune confrontation à un vol réel', fiche: '79' },
+];
+
+export function hypothesesFor(vehicle: 'falcon9' | 'micro'): readonly HypothesisEntry[] {
+  return HYPOTHESES.filter((h) => h.vehicule === vehicle || h.vehicule === 'les deux');
+}

@@ -1,0 +1,26 @@
+name: LaunchSim CI
+
+on:
+  push:
+    branches: [main, staging]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Installer le noyau (sans dépendances GPL)
+        run: pip install -e ".[dev]"
+      - name: Lint Ruff
+        run: ruff check src tests scripts
+      - name: Synthèse et vérification GNC sur 81 cas dispersés
+        run: python scripts/stage1_design_gnc.py
+      - name: Suite de tests unitaires et d'invariants
+        run: pytest
+      - name: Validation des fichiers JSON
+        run: |
+          python -c "import json; [json.load(open(p)) for p in ('data/manual/engine_tables.json', 'data/generated/tvc_gains.json')]"

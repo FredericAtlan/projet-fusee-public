@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0",
+  "id": "run-f9-fullreturn-ref",
+  "kind": "sim_run",
+  "label": "Run référence — Retour complet 582 km (Flip 180° + Barge)",
+  "status": "pass",
+  "parentIds": [
+    "param-landing-convex-ref",
+    "study-f9-mission-complete"
+  ],
+  "vehicleId": "veh-falcon9-b5",
+  "provenance": {
+    "createdAtIso": "2026-12-09T20:05:24.383Z",
+    "createdBy": "ui_run",
+    "originNote": "Run exécuté dans study-f9-mission-complete avec param-landing-convex-ref"
+  },
+  "scenario": {
+    "mode": "full_return",
+    "windMS": 0,
+    "guidanceLaw": "convex-free-tf"
+  },
+  "metrics": {
+    "outcome": "pose",
+    "xContactM": -0.12,
+    "vContactMS": -0.94,
+    "apogeeKm": 151.9,
+    "propRemKg": 3350
+  }
+}

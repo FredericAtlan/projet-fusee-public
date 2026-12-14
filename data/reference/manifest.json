@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0",
+  "description": "Références exportées par l'oracle Python launchsim-vv-n2 pour la validation du noyau TypeScript.",
+  "provenance": {
+    "tool": "prototypes/launchsim-vv-n2/scripts/export_oracle_references.py",
+    "command": "python3 prototypes/launchsim-vv-n2/scripts/export_oracle_references.py",
+    "python_version": "3.9.6",
+    "numpy_version": "1.26.4",
+    "scipy_version": "1.13.1",
+    "generated_utc": "2026-12-08T17:54:40Z"
+  },
+  "scenarios": {
+    "S1": {
+      "title": "Sphère en chute libre sur Terre WGS-84 tournante avec J2 et traînée US76 (proche cas NASA 6)",
+      "invariants": {
+        "final_alt_m": 4991.560993523337,
+        "final_lon_deg": 5.2837945402125186e-05,
+        "final_v_down_m_s": 254.61298351652061,
+        "max_q_norm_err": 0.0
+      },
+      "n_rows": 61
+    },
+    "S2": {
+      "title": "Ascension 6-DOF socle N2 (véhicule générique, moteur 0D, Jorgensen, virage gravitaire 8° + creux 60 %)",
+      "invariants": {
+        "max_q_pa": 26890.89178639723,
+        "t_max_q_s": 46.0,
+        "final_alt_m": 46664.68297668733,
+        "final_mass_kg": 7422.105604545878,
+        "final_theta_deg": 31.338567292470202,
+        "max_q_norm_err": 1.1803891197814664e-12
+      },
+      "n_rows": 481
+    },
+    "S3": {
+      "title": "Démarrage moteur 0D/1D LOX/LCH4 (Radau, 0 à 8 s)",
+      "invariants": {
+        "total_impulse_sl_n_s": 1761133.3830194573,
+        "burned_mass_kg": 624.341026318153,
+        "thrust_sl_ss_n": 291820.50675030675,
+        "thrust_vac_ss_n": 326066.8474175452,
+        "mdot_ss_kg_s": 100.92065705430937,
+        "t_release_90pct_s": 3.3356407578781893
+      },
+      "n_rows": 401
+    },
+    "S4": {
+      "title": "Pas de tir : montée en poussée sur 4 pinces, twang et lâcher asynchrone (+30 ms)",
+      "invariants": {
+        "z_eq_0_m": -0.0018142302499999999,
+        "final_z_up_m": 2.392854213828964,
+        "final_y_lat_m": 0.061278703353892586,
+        "max_abs_theta_deg": 2.4124913397632097,
+        "max_abs_eta_twang": 0.21461211343807937
+      },
+      "n_rows": 641
+    },
+    "S5": {
+      "title": "Rafale 1-cosinus (15 m/s) à Max-Q N2 sur modèle couplé 17 états (Orr + EMA ordre 5 + notch + PD)",
+      "invariants": {
+        "max_abs_theta_deg": 1.3480589453651706,
+        "max_abs_beta_deg": 2.5155997955389973,
+        "max_abs_eta_1": 0.2513948142039316,
+        "max_abs_iq_a": 0.8354639198169738,
+        "final_abs_theta_deg": 0.15995573661631576,
+        "nfev_radau": 8230
+      },
+      "n_rows": 1201
+    }
+  }
+}

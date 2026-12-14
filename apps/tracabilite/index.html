@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Traçabilité des artefacts (Graphe DAG) — Projet Fusée</title>
+  <link rel="stylesheet" href="../shared/theme.css" />
+  <style>
+    .trace-layout { display: grid; grid-template-columns: 1fr 370px; gap: 1rem; align-items: start; }
+    @media (max-width: 1080px) { .trace-layout { grid-template-columns: 1fr; } }
+    .dag-wrap {
+      background: #070d18;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: auto;
+      min-height: 540px;
+    }
+    .toolbar {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.75rem;
+    }
+    .legend { display: flex; gap: 0.7rem; flex-wrap: wrap; font-size: 0.76rem; color: var(--muted); }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 0.3rem; vertical-align: middle; }
+    pre.json-box {
+      background: #060b14;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.6rem;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      overflow-y: auto;
+      overflow-x: hidden;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 290px;
+      margin: 0.45rem 0 0;
+      color: #cbd5e1;
+    }
+    table.meta { width: 100%; border-collapse: collapse; font-size: 0.78rem; margin: 0.45rem 0; }
+    table.meta td { border-bottom: 1px solid var(--border); padding: 0.28rem 0.3rem; }
+    table.meta td:first-child { color: var(--muted); width: 42%; }
+    table.meta td:last-child { font-family: var(--mono); text-align: right; }
+    .dag-node { cursor: pointer; }
+    .dag-node rect { transition: stroke-width 0.15s, fill 0.15s; }
+    .dag-node.dim { opacity: 0.28; }
+    .dag-edge.dim { opacity: 0.14; }
+    .dag-edge.hl { stroke: #38bdf8; stroke-width: 2.5; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span>TRAÇABILITÉ DES ARTEFACTS (DAG)</span>
+      <span class="badge ok" id="dag-badge">VALIDATION…</span>
+      <span class="badge" id="storage-badge">STOCKAGE…</span>
+    </div>
+    <nav class="tabs">
+      <a href="../index.html">1. Bibliothèque</a>
+      <a href="../etude/index.html?new=1">2. Cas d'étude (2a→2d)</a>
+      <a href="./index.html" class="active">Traçabilité (Graphe)</a>
+      <a href="../physiques/index.html">Catalogue physiques</a>
+      <a href="../verification/index.html">Vérification</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="toolbar">
+      <div class="legend">
+        <span><i class="dot" style="background:#a78bfa"></i>Véhicule</span>
+        <span><i class="dot" style="background:#f472b6"></i>Cas d'étude</span>
+        <span><i class="dot" style="background:#38bdf8"></i>Campagne Batch</span>
+        <span><i class="dot" style="background:#34d399"></i>Jeu de paramètres</span>
+        <span><i class="dot" style="background:#fbbf24"></i>Run de simulation</span>
+      </div>
+      <div style="display:flex; gap:0.45rem; flex-wrap:wrap; align-items:center;">
+        <label style="font-size:0.8rem; display:inline-flex; gap:0.35rem; align-items:center; color:var(--muted);">
+          <input type="checkbox" id="in-lineage-only" /> Filtrer sur la lignée sélectionnée
+        </label>
+        <button id="btn-refresh">Actualiser</button>
+        <button id="btn-export">Exporter JSON</button>
+        <label style="display:inline-flex; align-items:center; gap:0.35rem; background:var(--surface-2); border:1px solid var(--border); border-radius:6px; padding:0.42rem 0.72rem; font-size:0.84rem; cursor:pointer;">
+          Importer JSON
+          <input type="file" id="in-import" accept=".json" style="display:none;" />
+        </label>
+      </div>
+    </div>
+
+    <div class="trace-layout">
+      <section class="dag-wrap">
+        <svg id="dag-svg" width="960" height="560"></svg>
+      </section>
+
+      <aside class="panel" id="inspector">
+        <h2 id="ins-title">Sélectionnez un nœud du graphe</h2>
+        <div id="ins-badges" style="display:flex; gap:0.35rem; flex-wrap:wrap; margin-bottom:0.5rem;"></div>
+        <p id="ins-origin" class="muted" style="font-size:0.8rem;"></p>
+        <div id="ins-actions" style="margin:0.6rem 0; display:flex; gap:0.45rem; flex-wrap:wrap;"></div>
+        <h3>Métriques &amp; Résultats</h3>
+        <table class="meta" id="ins-metrics"></table>
+        <h3>JSON tracé</h3>
+        <pre class="json-box" id="ins-json">{}</pre>
+      </aside>
+    </div>
+  </main>
+
+  <script type="module" src="./src/main.ts"></script>
+</body>
+</html>

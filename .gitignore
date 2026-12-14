@@ -1,0 +1,15 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+node_modules/
+dist/
+dist-web/
+coverage/
+*.tsbuildinfo
+apps/public/audio/echoes/*.mp3
+Docs/*.mp4
+data/reference/preuves-locales/

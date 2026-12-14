@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "1.0",
+  "id": "param-landing-convex-ref",
+  "kind": "param_set",
+  "label": "Falcon 9 Atterrissage — Convexe temps final libre t_f*",
+  "status": "verified",
+  "parentIds": [
+    "batch-f9-enveloppe-ref"
+  ],
+  "vehicleId": "veh-falcon9-b5",
+  "provenance": {
+    "createdAtIso": "2026-12-09T20:05:23.310Z",
+    "createdBy": "cli",
+    "originNote": "Sélectionné depuis batch-f9-enveloppe-ref (pose +225 m & 5/5 retour complet)",
+    "command": "npm run cli -- seed-artifacts"
+  },
+  "metrics": {
+    "guidanceLaw": "convex-free-tf",
+    "fullReturnPass": "5/5",
+    "extremeOffsetM": 225
+  },
+  "params": {
+    "domain": "landing",
+    "guidanceLaw": "convex-free-tf",
+    "corridorFrac": 0.5,
+    "wLat": 0.5,
+    "zetaLat": 0.95,
+    "maxTiltDeg": 32,
+    "gateAltM": 70,
+    "lateralLeadS": 2.2,
+    "replanPeriodS": 0.2
+  }
+}

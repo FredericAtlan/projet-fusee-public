@@ -1,0 +1,239 @@
+{{short description|Reference frame for measuring location}}
+[[Image:Chicago City Datum.jpg|thumb|right|City of Chicago Datum Benchmark]]
+{{Geodesy}}
+
+A '''geodetic datum''' or '''geodetic system''' (also: '''geodetic reference datum''', '''geodetic reference system''', or '''geodetic reference frame''', or '''terrestrial reference frame''') is a global [[datum reference]] or [[reference frame]] for unambiguously representing the position of [[location]]s on [[Earth]] by means of either [[geodetic coordinates]] (and related [[vertical coordinate]]s) or [[geocentric coordinates]].<ref name="jensen">{{cite book |last1=Jensen |first1=John R. |last2=Jensen |first2=Ryan R. |title=Introductory Geographic Information Systems |date=2013 |publisher=Pearson |page=25}}</ref> 
+Datums<ref group="note">The plural is {{em|not}} "data" in this case.</ref> are crucial to any technology or technique based on spatial location, including [[geodesy]], [[navigation]], [[surveying]], [[geographic information system]]s, [[remote sensing]], and [[cartography]]. 
+A '''horizontal datum''' is used to measure a [[horizontal position]], across the [[Earth]]'s surface, in [[latitude]] and [[longitude]] or another related coordinate system. A ''[[vertical datum]]'' is used to measure the elevation or depth relative to a standard origin, such as mean [[sea level]] (MSL). A '''three-dimensional datum''' enables the expression of both horizontal and vertical position components in a unified form.<ref name="v707">{{cite web | title=NOAA/NOS's VDatum: A tutorial on datums | website=NOAA/NOS's VDatum 4.7 | date=2014-03-14 | url=https://vdatum.noaa.gov/docs/datums.html | access-date=2024-08-11}}</ref> 
+The concept can be generalized for other celestial bodies as in ''[[planetary datum]]s''.
+
+Since the rise of the [[global positioning system]] (GPS), the [[ellipsoid]] and datum [[World Geodetic System | WGS 84]] it uses has supplanted most others in many applications. The WGS{{nbsp}}84 is intended for global use, unlike most earlier datums.
+Before GPS, there was no precise way to measure the position of a location that was far from reference points used in the realization of local datums, such as from the [[Prime Meridian]] at the [[Royal Observatory, Greenwich | Greenwich Observatory]] for longitude, from the [[Equator]] for latitude, or from the nearest coast for sea level. Astronomical and chronological methods have limited precision and accuracy, especially over long distances. Even GPS requires a predefined framework on which to base its measurements, so WGS{{nbsp}}84 essentially functions as a datum, even though it is different in some particulars from a traditional standard horizontal or vertical datum.
+
+A standard datum specification (whether horizontal, vertical, or 3D) consists of several parts: a model for Earth's shape and dimensions, such as a ''[[reference ellipsoid]]'' or a ''[[geoid]]''; an ''origin'' at which the ellipsoid/geoid is tied to a known (often monumented) location on or inside Earth (not necessarily at 0 latitude 0 longitude); and multiple [[Geodetic control network | control points]] or reference points that have been precisely measured from the origin and physically monumented. Then the coordinates of other places are measured from the nearest control point through [[surveying]]. Because the ellipsoid or geoid differs between datums, along with their origins and orientation in space, the relationship between coordinates referred to one datum and coordinates referred to another datum is undefined and can only be approximated. Using local datums, the disparity on the ground between a point having the same horizontal coordinates in two different datums could reach kilometers if the point is far from the origin of one or both datums. This phenomenon is called ''[[datum shift]]'' or, more generally, ''datum transformation'', as it may involve rotation and scaling, in addition to displacement.
+
+Because Earth is an imperfect ellipsoid, local datums can give a more accurate representation of some specific area of coverage than WGS{{nbsp}}84 can. [[Ordnance Survey National Grid|OSGB36]], for example, is a better approximation to the [[geoid]] covering the British Isles than the global WGS{{nbsp}}84 ellipsoid.<ref>{{Cite web|url=http://desktop.arcgis.com/en/arcmap/10.3/guide-books/map-projections/geoid.htm|title=Geoid—Help |website=ArcGIS for Desktop|access-date=2017-01-23|url-status=live|archive-url=https://web.archive.org/web/20170202054013/http://desktop.arcgis.com/en/arcmap/10.3/guide-books/map-projections/geoid.htm|archive-date=2017-02-02}}</ref> However, as the benefits of a global system often outweigh the greater accuracy, the global WGS{{nbsp}}84 datum has become widely adopted.<ref>{{Cite web|url=http://desktop.arcgis.com/en/arcmap/10.3/guide-books/map-projections/datums.htm|title=Datums—Help |website=ArcGIS for Desktop|access-date=2017-01-23|url-status=live|archive-url=https://web.archive.org/web/20170202052131/http://desktop.arcgis.com/en/arcmap/10.3/guide-books/map-projections/datums.htm|archive-date=2017-02-02}}</ref>
+
+== History ==
+{{main | History of geodesy | Spherical Earth#History | Earth's circumference#History}}
+{{seealso | History of navigation | History of longitude | History of latitude}}
+[[File:Index chart of the Great Trigonometrical Survey of India (vectorized).svg|thumb|The Great Trigonometrical Survey of India, one of the first surveys comprehensive enough to establish a geodetic datum.]]
+
+The spherical nature of Earth was known by the ancient Greeks, who also developed the concepts of latitude and longitude, and the first astronomical methods for measuring them. These methods, preserved and further developed by [[Muslim]] and Indian astronomers, were sufficient for the global explorations of the 15th and 16th Centuries. 
+
+However, the scientific advances of the [[Age of Enlightenment]] brought a recognition of errors in these measurements, and a demand for greater precision. This led to technological innovations such as the 1735 [[Marine chronometer]] by [[John Harrison]], but also to a reconsideration of the underlying assumptions about the shape of Earth itself. [[Isaac Newton]] postulated that the [[conservation of momentum]] should make Earth [[Equatorial bulge | oblate]] (wider at the  equator than the corresponding sphere), while the early surveys of [[Jacques Cassini]] (1720) led him to believe Earth was [[Spheroid | prolate]] (narrower at the equator). The subsequent French geodesic missions (1735-1739) to [[French Geodesic Mission to Lapland | Lapland]] and [[French Geodesic Mission | Peru]] corroborated Newton, but also discovered variations in gravity that would eventually lead to the [[geoid]] model.
+
+A contemporary development was the use of the [[trigonometric survey]] to accurately measure distance and location over great distances. Starting with the surveys of [[Jacques Cassini]] (1718) and the [[Anglo-French Survey (1784–1790)]], by the end of the 18th century, survey control networks covered [[Cartography of France#Cassini maps | France]] and [[Principal Triangulation of Great Britain | the United Kingdom]]. More ambitious undertakings such as the [[Struve Geodetic Arc]] across Eastern Europe (1816-1855) and the [[Great Trigonometrical Survey]] of India (1802-1871) took much longer, but resulted in more accurate estimations of the shape of the [[Earth ellipsoid]]. The first triangulation across the United States was not completed until 1899.
+
+The U.S. survey resulted in the [[North American Datum]] (horizontal) of 1927 (NAD{{nbsp}}27) and the Vertical Datum of 1929 (NAVD29), the first standard datums available for public use. This was followed by the release of national and regional datums over the next several decades. Improving measurements, including the use of early [[Satellite | satellites]], enabled more accurate datums in the later 20th century, such as [[North_American_Datum#North_American_Datum_of_1983|NAD 83]] in North America, [[ETRS89]] in Europe, and [[GDA94]] in Australia. At this time global datums were also first developed for use in [[satellite navigation]] systems, especially the [[World Geodetic System]] (WGS{{nbsp}}84) used in the U.S. [[global positioning system]] (GPS), and the [[International Terrestrial Reference System and Frame]] (ITRF) used in the European [[Galileo (satellite navigation) | Galileo]] system.
+
+==Dimensions==
+
+=== Horizontal datum ===
+A horizontal datum is a model used to precisely measure positions on Earth; it is thus a crucial component of any [[spatial reference system]] or [[map projection]]. A horizontal datum binds a specified [[reference ellipsoid]], a mathematical model of the shape of the earth, to the physical earth. Thus, the [[geographic coordinate system]] on that ellipsoid can be used to measure the latitude and longitude of real-world locations. Regional horizontal datums, such as [[North American Datum#North American Datum of 1927|NAD 27]] and [[NAD 83]], usually create this binding with a series of physically monumented [[geodetic control network | geodetic control points]] of known location. Global datums, such as [[WGS 84]] and [[ITRF]], are typically bound to the [[center of mass]] of the Earth (making them useful for tracking satellite orbits and thus for use in [[satellite navigation]] systems.
+
+A specific point can have substantially different coordinates, depending on the datum used to make the measurement. For example, coordinates in NAD{{nbsp}}83 can differ from NAD{{nbsp}}27 by up to several hundred feet. There are hundreds of local horizontal datums around the world, usually referenced to some convenient local reference point. Contemporary datums, based on increasingly accurate measurements of the shape of Earth, are intended to cover larger areas. The [[WGS 84]] datum, which is almost identical to the [[NAD 83]] datum used in North America and the [[ETRS89]] datum used in Europe, is a common standard datum.{{citation needed|date=November 2016}}
+
+=== Vertical datum ===
+{{main|Vertical datum}}
+{{further|Chart datum}}
+
+A '''vertical datum''' is a reference surface for [[vertical position]]s, such as the [[elevation]]s of Earth features including [[terrain]], [[bathymetry]], [[water level]], and human-made structures.
+
+An approximate definition of [[sea level]] is the datum [[World Geodetic System|WGS 84]], an [[reference ellipsoid|ellipsoid]], whereas a more accurate definition is Earth Gravitational Model 2008 (EGM2008), using at least 2,159 [[spherical harmonics]]. Other datums are defined for other areas or at other times; [[ED50]] was defined in 1950 over Europe and differs from WGS{{nbsp}}84 by a few hundred meters depending on where in Europe you look. 
+[[Mars]] has no [[oceans]] and so no sea level, but at least two [[Geography of Mars#Zero elevation|martian datums]] have been used to locate places there.
+
+== Geodetic coordinates ==
+{{Main|Geodetic coordinates}}
+{{further|Geographic coordinate system}}
+[[File:Geocentric vs geodetic latitude.svg|thumb|right|300px|The same position on a [[spheroid]] has a different angle for latitude depending on whether the angle is measured from the normal line segment ''CP'' of the [[ellipsoid]] (angle ''α'') or the line segment ''OP'' from the center (angle ''β''). The "[[wikt:flatness|flatness"]] of the spheroid (orange) in the image is greater than that of Earth; as a result, the corresponding difference between the "geodetic" and "geocentric" latitudes is also exaggerated.]]
+
+In ''geodetic coordinates'', Earth's surface is approximated by an [[Earth ellipsoid|ellipsoid]], and locations near the surface are described in terms of ''[[geodetic latitude]]'' (<math>\phi</math>), ''[[longitude]]'' (<math>\lambda</math>), and ''[[ellipsoidal height]]'' (<math>h</math>).<ref group="note">About the right/left-handed order of the coordinates, i.e., <math>(\lambda, \phi)</math> or <math>(\phi, \lambda)</math>, see [[Spherical coordinate system#Conventions]].</ref>
+
+== Earth reference ellipsoid ==
+{{main|Reference ellipsoid}}
+{{further|Earth ellipsoid#Historical Earth ellipsoids}}
+
+The ellipsoid is completely parameterised by two geometric parameters, for example, the semi-major axis <math>a</math> and the flattening <math>f</math>.
+{| class="wikitable"
+! Parameter
+! Symbol
+|-
+| Semi-major axis
+| <math>a</math>
+|-
+| Reciprocal of flattening
+| <math>\frac{1}{f}</math>
+|}
+
+From <math>a</math> and <math>f</math> it is possible to derive the semi-minor axis <math>b</math>, first eccentricity <math>e</math> and second eccentricity <math>e'</math> of the ellipsoid
+
+{| class="wikitable"
+! Parameter
+! Value
+|-
+| Semi-minor axis
+| <math>b = a(1 - f)</math>
+|-
+| First eccentricity squared
+| <math>e^2 = 1 - \frac{b^2}{a^2} = f(2 - f)</math>
+|-
+| Second eccentricity squared
+| <math>{e'}^2 = \frac{a^2}{b^2} - 1 = \frac{f(2 - f)}{(1 - f)^2}</math>
+|}
+
+The two main reference ellipsoids used worldwide are the [[GRS80|GRS{{nbsp}}80]],<ref>{{Cite web |url=http://www.icsm.gov.au/gda/gda-v_2.4.pdf |title=Geocentric Datum of Australia Technical Manual |date=2 December 2014 |website=Intergovernmental Committee on Surveying and Mapping |access-date=2017-02-20 |archive-url=https://web.archive.org/web/20180320125650/http://www.icsm.gov.au/gda/gda-v_2.4.pdf |archive-date=2018-03-20 |url-status=dead }}</ref>
+recommended by the [[IERS]] for use with the [[ITRF]], 
+and the [[WGS84|WGS{{nbsp}}84]],<ref>{{Cite web |url=http://earth-info.nga.mil/GandG/publications/tr8350.2/tr8350_2.html |title= NGA: DoD World Geodetic System 1984  |access-date=2007-03-01 |archive-date=2017-07-04 |archive-url=https://web.archive.org/web/20170704192233/http://earth-info.nga.mil/GandG/publications/tr8350.2/tr8350_2.html |url-status=dead }}</ref>
+used in the [[Global Positioning System]] (GPS).
+
+{| class="wikitable"
+|+ GRS{{nbsp}}80 parameters
+! Parameter
+! Notation
+! Value
+|-
+| Semi-major axis
+| <math>a</math>
+| {{val|6378137|u=m}}
+|-
+| Reciprocal of flattening
+| <math>\frac{1}{f}</math>
+| {{val|298.257222101}}
+|}
+
+{| class="wikitable"
+|+ WGS{{nbsp}}84 defining parameters
+! Parameter
+! Notation
+! Value
+|-
+| Semi-major axis
+| <math>a</math>
+| {{val|6378137.0|u=m}}
+|-
+| Reciprocal of flattening
+| <math>\frac{1}{f}</math>
+| {{val|298.257223563}}
+|}
+
+{| class="wikitable"
+|+ WGS{{nbsp}}84 derived geometric parameters
+! Parameter
+! Notation
+! Value
+|-
+| Semi-minor axis
+| <math>b</math>
+| {{val|6356752.3142|u=m}}
+|-
+| First eccentricity squared
+| <math>e^2</math>
+| {{val|6.69437999014|e=−3}}
+|-
+| Second eccentricity squared
+| <math>{e'}^2</math>
+| {{val|6.73949674228|e=−3}}
+|}
+
+== Datum transformation ==
+{{main|Datum transformation}}
+
+The difference in co-ordinates between datums is commonly referred to as ''datum shift''. The datum shift between two particular datums can vary from one place to another within one country or region, and can be anything from zero to hundreds of meters (or several kilometers for some remote islands). The [[North Pole]], [[South Pole]] and [[Equator]] will be in different positions on different datums, so [[True North]] will be slightly different. Different datums use different interpolations for the precise shape and size of Earth ([[reference ellipsoid]]s). For example, in Sydney there is a 200 metres (700&nbsp;feet) difference between GPS coordinates configured in GDA (based on global standard WGS{{nbsp}}84) and AGD (used for most local maps), which is an unacceptably large error for some applications, such as [[surveying]] or site location for [[scuba diving]].<ref>{{cite web |last=McFadyen |url-status=live |url=http://www.michaelmcfadyenscuba.info/viewpage.php?page_id=80 |title=GPS - An Explanation of How it Works |archive-url=https://web.archive.org/web/20060819064902/http://michaelmcfadyenscuba.info/viewpage.php?page_id=80 |archive-date=2006-08-19 |website=Michael McFadyen's Scuba Diving Web Site }}</ref>
+
+Datum conversion is the process of converting the coordinates of a point from one datum system to another. Because the survey networks upon which datums were traditionally based are irregular, and the error in early surveys is not evenly distributed, datum conversion cannot be performed using a simple parametric function. For example, converting from [[North American Datum#North American Datum of 1927|NAD 27]] to [[NAD 83]] is performed using NADCON (later improved as HARN), a raster grid covering North America, with the value of each cell being the average adjustment distance for that area in latitude and longitude. Datum conversion may frequently be accompanied by a change of [[map projection]].
+
+== Discussion and examples ==
+{{see also|Reference ellipsoid}}
+
+A geodetic reference datum is a known and constant surface which is used to describe the location of unknown points on Earth. Since reference datums can have different radii and different center points, a specific point on Earth can have substantially different coordinates depending on the datum used to make the measurement. There are hundreds of locally developed reference datums around the world, usually referenced to some convenient local reference point. Contemporary datums, based on increasingly accurate measurements of the shape of Earth, are intended to cover larger areas. The most common reference Datums in use in [[North America]] are NAD{{nbsp}}27, NAD{{nbsp}}83, and [[WGS 84]].
+
+The [[North American Datum]] of 1927 (NAD{{nbsp}}27) is "the horizontal control datum for the United States that was defined by a location and azimuth on the Clarke spheroid of 1866, with origin at (the survey station) [[Meades Ranch Triangulation Station|Meades Ranch (Kansas)]]." ... The geoidal height at Meades Ranch was assumed to be zero, as sufficient gravity data was not available, and this was needed to relate surface measurements to the datum. "Geodetic positions on the North American Datum of 1927 were derived from the (coordinates of and an azimuth at Meades Ranch) through a readjustment of the triangulation of the entire network in which Laplace azimuths were introduced, and the Bowie method was used."<ref>{{cite web | url=https://www.ngs.noaa.gov/faq.shtml#WhatDatum | title=National Geodetic Survey - Frequently Asked Questions FAQ }}</ref> NAD{{nbsp}}27 is a local referencing system covering North America.
+
+The North American Datum of 1983 (NAD 83) is "The horizontal control datum for the United States, Canada, Mexico, and Central America, based on a geocentric origin and the Geodetic Reference System 1980 ([[GRS{{nbsp}}80]]). "This datum, designated as NAD{{nbsp}}83…is based on the adjustment of 250,000 points including 600 satellite Doppler stations which constrain the system to a geocentric origin." NAD{{nbsp}}83 may be considered a local referencing system.
+
+WGS{{nbsp}}84 is the [[World Geodetic System]] of 1984. It is the reference frame used by the [[United States Department of Defense|U.S. Department of Defense]] (DoD) and is defined by the [[National Geospatial-Intelligence Agency]] (NGA) (formerly the Defense Mapping Agency, then the National Imagery and Mapping Agency). WGS{{nbsp}}84 is used by the DoD for all its mapping, charting, surveying, and navigation needs, including its [[GPS]] "broadcast" and "precise" orbits. WGS{{nbsp}}84 was defined in January 1987 using Doppler satellite surveying techniques. It was used as the reference frame for broadcast GPS Ephemerides (orbits) beginning January 23, 1987. At 0000 GMT January 2, 1994, WGS{{nbsp}}84 was upgraded in accuracy using GPS measurements. The formal name then became WGS{{nbsp}}84 (G730), since the upgrade date coincided with the start of GPS Week 730. It became the reference frame for broadcast orbits on June 28, 1994. At 0000 GMT September 30, 1996 (the start of GPS Week 873), WGS{{nbsp}}84 was redefined again and was more closely aligned with [[International Earth Rotation Service]] (IERS) frame [[International Terrestrial Reference System|ITRF]] 94. It was then formally called WGS{{nbsp}}84 (G873). WGS{{nbsp}}84 (G873) was adopted as the reference frame for broadcast orbits on January 29, 1997.<ref>{{cite web|url=https://www.ngs.noaa.gov/faq.shtml#WGS84|website=National Geodetic Survey |title=Frequently Asked Questions |url-status=live|archive-url=https://web.archive.org/web/20111019024226/https://www.ngs.noaa.gov/faq.shtml#WGS84|archive-date=2011-10-19}}</ref> Another update brought it to WGS{{nbsp}}84 (G1674).
+
+The WGS{{nbsp}}84 datum, within two meters of the NAD{{nbsp}}83 datum used in North America, is the only world referencing system in place today. WGS{{nbsp}}84 is the default standard datum for coordinates stored in recreational and commercial GPS units.
+
+Users of GPS are cautioned that they must always check the datum of the maps they are using. To correctly enter, display, and to store map related map coordinates, the datum of the map must be entered into the GPS map datum field.
+
+=== Examples ===
+Examples of map datums are:
+* [[WGS 84]], 72, 66 and 60 of the [[World Geodetic System]]
+* [[NAD 83]], the [[North American Datum]] which is very similar to WGS{{nbsp}}84
+* {{cite web |title=NADCON - North American Datum Conversion |website=noaa.gov |url=http://www.ngs.noaa.gov/TOOLS/Nadcon/Nadcon.html|archive-url=https://web.archive.org/web/19990901222842/http://www.ngs.noaa.gov/TOOLS/Nadcon/Nadcon.html|url-status=dead|archive-date=1999-09-01}} [[North American Datum#North American Datum of 1927|NAD 27]], the older [[North American Datum]], of which NAD{{nbsp}}83 was basically a readjustment
+* [[OSGB36]] of the [[Ordnance Survey]] of [[Great Britain]]
+* [[European Terrestrial Reference System 1989|ETRS89]], the European Datum, related to [[International Terrestrial Reference System and Frame|ITRS]]
+* [[ED50]], the older European Datum
+* [[GDA94]], the Australian Datum<ref>{{cite web |last=Craven |first=Alex |title=GDA94 : Frequently Asked Questions |url=http://www.geoproject.com.au/gda.faq.html |url-status=live |archive-url=https://web.archive.org/web/20160815023907/http://www.geoproject.com.au/gda.faq.html |archive-date=2016-08-15 |website=Geoproject Solutions }}</ref>
+* [[JGD2011]], the Japanese Datum, adjusted for changes caused by [[2011 Tōhoku earthquake and tsunami]]<ref>{{cite web|url=http://club.informatix.co.jp/?p=998|title=日本測地系2011（JGD2011）とは？ - 空間情報クラブ|date=2015-08-20|website=club.informatix.co.jp|url-status=live|archive-url=https://web.archive.org/web/20160820032137/http://club.informatix.co.jp/?p=998|archive-date=2016-08-20}}</ref>
+* [[Tokyo97]], the older Japanese Datum<ref>{{cite web|url=http://www.gsi.go.jp/sokuchikijun/tky2jgd.html|title=座標変換ソフトウェア TKY2JGD｜国土地理院|website=www.gsi.go.jp|url-status=live|archive-url=https://web.archive.org/web/20171105201418/http://www.gsi.go.jp/sokuchikijun/tky2jgd.html|archive-date=2017-11-05}}</ref>
+* [[KGD2002]], the Korean Datum<ref>{{cite journal | bibcode = 2007AGUSM.G33B..03Y | title=The Korean Datum Change to a World Geodetic System | journal=AGU Spring Meeting Abstracts | year=2007 |author1=Yang, H. |author2=Lee, Y. |author3=Choi, Y. |author4=Kwon, J. |author5=Lee, H. |author6=Jeong, K. | volume=2007 | pages=G33B–03 }}</ref>
+* [[TWD67]] and [[TWD97]], different datum currently used in Taiwan.<ref>{{cite web|url=http://www.sunriver.com.tw/grid_tm2.htm|title=大地座標系統與二度分帶座標解讀 - 上河文化|last=台灣地圖夢想家-SunRiver|website=www.sunriver.com.tw|url-status=live|archive-url=https://web.archive.org/web/20160820192537/http://www.sunriver.com.tw/grid_tm2.htm|archive-date=2016-08-20}}</ref>
+* [[BJS54]] and [[XAS80]], old geodetic datum used in China<ref>[http://www.chinaminingmagazine.com/ch/reader/view_abstract.aspx?file_no=20141431&flag=1 Analysis of Conversion Method and Map Merging from BJS54 XA80 Surveying and Mapping Results to CGCS2000] {{webarchive|url=https://web.archive.org/web/20160918005031/http://www.chinaminingmagazine.com/ch/reader/view_abstract.aspx?file_no=20141431&flag=1 |date=2016-09-18 }}</ref>
+* [[Restrictions on geographic data in China#GCJ-02|GCJ-02]] and [[Baidu Maps#Coordinate system|BD-09]], Chinese encrypted geodetic datum.
+* [[PZ-90|PZ-90.11]], the current geodetic reference used by [[GLONASS]]<ref>{{cite web|url=http://www.glonass-iac.ru/en/content/news/?ELEMENT_ID=721|title=The transition to using the terrestrial geocentric coordinate system "Parametry Zemli 1990" (PZ-90.11) in operating the GLObal NAvigation Satellite System (GLONASS) has been implemented|website=www.glonass-iac.ru|url-status=live|archive-url=https://web.archive.org/web/20150907014714/https://www.glonass-iac.ru/en/content/news/?ELEMENT_ID=721|archive-date=2015-09-07}}</ref>
+* [[GTRF|Galileo Terrestrial Reference Frame (GTRF)]], the geodetic reference used by [[Galileo (satellite navigation)|Galileo]]; currently defined as ITRF2005<ref name=GNSS>{{cite web|url=http://www.unoosa.org/documents/pdf/icg/activities/2008/icg3/45.pdf|title=Use of international references for GNSS operations and applications|website=unoosa.org|url-status=live|archive-url=https://web.archive.org/web/20171222052312/http://www.unoosa.org/documents/pdf/icg/activities/2008/icg3/45.pdf|archive-date=2017-12-22}}</ref>
+* [[CGCS2000]], or [[CGS-2000]], the geodetic reference used by [[BeiDou Navigation Satellite System]]; based on ITRF97<ref name=GNSS /><ref>Handbook of Satellite Orbits: From Kepler to GPS, Table 14.2</ref><ref>[http://www.beidou.gov.cn/attach/2013/12/26/20131226b8a6182fa73a4ab3a5f107f762283712.pdf BeiDou Navigation Satellite System Signal In Space Interface Control Document, Open Service Signal (Version 2.0)] {{webarchive|url=https://web.archive.org/web/20160708094247/http://www.beidou.gov.cn/attach/2013/12/26/20131226b8a6182fa73a4ab3a5f107f762283712.pdf |date=2016-07-08 }} section 3.2</ref>
+* [[International Terrestrial Reference Frame]]s (ITRF88, 89, 90, 91, 92, 93, 94, 96, 97, 2000, 2005, 2008, 2014), different realizations of the [[International Terrestrial Reference System|ITRS]].<ref>{{cite web |url=http://www.quickclose.com.au/stanaway07pres.pdf |title=Archived copy |access-date=2016-08-19 |url-status=live |archive-url=https://web.archive.org/web/20170126050914/http://www.quickclose.com.au/stanaway07pres.pdf |archive-date=2017-01-26 }}</ref><ref>{{cite web|url=http://itrf.ensg.ign.fr/general.php|title=General concepts|website=itrf.ensg.ign.fr|url-status=live|archive-url=https://web.archive.org/web/20081204020715/http://itrf.ensg.ign.fr/general.php|archive-date=2008-12-04}}</ref>
+* [[Hong Kong Principal Datum]], a vertical datum used in Hong Kong.<ref>{{cite web|url=  http://georepository.com/datum_5135/Hong-Kong-Principal-Datum.html|title=  Vertical Datum used in China – Hong Kong – onshore|url-status=  live|archive-url=  https://web.archive.org/web/20121113103618/http://georepository.com/datum_5135/Hong-Kong-Principal-Datum.html|archive-date=  2012-11-13}}</ref><ref>{{cite web|url=http://www.geodetic.gov.hk/data/pdf/explanatorynotes.pdf|title=Explanatory Notes on Geodetic Datums in Hong Kong|website=geodetic.gov.hk|url-status=dead|archive-url=https://web.archive.org/web/20161109121152/http://www.geodetic.gov.hk/data/pdf/explanatorynotes.pdf|archive-date=2016-11-09|access-date=2016-08-19}}</ref>
+* [[SAD69]] - South American Datum 1969
+
+==Plate movement==
+The Earth's [[plate tectonics|tectonic plates]] move relative to one another in different directions at speeds on the order of {{cvt|50 to 100|mm}} per year.<ref>{{cite book |author=Read HH, Watson Janet |title=Introduction to Geology |place=New York |publisher=Halsted |year=1975 |pages=13–15}}</ref> <!-- Adapted from http://en.wikipedia.org/w/index.php?title=Plate_tectonics&oldid=226650343 --> Therefore, locations on different plates are in motion relative to one another. For example, the longitudinal difference between a point on the equator in Uganda, on the [[African Plate]], and a point on the equator in Ecuador, on the [[South American Plate]], increases by about 0.0014 [[Minute of arc#Symbols and abbreviations|arcseconds]] per year.{{cn|date=May 2021}} These tectonic movements likewise affect latitude.
+
+If a global reference frame (such as [[WGS 84]]) is used, the coordinates of a place on the surface generally will change from year to year. Most mapping, such as within a single country, does not span plates. To minimize coordinate changes for that case, a different reference frame can be used, one whose coordinates are fixed to that particular plate. Examples of these reference frames are "[[NAD 83]]" for North America and "[[ETRS89]]" for Europe.
+
+==See also==
+{{portal|Earth|Earth Sciences|Geodesy|History of Science}}
+*[[Axes conventions]]
+*[[Earth-centered, Earth-fixed coordinate system]] (ECEF)
+*[[Earth-centered inertial]] (ECI)
+*[[Datum reference]]
+*[[Figure of the Earth]]
+*[[Geoid]]
+*[[Geographic coordinate conversion]]
+*[[Projected coordinate system]]
+*[[International Terrestrial Reference System and Frame]]
+*[[Kilometre zero]]
+*[[Local tangent plane coordinates]]
+*[[Ordnance datum]]
+*[[Milestone]]
+*[[Planetary coordinate system]]
+*[[Frame of reference]]
+*[[Timeline of Earth estimates]]
+*[[World Geodetic System]]
+
+== Footnotes ==
+{{Reflist|group=note}}
+
+== References ==
+{{Reflist|2}}
+<!--See [[Wikipedia:Footnotes]] for an explanation of how to generate footnotes using the <ref(erences/)> tags-->
+
+== Further reading ==
+# {{cite book | last1=Soffel | first1=Michael | last2=Langhans | first2=Ralf | title=Space-Time Reference Systems | chapter=Terrestrial Reference System | publisher=Springer Berlin Heidelberg | publication-place=Berlin, Heidelberg | date=2012-06-20 | isbn=978-3-642-30225-1 | issn=0941-7834 | doi=10.1007/978-3-642-30226-8_8}}
+# Babcock, Alice K.; Wilkins, George A. (1988) [https://books.google.com/books?id=WD9zRzQmTKEC ''The Earth's Rotation and Reference Frames for Geodesy and Geodynamics''] Springer {{ISBN|9789027726582}}
+# [https://web.archive.org/web/20170808101839/http://www.colorado.edu/geography/gcraft/notes/datum/elist.html List of geodetic parameters for many systems] from University of Colorado
+# Gaposchkin, E. M. and Kołaczek, Barbara (1981) ''Reference Coordinate Systems for Earth Dynamics'' Taylor & Francis {{ISBN|9789027712608}}
+# Kaplan, ''Understanding GPS: principles and applications'', 1 ed. Norwood, MA 02062, USA: Artech House, Inc, 1996.
+# [https://web.archive.org/web/20180922192504/https://www.colorado.edu/geography/gcraft/notes/gps/gps_f.html GPS Notes]
+<!-- #J. Zhu, "Conversion of Earth-centered Earth-fixed coordinates to geodetic coordinates," Aerospace and Electronic Systems, IEEE Transactions on, vol. 30, pp. 957–961, 1994. -->
+# P. Misra and P. Enge, ''Global Positioning System Signals, Measurements, and Performance''. Lincoln, Massachusetts: Ganga-Jamuna Press, 2001.
+# [https://web.archive.org/web/20180118151658/https://www.colorado.edu/geography/gcraft/notes/datum/datum.html Peter H. Dana: Geodetic Datum Overview] – Large amount of technical information and discussion.
+# {{cite web |title=US National Geodetic Survey |url=https://www.ngs.noaa.gov/}}
+<!--#{{Citation | last = Borkowski | first = Kazimierz | title = Transformation of Geocentric to Geodetic Coordinates Without Approximations | journal = Astrophysics and Space Science | volume = 139 | issue = 1 | pages = 1–4 | year = 1987 | bibcode = 1987Ap&SS.139....1B | doi = 10.1007/BF00643807}} -->
+
+== External links ==
+{{wiktionary|datum}}
+* [https://geographiclib.sourceforge.io GeographicLib] includes a utility CartConvert which converts between geodetic and geocentric ([[ECEF]]) or local Cartesian (ENU) coordinates.  This provides accurate results for all inputs including points close to the center of Earth.
+* [http://www.mathworks.com/matlabcentral/fileexchange/15285-geodetic-toolbox A collection of geodetic functions that solve a variety of problems in geodesy in Matlab] {{Webarchive|url=https://web.archive.org/web/20200807164658/http://www.mathworks.com/matlabcentral/fileexchange/15285-geodetic-toolbox |date=2020-08-07 }}.
+*[https://www.ngs.noaa.gov/faq.shtml#WhatDatum NGS FAQ – What is a geodetic datum?]
+*[http://kartoweb.itc.nl/geometrics/Reference%20surfaces/body.htm About the surface of the Earth] on [http://kartoweb.itc.nl kartoweb.itc.nl]
+
+{{DEFAULTSORT:Geodetic System}}
+[[Category:Geodetic datums| ]]
+
+[[es:Sistema de referencia geodésico]]
+[[zh:大地测量系统]]

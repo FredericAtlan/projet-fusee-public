@@ -1,0 +1,142 @@
+{
+  "schema": "verification/1",
+  "id": "monte-carlo-3d-disperse",
+  "titre": "Campagnes Monte Carlo : hypercube latin, marges dispersées, faisceau d'ascension, dispersion sur barge",
+  "verifie_le": "2026-12-13",
+  "verifie_par": "Claude (Sonnet 5.5) — pas un tiers indépendant du projet",
+  "statut_global": "L'hypercube latin est exact (une valeur par strate sur 6 tailles, Kolmogorov-Smirnov ≤ 1/n, moyenne et variance de la loi uniforme à 10⁻⁶, corrélation entre colonnes 0,09 pour un bruit attendu de 0,03, reproductible au bit près, points fixes de permutation conformes à une permutation uniforme). Les trois campagnes recalculées par une réécriture indépendante coïncident à 10⁻⁹ avec le noyau : marges dispersées (24 tirages, aucune différence sur les minima, pires pôles et nombre de conformes), faisceau d'ascension du Falcon 9 (plages ±2 % poussée, ±1,2 % masse, jet-stream 12 à 42 m/s, pitchover ±0,45°, agrégats recalculés, sens physique poussée +, masse −), dispersion sur barge. 20 mutants du code sur 22 détectés ; 2 survivent : le critère de pôle (−0,01 s⁻¹) n'est jamais décisif devant les critères de marges (même remplacé par < 0,5), et la plage du vent de surface n'est pas exposée par le rapport. Le seuil de marge de retard n'est discernable que dans une fenêtre étroite (60 ms détecté, 80 ms non). AUCUN défaut de calcul des agrégats. CORRIGÉ LE 13/12 (après la première version de cette page) : (1) le drapeau « estimateur de masse » de la campagne sur barge est maintenant transmis à l'atterrissage et la dispersion de masse ne dépend plus du drapeau (il désactivait seulement la dispersion) ; (2) le « 3σ » utilise l'écart-type d'échantillon (÷ n − 1) au lieu de la population (÷ n, 6,7 % trop petit à 8 tirs) ; (3) le commentaire « 16 tirs en moins de 80 ms » (faux) est remplacé par la durée mesurée (≈ 0,03 s par tir de 100 s). RÉSERVES RESTANTES : (4) le vent de surface (4 à 10 m/s) et le pic du jet-stream partagent la même variable, l'azimut et l'altitude du jet aussi : les tirs couvrent une diagonale ; (5) sur le micro-lanceur, la campagne disperse un vent moyen au-delà de sa limite d'emploi (4,7 m/s, fiche 65) : les enveloppes décrivent des vols qui basculent ; avec le réseau d'ascension à pas de 50 ms la comparaison est invalide (fiche 66) ; (6) la dispersion du préfacteur de Miles ne change presque rien aux marges (0,07 dB) ; (7) le champ `stable` du rapport de marges vaut toujours vrai ; (8) la conformité de 24 tirages (≈ 42 %) ne dit que ce que vaut ce réglage figé pour f₁ ± 20 %, pas une certification. COUPE-BANDE ADAPTATIF (fiche 80) : en faisant suivre f₁ au coupe-bande (estimation parfaite), les 8 coins du domaine sont stables (pire partie réelle −0,080 s⁻¹, gain haut ≥ 6,02 dB, phase ≥ 39°) ; seul le critère de retard (≥ 100 ms, minimum 66 ms) reste violé à 4 coins ; l'estimation de f₁ doit être meilleure que ±5 % (à ±3 % le gain haut tombe à 2,9 dB, à ±10 % un coin est instable). CRITÈRE DE RETARD (décision B du 13/12) : les gains de vol (kp 1,261 ; kd 0,6728) avec coupe-bande qui suit f₁ donnent 8 coins sur 8 conformes (retard min 186 ms) ; les gains d'illustration (1,2 ; 0,9) de cette campagne n'étaient pas les gains volés. ESTIMATEUR DE f₁ (fiche 81) : non nécessaire — le coupe-bande de conception des vols (4,0551 Hz, ζ_d 1,1644, fixe, 12,6 % au-dessus de f₁ nominal) donne 8/8 coins et 81/81 tirages conformes, avec f₁ couverte de ×0,75 à ×2,5 ; le faire suivre f₁ dégrade la phase (29,6°). Les gains d'illustration de cette campagne (1,2 ; 0,9 ; 3,6 Hz) ne décrivent pas les vols. CAMPAGNE REFAITE AVEC LES GAINS DE VOL (fiche 82) : 300 tirages sur deux graines et 81 avec la flexion répartie, tous conformes (phase min 35,8°, gain haut min 8,26 dB, retard min 158 ms) ; le taux de 42 % ci-dessus venait des gains d'illustration ; ψ_imu domine la dispersion (f₁ et Miles presque rien). CORRECTION (fiche 84) : les gains « réellement volés » des fiches 81 et 82 (kp 1,261 ; kd 0,6728 ; 4,0551 Hz) sont ceux du fichier de conception ; l'application emploie kp 1,35 ; kd 0,75 ; coupe-bande 3,95 Hz, ζ_d 1,05 : 8/8 coins et 300/300 tirages conformes aussi, mais avec 0,3 dB seulement de réserve de gain haut au pire coin (6,32 dB).",
+  "identite": {
+    "resume": "Échantillonnage par hypercube latin déterministe (permutation par colonne + tirage dans la strate), appliqué à trois campagnes : marges de stabilité dispersées sur f₁, pentes modales et préfacteur de Miles ; faisceau d'ascension 6-DOF dispersé sur poussée, masse, jet-stream et pitchover ; atterrissage sur barge dispersé sur position, vent et masse.",
+    "code": [
+      {
+        "fichier": "packages/analysis/src/monte_carlo.ts",
+        "symboles": [
+          "latinHypercubeSample",
+          "runMonteCarloFlexMargins",
+          "runAscentMonteCarlo3D",
+          "runLandingMonteCarloBarge"
+        ]
+      }
+    ],
+    "drapeaux": [
+      "enableMassEstimator (campagne barge)"
+    ]
+  },
+  "hypotheses": [
+    "Plages de dispersion fixées par le code : f₁ ±20 %, ψ ±25 %, préfacteur de Miles 1,34 à 3,97 ; poussée ±2 %, masse ±1,2 %, jet-stream 12 à 42 m/s, pitchover ±0,45° ; x₀ ±85 m, vent ±12 m/s, masse ±2,5 % : aucune source, choix d'ingénierie.",
+    "Lois uniformes (pas gaussiennes) sur chaque plage ; paramètres indépendants sauf le vent de surface et le jet-stream (même variable).",
+    "Écart-type de population pour les « 3σ ».",
+    "Campagne d'ascension sans flexion ni ballottement ni actionneur d'ordre 5, pas de 50 ms."
+  ],
+  "equations": [
+    {
+      "latex": "u_{ij}=\\dfrac{\\pi_j(i)+\\xi_{ij}}{n},\\quad \\xi_{ij}\\sim U[0,1)",
+      "lecture": "hypercube latin : une valeur par strate et par dimension",
+      "sources": [
+        "V45"
+      ]
+    },
+    {
+      "latex": "3\\sigma=3\\sqrt{\\dfrac1n\\sum_i(x_i-\\bar x)^2}",
+      "lecture": "écart-type de population utilisé dans les rapports",
+      "sources": [
+        "V45"
+      ]
+    }
+  ],
+  "sources": [
+    "V45"
+  ],
+  "calcul_main": "mc-calcul-main",
+  "epreuves": [
+    {
+      "id": "mc-lhs",
+      "runner": "mc-lhs",
+      "titre": "Hypercube latin : stratification, bornes, uniformité, corrélation, reproductibilité",
+      "niveau": "A",
+      "niveau_texte": "propriétés exactes",
+      "objectif": "Une valeur par strate (n = 1 à 257) ; Kolmogorov-Smirnov ≤ 1/n ; variance 1/12 ; corrélation ≤ 0,13 ; points fixes de permutation."
+    },
+    {
+      "id": "mc-marges",
+      "runner": "mc-marges",
+      "titre": "Campagne de marges dispersées contre une réécriture indépendante",
+      "niveau": "B",
+      "niveau_texte": "seconde écriture",
+      "objectif": "24 tirages identiques à 10⁻⁹ ; critères de conformité aux limites ; sensibilité de chaque paramètre."
+    },
+    {
+      "id": "mc-ascension",
+      "runner": "mc-ascension",
+      "titre": "Faisceau d'ascension du Falcon 9 : plages, strates, agrégats, reproductibilité, sens physique",
+      "niveau": "B",
+      "niveau_texte": "recalcul des agrégats + propriétés",
+      "objectif": "Paramètres dans les plages ; une valeur par strate ; moyennes et 3σ recalculés ; poussée corrélée positivement, masse négativement."
+    },
+    {
+      "id": "mc-barge",
+      "runner": "mc-barge",
+      "titre": "Dispersion sur barge contre une réécriture indépendante et défaut du drapeau de l'estimateur",
+      "niveau": "B",
+      "niveau_texte": "seconde écriture",
+      "objectif": "20 tirs identiques à 10⁻⁹ ; drapeau désactivé = campagne sans dispersion de masse avec estimateur actif."
+    },
+    {
+      "id": "mc-calcul-main",
+      "runner": "mc-calcul-main",
+      "titre": "Calcul à la main : strates, variance 1/12, plage de Miles, critères nominaux",
+      "niveau": "A",
+      "niveau_texte": "identités",
+      "objectif": "Valeurs à la main contre le code."
+    }
+  ],
+  "interrupteurs": [
+    {
+      "flag": "enableMassEstimator (campagne barge)",
+      "attendu": "Désactivé : l'atterrissage tourne sans estimateur de masse, avec la même dispersion de masse de ±2,5 %.",
+      "epreuve": "mc-barge"
+    }
+  ],
+  "non_verifie": [
+    "Le choix des plages de dispersion et des lois uniformes : sans source.",
+    "Les dispersions du vent de surface, de l'azimut et de l'altitude du jet : non exposées par le rapport.",
+    "Le critère de pôle (−0,01 s⁻¹) : jamais décisif ; mutant survivant.",
+    "Les enveloppes 3σ du micro-lanceur et du réseau d'ascension (hors limite d'emploi)."
+  ],
+  "pieges": [
+    "Mon critère de Kolmogorov-Smirnov demandait un écart nul à 1 : l'écart est inférieur à 1 (0,99985) : verdict signé.",
+    "Un mutant à seuils de marges ne survivait qu'avec des tirages tombant entre les deux seuils : balayage des échelles de gain ajouté pour amener les marges de part et d'autre de chaque seuil.",
+    "Le mélange à j < i (Sattolo) reste une permutation : détecté seulement par le compte des points fixes.",
+    "Le défaut du drapeau de l'estimateur (désactivé = ni dispersion de masse, ni estimateur coupé) a été corrigé le 13/12 ; les épreuves ont été retournées pour exiger le comportement corrigé et 3 mutants (drapeau non transmis, σ de population, dispersion liée au drapeau) sont détectés."
+  ],
+  "historique": [
+    {
+      "date": "2026-12-13",
+      "texte": "Première version (fiche 68). Aucun défaut de calcul des agrégats ; défaut du drapeau de l'estimateur sur barge ; plusieurs réserves."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "Corrections : drapeau de l'estimateur transmis, 3σ d'échantillon, commentaire de durée. Épreuves de la barge et de l'ascension mises à jour ; 3 mutants des corrections détectés."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "Option notchTracking (coupe-bande qui suit f₁) et épreuves associées ; fiche 80."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "Options du critère de retard mesurées ; option B retenue ; gains de vol vérifiés (8/8)."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "Étude de l'estimateur de f₁ (fiche 81) : coupe-bande de conception fixe conforme ; borne de Cramér-Rao vérifiée par simulation (1,5 fois à A/σ = 1)."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "Campagne de marges refaite avec les gains de conception (fiche 82) : 300/300 conformes ; 3 mutants de plages détectés."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "Campagne avec les gains par défaut de l'application (fiche 84) : conforme, réserve de gain haut de 0,3 dB."
+    }
+  ]
+}

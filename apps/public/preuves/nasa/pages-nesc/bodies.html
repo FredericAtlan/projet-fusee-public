@@ -1,0 +1,378 @@
+ <!-- Authors:
+      Jesse Couch <jcouch@adaptiveaero.com, jesse.couch@nasa.gov>
+      Robert Bossinger <rbossinger@adaptiveaero.com, robert.l.bossinger@nasa.gov>
+      Kyler Brazukas <kbrazukas@adaptiveaero.com>
+      Trey Fiebelkorn <tfiebelkorn@adaptiveaero.com>
+ (c) 2024 Adaptive Aerospace Group, Inc. -->
+
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		    <meta name="description" content="Tables for description of bodies">
+    <meta name="author" content="Jesse Couch, Adaptive Aerospace Group">
+
+		<title>
+			NESC Expansion of Checkcases for 6DOF Simulation
+					</title>
+						<link rel="stylesheet" href="/build/vendors-node_modules_bootstrap_dist_js_bootstrap_esm_js-node_modules_fortawesome_fontawesome--07ef78.css"><link rel="stylesheet" href="/build/flightsim.css">
+		
+
+						<script src="/build/runtime.js" defer></script><script src="/build/vendors-node_modules_jquery_dist_jquery_js.js" defer></script><script src="/build/vendors-node_modules_core-js_internals_define-built-in_js.js" defer></script><script src="/build/vendors-node_modules_core-js_internals_export_js.js" defer></script><script src="/build/vendors-node_modules_bootstrap_dist_js_bootstrap_esm_js-node_modules_fortawesome_fontawesome--07ef78.js" defer></script><script src="/build/vendors-node_modules_core-js_internals_add-to-unscopables_js-node_modules_core-js_internals_a-16b3b2.js" defer></script><script src="/build/vendors-node_modules_core-js_internals_create-property_js-node_modules_core-js_internals_get--208ca5.js" defer></script><script src="/build/vendors-node_modules_core-js_internals_check-correctness-of-iteration_js-node_modules_core-js-5dbd3d.js" defer></script><script src="/build/vendors-node_modules_core-js_modules_es_array_from_js-node_modules_core-js_modules_es_array_i-2f81d4.js" defer></script><script src="/build/flightsim.js" defer></script>
+		
+			
+								<script type='text/javascript' src='https://pulse.nasa.gov/track.js'></script>
+			<script>
+				try {
+					Pulse.track("NAO", {
+						auid: "",
+						server: "prod",
+					});
+				} catch (e) {
+					var Pulse = (function () {
+						var module = {};
+						module.track = function () {};
+						module.logInfo = function () {};
+						module.logWarn = function () {};
+						module.logError = function () {};
+						module.event = function () {};
+						return module;
+					})();
+				}
+			</script>
+			</head>
+	<body>
+		<header class="container bg-white">
+			<nav class="navbar navbar-light navbar-expand-lg">
+				<img src="/images/NESClogo.png" alt="NESC Logo" class="d-inline-block align-text-top ms-3">
+				<div class="header-text me-auto">
+					<span class="fs-3 fw-light pe-1">NESC</span>
+					<span class="fs-3 text-primary fw-semibold">Academy Online</span><br>
+					<small class="text-danger fw-semibold">NASA Engineering and Safety Center</small>
+				</div>
+				<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+					<span class="navbar-toggler-icon"></span>
+				</button>
+				<div class="collapse navbar-collapse px-2 px-lg-0 bg-white justify-content-lg-end" id="navbarSupportedContent" style="z-index:1;">
+					<ul class="navbar-nav">
+																												<li class="nav-item">
+									<a class="nav-link " href="/flightsim/2015">2015 Assessment Home</a>
+								</li>	
+																																			<li class="nav-item dropdown">
+									<a class="nav-link dropdown-toggle  active" id="specDropdown" href="#" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Specifications</a>
+									<div class="dropdown-menu dropdown-menu-end" aria-labelledby="specDropdown" style="">
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/bodies">Bodies/Vehicles</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/datum_coordinate_system">Datums and Coordinate Systems</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/gravity">Gravitation Models</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmosphere">Atmosphere Models</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/output_specs">Output Specification</a>
+																			</div>
+								</li>
+																																			<li class="nav-item dropdown">
+									<a class="nav-link dropdown-toggle " id="specDropdown" href="#" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Atmospheric</a>
+									<div class="dropdown-menu dropdown-menu-end" aria-labelledby="specDropdown" style="">
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc01">Atmospheric Case 1: Dropped Sphere, Dragless</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc02">Atmospheric Case 2: Tumbling Brick, Dragless</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc03">Atmospheric Case 3: Tumbling Brick, Dragless w/ Aerodynamic Damping</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc04">Atmospheric Case 4: Dropped Sphere, Non-Rotating Spherical Earth</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc05">Atmospheric Case 5: Dropped Sphere, Rotating Spherical Earth</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc06">Atmospheric Case 6: Dropped Sphere, Rotating Ellipsoidal Earth</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc07">Atmospheric Case 7: Dropped Sphere, Steady Wind Field</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc08">Atmospheric Case 8: Dropped Sphere, Varying Wind Field</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc09">Atmospheric Case 9: Sphere, Eastward Ballistic Flight</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc10">Atmospheric Case 10: Sphere, Northward Ballistic Flight</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc11">Atmospheric Case 11: F-16, Subsonic Trim Flyout</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc12">Atmospheric Case 12: F-16, Supersonic Trim Flyout</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc13_p1">Atmospheric Case 13.1: F-16, Subsonic Altitude Change</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc13_p2">Atmospheric Case 13.2: F-16, Subsonic Velocity Change</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc13_p3">Atmospheric Case 13.3: F-16, Subsonic Course Change</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc13_p4">Atmospheric Case 13.4: F-16, Subsonic Lateral Offset Maneuver</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc15">Atmospheric Case 15: F-16, North Pole Circumnavigation</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc16">Atmospheric Case 16: F-16, Circular Flight around Equator-IDL Intersection</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/atmospheric/acc17">Atmospheric Case 17: Two-Stage Rocket, Sea-Level Launch</a>
+																			</div>
+								</li>
+																																			<li class="nav-item dropdown">
+									<a class="nav-link dropdown-toggle " id="specDropdown" href="#" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Orbital</a>
+									<div class="dropdown-menu dropdown-menu-end" aria-labelledby="specDropdown" style="">
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ02">Orbital Case 2: ISS, Orbit Propagation</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ03a">Orbital Case 3A: ISS, 4x4 Gravity Model</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ03b">Orbital Case 3B: ISS, 8x8 Gravity Model</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ04">Orbital Case 4: ISS, Third-Body Disturbances</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ05a">Orbital Case 5A: ISS, Minimal Solar Activity</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ05b">Orbital Case 5B: ISS, Mean Solar Activity</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ05c">Orbital Case 5C: ISS, Maximal Solar Activity</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ06a">Orbital Case 6A: Sphere, Fixed Drag</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ06b">Orbital Case 6B: Sphere, Dynamic Drag</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ06c">Orbital Case 6C: Cylinder, Plane Change Maneuver</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ06d">Orbital Case 6D: Cylinder, Earth Departure Maneuver</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ07a">Orbital Case 7A: Sphere, Dragless with 4x4 Gravity Model</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ07b">Orbital Case 7B: Sphere, Dragless with 8x8 Gravity Model</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ07c">Orbital Case 7C: Sphere, 4x4 Gravity Model</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ07d">Orbital Case 7D: Sphere, 8x8 Gravity Model</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ08a">Orbital Case 8A: ISS, Zero Initial Attitude Rate</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ08b">Orbital Case 8B: ISS, Non-Zero Initial Attitude Rate</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ09a">Orbital Case 9A: ISS, Zero Initial Attitude Rate with Torque</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ09b">Orbital Case 9B: ISS, Non-Zero Initial Attitude Rate with Torque</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ09c">Orbital Case 9C: ISS, Zero Initial Attitude Rate with Torque and Force</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ09d">Orbital Case 9D: ISS, Non-Zero Initial Attitude Rate with Torque and Force</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ10a">Orbital Case 10A: Cylinder, Circular Orbit with Gravity Gradient and Zero Initial Rotation Rate</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ10b">Orbital Case 10B: Cylinder, Circular Orbit with Gravity Gradient and Non-Zero Initial Rotation Rate</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ10c">Orbital Case 10C: Cylinder, Elliptical Orbit with Gravity Gradient and Zero Initial Rotation Rate</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occ10d">Orbital Case 10D: Cylinder, Elliptical Orbit with Gravity Gradient and Non-Zero Initial Rotation Rate</a>
+																					<a class="dropdown-item text-nowrap" href="/flightsim/2015/orbital/occfull">Orbital Case FULL: ISS, All Effects</a>
+																			</div>
+								</li>
+																																			<li class="nav-item">
+									<a class="nav-link " href="/flightsim/2023">2023 Assessment Website</a>
+								</li>	
+																		</ul>
+				</div>
+			</nav>
+		</header>
+
+		<main class="container bg-white main-container">
+                <h1>Body and Vehicle Models</h1>
+
+    <p>
+        These models are encoded using DAVE-ML, an AIAA-developed XML grammar for exchanging dynamic models.  (See the <a href="https://daveml.org/" target="_blank">DAVE-ML website</a> for more information about this format). Signal / variable names are encoded according to ANSI/AIAA-S-119-2011, "Flight Dynamics Model Exchange Standard," available from the American Institute of Aeronautics and Astronautics.
+    </p>
+    
+    <h2 id="spheroid_atmos">Atmospheric Spheroid</h2>
+    <p>This body is a spheroid intended for atmospheric scenarios. Mass properties, moments of inertia about the center of gravity, and aerodynamic characteristics are given in the following table.</p>
+    <table class="table table-bordered">
+        <thead>
+            <tr><th scope="col" colspan="2">Mass Properties</th></tr>
+        </thead>
+        <tbody>
+            <tr><td colspan="2"><i>Specified Here: <a download href="/workshop/FlightSim/2015/models/cannonball_inertia.dml">Atmospheric Spheroid Mass Properties (.dml file)</a></i></td></tr>
+            <tr><td><i>I<sub>xx</sub></i></td><td>3.6 slug ft<sup>2</sup></td></tr>
+            <tr><td><i>I<sub>yy</sub></i></td><td>3.6 slug ft<sup>2</sup></td></tr>
+            <tr><td><i>I<sub>zz</sub></i></td><td>3.6 slug ft<sup>2</sup></td></tr>
+            <tr><td><i>I<sub>xy</sub></i></td><td>0.0 slug ft<sup>2</sup></td></tr>
+            <tr><td><i>I<sub>yz</sub></i></td><td>0.0 slug ft<sup>2</sup></td></tr>
+            <tr><td><i>I<sub>zx</sub></i></td><td>0.0 slug ft<sup>2</sup></td></tr>
+            <tr><td><i>m</td><td>1 slug</i></td></tr>
+            <tr><td><i><span style="text-decoration: overline">x</span></i></td><td>0.0 ft</td></tr>
+            <tr><td><i><span style="text-decoration: overline">y</span></i></td><td>0.0 ft</td></tr>
+            <tr><td><i><span style="text-decoration: overline">z</span></i></td><td>0.0 ft</td></tr>
+            <tr><th scope="col" colspan="2">Aerodynamic Characteristics</th></tr>
+            <tr><td colspan="2"><i>Specified Here: <a download href="/workshop/FlightSim/2015/models/cannonball_aero.dml">Atmospheric Spheroid Aerodynamic Characteristics (.dml file)</a></i></td></tr>
+            <tr><td><i>S</i></td><td>0.1963495 ft<sup>2</sup></td></tr>
+            <tr><td><i>C<sub>L</sub></i></td><td>0.0 </td></tr>
+            <tr><td><i>C<sub>D</sub></i></td><td>0.1 </td></tr>
+            <tr><td><i>C<sub>Y</sub></i></td><td>0.0 </td></tr>
+            <tr><td><i>C<sub>l</sub></i></td><td>0.0 </td></tr>
+            <tr><td><i>C<sub>m</sub></i></td><td>0.0 </td></tr>
+            <tr><td><i>C<sub>n</sub></i></td><td>0.0 </td></tr>
+        </tbody>
+    </table>
+
+    <h2 id="spheroid_orbital">Orbital Spheroid</h2>
+    <p>This body is a spheroid intended for orbital scenarios. Mass properties, moments of inertia about the center of gravity, and aerodynamic characteristics are given in the following table.</p>
+    <table class="table table-bordered">
+        <thead>
+            <tr><th scope="col" colspan="2">Mass Properties</th></tr>
+        </thead>
+        <tbody>
+            <tr><td colspan="2"><i>Specified Here: <a download href="/workshop/FlightSim/2015/models/orbital_sphere_inertia.dml">Orbital Spheroid Mass Properties (.dml file)</a></i></td></tr>
+            <tr><td><i>I<sub>xx</sub></i></td><td>2/(5&pi;) kg m<sup>2</sup></td></tr>
+            <tr><td><i>I<sub>yy</sub></i></td><td>2/(5&pi;) kg m<sup>2</sup></td></tr>
+            <tr><td><i>I<sub>zz</sub></i></td><td>2/(5&pi;) kg m<sup>2</sup></td></tr>
+            <tr><td><i>I<sub>xy</sub></i></td><td>0.0 kg m<sup>2</sup></td></tr>
+            <tr><td><i>I<sub>yz</sub></i></td><td>0.0 kg m<sup>2</sup></td></tr>
+            <tr><td><i>I<sub>zx</sub></i></td><td>0.0 kg m<sup>2</sup></td></tr>
+            <tr><td><i>m</td><td>1 kg</i></td></tr>
+            <tr><td><i><span style="text-decoration: overline">x</span></i></td><td>0.0 m</td></tr>
+            <tr><td><i><span style="text-decoration: overline">y</span></i></td><td>0.0 m</td></tr>
+            <tr><td><i><span style="text-decoration: overline">z</span></i></td><td>0.0 m</td></tr>
+            <tr><th scope="col" colspan="2">Aerodynamic Characteristics</th></tr>
+            <tr><td><i>S<sub>ref</sub></i></td><td>1.0 m<sup>2</sup></td></tr>
+            <tr><td><i>C<sub>L</sub></i></td><td>0.0 </td></tr>
+            <tr><td><i>C<sub>D</sub></i></td><td>0.02 </td></tr>
+            <tr><td><i>C<sub>Y</sub></i></td><td>0.0 </td></tr>
+            <tr><td><i>C<sub>l</sub></i></td><td>0.0 </td></tr>
+            <tr><td><i>C<sub>m</sub></i></td><td>0.0 </td></tr>
+            <tr><td><i>C<sub>n</sub></i></td><td>0.0 </td></tr>
+        </tbody>
+    </table>
+
+    <h2 id="brick">Brick</h2>
+    <p>The Brick is a standard size of 8 in x 4 in x 2.25 in. Mass properties, moments of inertia about the center of gravity, and aerodynamic characteristics are given in the following table.</p>
+    <table class="table table-bordered">
+        <thead>
+            <tr><th scope="col" colspan="2">Mass Properties</th></tr>
+        </thead>
+        <tbody>
+            <tr><td colspan="2"><i>Specified Here: <a download href="/workshop/FlightSim/2015/models/brick_inertia.dml">Brick Mass Properties (.dml file)</a></i></td></tr>
+            <tr><td><i>I<sub>xx</sub></i></td><td>0.001894220 slug ft<sup>2</sup></td></tr>
+            <tr><td><i>I<sub>yy</sub></i></td><td>0.006211019 slug ft<sup>2</sup></td></tr>
+            <tr><td><i>I<sub>zz</sub></i></td><td>0.007194665 slug ft<sup>2</sup></td></tr>
+            <tr><td><i>I<sub>xy</sub></i></td><td>0.0 slug ft<sup>2</sup></td></tr>
+            <tr><td><i>I<sub>yz</sub></i></td><td>0.0 slug ft<sup>2</sup></td></tr>
+            <tr><td><i>I<sub>zx</sub></i></td><td>0.0 slug ft<sup>2</sup></td></tr>
+            <tr><td><i>m</td><td>0.155404754 slug</i></td></tr>
+            <tr><td><i><span style="text-decoration: overline">x</span></i></td><td>0.0 ft</td></tr>
+            <tr><td><i><span style="text-decoration: overline">y</span></i></td><td>0.0 ft</td></tr>
+            <tr><td><i><span style="text-decoration: overline">z</span></i></td><td>0.0 ft</td></tr>
+            <tr><th scope="col" colspan="2">Aerodynamic Characteristics</th></tr>
+            <tr><td colspan="2"><i>Specified Here: <a download href="/workshop/FlightSim/2015/models/brick_aero.dml">Brick Aerodynamic Characteristics (.dml file)</a></i></td></tr>
+            <tr><td><i>S</i></td><td>0.22222 ft<sup>2</sup></td></tr>
+            <tr><td><i>b</i></td><td>0.33333 ft</td></tr>
+            <tr><td><i><span style="text-decoration: overline">c</span></i></td><td>0.66667 ft</td></tr>
+            <tr><td><i>C<sub>L</sub></i></td><td>0.0 </td></tr>
+            <tr><td><i>C<sub>D</sub></i></td><td>0.01 </td></tr>
+            <tr><td><i>C<sub>Y</sub></i></td><td>0.0 </td></tr>
+            <tr><td><i>C<sub>l</sub></i></td><td>0.0 </td></tr>
+            <tr><td><i>C<sub>m</sub></i></td><td>0.0 </td></tr>
+            <tr><td><i>C<sub>n</sub></i></td><td>0.0 </td></tr>
+            <tr><td><i>C<sub>l<sub>p</sub></sub></i></td><td>-1.0 </td></tr>
+            <tr><td><i>C<sub>l<sub>r</sub></sub></i></td><td>0.0 </td></tr>
+            <tr><td><i>C<sub>m<sub>q</sub></sub></i></td><td>-1.0 </td></tr>
+            <tr><td><i>C<sub>n<sub>p</sub></sub></i></td><td>0.0 </td></tr>
+            <tr><td><i>C<sub>n<sub>r</sub></sub></i></td><td>-1.0 </td></tr>
+        </tbody>
+    </table>
+
+    <h2 id="cylinder">Cylinder</h2>
+    <p>The Cylinder has a uniform density and size of 12m x 1m x 1m. Mass
+        properties and moments of inertia about the center of gravity are given in the
+        following table.</p>
+    <table class="table table-bordered">
+        <thead>
+            <tr><th scope="col" colspan="2">Mass Properties</th></tr>
+        </thead>
+        <tbody>
+            <tr><td colspan="2"><i>Specified Here: <a download href="/workshop/FlightSim/2015/models/orbital_cylinder_inertia.dml">Cylinder Mass Properties (.dml file)</a></i></td></tr>
+            <tr><td><i>I<sub>xx</sub></i></td><td>500.0 kg m<sup>2</sup></td></tr>
+            <tr><td><i>I<sub>yy</sub></i></td><td>12,250.0 kg m<sup>2</sup></td></tr>
+            <tr><td><i>I<sub>zz</sub></i></td><td>12,250.0 kg m<sup>2</sup></td></tr>
+            <tr><td><i>I<sub>xy</sub></i></td><td>0.0 kg m<sup>2</sup></td></tr>
+            <tr><td><i>I<sub>yz</sub></i></td><td>0.0 kg m<sup>2</sup></td></tr>
+            <tr><td><i>I<sub>zx</sub></i></td><td>0.0 kg m<sup>2</sup></td></tr>
+            <tr><td><i>m</td><td>1,000.0 kg</i></td></tr>
+            <tr><td><i><span style="text-decoration: overline">x</span></i></td><td>6.0 m</td></tr>
+            <tr><td><i><span style="text-decoration: overline">y</span></i></td><td>0.0 m</td></tr>
+            <tr><td><i><span style="text-decoration: overline">z</span></i></td><td>0.0 m</td></tr>
+        </tbody>
+    </table>
+
+    <h2 id="f16">F-16 Aircraft</h2>
+    <p>Mass properties, moments of inertia about the center of gravity, and aerodynamic characteristics
+        are given in the following table.</p>
+    <table class="table table-bordered">
+        <thead>
+            <tr><th scope="col" colspan="2">Mass Properties and Aerodynamic Characteristics</th></tr>
+        </thead>
+        <tbody>
+            <tr><td colspan="2"><i>Specified Here: <a download href="/workshop/FlightSim/2015/models/F16_package.zip">F-16 Properties and Characteristics (.zip folder)</a></i></td></tr>
+            <tr><td><i>S</i></td><td>300.0 ft<sup>2</sup></td></tr>
+            <tr><td><i>b</i></td><td>30.0 ft<sup>2</sup></td></tr>
+            <tr><td><i><span style="text-decoration: overline">c</span></i></td><td>11.32 ft</td></tr>
+            <tr><td><i>I<sub>xx</sub></i></td><td>9,496.0 slug ft<sup>2</sup></td></tr>
+            <tr><td><i>I<sub>yy</sub></i></td><td>55,814.0 slug ft<sup>2</sup></td></tr>
+            <tr><td><i>I<sub>zz</sub></i></td><td>63,100.0 slug ft<sup>2</sup></td></tr>
+            <tr><td><i>I<sub>xy</sub></i></td><td>0.0 slug ft<sup>2</sup></td></tr>
+            <tr><td><i>I<sub>yz</sub></i></td><td>0.0 slug ft<sup>2</sup></td></tr>
+            <tr><td><i>I<sub>zx</sub></i></td><td>982.0 slug ft<sup>2</sup></td></tr>
+            <tr><td><i>m</td><td>637.26 slug</i></td></tr>
+            <tr><td>
+            <i><span style="text-decoration: overline">x</span></i></td><td>25% MAC</td></tr>
+            <tr><td><i><span style="text-decoration: overline">y</span></i></td><td>0.0 ft</td></tr>
+            <tr><td><i><span style="text-decoration: overline">z</span></i></td><td>0.0 ft</td></tr>
+        </tbody>
+    </table>
+
+    <h2 id="twostagerocket">Two-Stage Rocket</h2>
+    <p>Mass properties, moments of inertia about the center of gravity, and aerodynamic characteristics
+        are given in the following table.</p>
+    <table class="table table-bordered">
+        <thead>
+            <tr><th scope="col" colspan="3">First Stage, Mass Properties</th></tr>
+        </thead>
+        <tbody>
+            <tr><td colspan="3"><i>Specified Here: <a download href="/workshop/FlightSim/2015/models/two-stage_package.zip">Two-Stage Rocket Properties and Characteristics (.zip folder)</a></i></td></tr>
+            <tr><td></td><td><b>Full</b></td><td><b>Empty</b></td></tr>
+            <tr><td><i>I<sub>xx</sub></i></td><td>353,250.0 kg m<sup>2</sup></td><td>150,750.0 kg m<sup>2</sup></td></tr>
+            <tr><td><i>I<sub>yy</sub></i></td><td>33,501,637.473461 kg m<sup>2</sup></td><td>10,886,636.572139 kg m<sup>2</sup></td></tr>
+            <tr><td><i>I<sub>zz</sub></i></td><td>353,250.0 kg m<sup>2</sup></td><td>150,750.0 kg m<sup>2</sup></td></tr>
+            <tr><td><i>I<sub>xy</sub></i></td><td>0.0 kg m<sup>2</sup></td><td>0.0 kg m<sup>2</sup></td></tr>
+            <tr><td><i>I<sub>yz</sub></i></td><td>0.0 kg m<sup>2</sup></td><td>0.0 kg m<sup>2</sup></td></tr>
+            <tr><td><i>I<sub>zx</sub></i></td><td>0.0 kg m<sup>2</sup></td><td>0.0 kg m<sup>2</sup></td></tr>
+            <tr><td><i>m</td><td>314,000.0 kg</td><td>134,000.0 kg</td></tr>
+            <tr><td><i><span style="text-decoration: overline">x</span></i></td><td>16.918790 m</td><td>9.421642 m</td></tr>
+            <tr><td><i><span style="text-decoration: overline">y</span></i></td><td>0.0 m</td><td>0.0 m</td></tr>
+            <tr><td><i><span style="text-decoration: overline">z</span></i></td><td>0.0 m</td><td>0.0 m</td></tr>
+                        <tr><th scope="col" colspan="3">Second Stage<sup><a href="#fn1" id="ref1" data-bs-toggle="tooltip" data-bs-trigger="hover focus" data-bs-html="true" data-bs-delay='{ "show": 200, "hide": 750 }' data-bs-title='NESC Report Typo on Page 35, Table 16, two right columns should be "Stage 2": <a href="/src/flightsim/Reports/NASA-TM-2015-218675-EOM_checkcase_appendices.pdf" target="_blank">Volume II Report</a>'>[1]</a></sup>, Mass Properties</th></tr>
+
+            <tr><td></td><td><b>Full</b></td><td><b>Empty</b></td></tr>
+            <tr><td><i>I<sub>xx</sub></i></td><td>111,375.0 kg m<sup>2</sup></td><td>21,375.0 kg m<sup>2</sup></td></tr>
+            <tr><td><i>I<sub>yy</sub></i></td><td>941,063.762626 kg m<sup>2</sup></td><td>212,384.868421 kg m<sup>2</sup></td></tr>
+            <tr><td><i>I<sub>zz</sub></i></td><td>111,375.0 kg m<sup>2</sup></td><td>21,375.0 kg m<sup>2</sup></td></tr>
+            <tr><td><i>I<sub>xy</sub></i></td><td>0.0 kg m<sup>2</sup></td><td>0.0 kg m<sup>2</sup></td></tr>
+            <tr><td><i>I<sub>yz</sub></i></td><td>0.0 kg m<sup>2</sup></td><td>0.0 kg m<sup>2</sup></td></tr>
+            <tr><td><i>I<sub>zx</sub></i></td><td>0.0 kg m<sup>2</sup></td><td>0.0 kg m<sup>2</sup></td></tr>
+            <tr><td><i>m</td><td>99,000.0 kg</td><td>19,000.0 kg</td></tr>
+            <tr><td><i><span style="text-decoration: overline">x</span></i></td><td>4.797980 m</td><td>3.947368 m</td></tr>
+            <tr><td><i><span style="text-decoration: overline">y</span></i></td><td>0.0 m</td><td>0.0 m</td></tr>
+            <tr><td><i><span style="text-decoration: overline">z</span></i></td><td>0.0 m</td><td>0.0 m</td></tr>
+        </tbody>
+    </table>
+
+    <h2 id="iss">International Space Station</h2>
+    <p>Mass properties, moments of inertia about the center of gravity, and aerodynamic characteristics
+        are given in the following table. <i>Aerodynamic characteristics were only used for the Orbital Full check-case.</i></p>
+    <table class="table table-bordered">
+        <thead>
+            <tr><th scope="col" colspan="2">Mass Properties</th></tr>
+        </thead>
+        <tbody>
+            <tr><td colspan="2"><i>Specified Here: <a download href="/workshop/FlightSim/2015/models/orbital_station_inertia.dml">ISS Mass Properties (.dml file)</a></i></td></tr>
+            <tr><td><i>I<sub>xx</sub></i></td><td>102,000,000.0 kg m<sup>2</sup></td></tr>
+            <tr><td><i>I<sub>yy</sub></i></td><td>91,000,000.0 kg m<sup>2</sup></td></tr>
+            <tr><td><i>I<sub>zz</sub></i></td><td>164,000,000.0 kg m<sup>2</sup></td></tr>
+            <tr><td><i>I<sub>xy</sub></i></td><td>6,960,000.0 kg m<sup>2</sup></td></tr>
+            <tr><td><i>I<sub>yz</sub></i></td><td>-590,000.0 kg m<sup>2</sup></td></tr>
+            <tr><td><i>I<sub>zx</sub></i></td><td>5,480,000.0 kg m<sup>2</sup></td></tr>
+            <tr><td><i>m</td><td>400,000.0 kg</i></td></tr>
+            <tr><td><i><span style="text-decoration: overline">x</span></i></td><td>-3.0 m</td></tr>
+            <tr><td><i><span style="text-decoration: overline">y</span></i></td><td>-1.5 m</td></tr>
+            <tr><td><i><span style="text-decoration: overline">z</span></i></td><td>4.0 m</td></tr>
+            <tr><th scope="col" colspan="2">Aerodynamic Characteristics</th></tr>
+            <tr><td><i>S<sub>ref</sub></i></td><td>1,400.0 m<sup>2</sup></td></tr>
+            <tr><td><i>C<sub>L</sub></i></td><td>0.0 </td></tr>
+            <tr><td><i>C<sub>D</sub></i></td><td>2.0 </td></tr>
+            <tr><td><i>C<sub>Y</sub></i></td><td>0.0 </td></tr>
+            <tr><td><i>C<sub>l</sub></i></td><td>0.0 </td></tr>
+            <tr><td><i>C<sub>m</sub></i></td><td>0.0 </td></tr>
+            <tr><td><i>C<sub>n</sub></i></td><td>0.0 </td></tr>
+        </tbody>
+    </table>
+
+    <h2>Errata</h2>
+    <p>Below is the list of erratum that are relevant to changes made on this page that no longer match the report. The full list can be found on the <a href="/flightsim/2015">Home</a> Page.</p>
+    <p id="fn1">               
+        <sup>[1]</sup> NESC Report Typo on Page 35, Table 16, two right columns should be "Stage 2": <a href="/src/flightsim/Reports/NASA-TM-2015-218675-EOM_checkcase_appendices.pdf" target="_blank">Volume II Report</a>    <a href="#ref1">↩︎</a>
+    </p>
+        </main>
+
+		<footer class="container border-top border-2 border-black bg-white">
+			<div class="p-2 d-flex justify-content-end">
+				<img src="/images/nasa-logo.svg" alt="NASA Meatball Logo" height="80">
+				<ul class="list-unstyled m-0">
+					<li>
+						<strong>Page Last Updated:</strong>
+						10 Sep 2025						
+					</li>
+					<li>NASA Official:
+						<a href="mailto:ryan.crowley@nasa.gov">Ryan Crowley</a>
+					</li>
+					<li>
+						<a href="http://www.larc.nasa.gov/privacy.html">Privacy Act Statement</a>
+					</li>
+				</ul>
+			</div>
+		</footer>
+    </body>
+</html>

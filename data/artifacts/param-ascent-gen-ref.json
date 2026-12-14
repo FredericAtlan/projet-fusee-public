@@ -1,0 +1,42 @@
+{
+  "schemaVersion": "1.0",
+  "id": "param-ascent-gen-ref",
+  "kind": "param_set",
+  "label": "Générique N2 — Ascension calibrée Max-Q D1 (kp=1.35, kd=0.75)",
+  "status": "verified",
+  "parentIds": [
+    "batch-maxq-d1-ref"
+  ],
+  "vehicleId": "veh-generique-n2",
+  "provenance": {
+    "createdAtIso": "2026-12-09T20:05:23.467Z",
+    "createdBy": "cli",
+    "originNote": "Synthèse issue du batch batch-maxq-d1-ref"
+  },
+  "metrics": {
+    "lfgmDb": 6.4,
+    "hfgmDb": 8.7,
+    "pmDeg": 37.6,
+    "dmMs": 132,
+    "compliant": true
+  },
+  "params": {
+    "domain": "ascent",
+    "kp": 1.35,
+    "kd": 0.75,
+    "ki": 0.06,
+    "betaMaxDeg": 6,
+    "tKickS": 8,
+    "kickDeg": 8,
+    "kickDurationS": 6,
+    "qBucketStartPa": 20000,
+    "qLimitPa": 30000,
+    "throttleMin": 0.6,
+    "tBucketEndS": 75,
+    "notchF0Hz": 3.95,
+    "notchZetaNum": 0.02,
+    "notchZetaDen": 1.05,
+    "useNotch": true,
+    "distributedAeroFlex": true
+  }
+}

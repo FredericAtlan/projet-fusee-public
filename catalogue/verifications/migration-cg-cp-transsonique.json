@@ -1,0 +1,103 @@
+{
+  "schema": "verification/1",
+  "id": "migration-cg-cp-transsonique",
+  "titre": "Migration du centre de gravité et avancée transsonique du centre de poussée",
+  "verifie_le": "2026-12-12",
+  "verifie_par": "Claude (Sonnet 5.5) — pas un tiers indépendant du projet",
+  "statut_global": "Le code est conforme à ses formules (10⁻¹⁴), mais les formules ELLES-MÊMES n'ont pas de source : x_CG est une loi affine en masse entre deux extrémités dont l'une (−0,14·L) est choisie, et l'avancée du CP est une gaussienne de 0,055·L centrée sur Mach 1,05. Une référence de mécanique des masses (propergol qui se tasse au fond) montre que la loi affine peut être fausse de plusieurs mètres et même non monotone ; une mesure publiée de soufflerie (Saturn IB, ailé) donne une avancée du même ordre de grandeur (facteur 2,5) mais avec un creux subsonique et une forme que le noyau ne reproduit pas. Rien ici n'est validé sur un Falcon 9.",
+  "identite": {
+    "resume": "Avec le drapeau cgCpMigration, le noyau déplace le centre de gravité en fonction de la masse restante (affine entre x_CG,plein et x_CG,sec) et avance le centre de poussée transsonique d'une gaussienne en Mach, ce qui modifie la marge statique et le bras de levier du braquage de tuyère l_g = x_tuyère − x_CG.",
+    "code": [
+      {
+        "fichier": "packages/kernel/src/physics/aerodynamics.ts",
+        "symboles": [
+          "computeDynamicCgM",
+          "transonicCpShiftM"
+        ]
+      },
+      {
+        "fichier": "packages/kernel/src/kernel.ts",
+        "symboles": [
+          "RocketKernel.evaluateRhs (xCgFromNose, cpShiftAheadM, lExit, marge statique)"
+        ]
+      }
+    ],
+    "drapeaux": [
+      "cgCpMigration"
+    ]
+  },
+  "hypotheses": [
+    "x_CG(m) est affine en masse restante entre x_CG,plein (fichier du véhicule : 44 m) et x_CG,sec = max(0,25·L ; x_CG,plein − 0,14·L) ; le coefficient 0,14 n'a aucune source.",
+    "L'avancée du CP est Δx = 0,055·L·exp(−((M − 1,05)/0,22)²) moins un recul supersonique borné à 0,025·L pour M > 1,55 ; amplitude, centre et largeur n'ont aucune source.",
+    "L'inertie n'est pas recalculée autour du CG qui bouge (voir la page du mouvement 6-DOF).",
+    "Le déplacement du CP ne s'applique qu'avec l'atmosphère active et le modèle de Jorgensen ou linéaire ; l'avancée est retranchée de x_ac après le bridage à [5 %, 95 %] de L."
+  ],
+  "equations": [
+    {
+      "latex": "x_{CG}(m)=x_{CG,\\text{sec}}+f\\,(x_{CG,0}-x_{CG,\\text{sec}}),\\quad f=\\frac{m-m_{\\text{sec}}}{m_0-m_{\\text{sec}}},\\quad l_g(m)=x_{\\text{tuyère}}-x_{CG}(m)",
+      "lecture": "loi affine du noyau pour le centre de gravité et le bras de levier de la tuyère",
+      "sources": []
+    },
+    {
+      "latex": "\\Delta x_{CP}(M)=0{,}055\\,L\\,e^{-((M-1{,}05)/0{,}22)^2}-\\max\\!\\left(0,\\ 0{,}025\\,L\\tanh\\frac{M-1{,}55}{0{,}75}\\right)",
+      "lecture": "avancée transsonique du CP (vers le nez), formule du noyau",
+      "sources": []
+    },
+    {
+      "latex": "x_{CG}(\\varphi)=\\frac{m_{\\text{sec}}x_{\\text{sec}}+\\varphi\\,m_p\\left(x_b-\\varphi h/2\\right)}{m_{\\text{sec}}+\\varphi\\,m_p}",
+      "lecture": "référence : le propergol est une colonne uniforme de hauteur h, de fond x_b, qui se tasse au fond en se vidant (φ = fraction restante)",
+      "sources": []
+    }
+  ],
+  "sources": [
+    "V30"
+  ],
+  "calcul_main": "cgcp-calcul-main",
+  "epreuves": [
+    {
+      "id": "cgcp-migration-cg",
+      "runner": "cgcp-migration-cg",
+      "titre": "Migration du centre de gravité : propriétés du noyau et référence de mécanique des masses (colonne qui se tasse)",
+      "niveau": "B",
+      "niveau_texte": "seconde formulation sous hypothèse de layout",
+      "objectif": "Extrémités, caractère affine et monotone du noyau ; écart à un modèle où le liquide se tasse au fond (mêmes masses, mêmes extrémités). Ne dit pas ce qu'est le vrai CG du Falcon 9."
+    },
+    {
+      "id": "cgcp-transsonique-cp",
+      "runner": "cgcp-transsonique-cp",
+      "titre": "Avancée transsonique du centre de poussée : formule, continuité, et mesure publiée de soufflerie (Saturn IB-Apollo)",
+      "niveau": "C",
+      "niveau_texte": "donnée publiée par un tiers (NASA TN D-2829), lue à l'œil, véhicule ailé",
+      "objectif": "Conformité du code à sa formule, continuité, et ordre de grandeur de l'avancée contre une mesure de soufflerie (facteur ≤ 3) ; le signe à Mach 0,9 est signalé."
+    }
+  ],
+  "interrupteurs": [
+    {
+      "flag": "cgCpMigration",
+      "attendu": "Sans migration, x_CG reste à sa valeur du fichier et le CP ne bouge plus : la marge statique et le bras de levier l_g deviennent constants.",
+      "epreuve": "cgcp-migration-cg"
+    }
+  ],
+  "non_verifie": [
+    "La loi x_CG(m) : aucune donnée de masse (répartition des réservoirs, CG du reste du lanceur, séquence de consommation LOX/RP-1) n'a été confrontée ; le noyau n'est vérifié que contre lui-même et contre une colonne hypothétique.",
+    "Le coefficient 0,14·L et l'avancée 0,055·L à Mach 1,05 : sans source ; la mesure de Saturn IB est celle d'un véhicule ailé.",
+    "Le creux du CP vers l'arrière vers Mach 0,9 observé en soufflerie : non représenté.",
+    "L'effet sur la marge statique et sur le bras de levier du braquage de tuyère le long d'un vol : non chiffré sur un vol.",
+    "Le recul supersonique du CP (−0,025·L) : sans source."
+  ],
+  "pieges": [
+    "Le CG d'un lanceur dont le liquide se tasse au fond n'est pas affine en masse et peut reculer vers le culot avant de remonter : la loi affine du noyau est monotone par construction.",
+    "Une mesure de soufflerie d'un lanceur ailé (Saturn IB) donne l'ordre de grandeur de l'excursion du CP mais pas la forme d'un corps nu.",
+    "x_CG et x_cp se mesurent depuis le nez : une valeur plus grande est plus près du culot ; « avancée du CP » = diminution de x_cp."
+  ],
+  "historique": [
+    {
+      "date": "2026-12-12",
+      "texte": "Première version. Le code est conforme à ses formules à 10⁻¹⁴ près ; les formules n'ont pas de source. Mesure de soufflerie trouvée : NASA TN D-2829 (Saturn IB-Apollo, 0,5 ≤ M ≤ 1,2, 3 752 275 octets, conservée), figure 11 : x_cp/d présente un creux d'environ 0,4 d vers l'arrière à M ≈ 0,9 puis une remontée d'environ 0,4 d vers l'avant ; le noyau avance le CP de 1,0 d à M = 1,05 (facteur 2,5)."
+    },
+    {
+      "date": "2026-12-12",
+      "texte": "Ma référence de mécanique des masses (colonne qui se tasse) donne un écart de l'ordre de 10 m avec la loi affine : je l'ai d'abord présenté comme une « erreur de 42 % du bras de levier », ce qui disait trop : la valeur dépend de mon layout supposé. Reformulé en incertitude de plusieurs mètres, sans conclure que le noyau se trompe de 10 m."
+    }
+  ]
+}

@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1. Bibliothèque des cas d'études — Projet Fusée</title>
+  <link rel="stylesheet" href="./shared/theme.css" />
+  <style>
+    html, body {
+      overflow: hidden;
+      height: 100vh;
+    }
+
+    /* Fond 3D interactif plein écran sur pas de tir */
+    #pad-hero-3d {
+      position: fixed;
+      top: var(--topbar-h, 52px);
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 1;
+      cursor: grab;
+    }
+    #pad-hero-3d:active {
+      cursor: grabbing;
+    }
+    #pad-hero-3d canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    /* Couche UI flottante (laisse passer la souris sur toute la zone 3D libre) */
+    .home-overlay {
+      position: fixed;
+      top: var(--topbar-h, 52px);
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 5;
+      pointer-events: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: stretch;
+      padding: 0.9rem;
+      gap: 1rem;
+    }
+
+    /* Panneau Bibliothèque flottant translucide à gauche */
+    .library-drawer {
+      pointer-events: auto;
+      width: min(475px, 44vw);
+      min-width: 340px;
+      max-height: 100%;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      padding: 0.9rem;
+      border-radius: 12px;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      background: rgba(11, 16, 27, 0.80);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+    .library-drawer.collapsed {
+      transform: translateX(-110%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .drawer-header h1 {
+      margin: 0 0 0.22rem 0;
+      font-size: 1.16rem;
+      letter-spacing: 0.01em;
+    }
+    .drawer-actions {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      margin-top: 0.55rem;
+    }
+    .drawer-actions button,
+    .drawer-actions label {
+      font-size: 0.76rem;
+      padding: 0.36rem 0.62rem;
+    }
+    .mini-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.35rem;
+      margin-top: 0.6rem;
+    }
+    .mini-stat {
+      background: rgba(24, 35, 56, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.32rem 0.4rem;
+      text-align: center;
+    }
+    .mini-stat .k {
+      font-size: 0.62rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .mini-stat .v {
+      font-family: var(--mono);
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* Cartes des cas d'études avec sélection 3D + accordéons */
+    .study-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+    .study-card {
+      background: rgba(18, 26, 42, 0.84);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.82rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.52rem;
+      cursor: pointer;
+      transition: border-color 0.16s, background 0.16s, box-shadow 0.16s;
+    }
+    .study-card:hover {
+      border-color: rgba(56, 189, 248, 0.6);
+    }
+    .study-card.selected {
+      border-color: var(--accent);
+      background: rgba(20, 34, 58, 0.92);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.45), 0 6px 20px rgba(0, 0, 0, 0.32);
+    }
+    .study-head h2 {
+      margin: 0;
+      font-size: 0.96rem;
+      line-height: 1.3;
+    }
+
+    /* Accordéons internes de chaque carte */
+    details.card-acc {
+      border: 1px solid rgba(56, 189, 248, 0.18);
+      border-radius: 7px;
+      background: rgba(11, 17, 30, 0.68);
+      overflow: hidden;
+    }
+    details.card-acc > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 0.4rem 0.6rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      user-select: none;
+    }
+    details.card-acc > summary::-webkit-details-marker {
+      display: none;
+    }
+    details.card-acc > summary .chev {
+      display: inline-block;
+      color: var(--accent);
+      font-size: 0.65rem;
+      margin-right: 0.35rem;
+      transition: transform 0.15s ease;
+    }
+    details.card-acc[open] > summary .chev {
+      transform: rotate(90deg);
+    }
+    details.card-acc > summary:hover {
+      background: rgba(56, 189, 248, 0.1);
+    }
+    details.card-acc .acc-body {
+      padding: 0.45rem 0.58rem 0.55rem;
+      border-top: 1px solid rgba(37, 52, 79, 0.7);
+    }
+
+    .pill-wrap { display: flex; gap: 0.28rem; flex-wrap: wrap; }
+    .pill {
+      font-family: var(--mono);
+      font-size: 0.66rem;
+      padding: 0.12rem 0.4rem;
+      border-radius: 4px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+    }
+    .pill.on { border-color: rgba(56, 189, 248, 0.45); color: #7dd3fc; background: rgba(56, 189, 248, 0.1); }
+    .param-list { display: flex; flex-direction: column; gap: 0.28rem; }
+    .param-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.45rem;
+      background: rgba(24, 35, 56, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 0.28rem 0.48rem;
+      font-size: 0.74rem;
+    }
+    .card-actions {
+      display: flex;
+      gap: 0.38rem;
+      flex-wrap: wrap;
+      padding-top: 0.42rem;
+      border-top: 1px solid rgba(37, 52, 79, 0.75);
+    }
+    .card-actions button {
+      font-size: 0.74rem;
+      padding: 0.34rem 0.58rem;
+    }
+    .trace-mini {
+      font-family: var(--mono);
+      font-size: 0.66rem;
+      padding: 0.14rem 0.38rem;
+      border-radius: 4px;
+      border: 1px solid rgba(167, 139, 250, 0.4);
+      color: #c4b5fd;
+      background: rgba(167, 139, 250, 0.1);
+      white-space: nowrap;
+    }
+    .trace-mini:hover { text-decoration: none; border-color: #a78bfa; background: rgba(167, 139, 250, 0.2); }
+
+    /* HUD 3D flottant en bas à droite */
+    .pad-hud {
+      pointer-events: auto;
+      align-self: flex-end;
+      max-width: 370px;
+      background: rgba(7, 13, 24, 0.76);
+      border: 1px solid rgba(56, 189, 248, 0.34);
+      border-radius: 10px;
+      padding: 0.68rem 0.85rem;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
+      display: flex;
+      flex-direction: column;
+      gap: 0.42rem;
+    }
+    .pad-hud-title {
+      font-family: var(--mono);
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #ecfeff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .pad-hud-specs {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: #7dd3fc;
+    }
+    .pad-hud-controls {
+      display: flex;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+    .pad-hud-controls button {
+      font-size: 0.7rem;
+      padding: 0.26rem 0.5rem;
+    }
+    .day-cycle-row {
+      display: flex;
+      align-items: center;
+      gap: 0.42rem;
+      padding-top: 0.35rem;
+      border-top: 1px solid rgba(56, 189, 248, 0.22);
+    }
+    .day-cycle-row button {
+      font-size: 0.68rem;
+      padding: 0.24rem 0.48rem;
+      white-space: nowrap;
+    }
+    .day-cycle-row input[type="range"] {
+      flex: 1;
+      min-width: 75px;
+      accent-color: #fbbf24;
+    }
+    .day-cycle-clock {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: #fde68a;
+      white-space: nowrap;
+      min-width: 92px;
+      text-align: right;
+    }
+    .pad-hud-hint {
+      font-size: 0.68rem;
+      color: #94a3b8;
+    }
+
+    .drawer-footer-links {
+      display: flex;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+      padding-top: 0.45rem;
+      border-top: 1px solid rgba(37, 52, 79, 0.7);
+    }
+    .drawer-footer-links button {
+      font-size: 0.7rem;
+      padding: 0.28rem 0.5rem;
+    }
+
+    @media (max-width: 960px) {
+      .home-overlay {
+        flex-direction: column;
+        justify-content: flex-end;
+      }
+      .library-drawer {
+        width: 100%;
+        min-width: 0;
+        max-height: 55vh;
+      }
+      .pad-hud {
+        align-self: stretch;
+        max-width: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar" style="z-index: 25;">
+    <div class="brand">
+      <span>PROJET FUSÉE</span>
+      <span class="badge ok" id="dag-badge">DAG…</span>
+      <span class="badge" id="storage-badge">STOCKAGE…</span>
+    </div>
+    <nav class="tabs">
+      <a href="./index.html" class="active">1. Bibliothèque</a>
+      <a href="./etude/index.html?new=1">2. Nouveau cas d'étude</a>
+      <a href="./tracabilite/index.html">Traçabilité (Graphe)</a>
+      <a href="./physiques/index.html">Catalogue physiques</a>
+      <a href="./verification/index.html">Vérification</a>
+    </nav>
+  </header>
+
+  <!-- Scène 3D interactive plein écran en arrière-plan -->
+  <div id="pad-hero-3d" aria-label="Vue 3D interactive du lanceur sur son pas de tir"></div>
+
+  <!-- Interface Bibliothèque flottante + HUD caméra 3D -->
+  <div class="home-overlay">
+    <aside class="library-drawer" id="library-drawer">
+      <div class="drawer-header">
+        <h1>1. Bibliothèque des cas d'études</h1>
+        <div class="muted" style="font-size: 0.76rem;">
+          Cliquez sur un cas pour afficher son lanceur en 3D sur son pas de tir. Dépliez les accordéons pour inspecter physiques, réglages et runs.
+        </div>
+        <div class="drawer-actions">
+          <a href="./etude/index.html?new=1"><button class="primary">+ Nouveau cas (2a → 2d)</button></a>
+          <a href="./tracabilite/index.html"><button>Graphe DAG</button></a>
+          <button id="btn-export">Exporter</button>
+          <label style="display:inline-flex; align-items:center; gap:0.25rem; background:var(--surface-2); border:1px solid var(--border); border-radius:6px; cursor:pointer;">
+            Importer
+            <input type="file" id="in-import" accept=".json" style="display:none;" />
+          </label>
+          <button id="btn-reset-seed" title="Revenir aux artefacts de référence initiaux">Réinitialiser</button>
+        </div>
+        <div class="mini-stats">
+          <div class="mini-stat"><div class="k">Cas</div><div class="v" id="stat-studies">0</div></div>
+          <div class="mini-stat"><div class="k">Batch</div><div class="v" id="stat-batches">0</div></div>
+          <div class="mini-stat"><div class="k">Réglages</div><div class="v" id="stat-params">0</div></div>
+          <div class="mini-stat"><div class="k">Runs</div><div class="v" id="stat-runs">0</div></div>
+        </div>
+      </div>
+
+      <section id="study-list" class="study-stack"></section>
+
+      <div class="drawer-footer-links">
+        <a href="./physiques/index.html"><button>Catalogue 22 physiques</button></a>
+        <a href="./regulateur/index.html"><button>Banc 17 états</button></a>
+        <a href="./cockpit-3d/index.html"><button>Cockpit 3D direct</button></a>
+      </div>
+    </aside>
+
+    <!-- HUD bas-droite : véhicule affiché & contrôles souris 3D -->
+    <section class="pad-hud">
+      <div class="pad-hud-title">
+        <span id="hud-veh-name">Falcon 9 Block 5</span>
+        <span class="badge ok">PAS DE TIR 3D</span>
+      </div>
+      <div class="pad-hud-specs" id="hud-veh-specs">70 m · Ø 3,7 m · 549 t · 9× Merlin 1D (7 605 kN)</div>
+      <div class="muted" id="hud-study-name" style="font-size: 0.72rem;"></div>
+      <div class="pad-hud-controls">
+        <button id="btn-cam-reset">Recadrer</button>
+        <button id="btn-cam-autorot" class="primary">Rotation auto : ON</button>
+        <button id="btn-toggle-drawer">Masquer liste</button>
+      </div>
+      <div class="day-cycle-row">
+        <button id="btn-day-auto" class="primary" title="Basculer entre cycle automatique Jour/Nuit et choix manuel de l'heure">☀ Cycle : AUTO</button>
+        <input type="range" id="in-day-hour" min="0" max="24" step="0.05" value="17.65" aria-label="Heure de la journée" title="Choisir l'heure (00:00 → 24:00)" />
+        <span class="day-cycle-clock" id="val-day-clock">17:39 · Coucher</span>
+      </div>
+      <div class="pad-hud-hint">Souris : glisser = tourner · molette = zoomer/dézoomer · clic droit = déplacer</div>
+    </section>
+  </div>
+
+  <script type="module" src="./library.ts"></script>
+</body>
+</html>
