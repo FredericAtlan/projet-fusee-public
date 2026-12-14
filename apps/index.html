@@ -4,6 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title data-en="Rocket Project — Space engineering studio">Projet Fusée — Studio d'ingénierie spatiale</title>
+  <meta name="theme-color" content="#0b101b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Projet Fusée" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="stylesheet" href="./shared/theme.css" />
   <style>
     html, body {
@@ -29,7 +37,7 @@
     }
   </style>
 </head>
-<body>
+<body class="shell">
   <header class="topbar">
     <div class="brand">
       <span data-en="ROCKET PROJECT">PROJET FUSÉE</span>
@@ -46,6 +54,14 @@
   </header>
 
   <iframe id="app-frame" src="./bibliotheque.html" title="Espace de travail Projet Fusée" data-en-title="Rocket Project workspace" allowfullscreen allow="fullscreen"></iframe>
+
+  <nav class="tabbar" id="shell-tabbar" aria-label="Navigation principale" data-en-aria="Main navigation">
+      <a href="./bibliotheque.html" class="tab-item" data-tab="bibliotheque"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h4v14H4zM10 5h4v14h-4z"/><path d="M15.5 6.5l3.8-1 3 12.5-3.8 1z"/></svg><span data-en="Library">Bibliothèque</span></a>
+      <a href="./etude/index.html?new=1" class="tab-item" data-tab="etude"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5C6.5 5 9.5 5 12 6.5c2.5-1.5 5.5-1.5 8 0V19c-2.5-1.5-5.5-1.5-8 0-2.5-1.5-5.5-1.5-8 0z"/><path d="M12 6.5V19"/></svg><span data-en="Study">Étude</span></a>
+      <a href="./reglage/index.html" class="tab-item" data-tab="reglage"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4v16M12 4v16M19 4v16"/><circle cx="5" cy="14" r="2" fill="#0b101b"/><circle cx="12" cy="8" r="2" fill="#0b101b"/><circle cx="19" cy="15" r="2" fill="#0b101b"/></svg><span data-en="Bench">Banc</span></a>
+      <a href="./verification/index.html" class="tab-item" data-tab="verification"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M8.8 12l2.3 2.3 4.2-4.6"/></svg><span data-en="Checks">Vérification</span></a>
+      <button type="button" class="tab-item" data-tab="plus" id="tab-more" aria-haspopup="dialog" aria-controls="settings-panel"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="18.5" cy="12" r="1.4" fill="currentColor"/></svg><span data-en="More">Plus</span></button>
+  </nav>
 
   <script type="module" src="./shell.ts"></script>
 </body>

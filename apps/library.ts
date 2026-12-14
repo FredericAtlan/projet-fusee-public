@@ -15,6 +15,7 @@ import {
   type PadHeroVehicleId,
 } from './shared/pad_hero_3d.js';
 import { mountHeaderMusicPlayer } from './shared/music_player.js';
+import { enhanceRail, type RailController } from './shared/swipe_ui.js';
 
 mountHeaderMusicPlayer();
 
@@ -52,8 +53,9 @@ const VEHICLE_META: Record<
 let allNodes: ArtifactNode[] = [];
 let selectedStudyId: string | null = null;
 let padHero: PadHeroController | null = null;
-/** Téléphone : la liste est une feuille basse, repliée au départ pour laisser la scène 3D en vedette. */
-const phoneLayout = (): boolean => window.matchMedia('(max-width: 700px)').matches;
+/** Téléphone (≤ 860 px) : le panneau Configs est une feuille latérale gauche, fermée au départ pour laisser la scène 3D en vedette. */
+const phoneMql = window.matchMedia('(max-width: 860px)');
+const phoneLayout = (): boolean => phoneMql.matches;
 let drawerCollapsed = phoneLayout();
 
 /** Mémorise quels accordéons (studyId:section) sont ouverts pour ne pas les refermer au changement de sélection. */
@@ -102,6 +104,52 @@ function findRelatedRuns(study: ArtifactNode): ArtifactNode[] {
       n.kind === 'sim_run' &&
       (n.parentIds.includes(study.id) || n.vehicleId === vId),
   );
+}
+
+let caseRail: RailController | null = null;
+let paramRail: RailController | null = null;
+function refreshRails(): void {
+  caseRail ??= enhanceRail(el('study-list'));
+  paramRail ??= enhanceRail(el('param-list'));
+  caseRail.refresh();
+  paramRail.refresh();
+}
+
+function escapeHtml(v: string): string {
+  return v.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] ?? c);
+}
+
+/** Cartes « Réglages enregistrés » (nœuds param_set), visibles sur téléphone seulement. */
+function renderParamCards(params: ArtifactNode[]): void {
+  const box = el('param-list');
+  const prevLeft = box.scrollLeft;
+  box.innerHTML = '';
+  if (params.length === 0) {
+    box.innerHTML = `<div class="panel muted rail-card">${tr('Aucun réglage enregistré — à paramétrer en 2c.', 'No saved tuning — to be set up in 2c.')}</div>`;
+    return;
+  }
+  for (const p of params) {
+    const metrics = Object.entries(p.metrics ?? {}).slice(0, 4);
+    const card = document.createElement('article');
+    card.className = 'study-card param-card rail-card';
+    card.style.cursor = 'default';
+    card.innerHTML = `
+      <div style="display:flex; gap:0.35rem; align-items:center; flex-wrap:wrap;">
+        <span class="badge">${p.params?.domain === 'landing' ? tr('RETOUR', 'RETURN') : tr('DÉCOLLAGE', 'LIFTOFF')}</span>
+        <span class="mono muted" style="font-size:0.66rem;">${escapeHtml(p.vehicleId ?? '')}</span>
+      </div>
+      <h2>${escapeHtml(p.label)}</h2>
+      <div class="param-metrics">
+        ${metrics.length === 0
+          ? `<span class="muted" style="font-size:0.74rem;">${tr('Pas de métriques', 'No metrics')}</span>`
+          : metrics.map(([k, v]) => `<span class="pill">${escapeHtml(k)} ${escapeHtml(typeof v === 'number' ? String(Number(v.toPrecision(4))) : String(v))}</span>`).join('')}
+      </div>
+      <div class="card-actions">
+        <a href="./tracabilite/index.html?focus=${encodeURIComponent(p.id)}&lineageOnly=1"><button class="primary">${tr('Ouvrir (DAG)', 'Open (DAG)')}</button></a>
+      </div>`;
+    box.appendChild(card);
+  }
+  box.scrollLeft = prevLeft;
 }
 
 function formatDayClock(hours: number): string {
@@ -184,12 +232,23 @@ function render(): void {
   const activeStudy = studies.find((s) => s.id === selectedStudyId);
   updateHeroForStudy(activeStudy);
 
+  renderParamCards(params);
   const container = el('study-list');
+  const prevScroll = container.scrollLeft;
   container.innerHTML = '';
+  const newCard = document.createElement('article');
+  newCard.className = 'study-card new-case-card rail-card phone-only';
+  newCard.innerHTML = `
+    <h2>${tr('Nouveau cas (2a → 2d)', 'New case (2a → 2d)')}</h2>
+    <p class="muted" style="margin:0; font-size:0.76rem; line-height:1.35;">${tr('Créer un cas d’étude : lanceur, physiques, régulateur, run.', 'Create a case study: launcher, physics, controller, run.')}</p>
+    <div class="card-actions"><a href="./etude/index.html?new=1"><button class="primary">${tr('+ Nouveau cas', '+ New case')}</button></a></div>`;
+  container.appendChild(newCard);
 
   if (studies.length === 0) {
     container.innerHTML =
       tr('<div class="panel muted">Aucun cas d’étude enregistré. Cliquez sur <strong>+ Nouveau cas</strong> pour démarrer.</div>', '<div class="panel muted">No case study saved. Click <strong>+ New case</strong> to get started.</div>');
+    container.prepend(newCard);
+    refreshRails();
     return;
   }
 
@@ -206,7 +265,7 @@ function render(): void {
     const kRuns = `${st.id}:runs`;
 
     const card = document.createElement('article');
-    card.className = `study-card ${isSelected ? 'selected' : ''}`;
+    card.className = `study-card rail-card ${isSelected ? 'selected' : ''}`;
     card.dataset.studyId = st.id;
     card.innerHTML = `
       <div class="study-head">
@@ -328,6 +387,8 @@ function render(): void {
       if (selectedStudyId !== st.id) {
         selectedStudyId = st.id;
         render();
+        // Téléphone : on referme le panneau pour montrer le lanceur du cas choisi.
+        if (phoneLayout()) window.setTimeout(() => setDrawerCollapsed(true), 250);
       }
     });
 
@@ -361,6 +422,8 @@ function render(): void {
 
     container.appendChild(card);
   }
+  container.scrollLeft = prevScroll;
+  refreshRails();
 }
 
 el('btn-cam-reset').addEventListener('click', () => {
@@ -376,18 +439,113 @@ el('btn-cam-autorot').addEventListener('click', () => {
   btn.classList.toggle('primary', next);
 });
 
-if (drawerCollapsed) {
-  el('library-drawer').classList.add('collapsed');
-  el('btn-toggle-drawer').textContent = tr('Afficher liste', 'Show list');
+const HANDLE_KEY = 'fusee-configs-handle-used';
+function handleUsed(): boolean {
+  try { return localStorage.getItem(HANDLE_KEY) === '1'; } catch { return false; }
+}
+function markHandleUsed(): void {
+  try { localStorage.setItem(HANDLE_KEY, '1'); } catch { /* ignore */ }
+  el('configs-handle').classList.remove('hint');
+}
+if (handleUsed()) el('configs-handle').classList.remove('hint');
+
+function setDrawerCollapsed(collapsed: boolean, opts: { focus?: boolean } = {}): void {
+  drawerCollapsed = collapsed;
+  const drawer = el('library-drawer');
+  drawer.classList.toggle('collapsed', collapsed);
+  const phone = phoneLayout();
+  const btn = el('btn-toggle-drawer');
+  btn.textContent = phone
+    ? (collapsed ? tr('Configs', 'Configs') : tr('Fermer', 'Close'))
+    : (collapsed ? tr('Afficher liste', 'Show list') : tr('Masquer liste', 'Hide list'));
+  btn.setAttribute('aria-expanded', String(!collapsed));
+  el('configs-handle').setAttribute('aria-expanded', String(!collapsed));
+  document.body.classList.toggle('configs-open', phone && !collapsed);
+  el('drawer-scrim').hidden = !(phone && !collapsed);
+  if (phone) {
+    drawer.toggleAttribute('inert', collapsed);
+    drawer.setAttribute('aria-hidden', String(collapsed));
+    if (!collapsed) { markHandleUsed(); if (opts.focus !== false) el('btn-drawer-close').focus({ preventScroll: true }); }
+    else if (opts.focus) el('configs-handle').focus({ preventScroll: true });
+  } else {
+    drawer.removeAttribute('inert');
+    drawer.removeAttribute('aria-hidden');
+  }
+  padHero?.setLeftOverlayWidthPx(collapsed || phone ? 0 : drawer.offsetWidth + 24);
+}
+setDrawerCollapsed(drawerCollapsed, { focus: false });
+requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add('ready')));
+phoneMql.addEventListener('change', () => setDrawerCollapsed(phoneLayout(), { focus: false }));
+
+el('btn-toggle-drawer').addEventListener('click', () => setDrawerCollapsed(!drawerCollapsed, { focus: true }));
+el('btn-drawer-close').addEventListener('click', () => setDrawerCollapsed(true, { focus: true }));
+el('drawer-scrim').addEventListener('click', () => setDrawerCollapsed(true, { focus: true }));
+document.addEventListener('keydown', (ev) => {
+  if (ev.key === 'Escape' && phoneLayout() && !drawerCollapsed) setDrawerCollapsed(true, { focus: true });
+});
+el('btn-drawer-menu').addEventListener('click', () => {
+  const box = el('drawer-actions');
+  const open = !box.classList.contains('open');
+  box.classList.toggle('open', open);
+  el('btn-drawer-menu').setAttribute('aria-expanded', String(open));
+});
+
+// Poignée gauche : tap/clavier = ouvrir ; glissement vers la droite = ouvrir
+{
+  const handle = el('configs-handle');
+  let startX: number | null = null;
+  let dragged = false;
+  handle.addEventListener('pointerdown', (ev) => {
+    startX = ev.clientX;
+    dragged = false;
+    handle.setPointerCapture(ev.pointerId);
+  });
+  handle.addEventListener('pointermove', (ev) => {
+    if (startX === null || dragged) return;
+    if (ev.clientX - startX > 18) {
+      dragged = true;
+      setDrawerCollapsed(false);
+    }
+  });
+  const endDrag = (): void => { startX = null; };
+  handle.addEventListener('pointerup', endDrag);
+  handle.addEventListener('pointercancel', endDrag);
+  handle.addEventListener('click', () => {
+    if (dragged) { dragged = false; return; }
+    setDrawerCollapsed(false);
+  });
 }
 
-el('btn-toggle-drawer').addEventListener('click', () => {
-  drawerCollapsed = !drawerCollapsed;
-  const drawer = el('library-drawer');
-  drawer.classList.toggle('collapsed', drawerCollapsed);
-  el('btn-toggle-drawer').textContent = drawerCollapsed ? tr('Afficher liste', 'Show list') : tr('Masquer liste', 'Hide list');
-  padHero?.setLeftOverlayWidthPx(drawerCollapsed || phoneLayout() ? 0 : drawer.offsetWidth + 24);
-});
+// Balayages : ouverture depuis la bande du bas (35 % inférieurs), fermeture vers la gauche sur le panneau ou le voile
+{
+  let sx = 0;
+  let sy = 0;
+  let mode: 'open' | 'close' | null = null;
+  let done = false;
+  document.addEventListener('touchstart', (ev) => {
+    mode = null;
+    done = false;
+    if (!phoneLayout() || ev.touches.length !== 1) return;
+    const t = ev.touches[0]!;
+    const target = ev.target as HTMLElement;
+    sx = t.clientX;
+    sy = t.clientY;
+    if (drawerCollapsed) {
+      if (sy > window.innerHeight * 0.65) mode = 'open';
+    } else if ((target.closest('#library-drawer') && !target.closest('.card-rail')) || target.closest('#drawer-scrim')) {
+      mode = 'close';
+    }
+  }, { passive: true });
+  document.addEventListener('touchmove', (ev) => {
+    if (!mode || done) return;
+    const t = ev.touches[0]!;
+    const dx = t.clientX - sx;
+    const dy = t.clientY - sy;
+    if (Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    if (mode === 'open' && dx > 0) { done = true; setDrawerCollapsed(false); }
+    else if (mode === 'close' && dx < 0) { done = true; setDrawerCollapsed(true, { focus: true }); }
+  }, { passive: true });
+}
 
 el('btn-day-auto').addEventListener('click', () => {
   if (!padHero) return;

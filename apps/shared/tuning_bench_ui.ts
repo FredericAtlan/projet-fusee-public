@@ -4,6 +4,7 @@
  */
 import { flightPointLabel, flightPointSourceLabel, CHALLENGES, EXPERIENCES, HYPOTHESES, solutionSetting, experienceSetup, defaultGains, defaultLanding, hypothesesFor, runAscentBench, decodeBenchSetting, encodeBenchSetting, GAIN_MAP_MULTIPLIERS, LANDING_MAP_MULTIPLIERS, runReturnBench, type BenchCriterion, type GainMap, type LandingMap, type SensitivityRow, type RobustnessReport, type BenchGains, type BenchLandingParams, type BenchOptions, type BenchVehicleId } from '@projetfusee/analysis';
 import { getLang, tr } from '@projetfusee/specs';
+import { enhanceRail, type RailController } from './swipe_ui.js';
 import { BENCH_DATA } from './bench_data.js';
 import type { BenchTask } from './bench_worker.js';
 
@@ -117,6 +118,10 @@ export function mountTuningBench(root: HTMLElement, badge: HTMLElement): void {
   let sens: SensitivityRow[] | null = null; let sensVeh: BenchVehicleId | null = null;
   let landMap: LandingMap | null = null; let landMapVeh: BenchVehicleId | null = null;
   let gainMap: GainMap | null = null; let mapVeh: BenchVehicleId | null = null; let mapProgress = '';
+  // Téléphone : parcours en cartes balayables ou en liste (préférence mémorisée) ; carte active = dernière expérience lancée.
+  let expMode: 'cards' | 'list' = 'cards';
+  try { if (localStorage.getItem('fusee-banc-parcours') === 'list') expMode = 'list'; } catch { /* stockage indisponible */ }
+  let activeExp = 0; let railCtl: RailController | null = null;
   let lastSeries: { name: string; header: string[]; rows: number[][] } | null = null;
   const download = (name: string, text: string, mime: string): void => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: mime })); a.download = name; a.click(); URL.revokeObjectURL(a.href); };
   const options = (): BenchOptions => ({ sensor: useSensor ? sensor : null, engineFailure: useFail && veh === 'falcon9' ? fail : null, servoBandwidthHz: useServo ? servoHz : null, groundGuidance: groundGuid });
@@ -142,6 +147,7 @@ export function mountTuningBench(root: HTMLElement, badge: HTMLElement): void {
     return `<div><span class="badge ok">${tr(`${landMap.nAll} cases 3/3`, `${landMap.nAll} cells 3/3`)}</span> <span class="badge warn">${tr(`${landMap.nSome} partielles`, `${landMap.nSome} partial`)}</span> <span class="badge err">${tr(`${landMap.nNone} échecs`, `${landMap.nNone} failures`)}</span></div><table class="bench-table" id="bench-lmap-table">${head}${body}</table>`;
   };
   const render = (): void => {
+    railCtl?.destroy(); railCtl = null;
     const hyp = hypothesesFor(veh);
     root.innerHTML = `
       <style>
@@ -157,7 +163,16 @@ export function mountTuningBench(root: HTMLElement, badge: HTMLElement): void {
         .bench-hyp td{font-size:.74rem;vertical-align:top}
         .bench-exp{border:1px solid #22304a;border-radius:8px;padding:6px 10px;margin:6px 0}
         .bench-exp summary{cursor:pointer}
-        @media (max-width: 860px){.bench-grid{grid-template-columns:1fr}.bench-row input[type=number]{width:96px}.bench-table{display:block;overflow-x:auto}.bench-btn{margin-bottom:6px;white-space:normal}.bench-card{overflow-x:auto;max-width:100%}.bench-row label{flex:1;min-width:0}}
+        @media (max-width: 860px){.bench-grid{grid-template-columns:1fr}.bench-grid>:nth-child(2){order:-1}
+          .bench-btn{min-height:44px;padding:10px 14px}.bench-card select,.bench-row input[type=number]{min-height:44px;font-size:16px}.bench-row{min-height:44px}.bench-row input[type=checkbox]{width:24px;height:24px;vertical-align:middle;margin-right:6px}.bench-row label{display:flex;align-items:center}.bench-exp summary{min-height:44px;display:flex;align-items:center}
+          .bench-card [id$="-out"]{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}.bench-table{-webkit-overflow-scrolling:touch}.bench-charts{grid-template-columns:minmax(0,1fr)}
+          .exp-toggle{display:flex;gap:6px;margin:6px 0}.exp-toggle button{flex:1;min-height:44px;border-radius:8px;border:1px solid #2b3a55;background:transparent;color:var(--muted);font-size:.85rem}.exp-toggle button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:rgba(56,189,248,.12)}
+          [data-mode=cards] .exp-cards{display:block}[data-mode=cards] .exp-list{display:none}
+          .exp-card{border:1px solid #2b3a55;border-radius:12px;padding:12px;background:rgba(10,18,32,.7);display:flex;flex-direction:column;gap:6px}.exp-card.active{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+          .exp-num{font-size:.72rem;color:var(--muted)}.exp-card h4{margin:0;font-size:.95rem}.exp-meta{font-size:.75rem;color:var(--accent)}.exp-desc{margin:0;font-size:.8rem;color:var(--muted);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}.exp-run{width:100%;margin:6px 0 0;min-height:48px;font-weight:700;background:rgba(56,189,248,.12)}}
+        @media (max-width: 860px) and (prefers-reduced-motion: no-preference){.exp-card{transition:border-color .2s}}
+        @media (max-width: 860px){.bench-row input[type=number]{width:96px}.bench-table{display:block;overflow-x:auto}.bench-btn{margin-bottom:6px;white-space:normal}.bench-card{overflow-x:auto;max-width:100%}.bench-row label{flex:1;min-width:0}}
+        .exp-toggle,.exp-cards{display:none}
         .bench-btn{padding:8px 14px;border-radius:8px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer;margin-right:8px}
       </style>
       <div class="bench-grid">
@@ -183,7 +198,11 @@ export function mountTuningBench(root: HTMLElement, badge: HTMLElement): void {
         <div>
           <div class="bench-card"><h3>${tr('Parcours pédagogique : 9 expériences', 'Learning path: 9 experiments')}</h3>
             <p style="font-size:.78rem;color:var(--muted)">${tr('Chaque bouton règle le banc, lance le calcul et dit quoi regarder. Les valeurs reviennent aux défauts avec « Valeurs par défaut ».', 'Each button sets up the bench, runs the computation and says what to look at. Values go back to defaults with “Default values”.')}</p>
-            ${EXPERIENCES.map((e, i) => `<details class="bench-exp"><summary><b>${esc(e.titre)}</b> <small>(${vehLabel(e.veh)}, ${kindLabel(e.lancer)})</small></summary><p style="font-size:.8rem"><b>${tr('Pourquoi', 'Why')} :</b> ${esc(e.pourquoi)}</p><p style="font-size:.8rem"><b>${tr('À regarder', 'What to look at')} :</b> ${esc(e.regarder)}</p><button class="bench-btn" data-exp="${i}">▶ ${tr("Faire l'expérience", 'Run the experiment')}</button></details>`).join('')}
+            <div id="exp-block" data-mode="${expMode}">
+              <div class="exp-toggle" role="group" aria-label="${tr('Affichage du parcours', 'Path display')}"><button type="button" data-expmode="cards" aria-pressed="${expMode === 'cards'}">${tr('Cartes', 'Cards')}</button><button type="button" data-expmode="list" aria-pressed="${expMode === 'list'}">${tr('Liste', 'List')}</button></div>
+              <div class="exp-cards"><div class="card-rail" id="exp-rail" role="list" aria-label="${tr('Parcours pédagogique', 'Learning path')}">${EXPERIENCES.map((e, i) => `<article class="rail-card exp-card${i === activeExp ? ' active' : ''}" role="listitem" data-card="${i}"><span class="exp-num">${tr('Expérience', 'Experiment')} ${i + 1}/${EXPERIENCES.length}</span><h4>${esc(e.titre)}</h4><div class="exp-meta">${vehLabel(e.veh)} · ${kindLabel(e.lancer)}</div><p class="exp-desc">${esc(e.pourquoi)}</p><button type="button" class="bench-btn exp-run" data-exp="${i}">▶ ${tr("Lancer l'expérience", 'Run the experiment')}</button></article>`).join('')}</div></div>
+              <div class="exp-list">${EXPERIENCES.map((e, i) => `<details class="bench-exp"><summary><b>${esc(e.titre)}</b> <small>(${vehLabel(e.veh)}, ${kindLabel(e.lancer)})</small></summary><p style="font-size:.8rem"><b>${tr('Pourquoi', 'Why')} :</b> ${esc(e.pourquoi)}</p><p style="font-size:.8rem"><b>${tr('À regarder', 'What to look at')} :</b> ${esc(e.regarder)}</p><button class="bench-btn" data-exp="${i}">▶ ${tr("Faire l'expérience", 'Run the experiment')}</button></details>`).join('')}</div>
+            </div>
           </div>
           <div class="bench-card"><h3>${tr('Décollage', 'Liftoff')}</h3><div id="bench-asc-out">${state.asc || `<i>${tr('Lancez le décollage pour voir les courbes, les critères et les marges.', 'Run the liftoff to see the curves, the criteria and the margins.')}</i>`}</div></div>
           <div class="bench-card"><h3>${tr('Retour au sol', 'Return to the ground')}</h3><div id="bench-ret-out">${state.ret || `<i>${tr('Lancez le retour pour voir la trajectoire et les critères de pose.', 'Run the return to see the trajectory and the landing criteria.')}</i>`}</div></div>
@@ -203,9 +222,19 @@ export function mountTuningBench(root: HTMLElement, badge: HTMLElement): void {
         </div>
       </div>`;
     persistState();
+    const railEl = root.querySelector<HTMLElement>('#exp-rail');
+    if (railEl) {
+      railCtl = enhanceRail(railEl);
+      const c = railEl.querySelector<HTMLElement>(`:scope > .rail-card[data-card="${activeExp}"]`);
+      if (c && railEl.clientWidth > 0) railEl.scrollLeft = c.offsetLeft - (railEl.clientWidth - c.offsetWidth) / 2;
+      railCtl.refresh();
+    }
+    root.querySelectorAll<HTMLButtonElement>('button[data-expmode]').forEach((b) => {
+      b.onclick = () => { expMode = b.dataset['expmode'] === 'list' ? 'list' : 'cards'; try { localStorage.setItem('fusee-banc-parcours', expMode); } catch { /* stockage indisponible */ } render(); };
+    });
     root.querySelectorAll<HTMLButtonElement>('button[data-exp]').forEach((b) => {
       b.onclick = () => {
-        const e = EXPERIENCES[Number(b.dataset['exp'])]!;
+        activeExp = Number(b.dataset['exp']); const e = EXPERIENCES[activeExp]!;
         veh = e.veh; const su = experienceSetup(e); gains = su.gains; land = su.land;
         groundGuid = Boolean(e.guidageSol); useSensor = Boolean(e.sensor); if (e.sensor) sensor = { ...e.sensor }; useFail = Boolean(e.panne); useServo = Boolean(e.servoHz); if (e.servoHz) servoHz = e.servoHz;
         state.asc = ''; state.ret = ''; render();

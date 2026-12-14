@@ -695,3 +695,181 @@ main, .container, .panel { min-width: 0; }
   [style*="grid-template-columns:minmax(250px, 310px) 1fr"],
   [style*="grid-template-columns:1fr minmax(260px, 315px)"] { grid-template-columns: minmax(0, 1fr) !important; }
 }
+
+/* =====================================================================
+   Cartes balayables (rail) — téléphone ; liste normale sur grand écran
+   ===================================================================== */
+.rail-wrap { position: relative; }
+.rail-dots, .edge-glow { display: none; }
+@media (max-width: 860px) {
+  .card-rail {
+    display: flex;
+    gap: 0.6rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 0.25rem 8% 0.5rem;
+    scroll-padding: 0 8%;
+  }
+  .card-rail::-webkit-scrollbar { display: none; }
+  .card-rail > .rail-card {
+    flex: 0 0 84%;
+    min-width: 0;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+    max-height: 100%;
+    overflow-y: auto;
+  }
+  .rail-wrap .edge-glow {
+    display: block;
+    position: absolute;
+    top: 0; bottom: 1.4rem;
+    width: 28px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    z-index: 3;
+  }
+  .rail-wrap .edge-glow.left  { left: 0;  background: linear-gradient(90deg, rgba(56, 189, 248, 0.45), transparent); }
+  .rail-wrap .edge-glow.right { right: 0; background: linear-gradient(270deg, rgba(56, 189, 248, 0.45), transparent); }
+  .rail-wrap[data-can-left="true"] .edge-glow.left,
+  .rail-wrap[data-can-right="true"] .edge-glow.right { opacity: 0.55; }
+  /* Tant que l'utilisateur n'a pas balayé, les bords respirent. */
+  .rail-wrap.hint[data-can-left="true"] .edge-glow.left,
+  .rail-wrap.hint[data-can-right="true"] .edge-glow.right { animation: edge-pulse 1.6s ease-in-out infinite; }
+  .rail-wrap.single .edge-glow, .rail-wrap.single .rail-dots { display: none; }
+  .rail-dots { display: flex; justify-content: center; gap: 0.4rem; padding: 0.25rem 0 0; }
+  .rail-dot { width: 7px; height: 7px; min-height: 0; padding: 0; border-radius: 50%; border: 0; background: rgba(148, 163, 184, 0.4); transition: width 0.2s ease, background 0.2s ease; }
+  .rail-dot.active { width: 18px; border-radius: 999px; background: var(--accent); }
+}
+@keyframes edge-pulse { 0%, 100% { opacity: 0.2; } 50% { opacity: 0.95; } }
+@media (prefers-reduced-motion: reduce) {
+  .rail-wrap.hint .edge-glow { animation: none !important; opacity: 0.6; }
+}
+
+/* Poignée d'un panneau latéral (tactile) : languette visible qui respire jusqu'au premier usage */
+.side-handle { display: none; }
+@media (max-width: 860px) {
+  .side-handle {
+    display: flex; align-items: center; justify-content: center;
+    position: fixed; top: 50%; z-index: 40; width: 26px; height: 78px; margin-top: -39px;
+    background: rgba(18, 26, 42, 0.82); color: var(--accent);
+    border: 1px solid rgba(56, 189, 248, 0.4); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    touch-action: none; cursor: pointer; padding: 0; min-height: 0;
+  }
+  .side-handle.left  { left: 14px;  border-radius: 0 12px 12px 0; border-left: 0; }
+  .side-handle.right { right: 0; border-radius: 12px 0 0 12px; border-right: 0; }
+  .side-handle svg { width: 14px; height: 14px; }
+  .side-handle.hint { animation: handle-pulse 1.6s ease-in-out infinite; }
+}
+@keyframes handle-pulse { 0%, 100% { box-shadow: 0 0 0 rgba(56, 189, 248, 0); } 50% { box-shadow: 0 0 14px rgba(56, 189, 248, 0.7); } }
+
+/* =====================================================================
+   Coque mobile — barre d'onglets du bas, en-tête mince, panneau Réglages
+   (uniquement dans apps/index.html : body.shell)
+   ===================================================================== */
+body.shell .tabbar { display: none; }
+body.shell .settings-veil, body.shell .settings-panel { display: none; }
+
+/* Poignée droite des réglages : visible sur tous les écrans (la règle de base ne la montre que sur téléphone) */
+body.shell .side-handle.shell-handle {
+  display: flex; align-items: center; justify-content: center;
+  position: fixed; right: 0; top: 40%; z-index: 40; width: 26px; height: 78px; margin-top: -39px;
+  background: rgba(18, 26, 42, 0.82); color: var(--accent);
+  border: 1px solid rgba(56, 189, 248, 0.4); border-right: 0; border-radius: 12px 0 0 12px;
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  touch-action: none; cursor: pointer; padding: 0; min-height: 0;
+}
+body.shell .side-handle.shell-handle svg { width: 14px; height: 14px; }
+body.shell .side-handle.shell-handle.hint { animation: handle-pulse 1.6s ease-in-out infinite; }
+body.shell .side-handle.shell-handle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+body.shell.settings-open .side-handle.shell-handle { opacity: 0; pointer-events: none; }
+
+/* Panneau Réglages (tous écrans) */
+body.shell .settings-veil {
+  display: block; position: fixed; inset: 0; z-index: 60;
+  background: rgba(3, 7, 14, 0.55); opacity: 0; transition: opacity 0.25s ease;
+}
+body.shell .settings-veil[hidden] { display: none; }
+body.shell.settings-open .settings-veil { opacity: 1; }
+body.shell .settings-panel {
+  display: flex; flex-direction: column; position: fixed; top: 0; right: 0; bottom: 0; z-index: 70;
+  width: min(380px, 100vw);
+  background: rgba(18, 26, 42, 0.94);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4);
+  border-left: 1px solid var(--border);
+  padding-top: env(safe-area-inset-top, 0px); padding-right: env(safe-area-inset-right, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
+  transform: translateX(100%); visibility: hidden;
+  transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s linear 0.28s;
+  overscroll-behavior: contain;
+}
+body.shell.settings-open .settings-panel { transform: translateX(0); visibility: visible; transition-delay: 0s; }
+.settings-panel .sp-head { display: flex; align-items: center; justify-content: space-between; padding: 0.8rem 1rem; border-bottom: 1px solid var(--border); }
+.settings-panel .sp-head h2 { margin: 0; font-size: 1.05rem; }
+.settings-panel .sp-close {
+  min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center;
+  background: transparent; color: var(--text); border: 1px solid var(--border); border-radius: 12px; cursor: pointer;
+}
+.settings-panel .sp-close:focus-visible, .settings-panel .sp-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.settings-panel .sp-body { flex: 1; overflow-y: auto; padding: 0.8rem 1rem 1.2rem; -webkit-overflow-scrolling: touch; }
+.settings-panel .sp-sec { margin-bottom: 1.2rem; }
+.settings-panel .sp-sec h3 { margin: 0 0 0.5rem; font-size: 0.74rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.settings-panel .sp-link {
+  display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 0.9rem; margin-bottom: 0.45rem;
+  color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; text-decoration: none;
+}
+.settings-panel .sp-link:active { background: rgba(56, 189, 248, 0.16); }
+.settings-panel .sp-slot .header-music { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; border-radius: 14px; padding: 0.55rem 0.65rem; width: 100%; }
+.settings-panel .sp-slot .header-music .hm-btn { min-height: 44px; min-width: 76px; }
+.settings-panel .sp-slot .header-music .hm-select { flex: 1 1 100%; max-width: none; height: 44px; order: 3; }
+.settings-panel .sp-slot .header-music .hm-vol { flex: 1 1 120px; width: auto; min-height: 44px; }
+.settings-panel .sp-slot .lang-switch { margin-left: 0; display: inline-flex; }
+.settings-panel .sp-slot .lang-switch .lang-btn { min-width: 64px; min-height: 44px; font-size: 0.9rem; }
+@media (min-width: 861px) {
+  .settings-panel .sp-phone-only { display: none; }
+}
+@media (max-width: 420px) {
+  body.shell .settings-panel { width: 100vw; border-left: 0; }
+}
+
+@media (max-width: 860px) {
+  /* En-tête mince : nom + badge seulement */
+  body.shell header.topbar {
+    flex-wrap: nowrap; gap: 0.5rem; max-height: none; overflow: visible;
+    padding: calc(0.3rem + env(safe-area-inset-top, 0px)) max(0.9rem, env(safe-area-inset-right, 0px)) 0.3rem max(0.9rem, env(safe-area-inset-left, 0px));
+    min-height: 0;
+  }
+  body.shell header.topbar .brand { font-size: 0.78rem; gap: 0.5rem; }
+  body.shell header.topbar .brand .badge { display: inline-block !important; font-size: 0.66rem; }
+  body.shell header.topbar > nav.tabs,
+  body.shell header.topbar > .nav-toggle { display: none !important; }
+
+  /* Barre d'onglets iOS */
+  body.shell .tabbar {
+    display: flex; flex-shrink: 0; position: relative; z-index: 50;
+    background: rgba(14, 21, 35, 0.82);
+    -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6);
+    border-top: 1px solid rgba(37, 52, 79, 0.9);
+    padding: 0.2rem max(0.25rem, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) max(0.25rem, env(safe-area-inset-left, 0px));
+  }
+  body.shell .tabbar .tab-item {
+    flex: 1 1 0; min-width: 0; min-height: 49px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    padding: 0.25rem 0.1rem; background: transparent; border: 0; border-radius: 10px; font: inherit; font-size: 0.64rem; font-weight: 600;
+    color: var(--muted); text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  body.shell .tabbar .tab-item span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  body.shell .tabbar .tab-item:hover { text-decoration: none; }
+  body.shell .tabbar .tab-item.active, body.shell .tabbar .tab-item.open { color: var(--accent); }
+  body.shell .tabbar .tab-item.active svg { filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.55)); stroke-width: 2.2; }
+  body.shell .tabbar .tab-item:active { background: rgba(56, 189, 248, 0.14); }
+  body.shell .tabbar .tab-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  /* Poignée un peu plus à droite du contenu : au-dessus de la barre d'onglets */
+  body.shell .side-handle.shell-handle { top: 40%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.shell .settings-panel, body.shell .settings-veil { transition: none !important; }
+  body.shell .side-handle.shell-handle.hint { animation: none !important; box-shadow: 0 0 10px rgba(56, 189, 248, 0.6); }
+}

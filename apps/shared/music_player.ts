@@ -143,7 +143,7 @@ function initChildInShell(): void {
  * Si la page tourne dans le shell persistant (`window.self !== window.top`), délègue au shell
  * pour que le son reste 100 % continu sans aucune coupure entre pages.
  */
-export function mountHeaderMusicPlayer(): void {
+export function mountHeaderMusicPlayer(opts: { mobileNav?: boolean } = {}): void {
   if (mounted) return;
   mounted = true;
   applyStaticI18n();
@@ -156,7 +156,7 @@ export function mountHeaderMusicPlayer(): void {
   const header = document.querySelector('header.topbar');
   if (!header) return;
   mountLangSwitch(header as HTMLElement);
-  mountMobileNav(header as HTMLElement);
+  if (opts.mobileNav !== false) mountMobileNav(header as HTMLElement);
 
   const st = loadState();
   const audio = new Audio();
