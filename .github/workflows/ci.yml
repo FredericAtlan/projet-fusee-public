@@ -5,10 +5,11 @@ on:
     branches: [main]
   pull_request:
 
+# Les vérifications tournent en parallèle : typecheck, tests (répartis en 3 tranches), bout en bout du CLI, build.
 jobs:
-  verifier:
+  typecheck:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -18,10 +19,47 @@ jobs:
       - run: npm ci
       - name: Typecheck
         run: npm run typecheck
-      - name: Tests (physique gelée, vérifications, banc de réglage)
-        run: npx vitest run --maxWorkers=2
+
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Tests (physique gelée, vérifications, banc de réglage) — tranche ${{ matrix.shard }}/3
+        run: npx vitest run --maxWorkers=2 --shard=${{ matrix.shard }}/3
+
+  e2e-cli:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
       - name: Test de bout en bout du CLI (décollage et retour des deux appareils)
         run: npx tsx packages/cli/src/index.ts e2e-batch
+
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
       - name: Build web
         run: npx vite build
       - name: Archive du site
@@ -31,9 +69,9 @@ jobs:
           path: dist-web
 
   deploiement:
-    # Publication GitHub Pages : uniquement sur le dépôt public, depuis main.
+    # Publication GitHub Pages : uniquement sur le dépôt public, depuis main, une fois toutes les vérifications passées.
     if: github.repository == 'FredericAtlan/projet-fusee-public' && github.ref == 'refs/heads/main' && github.event_name == 'push'
-    needs: verifier
+    needs: [typecheck, tests, e2e-cli, build]
     runs-on: ubuntu-latest
     permissions:
       pages: write
