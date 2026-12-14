@@ -1,3 +1,4 @@
+import { tr } from '@projetfusee/specs';
 import { renderRocketSketchSvg } from '../../shared/rocket_sketch.js';
 import {
   VEHICLE_CATALOG,
@@ -16,16 +17,16 @@ function renderVehicleDetails(v: VehicleCatalogEntry, st: StudyWorkbenchState): 
   return `
     <p class="muted" style="margin:0 0 0.65rem 0; font-size:0.84rem;">${v.tagline}</p>
     <div class="kpi-row" style="margin-bottom:0.65rem;">
-      <div class="kpi"><div class="label">Masse m₀</div><div class="val">${(m.m0Kg / 1000).toFixed(1)} t</div></div>
-      <div class="kpi"><div class="label">Masse sèche</div><div class="val">${(m.mDryKg / 1000).toFixed(1)} t</div></div>
-      <div class="kpi"><div class="label">Hauteur × Ø</div><div class="val">${g.lengthM}m × ${g.diameterM}m</div></div>
-      <div class="kpi"><div class="label">Capacités</div><div class="val" style="font-size:0.82rem;">${v.supportsReturn ? 'Asc. + Retour' : 'Ascension'}</div></div>
+      <div class="kpi"><div class="label">${tr('Masse m₀', 'Mass m₀')}</div><div class="val">${(m.m0Kg / 1000).toFixed(1)} t</div></div>
+      <div class="kpi"><div class="label">${tr('Masse sèche', 'Dry mass')}</div><div class="val">${(m.mDryKg / 1000).toFixed(1)} t</div></div>
+      <div class="kpi"><div class="label">${tr('Hauteur × Ø', 'Height × Ø')}</div><div class="val">${g.lengthM}m × ${g.diameterM}m</div></div>
+      <div class="kpi"><div class="label">${tr('Capacités', 'Capabilities')}</div><div class="val" style="font-size:0.82rem;">${v.supportsReturn ? tr('Asc. + Retour', 'Ascent + Return') : tr('Ascension', 'Ascent')}</div></div>
     </div>
     <div class="muted" style="font-size:0.77rem; margin-bottom:0.4rem;">
-      <strong>Provenance :</strong> ${v.provenanceSummary}
+      <strong>${tr('Provenance :', 'Provenance:')}</strong> ${v.provenanceSummary}
     </div>
     <div class="muted" style="font-size:0.77rem;">
-      <strong>Réglages déjà en bibliothèque :</strong> ${nAsc} décollage · ${nLand} retour
+      <strong>${tr('Réglages déjà en bibliothèque :', 'Settings already in library:')}</strong> ${nAsc} ${tr('décollage', 'liftoff')} · ${nLand} ${tr('retour', 'return')}
     </div>
   `;
 }
@@ -57,21 +58,21 @@ export function renderStepVehicle(
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.45rem;">
               <h2 style="margin:0; font-size:1.15rem;">${currentVeh.shortName}</h2>
               <div style="display:flex; gap:0.4rem; align-items:center; flex-wrap:wrap;">
-                <span class="badge ok">VÉHICULE DU CAS REJOUÉ</span>
-                <a class="trace-mini" href="../tracabilite/index.html?focus=${encodeURIComponent(currentVeh.id)}&lineageOnly=1">Traçabilité fusée ↗</a>
+                <span class="badge ok">${tr('VÉHICULE DU CAS REJOUÉ', 'VEHICLE OF THE REPLAYED CASE')}</span>
+                <a class="trace-mini" href="../tracabilite/index.html?focus=${encodeURIComponent(currentVeh.id)}&lineageOnly=1">${tr('Traçabilité fusée ↗', 'Rocket traceability ↗')}</a>
               </div>
             </div>
             ${renderVehicleDetails(currentVeh, st)}
 
             <div style="margin-top:0.85rem; padding-top:0.7rem; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
               <span class="muted" style="font-size:0.76rem;">
-                En rejeu, le lanceur est verrouillé pour préserver la cohérence du graphe DAG. Pour réutiliser ce cas sur un autre appareil :
+                ${tr('En rejeu, le lanceur est verrouillé pour préserver la cohérence du graphe DAG. Pour réutiliser ce cas sur un autre appareil :', 'In replay, the launcher is locked to preserve the consistency of the DAG graph. To reuse this case on another vehicle:')}
               </span>
               <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
                 ${otherVehicles
                   .map(
                     (ov) =>
-                      `<button class="btn-transpose" data-target-veh="${ov.id}" style="font-size:0.76rem;">Transposer vers ${ov.shortName} (Fork tracé)</button>`,
+                      `<button class="btn-transpose" data-target-veh="${ov.id}" style="font-size:0.76rem;">${tr(`Transposer vers ${ov.shortName} (Fork tracé)`, `Transpose to ${ov.shortName} (traced fork)`)}</button>`,
                   )
                   .join('')}
               </div>
@@ -96,7 +97,7 @@ export function renderStepVehicle(
                     <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem; margin-bottom:0.4rem;">
                       <h2 style="margin:0; font-size:1.05rem;">${v.shortName}</h2>
                       <div style="display:flex; gap:0.35rem; align-items:center;">
-                        <span class="badge ${selected ? 'ok' : ''}">${selected ? 'SÉLECTIONNÉ' : 'CHOISIR'}</span>
+                        <span class="badge ${selected ? 'ok' : ''}">${selected ? tr('SÉLECTIONNÉ', 'SELECTED') : tr('CHOISIR', 'SELECT')}</span>
                         <a class="trace-mini" href="../tracabilite/index.html?focus=${encodeURIComponent(v.id)}&lineageOnly=1" onclick="event.stopPropagation()">DAG ↗</a>
                       </div>
                     </div>
@@ -114,29 +115,29 @@ export function renderStepVehicle(
     <div class="panel" style="margin-bottom: 1rem;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.65rem;">
         <div>
-          <h2 style="margin:0;">2a. Identité du cas d'étude &amp; ${st.isReplay ? 'Lanceur associé' : 'Choix de la fusée'}</h2>
+          <h2 style="margin:0;">${tr(`2a. Identité du cas d'étude &amp; ${st.isReplay ? 'Lanceur associé' : 'Choix de la fusée'}`, `2a. Case study identity &amp; ${st.isReplay ? 'Associated launcher' : 'Rocket selection'}`)}</h2>
           <div class="muted" style="font-size:0.8rem;">
             ${
               st.isReplay && st.studyId
-                ? `Rejeu du cas tracé <code class="mono">${st.studyId}</code> — vérifiez l’identité puis parcourez 2b → 2c → 2d.`
-                : 'Nouveau cas d’étude — sélectionnez un véhicule et nommez votre étude.'
+                ? tr(`Rejeu du cas tracé <code class="mono">${st.studyId}</code> — vérifiez l’identité puis parcourez 2b → 2c → 2d.`, `Replay of traced case <code class="mono">${st.studyId}</code> — check the identity then go through 2b → 2c → 2d.`)
+                : tr('Nouveau cas d’étude — sélectionnez un véhicule et nommez votre étude.', 'New case study — select a vehicle and name your study.')
             }
           </div>
         </div>
         ${
           st.studyId
-            ? `<a class="trace-mini" href="../tracabilite/index.html?focus=${encodeURIComponent(st.studyId)}&lineageOnly=1">Traçabilité de ce cas ↗</a>`
+            ? `<a class="trace-mini" href="../tracabilite/index.html?focus=${encodeURIComponent(st.studyId)}&lineageOnly=1">${tr('Traçabilité de ce cas ↗', 'Traceability of this case ↗')}</a>`
             : ''
         }
       </div>
 
       <div class="grid-2">
         <div class="control-group">
-          <label><span>Nom du cas d'étude</span></label>
+          <label><span>${tr("Nom du cas d'étude", 'Case study name')}</span></label>
           <input id="in-study-label" type="text" value="${st.label.replace(/"/g, '&quot;')}" style="background:var(--surface-2); color:var(--text); border:1px solid var(--border); border-radius:6px; padding:0.5rem 0.65rem; font-size:0.88rem;" />
         </div>
         <div class="control-group">
-          <label><span>Description / objectif</span></label>
+          <label><span>${tr('Description / objectif', 'Description / objective')}</span></label>
           <textarea id="in-study-desc" rows="2" style="background:var(--surface-2); color:var(--text); border:1px solid var(--border); border-radius:6px; padding:0.45rem 0.65rem; font-size:0.84rem; font-family:inherit; resize:vertical; line-height:1.35;">${st.description.replace(/</g, '&lt;')}</textarea>
         </div>
       </div>
@@ -168,7 +169,7 @@ export function renderStepVehicle(
         st.vehicleId = nextId;
         const entry = VEHICLE_CATALOG[nextId];
         if (!st.isReplay && !st.transposedNotice) {
-          st.label = `Nouveau cas d’étude — ${entry.shortName}`;
+          st.label = tr(`Nouveau cas d’étude — ${entry.shortName}`, `New case study — ${entry.shortName}`);
         }
         const ascSets = getParamSetsForStudy(st, 'ascent');
         if (ascSets[0]?.params?.domain === 'ascent') {

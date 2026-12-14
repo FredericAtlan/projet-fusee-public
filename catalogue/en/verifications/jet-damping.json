@@ -1,0 +1,99 @@
+{
+  "schema": "verification/1",
+  "id": "jet-damping",
+  "titre": "Jet damping",
+  "verifie_le": "2026-12-12",
+  "verifie_par": "Claude (Sonnet 5.5) — not a party independent of the project",
+  "statut_global": "Verified: the torque −(İ + ṁ(l² + R²/4))·ω in pitch and yaw is recovered by an angular-momentum balance of the ejected gas (quadrature over the exit disk) and by an angular-acceleration measurement to within 10⁻⁸ rad/s²; roll is not damped; the OFF switch leaves only the gyroscopic coupling. The papers cited by the code are not opened; the varying roll inertia and the center-of-gravity shift are not treated.",
+  "identite": {
+    "resume": "When the jet is active, the core adds in pitch and yaw a torque −(İ_t + ṁ(l² + R²/4))·ω, which represents the angular momentum carried away by the ejected gas and the change in inertia of the burning mass; nothing in roll.",
+    "code": [
+      {
+        "fichier": "packages/kernel/src/physics/wgs84.ts",
+        "symboles": [
+          "jetDampingTorqueBody"
+        ]
+      },
+      {
+        "fichier": "packages/kernel/src/kernel.ts",
+        "symboles": [
+          "RocketKernel.evaluateRhs (section 8)"
+        ]
+      }
+    ],
+    "drapeaux": [
+      "jetDamping"
+    ]
+  },
+  "hypotheses": [
+    "Gas ejected uniformly over a disk of radius R located at distance l from the center of gravity, with an axial relative velocity (no transverse component at the exit).",
+    "Transverse inertia decreases linearly with burned mass; the same rate of change is used in pitch and yaw (valid if I_y = I_z).",
+    "The İ·ω term exists only when the jetDamping flag is active; it is ignored in roll.",
+    "The center-of-gravity shift during burning is not included in the inertia or in l."
+  ],
+  "equations": [
+    {
+      "latex": "\\vec r\\times(\\vec\\omega\\times\\vec r)\\big|_y=\\omega_y\\,(l^2+z^2),\\qquad \\langle z^2\\rangle_{\\text{disk}}=\\frac{R^2}{4}",
+      "lecture": "angular momentum per unit mass of the gas ejected at (−l, y, z) in a body rotating at ω_y",
+      "sources": [
+        "V25"
+      ]
+    },
+    {
+      "latex": "I_y\\,\\dot\\omega_y=-\\left(\\dot I_y+\\dot m\\,(l^2+R^2/4)\\right)\\omega_y",
+      "lecture": "rotation equation with varying inertia and ejection: ejection damps, the drop in inertia amplifies",
+      "sources": [
+        "V25"
+      ]
+    },
+    {
+      "latex": "M_x=0",
+      "lecture": "no jet damping in roll for a centered axisymmetric jet",
+      "sources": [
+        "V25"
+      ]
+    }
+  ],
+  "sources": [
+    "V25"
+  ],
+  "calcul_main": "fm-calcul-jet",
+  "epreuves": [
+    {
+      "id": "fm-jet-damping",
+      "runner": "fm-jet-damping",
+      "titre": "Jet damping: gas angular-momentum quadrature, ON − OFF angular acceleration, zero roll, gyroscopic coupling OFF",
+      "niveau": "B",
+      "niveau_texte": "second formulation (quadrature) and acceleration measurement by extrapolated differences",
+      "objectif": "The mean of z² over a disk equals R²/4 (quadrature), the angular acceleration due to jet damping equals −(İ + ṁ·C)·ω/I, roll is not damped, and without jet damping only Euler gyroscopic coupling remains."
+    }
+  ],
+  "interrupteurs": [
+    {
+      "flag": "jetDamping",
+      "attendu": "Without jet damping, no more torque in pitch or yaw: only Euler gyroscopics remains, (I_z − I_x)·ω_z·ω_x / I_y.",
+      "epreuve": "fm-jet-damping"
+    }
+  ],
+  "non_verifie": [
+    "The papers cited by the code (Eke; van der Ha & Janssens) are not opened; the formula is re-derived and measured, not read.",
+    "The order of magnitude of the effect over a full flight: on the test bench, damping is 3434 kg·m²/s against 150,000 kg·m² of inertia, i.e. a time constant of 44 s; the effect on the stability of a real launcher is not quantified here.",
+    "The varying roll inertia (the İ_x·ω_x term is missing) and the center-of-gravity shift.",
+    "The case of an off-axis jet or a solid-propellant motor (the van der Ha & Janssens case)."
+  ],
+  "pieges": [
+    "Jet damping does not amplify: the drop in inertia amplifies (+963 kg·m²/s on the bench) but ejection damps more (−3434 kg·m²/s): the net effect is damping.",
+    "In the core, disabling jetDamping ALSO removes the varying-inertia term: the two effects cannot be isolated with this switch alone.",
+    "The forward difference of an angular acceleration has an error in dt: the test extrapolates 2f(dt/2) − f(dt)."
+  ],
+  "historique": [
+    {
+      "date": "2026-12-12",
+      "texte": "First version. My first extrapolation of the angular acceleration (4f(h/2) − f(h))/3 was wrong (it is the formula for an error in h², whereas a forward difference has an error in h); it left a relative gap of 10⁻⁴, which I first took for a core defect. Corrected to 2f(h/2) − f(h): zero gap."
+    },
+    {
+      "date": "2026-12-12",
+      "texte": "I had also written that without jet damping a torque-free body “does not accelerate”: wrong, the gyroscopic coupling (I_z − I_x)·ω_z·ω_x / I_y remains (−9.8×10⁻³ rad/s² on the bench), which the core reproduces."
+    }
+  ]
+}

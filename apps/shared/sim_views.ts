@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { tr } from '@projetfusee/specs';
 import {
   ALTITUDE_MILESTONES,
   computeNiceScaleBar,
@@ -285,40 +286,40 @@ export class SimViewController {
     this.barEl = document.createElement('div');
     this.barEl.className = 'sv-bar';
     const earthBtnHtml = this.earthView
-      ? `<button data-v="earth" title="Vue Terre 3D courbée & arc orbital (touche 6)">🌍 Terre</button>`
+      ? `<button data-v="earth" title="${tr('Vue Terre 3D courbée & arc orbital (touche 6)', 'Curved 3D Earth view & orbital arc (key 6)')}">🌍 ${tr('Terre', 'Earth')}</button>`
       : '';
     this.barEl.innerHTML = `
-      <button data-v="z" title="Vue Profil X/Y (touche 1)">Z Profil</button>
-      <button data-v="x" title="Vue Face Z/Y (touche 2)">X Face</button>
-      <button data-v="y" title="Vue Dessus X/Z (touche 3)">Y Dessus</button>
-      <button data-v="3d" title="Vue 3D libre souris (touche 4)">3D Libre</button>
-      <button data-v="quad" title="4 vues simultanées (touche 5)">QUAD 2×2</button>
+      <button data-v="z" title="${tr('Vue Profil X/Y (touche 1)', 'Side view X/Y (key 1)')}">${tr('Z Profil', 'Z Side')}</button>
+      <button data-v="x" title="${tr('Vue Face Z/Y (touche 2)', 'Front view Z/Y (key 2)')}">${tr('X Face', 'X Front')}</button>
+      <button data-v="y" title="${tr('Vue Dessus X/Z (touche 3)', 'Top view X/Z (key 3)')}">${tr('Y Dessus', 'Y Top')}</button>
+      <button data-v="3d" title="${tr('Vue 3D libre souris (touche 4)', 'Free 3D mouse view (key 4)')}">${tr('3D Libre', 'Free 3D')}</button>
+      <button data-v="quad" title="${tr('4 vues simultanées (touche 5)', '4 simultaneous views (key 5)')}">QUAD 2×2</button>
       ${earthBtnHtml}
       <span class="sv-sep"></span>
-      <button data-scale="rocket" title="Cadrage 1:1 autour du lanceur (touche G)">1:1</button>
-      <button data-scale="trajectory" title="Cadrage Trajectoire complète pas de tir → fusée (touche G)">Traj</button>
+      <button data-scale="rocket" title="${tr('Cadrage 1:1 autour du lanceur (touche G)', '1:1 framing around the launcher (key G)')}">1:1</button>
+      <button data-scale="trajectory" title="${tr('Cadrage Trajectoire complète pas de tir → fusée (touche G)', 'Full trajectory framing pad → rocket (key G)')}">Traj</button>
       <span class="sv-sep"></span>
-      <button data-ortho="1" title="Basculer projection Orthographique / Perspective sur X, Y, Z">Ortho</button>
-      <button data-trace="1" title="Afficher / masquer la trace de trajectoire (touche T)">Trace ON</button>
-      <button data-hud="1" title="Afficher / masquer les KPI avioniques (touche H)">KPI ON</button>
+      <button data-ortho="1" title="${tr('Basculer projection Orthographique / Perspective sur X, Y, Z', 'Toggle Orthographic / Perspective projection on X, Y, Z')}">Ortho</button>
+      <button data-trace="1" title="${tr('Afficher / masquer la trace de trajectoire (touche T)', 'Show / hide the trajectory trace (key T)')}">Trace ON</button>
+      <button data-hud="1" title="${tr('Afficher / masquer les KPI avioniques (touche H)', 'Show / hide the avionics KPIs (key H)')}">KPI ON</button>
       <span class="sv-sep"></span>
-      <button data-fs="1" title="Basculer en plein écran (touche F)">⛶ Plein écran</button>
+      <button data-fs="1" title="${tr('Basculer en plein écran (touche F)', 'Toggle fullscreen (key F)')}">${tr('⛶ Plein écran', '⛶ Fullscreen')}</button>
     `;
 
     // Grille & étiquettes mode QUAD
     this.quadEl = document.createElement('div');
     this.quadEl.className = 'sv-quad-overlay';
     const swapBtnHtml = this.earthView
-      ? `<button class="sv-qswap" data-qswap="1" title="Basculer ce cadran entre 3D Libre et Terre 3D">⇄ 🌍 Terre</button>`
+      ? `<button class="sv-qswap" data-qswap="1" title="${tr('Basculer ce cadran entre 3D Libre et Terre 3D', 'Switch this quadrant between Free 3D and 3D Earth')}">⇄ 🌍 ${tr('Terre', 'Earth')}</button>`
       : '';
     this.quadEl.innerHTML = `
       <div class="sv-quad-vline"></div>
       <div class="sv-quad-hline"></div>
-      <button class="sv-qlabel tl" data-q="3d" title="Cliquer pour agrandir">3D · LIBRE</button>
+      <button class="sv-qlabel tl" data-q="3d" title="${tr('Cliquer pour agrandir', 'Click to enlarge')}">${tr('3D · LIBRE', '3D · FREE')}</button>
       ${swapBtnHtml}
-      <button class="sv-qlabel tr" data-q="z" title="Cliquer pour agrandir Profil Z">Z · PROFIL (X / Y)</button>
-      <button class="sv-qlabel bl" data-q="x" title="Cliquer pour agrandir Face X">X · FACE (Z / Y)</button>
-      <button class="sv-qlabel br" data-q="y" title="Cliquer pour agrandir Dessus Y">Y · DESSUS (X / Z)</button>
+      <button class="sv-qlabel tr" data-q="z" title="${tr('Cliquer pour agrandir Profil Z', 'Click to enlarge Z Side view')}">${tr('Z · PROFIL (X / Y)', 'Z · SIDE (X / Y)')}</button>
+      <button class="sv-qlabel bl" data-q="x" title="${tr('Cliquer pour agrandir Face X', 'Click to enlarge X Front view')}">${tr('X · FACE (Z / Y)', 'X · FRONT (Z / Y)')}</button>
+      <button class="sv-qlabel br" data-q="y" title="${tr('Cliquer pour agrandir Dessus Y', 'Click to enlarge Y Top view')}">${tr('Y · DESSUS (X / Z)', 'Y · TOP (X / Z)')}</button>
     `;
 
     // Trièdre compact X / Y / Z
@@ -570,7 +571,7 @@ export class SimViewController {
     const traceBtn = this.barEl.querySelector<HTMLButtonElement>('button[data-trace]');
     if (traceBtn) {
       traceBtn.classList.toggle('active', this.traceVisible);
-      traceBtn.textContent = this.traceVisible ? 'Trace ON' : 'Trace OFF';
+      traceBtn.textContent = this.traceVisible ? tr('Trace ON', 'Trace ON') : tr('Trace OFF', 'Trace OFF');
     }
     const hudBtn = this.barEl.querySelector<HTMLButtonElement>('button[data-hud]');
     if (hudBtn) {
@@ -581,7 +582,7 @@ export class SimViewController {
     if (fsBtn) {
       const fs = this.isFullscreen();
       fsBtn.classList.toggle('active', fs);
-      fsBtn.textContent = fs ? '✕ Quitter' : '⛶ Plein écran';
+      fsBtn.textContent = fs ? tr('✕ Quitter', '✕ Exit') : tr('⛶ Plein écran', '⛶ Fullscreen');
     }
     for (const obj of this.trajectoryObjects) {
       obj.visible = this.traceVisible;
@@ -595,10 +596,10 @@ export class SimViewController {
     const tlLabel = this.quadEl.querySelector<HTMLButtonElement>('button.sv-qlabel.tl');
     const qSwapBtn = this.quadEl.querySelector<HTMLButtonElement>('button[data-qswap]');
     if (tlLabel) {
-      tlLabel.textContent = this.quadEarthTL ? '🌍 TERRE · ORBITE' : '3D · LIBRE';
+      tlLabel.textContent = this.quadEarthTL ? tr('🌍 TERRE · ORBITE', '🌍 EARTH · ORBIT') : tr('3D · LIBRE', '3D · FREE');
     }
     if (qSwapBtn) {
-      qSwapBtn.textContent = this.quadEarthTL ? '⇄ 3D Libre' : '⇄ 🌍 Terre';
+      qSwapBtn.textContent = this.quadEarthTL ? tr('⇄ 3D Libre', '⇄ Free 3D') : tr('⇄ 🌍 Terre', '⇄ 🌍 Earth');
     }
     this.quadEl.classList.toggle('active', this.mode === 'quad');
     this.controls.enabled = this.mode === '3d' || (this.mode === 'quad' && !this.quadEarthTL);
@@ -615,11 +616,11 @@ export class SimViewController {
     }
     this.triadEl.style.display = 'flex';
     const labelMap: Record<Exclude<SimViewMode, 'quad'>, string> = {
-      z: 'VUE Z · PROFIL (X/Y)',
-      x: 'VUE X · FACE (Z/Y)',
-      y: 'VUE Y · DESSUS (X/Z)',
-      '3d': 'VUE 3D · LIBRE',
-      earth: 'VUE TERRE · ORBITE',
+      z: tr('VUE Z · PROFIL (X/Y)', 'Z VIEW · SIDE (X/Y)'),
+      x: tr('VUE X · FACE (Z/Y)', 'X VIEW · FRONT (Z/Y)'),
+      y: tr('VUE Y · DESSUS (X/Z)', 'Y VIEW · TOP (X/Z)'),
+      '3d': tr('VUE 3D · LIBRE', '3D VIEW · FREE'),
+      earth: tr('VUE TERRE · ORBITE', 'EARTH VIEW · ORBIT'),
     };
     let svgBody = '';
     if (this.mode === 'z') {
@@ -675,7 +676,7 @@ export class SimViewController {
   private updateScaleBar(metersPerPixel: number, currentAltM: number): void {
     const altStr =
       currentAltM >= 1000 ? `${(currentAltM / 1000).toFixed(1)} km` : `${Math.round(Math.max(0, currentAltM))} m`;
-    let reached = 'Pas de tir (0 m)';
+    let reached = tr('Pas de tir (0 m)', 'Launch pad (0 m)');
     let nextLabel = ALTITUDE_MILESTONES[0]?.label ?? '';
     for (const ms of ALTITUDE_MILESTONES) {
       if (currentAltM >= ms.altM) {
@@ -686,7 +687,7 @@ export class SimViewController {
       }
     }
     if (currentAltM >= (ALTITUDE_MILESTONES[ALTITUDE_MILESTONES.length - 1]?.altM ?? 100_000)) {
-      nextLabel = 'Espace extra-atmosphérique';
+      nextLabel = tr('Espace extra-atmosphérique', 'Outer space');
     }
 
     let html: string;
@@ -694,11 +695,11 @@ export class SimViewController {
       const camKm = Math.round(this.getEarthCameraDistance() * 10);
       html = `
         <div class="sv-sb-col">
-          <div class="sv-sb-top"><span>TERRE R = 6 371 km</span><span class="sv-sb-badge">ORBITE</span></div>
-          <div style="font-size:0.57rem;color:#94a3b8;">Caméra ~${camKm.toLocaleString('fr-FR')} km · Limbe Kármán 100 km</div>
+          <div class="sv-sb-top"><span>${tr('TERRE R = 6 371 km', 'EARTH R = 6,371 km')}</span><span class="sv-sb-badge">${tr('ORBITE', 'ORBIT')}</span></div>
+          <div style="font-size:0.57rem;color:#94a3b8;">${tr(`Caméra ~${camKm.toLocaleString('fr-FR')} km · Limbe Kármán 100 km`, `Camera ~${camKm.toLocaleString('en-US')} km · Kármán limb 100 km`)}</div>
         </div>
         <div class="sv-sb-ms">
-          <div>ALT <b>${altStr}</b> · ${reached}</div>
+          <div>${tr('ALT', 'ALT')} <b>${altStr}</b> · ${reached}</div>
           <div class="sv-ms-next">↑ ${nextLabel}</div>
         </div>
       `;
@@ -712,7 +713,7 @@ export class SimViewController {
           <div class="sv-sb-bar" style="width:${Math.round(bar.widthPx)}px"></div>
         </div>
         <div class="sv-sb-ms">
-          <div>ALT <b>${altStr}</b> · ${reached}</div>
+          <div>${tr('ALT', 'ALT')} <b>${altStr}</b> · ${reached}</div>
           <div class="sv-ms-next">↑ ${nextLabel}</div>
         </div>
       `;

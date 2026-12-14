@@ -1,3 +1,4 @@
+import { tr } from '@projetfusee/specs';
 /**
  * Outils headless de comparaison de trajectoires et d'enveloppes de référence (S1–S5 et NASA).
  * Zéro dépendance DOM ou Node.js.
@@ -15,7 +16,7 @@ export function parseNumericCsv(text: string): CsvTable {
     .map((l) => l.trim())
     .filter((l) => l.length > 0);
   if (lines.length < 2) {
-    throw new Error('CSV invalide : au moins 2 lignes attendues (en-tête + données)');
+    throw new Error(tr('CSV invalide : au moins 2 lignes attendues (en-tête + données)', 'Invalid CSV: at least 2 lines expected (header + data)'));
   }
   const headers = lines[0]!.split(',').map((h) => h.trim());
   const rows: Record<string, number>[] = [];
@@ -43,7 +44,7 @@ export function computeSeriesError(
   relFloor = 1.0,
 ): SeriesErrorStats {
   if (simulated.length !== reference.length || simulated.length !== times.length) {
-    throw new Error('Tailles de séries incohérentes pour comparaison');
+    throw new Error(tr('Tailles de séries incohérentes pour comparaison', 'Inconsistent series sizes for comparison'));
   }
   let maxAbs = 0.0;
   let maxRel = 0.0;
@@ -92,7 +93,7 @@ export function checkSeriesAgainstNasaEnvelope(
   field: string,
 ): EnvelopeCheckResult {
   if (simulated.length !== envelope.length) {
-    throw new Error(`Longueur simulée (${simulated.length}) != enveloppe NASA (${envelope.length})`);
+    throw new Error(tr(`Longueur simulée (${simulated.length}) != enveloppe NASA (${envelope.length})`, `Simulated length (${simulated.length}) != NASA envelope (${envelope.length})`));
   }
   let maxAbsMean = 0.0;
   let maxExcess = 0.0;
@@ -101,7 +102,7 @@ export function checkSeriesAgainstNasaEnvelope(
     const pt = envelope[i]!;
     const band = pt[field];
     if (!band || typeof band === 'number') {
-      throw new Error(`Champ '${field}' absent de l'enveloppe NASA à t=${pt.t_s}`);
+      throw new Error(tr(`Champ '${field}' absent de l'enveloppe NASA à t=${pt.t_s}`, `Field '${field}' missing from the NASA envelope at t=${pt.t_s}`));
     }
     const v = simulated[i]!;
     const absMean = Math.abs(v - band.mean);

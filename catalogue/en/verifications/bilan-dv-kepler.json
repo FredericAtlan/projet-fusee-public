@@ -1,0 +1,96 @@
+{
+  "schema": "verification/1",
+  "id": "bilan-dv-kepler",
+  "titre": "Velocity budget (Tsiolkovsky and losses) and Keplerian osculating orbit",
+  "verifie_le": "2026-12-13",
+  "verifie_par": "Claude (Sonnet 5.5) — not a party independent of the project",
+  "statut_global": "The osculating elements are exact: 360 orbits built from their elements (e from 0 to 0.95, inclination from 0° to 180°, three semi-major axes, four positions) are recovered to within 2·10⁻¹⁴ (semi-major axis, energy, angular momentum, perigee, apogee, inclination), as are the hyperbola, the parabola, the suborbital trajectory and the degenerate state. In 3000 s free flight (≈ 0.54 period) without J2 or Earth rotation, energy, angular momentum and semi-major axis are conserved to 4·10⁻¹⁵ and the five diagnostics (energy in MJ/kg, eccentricity, apogee and perigee in km, inclination) agree with an independent route (energy and angular momentum) to 10⁻¹²; node precession with J2 is −4.61 mrad against −4.31 mrad for secular theory (7%, periodic part). The core's velocity budget (60 s of ascent) is exact: ideal velocity = Σ vₑ ln(mᵢ/mᵢ₊₁) to 9·10⁻⁸ and identity velocity reached = ideal − gravity − drag − steering to 1.4·10⁻¹⁰. 10 of 10 code mutants detected (the steering term was detected only after tightening the tolerance). NO calculation defect. LIMITS: the core's apogee and perigee altitude is counted from the EQUATORIAL radius of the Earth (6,378,137 m): above a polar orbit the actual altitude above ground differs by up to 21 km; the parabola and hyperbola set the apogee to 10⁹ m by convention; Keplerian osculating model (no perturbations other than J2 in the core).",
+  "identite": {
+    "resume": "At each frame the core computes the Keplerian osculating elements from the inertial position and velocity (energy ε = v²/2 − µ/r, angular momentum h = r × v, eccentricity vector, semi-major axis, apogee and perigee, inclination) and integrates four velocity accumulators: ideal ∫ T/m dt, gravity loss, drag loss, steering loss.",
+    "code": [
+      {
+        "fichier": "packages/kernel/src/physics/orbital_mechanics.ts",
+        "symboles": [
+          "computeOsculatingOrbit",
+          "tsiolkovskyDeltaV"
+        ]
+      },
+      {
+        "fichier": "packages/kernel/src/kernel.ts",
+        "symboles": [
+          "RocketKernel.evaluateRhs (dvRates)"
+        ]
+      }
+    ],
+    "drapeaux": []
+  },
+  "hypotheses": [
+    "Spherical Earth for the apogee and perigee altitude: WGS-84 equatorial radius subtracted from the geocentric radius.",
+    "Instantaneous Keplerian osculating elements: no averaging of perturbations.",
+    "Gravity, drag and steering losses projected onto the direction of the velocity relative to the Earth."
+  ],
+  "equations": [
+    {
+      "latex": "\\varepsilon=\\dfrac{v^2}{2}-\\dfrac{\\mu}{r},\\quad \\mathbf h=\\mathbf r\\times\\mathbf v,\\quad a=-\\dfrac{\\mu}{2\\varepsilon},\\quad e=\\sqrt{1+\\dfrac{2\\varepsilon h^2}{\\mu^2}}",
+      "lecture": "elements of a Keplerian orbit",
+      "sources": [
+        "V56"
+      ]
+    },
+    {
+      "latex": "\\Delta v=\\int\\dfrac{T}{m}dt-\\int g\\cdot\\hat u\\,dt-\\int\\dfrac{D}{m}dt-\\text{(steering)},\\quad \\Delta v_{ideal}=\\sum_i v_{e,i}\\ln\\dfrac{m_i}{m_{i+1}}",
+      "lecture": "velocity budget of an ascent",
+      "sources": [
+        "V56"
+      ]
+    }
+  ],
+  "sources": [
+    "V56"
+  ],
+  "calcul_main": "dv-bilan",
+  "epreuves": [
+    {
+      "id": "orb-elements",
+      "runner": "orb-elements",
+      "titre": "Osculating elements: inverse problem over 360 orbits, hyperbola, parabola, suborbital",
+      "niveau": "A",
+      "niveau_texte": "exact solution by construction",
+      "objectif": "Elements recovered to 10⁻¹⁴; unbound and degenerate branches."
+    },
+    {
+      "id": "orb-coup",
+      "runner": "orb-coup",
+      "titre": "Free flight: conservation and diagnostics wiring; node precession with J2",
+      "niveau": "B",
+      "niveau_texte": "conservation + independent route + secular theory",
+      "objectif": "Energy and angular momentum to 4·10⁻¹⁵; diagnostics to 10⁻¹²; node within 7% of theory."
+    },
+    {
+      "id": "dv-bilan",
+      "runner": "dv-bilan",
+      "titre": "Velocity budget: piecewise Tsiolkovsky and loss identity; hand calculations",
+      "niveau": "B",
+      "niveau_texte": "exact identities",
+      "objectif": "Ideal ΔV to 9·10⁻⁸; budget identity to 10⁻¹⁰; Tsiolkovsky and circular velocity by hand."
+    }
+  ],
+  "interrupteurs": [],
+  "non_verifie": [
+    "The budget under Earth rotation (relative velocity is no longer the inertial velocity: the identity is verified only without rotation).",
+    "Osculating elements with perturbations (drag, thrust): free flight only.",
+    "The meaning of an apogee altitude computed from the equatorial radius.",
+    "The velocity budget of a flight with multi-stage thrust or at reentry."
+  ],
+  "pieges": [
+    "My first free-flight test used the state's DR_ECI components as positions: they are displacements from the initial position; the inertial position is the sum of the initial position (geodetic → ECEF, computed here) and the displacement.",
+    "The steering term (0.2 m/s out of 387) did not pass the 5·10⁻³ tolerance on the budget identity; tightened to 10⁻⁶ (measured 10⁻¹⁰).",
+    "My hand value for Tsiolkovsky (3350.66 m/s) was wrong; the correct one is 3350.62 m/s."
+  ],
+  "historique": [
+    {
+      "date": "2026-12-13",
+      "texte": "First version (sheet 71). No calculation defect; apogee/perigee altitude counted from the equatorial radius."
+    }
+  ]
+}

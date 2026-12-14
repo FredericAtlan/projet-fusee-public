@@ -19,6 +19,7 @@ import {
   STATE_INDEX,
   parsePropulsionTableSpec,
   parseVehicleSpec,
+  tr,
   type ArtifactNode,
   type AscentRegulatorParams,
   type LandingRegulatorParams,
@@ -456,6 +457,22 @@ let hoverPlayIdx = 0;
 const inTimeline = el<HTMLInputElement>('in-timeline');
 const btnPlayPause = el<HTMLButtonElement>('btn-play-pause');
 
+/** Libellé affiché d'une issue d'atterrissage (la valeur code reste en français). */
+function outcomeLabel(outcome: string, upper = true): string {
+  const map: Record<string, string> = {
+    pose: 'LANDED',
+    ecrase: 'CRASHED',
+    retombe: 'FELL BACK',
+    hors_barge: 'OFF BARGE',
+    bascule: 'TIPPED OVER',
+    panne_ergols: 'OUT OF PROPELLANT',
+    temps: 'TIMEOUT',
+  };
+  const en = map[outcome] ?? outcome.toUpperCase();
+  const shown = tr(upper ? outcome.toUpperCase() : outcome, upper ? en : en.toLowerCase());
+  return shown;
+}
+
 function showToast(msg: string): void {
   const t = el('artifact-toast');
   t.innerHTML = msg;
@@ -472,7 +489,7 @@ function updatePlayButton(): void {
 function updateDirtyBadge(): void {
   const b = el('dirty-badge');
   b.className = `badge ${paramsDirty ? 'warn' : 'ok'}`;
-  b.textContent = paramsDirty ? 'MODIFIÉ LIVE' : 'CHARGÉ';
+  b.textContent = paramsDirty ? tr('MODIFIÉ LIVE', 'MODIFIED LIVE') : tr('CHARGÉ', 'LOADED');
 }
 
 function renderPhaseRibbon(phases: readonly string[], current: string): void {
@@ -515,7 +532,7 @@ function updateAscentMarginsReadout(): void {
   const ok = m.stable && m.lfgmDb >= 6 && m.hfgmDb >= 6 && m.phaseMarginDeg >= 30 && m.delayMarginMs >= 100;
   const b = el('ascent-margin-badge');
   b.className = `badge ${!m.stable ? 'err' : ok ? 'ok' : 'warn'}`;
-  b.textContent = !m.stable ? 'INSTABLE' : ok ? '4 MARGES OK' : 'HORS GABARIT';
+  b.textContent = !m.stable ? tr('INSTABLE', 'UNSTABLE') : ok ? tr('4 MARGES OK', '4 MARGINS OK') : tr('HORS GABARIT', 'OUT OF TEMPLATE');
   el('mk-lfgm').textContent = `${m.lfgmDb.toFixed(1)} dB`;
   el('mk-hfgm').textContent = `${m.hfgmDb.toFixed(1)} dB`;
   el('mk-pm').textContent = `${m.phaseMarginDeg.toFixed(0)}°`;
@@ -551,9 +568,9 @@ function syncRegulatorInputsFromState(): void {
   el('val-land-wlat').textContent = landingParams.wLat.toFixed(2);
   el('land-law-badge').textContent =
     landingParams.guidanceLaw === 'convex-free-tf'
-      ? 'CONVEXE t_f*'
+      ? tr('CONVEXE t_f*', 'CONVEX t_f*')
       : landingParams.guidanceLaw === 'closed-form-spring'
-        ? 'FORME FERMÉE'
+        ? tr('FORME FERMÉE', 'CLOSED FORM')
         : '1D VERTICAL';
 
   updateAscentMarginsReadout();
@@ -576,12 +593,12 @@ function populateParamSetDropdown(): void {
 
   const activeNode = sets.find((s) => s.id === select.value);
   if (activeNode) {
-    const parents = activeNode.parentIds.length > 0 ? activeNode.parentIds.join(', ') : 'racine';
+    const parents = activeNode.parentIds.length > 0 ? activeNode.parentIds.join(', ') : tr('racine', 'root');
     el('param-lineage').innerHTML =
-      `Parent : <code class="mono">${parents}</code> · ` +
-      `<a href="../tracabilite/index.html?focus=${encodeURIComponent(activeNode.id)}">Voir dans le graphe →</a>`;
+      `${tr('Parent :', 'Parent:')} <code class="mono">${parents}</code> · ` +
+      `<a href="../tracabilite/index.html?focus=${encodeURIComponent(activeNode.id)}">${tr('Voir dans le graphe →', 'View in graph →')}</a>`;
   } else {
-    el('param-lineage').textContent = 'Aucun jeu sauvegardé pour ce domaine.';
+    el('param-lineage').textContent = tr('Aucun jeu sauvegardé pour ce domaine.', 'No saved set for this domain.');
   }
 }
 
@@ -680,7 +697,7 @@ function startAscent(autoPlay = true): void {
 
   const badge = el('outcome-badge');
   badge.className = 'badge';
-  badge.textContent = autoPlay ? 'LANCEMENT 6-DOF EN COURS' : 'PRÊT (T+0)';
+  badge.textContent = autoPlay ? tr('LANCEMENT 6-DOF EN COURS', '6-DOF LAUNCH IN PROGRESS') : tr('PRÊT (T+0)', 'READY (T+0)');
   renderAscentFrame(lastAscentView);
 }
 
@@ -713,7 +730,7 @@ function runFullReturn(autoPlay = true): void {
 
   const badge = el('outcome-badge');
   badge.className = `badge ${fullResult.outcome === 'pose' ? 'ok' : 'err'}`;
-  badge.textContent = `RETOUR ${fullResult.outcome.toUpperCase()} | x=${fullResult.xContactM.toFixed(1)}m vz=${fullResult.vContactMS.toFixed(2)}m/s`;
+  badge.textContent = `${tr('RETOUR', 'RETURN')} ${outcomeLabel(fullResult.outcome)} | x=${fullResult.xContactM.toFixed(1)}m vz=${fullResult.vContactMS.toFixed(2)}m/s`;
 
   const sBargeM = fullResult.sBargeM;
   fullEarthPoints = (fullResult.fullTrace ?? []).map(
@@ -763,7 +780,7 @@ function runHoverslam(autoPlay = true): void {
 
   const badge = el('outcome-badge');
   badge.className = `badge ${hoverResult.outcome === 'pose' ? 'ok' : 'err'}`;
-  badge.textContent = `${hoverResult.outcome.toUpperCase()} | x=${hoverResult.xContactM.toFixed(1)}m vz=${hoverResult.vContactMS.toFixed(2)}m/s`;
+  badge.textContent = `${outcomeLabel(hoverResult.outcome)} | x=${hoverResult.xContactM.toFixed(1)}m vz=${hoverResult.vContactMS.toFixed(2)}m/s`;
 
   hoverEarthPoints = (hoverResult.trace ?? []).map(
     (p) => new THREE.Vector3(582_000 + p.xM, Math.max(0, p.zM), 0),
@@ -873,7 +890,7 @@ function renderAscentFrame(view: typeof lastAscentView): void {
   el('hud-qalpha').textContent = `${alphaDeg.toFixed(2)}° · ${qAlpha.toFixed(1)} kPa·°`;
   el('hud-extra1-k').textContent = 'P_AMB';
   el('hud-extra1-v').textContent = `${(pAmb / 1000).toFixed(2)} kPa`;
-  el('hud-extra2-k').textContent = 'POS GEO';
+  el('hud-extra2-k').textContent = tr('POS GEO', 'GEO POS');
   el('hud-extra2-v').textContent = `${latDeg.toFixed(2)}°N ${Math.abs(lonDeg).toFixed(2)}°W`;
 
   el('hud-eng').textContent = '9× MERLIN 1D';
@@ -982,7 +999,7 @@ function renderFullReturnFrame(idx: number): void {
   el('hud-pitch').textContent = `${tiltDeg.toFixed(1)}° · ${(pt.omegaRadS * RAD_TO_DEG).toFixed(1)}°/s`;
   el('hud-tvc').textContent = `${betaDeg.toFixed(2)}°`;
   el('hud-tvc-dot').style.left = `${50 + (betaDeg / 5.0) * 45}%`;
-  el('hud-gnc-k').textContent = 'GUIDAGE';
+  el('hud-gnc-k').textContent = tr('GUIDAGE', 'GUIDANCE');
   el('hud-gnc-v').textContent = landingParams.guidanceLaw;
   el('hud-time-pct').textContent = `${pt.t.toFixed(1)} s`;
   inTimeline.value = String(idx);
@@ -1060,10 +1077,10 @@ function renderHoverslamFrame(idx: number): void {
   el('hud-qalpha').textContent = `T-GO ${pt.tGoEstS.toFixed(1)} s`;
   el('hud-extra1-k').textContent = 'K_MASS EST';
   el('hud-extra1-v').textContent = `×${pt.kMass.toFixed(3)}`;
-  el('hud-extra2-k').textContent = 'JAMBES';
-  el('hud-extra2-v').textContent = pt.zM < 250 ? 'DÉPLOYÉES' : 'REPLIÉES';
+  el('hud-extra2-k').textContent = tr('JAMBES', 'LEGS');
+  el('hud-extra2-v').textContent = pt.zM < 250 ? tr('DÉPLOYÉES', 'DEPLOYED') : tr('REPLIÉES', 'STOWED');
 
-  el('hud-eng').textContent = pt.throttle > 0.01 ? '1× MERLIN ON' : 'MOTEUR OFF';
+  el('hud-eng').textContent = pt.throttle > 0.01 ? '1× MERLIN ON' : tr('MOTEUR OFF', 'ENGINE OFF');
   el('hud-thrust').textContent = `${(pt.thrustN / 1000).toFixed(0)} kN · ${pt.twr.toFixed(2)}`;
   el('hud-thr-bar').style.width = `${Math.min(100, pt.throttle * 100).toFixed(0)}%`;
   el('hud-ng').textContent = `${pt.loadFactorG.toFixed(2)} g`;
@@ -1072,7 +1089,7 @@ function renderHoverslamFrame(idx: number): void {
   el('hud-pitch').textContent = `${tiltDeg.toFixed(1)}° · ${(pt.omegaRadS * RAD_TO_DEG).toFixed(1)}°/s`;
   el('hud-tvc').textContent = `${betaDeg.toFixed(2)}°`;
   el('hud-tvc-dot').style.left = `${50 + (betaDeg / 5.0) * 45}%`;
-  el('hud-gnc-k').textContent = 'GUIDAGE';
+  el('hud-gnc-k').textContent = tr('GUIDAGE', 'GUIDANCE');
   el('hud-gnc-v').textContent = landingParams.guidanceLaw;
   el('hud-time-pct').textContent = `${pt.t.toFixed(1)} s`;
   inTimeline.value = String(idx);
@@ -1102,7 +1119,7 @@ function animate(): void {
         updatePlayButton();
         const badge = el('outcome-badge');
         badge.className = 'badge ok';
-        badge.textContent = `MECO ATTEINT (${(alt / 1000).toFixed(1)} km, M ${lastAscentView.diag[DIAG_INDEX.MACH]!.toFixed(1)})`;
+        badge.textContent = tr(`MECO ATTEINT (${(alt / 1000).toFixed(1)} km, M ${lastAscentView.diag[DIAG_INDEX.MACH]!.toFixed(1)})`, `MECO REACHED (${(alt / 1000).toFixed(1)} km, M ${lastAscentView.diag[DIAG_INDEX.MACH]!.toFixed(1)})`);
       }
     } else if (mode === 'full_return' && fullResult?.fullTrace) {
       const tr = fullResult.fullTrace;
@@ -1143,7 +1160,7 @@ function animate(): void {
 
 function applyMode(next: CockpitMode): void {
   mode = next;
-  el('mode-tag').textContent = mode === 'ascent' ? 'ASCENSION' : mode === 'full_return' ? 'RETOUR 180°' : 'HOVERSLAM';
+  el('mode-tag').textContent = mode === 'ascent' ? tr('ASCENSION', 'ASCENT') : mode === 'full_return' ? tr('RETOUR 180°', 'RETURN 180°') : 'HOVERSLAM';
   el('scen-return-inputs').style.display = mode === 'ascent' ? 'none' : 'block';
   el('grp-x0').style.display = mode === 'hoverslam' ? 'flex' : 'none';
   el('grp-merr').style.display = mode === 'hoverslam' ? 'flex' : 'none';
@@ -1297,7 +1314,7 @@ el('btn-precompute').addEventListener('click', async () => {
     allArtifacts = (await loadArtifacts()).artifacts;
     loadParamSetById(paramNode.id);
     showToast(
-      `Batch sauvegardé (${res.storage}) : <strong>${batchNode.id}</strong> → <strong>${paramNode.id}</strong> · <a href="../tracabilite/index.html?focus=${encodeURIComponent(paramNode.id)}">Ouvrir le graphe →</a>`,
+      tr(`Batch sauvegardé (${res.storage}) : <strong>${batchNode.id}</strong> → <strong>${paramNode.id}</strong> · <a href="../tracabilite/index.html?focus=${encodeURIComponent(paramNode.id)}">Ouvrir le graphe →</a>`, `Batch saved (${res.storage}): <strong>${batchNode.id}</strong> → <strong>${paramNode.id}</strong> · <a href="../tracabilite/index.html?focus=${encodeURIComponent(paramNode.id)}">Open the graph →</a>`),
     );
   } else {
     const { batchNode, paramNode } = runPrecomputeLandingBatchArtifacts(
@@ -1318,7 +1335,7 @@ el('btn-precompute').addEventListener('click', async () => {
     if (mode === 'full_return') runFullReturn(true);
     else runHoverslam(true);
     showToast(
-      `Batch sauvegardé (${res.storage}) : <strong>${batchNode.id}</strong> → <strong>${paramNode.id}</strong> · <a href="../tracabilite/index.html?focus=${encodeURIComponent(paramNode.id)}">Ouvrir le graphe →</a>`,
+      tr(`Batch sauvegardé (${res.storage}) : <strong>${batchNode.id}</strong> → <strong>${paramNode.id}</strong> · <a href="../tracabilite/index.html?focus=${encodeURIComponent(paramNode.id)}">Ouvrir le graphe →</a>`, `Batch saved (${res.storage}): <strong>${batchNode.id}</strong> → <strong>${paramNode.id}</strong> · <a href="../tracabilite/index.html?focus=${encodeURIComponent(paramNode.id)}">Open the graph →</a>`),
     );
   }
 });
@@ -1343,7 +1360,7 @@ el('btn-save-params').addEventListener('click', async () => {
     const res = await saveArtifacts([node]);
     allArtifacts = (await loadArtifacts()).artifacts;
     loadParamSetById(node.id);
-    showToast(`Révision sauvegardée (${res.storage}) : <strong>${node.id}</strong> (parent : ${node.parentIds[0]})`);
+    showToast(tr(`Révision sauvegardée (${res.storage}) : <strong>${node.id}</strong> (parent : ${node.parentIds[0]})`, `Revision saved (${res.storage}): <strong>${node.id}</strong> (parent: ${node.parentIds[0]})`));
   } else {
     const label = `Retour live (${landingParams.guidanceLaw}, corr=${landingParams.corridorFrac.toFixed(2)}, tilt=${landingParams.maxTiltDeg}°)`;
     const node = createLiveParamSetArtifact(
@@ -1363,7 +1380,7 @@ el('btn-save-params').addEventListener('click', async () => {
     const res = await saveArtifacts([node]);
     allArtifacts = (await loadArtifacts()).artifacts;
     loadParamSetById(node.id);
-    showToast(`Révision sauvegardée (${res.storage}) : <strong>${node.id}</strong> (parent : ${node.parentIds[0]})`);
+    showToast(tr(`Révision sauvegardée (${res.storage}) : <strong>${node.id}</strong> (parent : ${node.parentIds[0]})`, `Revision saved (${res.storage}): <strong>${node.id}</strong> (parent: ${node.parentIds[0]})`));
   }
 });
 
@@ -1428,7 +1445,7 @@ el('btn-save-run').addEventListener('click', async () => {
   const res = await saveArtifacts([runNode]);
   allArtifacts = (await loadArtifacts()).artifacts;
   showToast(
-    `Run enregistré (${res.storage}) : <strong>${runNode.id}</strong> · <a href="../tracabilite/index.html?focus=${encodeURIComponent(runNode.id)}">Voir dans le graphe →</a>`,
+    tr(`Run enregistré (${res.storage}) : <strong>${runNode.id}</strong> · <a href="../tracabilite/index.html?focus=${encodeURIComponent(runNode.id)}">Voir dans le graphe →</a>`, `Run saved (${res.storage}): <strong>${runNode.id}</strong> · <a href="../tracabilite/index.html?focus=${encodeURIComponent(runNode.id)}">View in graph →</a>`),
   );
 });
 
@@ -1449,11 +1466,11 @@ el('btn-compare').addEventListener('click', () => {
   const rows = laws.map((law) => simulateLandingBurn(retSpec, law, { x0M, windHorizontalMS, massErrorFrac }));
   el('cmp-panel').style.display = 'block';
   el('cmp-table').innerHTML =
-    '<table class="cmp"><thead><tr><th>Loi</th><th>Issue</th><th>x [m]</th><th>vz [m/s]</th><th>vx [m/s]</th><th>Incl. [°]</th><th>Ergols [kg]</th></tr></thead><tbody>' +
+    tr('<table class="cmp"><thead><tr><th>Loi</th><th>Issue</th><th>x [m]</th><th>vz [m/s]</th><th>vx [m/s]</th><th>Incl. [°]</th><th>Ergols [kg]</th></tr></thead><tbody>', '<table class="cmp"><thead><tr><th>Law</th><th>Outcome</th><th>x [m]</th><th>vz [m/s]</th><th>vx [m/s]</th><th>Tilt [°]</th><th>Propellant [kg]</th></tr></thead><tbody>') +
     rows
       .map(
         (r) =>
-          `<tr><td>${r.guidanceName}</td><td><span class="badge ${r.outcome === 'pose' ? 'ok' : 'err'}">${r.outcome}</span></td>` +
+          `<tr><td>${r.guidanceName}</td><td><span class="badge ${r.outcome === 'pose' ? 'ok' : 'err'}">${outcomeLabel(r.outcome, false)}</span></td>` +
           `<td>${r.xContactM.toFixed(2)}</td><td>${r.vContactMS.toFixed(2)}</td><td>${r.vxContactMS.toFixed(2)}</td>` +
           `<td>${r.tiltContactDeg.toFixed(2)}</td><td>${r.propellantUsedKg.toFixed(0)}</td></tr>`,
       )
@@ -1473,7 +1490,7 @@ async function boot(): Promise<void> {
   const loaded = await loadArtifacts();
   allArtifacts = loaded.artifacts;
   const sb = el('storage-badge');
-  sb.textContent = loaded.storage === 'disk' ? 'DISQUE data/artifacts/' : 'LOCALSTORAGE';
+  sb.textContent = loaded.storage === 'disk' ? tr('DISQUE data/artifacts/', 'DISK data/artifacts/') : 'LOCALSTORAGE';
 
   const urlParams = new URLSearchParams(window.location.search);
   const requestedParamId = urlParams.get('paramSet');

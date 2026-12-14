@@ -1,0 +1,147 @@
+{
+  "schema": "verification/1",
+  "id": "regulateur",
+  "titre": "Ascent PD+I controller, notch filter, gain scheduling and thrust bucket",
+  "verifie_le": "2026-12-13",
+  "verifie_par": "Claude (Sonnet 5.5) — not a party independent of the project",
+  "statut_global": "The GravityTurnController (the one that flies) is compared with references written here: PD+I law to 10⁻¹⁷ rad (pitch and yaw, saturation included), PHYSICAL sign of the loop (restoring torque in both planes), integral and anti-windup (pitch and yaw), exact thrust bucket, exact gain scheduling, authority-based scheduling (time constant within 3 %, floor 0.25 and ceiling 2.2), exact pitch program and gravity turn. ONE REAL DEFECT was found by the INDEPENDENT REVIEW (not by my first tests, which only measured the output of RK4 stage k4): the notch filter was ineffective on half of the RK4 weights. On calls k1 and k3, which re-evaluate at the same instant without advancing time, the filter (a) used hard-coded coefficients for a 4 ms step and above all (b) the state ALREADY advanced toward the next sample: the output was that of the following step (half-step advance), and the f₀ notch was 2.2 times too shallow at h = 4 ms (up to 11 times at 20 ms). Fixed (pre-advance states kept, coefficients of the last advanced step): exact notch to 7×10⁻⁷ on all FOUR calls, gain to 4×10⁻⁴ up to 8 Hz, yaw filter included. The closed-loop flights of note 54 are unchanged (PID within 0.1°): the effect of the defect there was negligible on those cases. 10 code mutants detected (4 initial + 6 from the review). Limits: unsourced tuning; loop robustness (note 64); predicted states of the RK4 stages.",
+  "identite": {
+    "resume": "The controller measures the attitude error between the body axis and the target (vertical, then pitch program toward the azimuth), computes u = −(k_p·e + k_i·∫e − k_d·ω) on each axis (pitch, yaw), applies the gains through scheduling (time or Stateflow state) and then through authority μ_c, filters with a Tustin notch filter and saturates at β_max; thrust follows a linear bucket in dynamic pressure.",
+    "code": [
+      {
+        "fichier": "packages/gnc/src/controllers.ts",
+        "symboles": [
+          "GravityTurnController.compute",
+          "applyNotchAxis",
+          "sampleGains",
+          "computeThrottle"
+        ]
+      },
+      {
+        "fichier": "packages/kernel/src/physics/coupled_flex.ts",
+        "symboles": [
+          "BiquadNotchFilter (coupe-bande continu du modèle de marges)"
+        ]
+      }
+    ],
+    "drapeaux": [
+      "useNotch",
+      "gainScheduleEnabled",
+      "authorityGainScheduling",
+      "stateflowEnabled"
+    ]
+  },
+  "hypotheses": [
+    "Project tuning values (k_p, k_d, k_i, f₀, ζ_n, ζ_d, β_max, thrust bucket) are unsourced.",
+    "The derivative is taken on the measured angular velocity (ė = −ω).",
+    "The filter advances on each call whose time exceeds the previous one by more than 1 ns; on an RK4 step it therefore advances to t₀ + h/2 and t₀ + h with dt = h/2.",
+    "The notch filter and the integral use the RK4 stage values (predicted states).",
+    "Stateflow scheduling smooths the gains with α = dt/(0.7 + dt)."
+  ],
+  "equations": [
+    {
+      "latex": "u=-\\left(k_pe+k_i\\!\\int\\!e\\,dt-k_d\\omega\\right),\\ |u|\\le\\beta_{\\max}",
+      "lecture": "PD+I law, derivative on the measured angular velocity",
+      "sources": []
+    },
+    {
+      "latex": "H(s)=\\frac{s^2+2\\zeta_n\\omega_0s+\\omega_0^2}{s^2+2\\zeta_d\\omega_0s+\\omega_0^2},\\quad|H(j\\omega_0)|=\\frac{\\zeta_n}{\\zeta_d}",
+      "lecture": "second-order notch filter; discretized by Tustin with k = tan(πf₀Δt)",
+      "sources": [
+        "V38"
+      ]
+    },
+    {
+      "latex": "\\gamma=\\max\\!\\left(1-\\frac{q-q_0}{q_{\\lim}-q_0}(1-\\gamma_{\\min}),\\gamma_{\\min}\\right)",
+      "lecture": "thrust bucket through Max-Q",
+      "sources": []
+    },
+    {
+      "latex": "\\text{échelle}=\\mathrm{clamp}\\!\\left(\\frac{\\mu_{ref}}{\\mu},0{,}25;2{,}2\\right),\\ \\text{lissée avec }\\tau=0{,}6\\text{ s}",
+      "lecture": "control-authority gain scheduling",
+      "sources": []
+    }
+  ],
+  "sources": [
+    "V38"
+  ],
+  "calcul_main": "reg-calcul-main",
+  "epreuves": [
+    {
+      "id": "reg-notch",
+      "runner": "reg-notch",
+      "titre": "Notch filter: discrete (controller), continuous (margins model), against the exact formula",
+      "niveau": "A",
+      "niveau_texte": "exact analytical formula",
+      "objectif": "Notch at f₀ (7×10⁻⁷) and gain up to 8 Hz (4×10⁻⁴) on all FOUR calls of an RK4 step, yaw channel, 10 ms step; continuous margins filter; 3 reference mutants. Before the fix: k1 and k3 off by 120 %."
+    },
+    {
+      "id": "reg-loi",
+      "runner": "reg-loi",
+      "titre": "PD+I law, signs, saturation, integral, anti-windup, thrust bucket",
+      "niveau": "A",
+      "niveau_texte": "formulas written here, hand calculation",
+      "objectif": "20 error × rate combinations in pitch and yaw to 10⁻¹⁷; restoring torque in both planes; integral and anti-windup within 0.08 rad·s; exact bucket law; 3 mutants killed."
+    },
+    {
+      "id": "reg-planification",
+      "runner": "reg-planification",
+      "titre": "Time-based gain scheduling and authority-based scheduling",
+      "niveau": "A",
+      "niveau_texte": "formulas written here",
+      "objectif": "Exact linear interpolation; scale ∝ μ_ref/μ to 10⁻⁷, floor 0.25; smoothing time constant 0.6 s within 8 % (50 ms grid)."
+    },
+    {
+      "id": "reg-programme",
+      "runner": "reg-programme",
+      "titre": "Pitch program (pitchover)",
+      "niveau": "A",
+      "niveau_texte": "analytical formula",
+      "objectif": "Zero command when the body tracks the target exactly at 7 instants; a 2.5° error gives |β| = k_p·e exactly."
+    },
+    {
+      "id": "reg-calcul-main",
+      "runner": "reg-calcul-main",
+      "titre": "Hand-worked examples",
+      "niveau": "A",
+      "niveau_texte": "hand calculation",
+      "objectif": "u = 0.146 rad for k_p = 3.2, k_d = 2.1, e = 0.02, ω = 0.1; notch ζ_n/ζ_d = 0.0144 measured in the controller."
+    }
+  ],
+  "interrupteurs": [
+    {
+      "flag": "useNotch",
+      "attendu": "Without the notch filter the command is the raw PD+I output; with it, it is filtered on all four calls of the RK4 step (notch of 0.0144 at f₀).",
+      "epreuve": "reg-notch"
+    },
+    {
+      "flag": "authorityGainScheduling",
+      "attendu": "Without authority-based scheduling, the gain scale stays at 1; with it, it follows μ_ref/μ.",
+      "epreuve": "reg-planification"
+    }
+  ],
+  "non_verifie": [
+    "Closed-loop behavior: stability margins and response to disturbances (note 64).",
+    "The notch filter in flight with the PREDICTED states of the RK4 stages (the test injects the exact signal at the stage instants).",
+    "The numerical tuning values (gains, f₀, ζ): no source; Stateflow-state scheduling (note 66).",
+    "Behavior near large errors (> 90°): arctangent discontinuity.",
+    "The landing controller and the neural network (notes 52 to 58)."
+  ],
+  "pieges": [
+    "The catalog pointed to ScheduledFlightController (gain_schedule.ts), a class used only by a test; the controller that flies is GravityTurnController.",
+    "The controller's notch filter (discrete, Tustin) and that of the margins model (continuous) are two implementations of the same transfer function: their equivalence is checked here to 10⁻⁴ and 10⁻⁶.",
+    "The filter advances on EVERY time change: on an RK4 step it receives two samples (h/2 each), not a single one at step h.",
+    "My first notch tests only measured the output of k4: they all passed and did not see the k1 and k3 defect (found by independent review C4 of note 61). A test that passes on the first try is not proof: it must be altered AND confronted with all of the kernel's call patterns.",
+    "The depth criterion no longer depends on a single instant of the step: all four calls k1 to k4 are measured."
+  ],
+  "historique": [
+    {
+      "date": "2026-12-13",
+      "texte": "First version. No defect in the controller or the notch filter; catalog corrected (class pointed to); 4 code mutants detected."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "Independent review: notch filter defect on calls k1 and k3 (already advanced state, hard-coded 4 ms coefficients) fixed in controllers.ts; tests redone on all four calls, the yaw channel, the authority ceiling, rate tracking; 6 more mutants detected."
+    }
+  ]
+}

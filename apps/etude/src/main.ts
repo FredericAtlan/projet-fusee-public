@@ -6,6 +6,7 @@ import {
   reloadArtifactsIntoState,
   type WizardStepId,
 } from './state.js';
+import { tr } from '@projetfusee/specs';
 import { renderStepVehicle } from './step_vehicle.js';
 import { renderStepPhysics } from './step_physics.js';
 import { renderStepRegulators } from './step_regulators.js';
@@ -15,10 +16,10 @@ import { mountHeaderMusicPlayer } from '../../shared/music_player.js';
 mountHeaderMusicPlayer();
 
 const STEPS: readonly { id: WizardStepId; title: string }[] = [
-  { id: '2a', title: '2a. Choix de la fusée' },
-  { id: '2b', title: '2b. Choix des physiques' },
-  { id: '2c', title: '2c. Régulateurs & Batch' },
-  { id: '2d', title: '2d. Simulations 3D & Live' },
+  { id: '2a', title: tr('2a. Choix de la fusée', '2a. Rocket selection') },
+  { id: '2b', title: tr('2b. Choix des physiques', '2b. Physics selection') },
+  { id: '2c', title: tr('2c. Régulateurs & Batch', '2c. Regulators & Batch') },
+  { id: '2d', title: tr('2d. Simulations 3D & Live', '2d. 3D & Live simulations') },
 ];
 
 const el = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -35,8 +36,8 @@ function cleanupSim(): void {
 function updateHeader(): void {
   const veh = getVehicleEntry(st);
   el('study-title-bar').textContent = st.label;
-  el('study-meta-badge').textContent = `${veh.shortName} · ${st.studyId ?? 'NON SAUVEGARDÉ'}`;
-  el('storage-badge').textContent = st.storage === 'disk' ? 'DISQUE data/artifacts/' : 'LOCALSTORAGE';
+  el('study-meta-badge').textContent = `${veh.shortName} · ${st.studyId ?? tr('NON SAUVEGARDÉ', 'NOT SAVED')}`;
+  el('storage-badge').textContent = st.storage === 'disk' ? tr('DISQUE data/artifacts/', 'DISK data/artifacts/') : 'LOCALSTORAGE';
 
   const traceLink = el<HTMLAnchorElement>('btn-study-trace');
   if (st.studyId) {
@@ -67,7 +68,7 @@ function updateHeader(): void {
   const btnNext = el<HTMLButtonElement>('btn-next-step');
   btnPrev.disabled = idxCur <= 0;
   btnNext.disabled = idxCur >= STEPS.length - 1;
-  btnNext.textContent = idxCur < STEPS.length - 1 ? `Suivant : ${STEPS[idxCur + 1]!.title} →` : 'Étape finale (2d)';
+  btnNext.textContent = idxCur < STEPS.length - 1 ? tr(`Suivant : ${STEPS[idxCur + 1]!.title} →`, `Next: ${STEPS[idxCur + 1]!.title} →`) : tr('Étape finale (2d)', 'Final step (2d)');
 }
 
 function renderActiveStep(): void {
@@ -103,7 +104,7 @@ el('btn-save-study').addEventListener('click', async () => {
   const saved = await persistStudyCase(st, false);
   updateHeader();
   const msg = el('wizard-toast');
-  msg.innerHTML = `Cas d'étude sauvegardé (${st.storage}) : <strong>${saved.id}</strong> · <a href="../tracabilite/index.html?focus=${encodeURIComponent(saved.id)}&lineageOnly=1">Traçabilité ↗</a>`;
+  msg.innerHTML = tr(`Cas d'étude sauvegardé (${st.storage}) : <strong>${saved.id}</strong> · <a href="../tracabilite/index.html?focus=${encodeURIComponent(saved.id)}&lineageOnly=1">Traçabilité ↗</a>`, `Case study saved (${st.storage}): <strong>${saved.id}</strong> · <a href="../tracabilite/index.html?focus=${encodeURIComponent(saved.id)}&lineageOnly=1">Traceability ↗</a>`);
   msg.style.display = 'block';
   window.setTimeout(() => {
     msg.style.display = 'none';
@@ -111,11 +112,11 @@ el('btn-save-study').addEventListener('click', async () => {
 });
 
 el('btn-fork-study').addEventListener('click', async () => {
-  if (!st.label.includes('(rév')) st.label = `${st.label} (rév.)`;
+  if (!st.label.includes('(rév') && !st.label.includes('(rev')) st.label = `${st.label} ${tr('(rév.)', '(rev.)')}`;
   const saved = await persistStudyCase(st, true);
   updateHeader();
   const msg = el('wizard-toast');
-  msg.innerHTML = `Nouvelle révision créée (${st.storage}) : <strong>${saved.id}</strong> · <a href="../tracabilite/index.html?focus=${encodeURIComponent(saved.id)}&lineageOnly=1">Traçabilité ↗</a>`;
+  msg.innerHTML = tr(`Nouvelle révision créée (${st.storage}) : <strong>${saved.id}</strong> · <a href="../tracabilite/index.html?focus=${encodeURIComponent(saved.id)}&lineageOnly=1">Traçabilité ↗</a>`, `New revision created (${st.storage}): <strong>${saved.id}</strong> · <a href="../tracabilite/index.html?focus=${encodeURIComponent(saved.id)}&lineageOnly=1">Traceability ↗</a>`);
   msg.style.display = 'block';
   window.setTimeout(() => {
     msg.style.display = 'none';

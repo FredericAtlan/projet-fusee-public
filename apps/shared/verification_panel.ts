@@ -7,6 +7,8 @@
  */
 import katex from 'katex';
 import { mountEngineSandbox } from './engine_sandbox.js';
+import { tr } from '@projetfusee/specs';
+import { localizedDoc, type GlobModules } from './catalogue_i18n.js';
 import { VERIFICATION_RUNNERS, registerAtmosphereSeries, registerEngineData, registerNasaEnvelope, setMicroReturnSpec, setMonteCarloFalcon9, setReturnSpec, setVentFlightData, type VerifChart, type VerifResult } from '@projetfusee/analysis';
 
 interface SourceEntry {
@@ -72,12 +74,15 @@ setMicroReturnSpec(parseFirstStageReturnSpec((generiqueRetourJson as unknown as 
 setMonteCarloFalcon9(parseVehicleSpec(falcon9Json));
 
 const modules = import.meta.glob('../../catalogue/verifications/*.json', { eager: true }) as Record<string, { default: unknown }>;
+// Traductions EN (superposées, même structure) : absentes ou partielles = repli silencieux sur le français
+const modulesEn = import.meta.glob('../../catalogue/en/verifications/*.json', { eager: true }) as GlobModules;
 const docs = new Map<string, VerificationDoc>();
 let sourcesFile: SourcesFile = { statuts: {}, sources: [] };
 for (const [path, mod] of Object.entries(modules)) {
-  if (path.endsWith('/_sources.json')) sourcesFile = mod.default as SourcesFile;
+  const file = path.slice(path.lastIndexOf('/') + 1);
+  if (path.endsWith('/_sources.json')) sourcesFile = localizedDoc(mod.default as SourcesFile, modulesEn, file);
   else {
-    const d = mod.default as VerificationDoc;
+    const d = localizedDoc(mod.default as VerificationDoc, modulesEn, file);
     docs.set(d.id, d);
   }
 }
@@ -113,7 +118,7 @@ export function svgChart(c: VerifChart): string {
       y1 = Math.max(y1, py);
     }
   }
-  if (!Number.isFinite(x0)) return '<div class="muted">aucune donnée</div>';
+  if (!Number.isFinite(x0)) return `<div class="muted">${tr('aucune donnée', 'no data')}</div>`;
   if (x1 === x0) { x0 -= 0.5; x1 += 0.5; }
   if (y1 === y0) { y0 -= 0.5; y1 += 0.5; }
   const padY = (y1 - y0) * 0.06;
@@ -161,28 +166,28 @@ export function svgChart(c: VerifChart): string {
     <text x="${W / 2}" y="16" fill="#e6edf7" font-size="12" text-anchor="middle">${esc(c.title)}</text>
     ${grid}<rect x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="none" stroke="#3a4d70"/>
     ${lines}
-    <text x="${W / 2}" y="${H - 6}" fill="#8ea1be" font-size="11" text-anchor="middle">${esc(c.xLabel)}${c.xLog ? ' (échelle log)' : ''}</text>
-    <text transform="translate(13 ${H / 2}) rotate(-90)" fill="#8ea1be" font-size="11" text-anchor="middle">${esc(c.yLabel)}${c.yLog ? ' (échelle log)' : ''}</text>
+    <text x="${W / 2}" y="${H - 6}" fill="#8ea1be" font-size="11" text-anchor="middle">${esc(c.xLabel)}${c.xLog ? tr(' (échelle log)', ' (log scale)') : ''}</text>
+    <text transform="translate(13 ${H / 2}) rotate(-90)" fill="#8ea1be" font-size="11" text-anchor="middle">${esc(c.yLabel)}${c.yLog ? tr(' (échelle log)', ' (log scale)') : ''}</text>
   </svg><figcaption class="muted" style="font-size:0.78rem;">${legend}${c.note ? `<div style="margin-top:0.25rem;">${esc(c.note)}</div>` : ''}</figcaption></figure>`;
 }
 
-const mo = (o: number) => (o >= 1e6 ? `${(o / 1e6).toFixed(1)} Mo` : `${Math.max(1, Math.round(o / 1e3))} ko`);
+const mo = (o: number) => (o >= 1e6 ? `${(o / 1e6).toFixed(1)} ${tr('Mo', 'MB')}` : `${Math.max(1, Math.round(o / 1e3))} ${tr('ko', 'kB')}`);
 /** Copies de preuves conservées dans le dépôt (apps/public/preuves) ou en local (non versionnées), avec empreinte sha256. */
 function preuvesHtml(s: SourceEntry): string {
-  if (!s.preuves?.length) return '<div class="muted" style="margin-top:0.2rem;font-size:0.74rem;">Aucune copie conservée.</div>';
+  if (!s.preuves?.length) return `<div class="muted" style="margin-top:0.2rem;font-size:0.74rem;">${tr('Aucune copie conservée.', 'No copy kept.')}</div>`;
   const items = s.preuves.map((p) => {
     const name = p.fichier.split('/').pop() ?? p.fichier;
     const link = p.locale
-      ? `<span class="mono">${esc(p.fichier)}</span> <span class="badge warn">copie locale, non versionnée</span>`
+      ? `<span class="mono">${esc(p.fichier)}</span> <span class="badge warn">${tr('copie locale, non versionnée', 'local copy, not versioned')}</span>`
       : `<a href="${esc(new URL('../preuves/' + p.fichier, document.baseURI).href)}" target="_blank" rel="noopener">${esc(name)}</a>`;
-    return `<li>${link} — ${mo(p.octets)} — sha256 <span class="mono" title="${p.sha256}">${p.sha256.slice(0, 12)}…</span> — <a href="${esc(p.url_origine)}" target="_blank" rel="noopener">origine</a></li>`;
+    return `<li>${link} — ${mo(p.octets)} — sha256 <span class="mono" title="${p.sha256}">${p.sha256.slice(0, 12)}…</span> — <a href="${esc(p.url_origine)}" target="_blank" rel="noopener">${tr('origine', 'origin')}</a></li>`;
   });
-  return `<details style="margin-top:0.3rem;"><summary class="muted" style="font-size:0.76rem;cursor:pointer;">Preuves conservées (${s.preuves.length})</summary><ul style="margin:0.2rem 0 0 1rem;padding:0;font-size:0.74rem;">${items.join('')}</ul></details>`;
+  return `<details style="margin-top:0.3rem;"><summary class="muted" style="font-size:0.76rem;cursor:pointer;">${tr('Preuves conservées', 'Evidence kept')} (${s.preuves.length})</summary><ul style="margin:0.2rem 0 0 1rem;padding:0;font-size:0.74rem;">${items.join('')}</ul></details>`;
 }
 
 function verdictBadge(v: string): string {
   const cls = v === 'pass' ? 'ok' : v === 'fail' ? 'err' : 'warn';
-  const txt = v === 'pass' ? 'PASS' : v === 'fail' ? 'ÉCHEC' : 'INFO';
+  const txt = v === 'pass' ? 'PASS' : v === 'fail' ? tr('ÉCHEC', 'FAIL') : 'INFO';
   return `<span class="badge ${cls}">${txt}</span>`;
 }
 
@@ -192,9 +197,9 @@ function resultHtml(r: VerifResult): string {
       (x) => `<tr><td>${verdictBadge(x.verdict)}</td><td>${esc(x.label)}</td><td class="mono">${esc(x.value)}</td><td class="mono">${esc(x.tolerance ?? '—')}</td><td class="mono">${esc(x.margin ?? '—')}</td><td class="muted">${esc(x.reference ?? '')}</td></tr>`,
     )
     .join('');
-  return `<table class="verif-table"><thead><tr><th></th><th>Critère</th><th>Mesure</th><th>Tolérance</th><th>Marge</th><th>Référence / remarque</th></tr></thead><tbody>${rows}</tbody></table>
+  return `<table class="verif-table"><thead><tr><th></th><th>${tr('Critère', 'Criterion')}</th><th>${tr('Mesure', 'Measured')}</th><th>${tr('Tolérance', 'Tolerance')}</th><th>${tr('Marge', 'Margin')}</th><th>${tr('Référence / remarque', 'Reference / note')}</th></tr></thead><tbody>${rows}</tbody></table>
     ${r.charts.map(svgChart).join('')}
-    <div class="muted" style="font-size:0.76rem;">Calculé dans ce navigateur en ${r.ms} ms.</div>`;
+    <div class="muted" style="font-size:0.76rem;">${tr(`Calculé dans ce navigateur en ${r.ms} ms.`, `Computed in this browser in ${r.ms} ms.`)}</div>`;
 }
 
 const STATUT_BADGE: Record<string, string> = {
@@ -215,20 +220,20 @@ export function mountVerification(root: HTMLElement, phenomenonId: string): void
   const list = (items: string[]) => `<ul style="margin:0.2rem 0 0.2rem 1.1rem;padding:0;font-size:0.86rem;">${items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`;
 
   const sourcesHtml =
-    '<table class="verif-table"><thead><tr><th>Id</th><th>Source</th><th>Statut</th><th>Localisation et valeurs lues</th></tr></thead><tbody>' +
+    `<table class="verif-table"><thead><tr><th>Id</th><th>Source</th><th>${tr('Statut', 'Status')}</th><th>${tr('Localisation et valeurs lues', 'Location and values read')}</th></tr></thead><tbody>` +
     doc.sources
       .map((id) => src(id))
       .filter((s): s is SourceEntry => Boolean(s))
       .map(
         (s) => `<tr><td class="mono">${s.id}</td><td>${esc(s.titre)}<div class="muted" style="font-size:0.75rem;">${esc(s.reference)}${s.url ? ` — <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.url)}</a>` : ''}</div></td>
-        <td><span class="badge ${STATUT_BADGE[s.statut] ?? 'warn'}">${esc(s.statut)}</span><div class="muted" style="font-size:0.72rem;">${esc(sourcesFile.statuts[s.statut] ?? '')}${s.lue_le && s.lue_le !== '—' ? ` — lue le ${esc(s.lue_le)}` : ''}</div></td>
-        <td style="font-size:0.8rem;">${esc(s.localisation)}${s.valeurs ? `<div class="mono" style="margin-top:0.2rem;">${esc(s.valeurs)}</div>` : ''}${s.reserve ? `<div class="muted" style="margin-top:0.2rem;"><strong>Réserve :</strong> ${esc(s.reserve)}</div>` : ''}${preuvesHtml(s)}</td></tr>`,
+        <td><span class="badge ${STATUT_BADGE[s.statut] ?? 'warn'}">${esc(s.statut)}</span><div class="muted" style="font-size:0.72rem;">${esc(sourcesFile.statuts[s.statut] ?? '')}${s.lue_le && s.lue_le !== '—' ? tr(` — lue le ${esc(s.lue_le)}`, ` — read on ${esc(s.lue_le)}`) : ''}</div></td>
+        <td style="font-size:0.8rem;">${esc(s.localisation)}${s.valeurs ? `<div class="mono" style="margin-top:0.2rem;">${esc(s.valeurs)}</div>` : ''}${s.reserve ? `<div class="muted" style="margin-top:0.2rem;"><strong>${tr('Réserve', 'Caveat')} :</strong> ${esc(s.reserve)}</div>` : ''}${preuvesHtml(s)}</td></tr>`,
       )
       .join('') +
     '</tbody></table>';
 
   const eqHtml = doc.equations
-    .map((e) => `<div class="eq-box"><div class="eq-math">${tex(e.latex, true)}</div><div class="muted" style="font-size:0.8rem;">${esc(e.lecture)}${e.sources.length ? ` — sources : ${e.sources.join(', ')}` : ' — résultat exact, non sourcé'}</div></div>`)
+    .map((e) => `<div class="eq-box"><div class="eq-math">${tex(e.latex, true)}</div><div class="muted" style="font-size:0.8rem;">${esc(e.lecture)}${e.sources.length ? tr(` — sources : ${e.sources.join(', ')}`, ` — sources: ${e.sources.join(', ')}`) : tr(' — résultat exact, non sourcé', ' — exact result, unsourced')}</div></div>`)
     .join('');
 
   const codeHtml = doc.identite.code
@@ -240,40 +245,40 @@ export function mountVerification(root: HTMLElement, phenomenonId: string): void
       (e) => `<div class="verif-epreuve" data-runner="${e.runner}" style="margin:0.6rem 0;padding:0.55rem 0.7rem;border:1px solid var(--border);border-radius:6px;background:var(--surface);">
         <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;justify-content:space-between;">
           <strong style="font-size:0.9rem;">${esc(e.titre)}</strong>
-          <span><span class="badge" title="${esc(e.niveau_texte)}">niveau ${esc(e.niveau)}</span>
-          <button class="verif-run primary" style="font-size:0.78rem;">Recalculer ici</button>
-          <button class="verif-csv" style="font-size:0.78rem;" disabled>Exporter CSV</button></span>
+          <span><span class="badge" title="${esc(e.niveau_texte)}">${tr('niveau', 'level')} ${esc(e.niveau)}</span>
+          <button class="verif-run primary" style="font-size:0.78rem;">${tr('Recalculer ici', 'Recompute here')}</button>
+          <button class="verif-csv" style="font-size:0.78rem;" disabled>${tr('Exporter CSV', 'Export CSV')}</button></span>
         </div>
-        <div class="muted" style="font-size:0.8rem;margin:0.25rem 0;">${esc(e.objectif)} <em>(niveau de preuve : ${esc(e.niveau_texte)})</em></div>
+        <div class="muted" style="font-size:0.8rem;margin:0.25rem 0;">${esc(e.objectif)} <em>(${tr('niveau de preuve', 'evidence level')} : ${esc(e.niveau_texte)})</em></div>
         <div class="verif-out"></div>
       </div>`,
     )
     .join('');
 
   const interrupteursHtml = doc.interrupteurs.length
-    ? `<table class="verif-table"><thead><tr><th>Drapeau</th><th>Effet attendu</th><th>Mesuré dans</th></tr></thead><tbody>${doc.interrupteurs
+    ? `<table class="verif-table"><thead><tr><th>${tr('Drapeau', 'Flag')}</th><th>${tr('Effet attendu', 'Expected effect')}</th><th>${tr('Mesuré dans', 'Measured in')}</th></tr></thead><tbody>${doc.interrupteurs
         .map((i) => `<tr><td class="mono">${esc(i.flag)}</td><td>${esc(i.attendu)}</td><td class="mono">${esc(i.epreuve)}</td></tr>`)
         .join('')}</tbody></table>`
-    : '<p class="muted" style="font-size:0.85rem;">Aucun interrupteur propre à cette physique.</p>';
+    : `<p class="muted" style="font-size:0.85rem;">${tr('Aucun interrupteur propre à cette physique.', 'No switch specific to this physics.')}</p>`;
 
   root.innerHTML = `
     <style>.verif-table{width:100%;border-collapse:collapse;font-size:0.78rem;table-layout:auto}.verif-table th,.verif-table td{border:1px solid var(--border);padding:0.28rem 0.42rem;text-align:left;vertical-align:top;width:auto!important;word-break:break-word}.verif-table th{background:var(--surface);}</style>
     <div style="margin-top:1rem;padding:0.6rem 0.8rem;border:1px solid rgba(56,189,248,0.4);border-radius:8px;background:rgba(56,189,248,0.05);">
-      <h3 style="margin:0 0 0.2rem;">Page de vérification <span class="badge warn">prototype</span></h3>
-      <div class="muted" style="font-size:0.8rem;">Vérifié le ${esc(doc.verifie_le)} par ${esc(doc.verifie_par)}.</div>
-      <p style="font-size:0.86rem;margin:0.4rem 0;"><strong>Statut :</strong> ${esc(doc.statut_global)}</p>
-      <p class="muted" style="font-size:0.78rem;margin:0.2rem 0 0.5rem;">Niveaux de preuve : <strong>A</strong> solution exacte ou identité · <strong>B</strong> second calcul, formulation différente · <strong>C</strong> donnée publiée par un tiers. Un « PASS » n'est jamais donné sans tolérance affichée.</p>
-      ${sec('1. Identité et code', `<p style="font-size:0.86rem;">${esc(doc.identite.resume)}</p><ul style="font-size:0.84rem;margin:0.2rem 0 0.2rem 1.1rem;padding:0;">${codeHtml}</ul>${doc.identite.drapeaux.length ? `<p class="muted" style="font-size:0.8rem;">Drapeaux : ${doc.identite.drapeaux.map((d) => `<code class="mono">${d}</code>`).join(', ')}</p>` : ''}`)}
-      ${sec('2. Hypothèses et domaine de validité', list(doc.hypotheses))}
-      ${sec('3. Équations', eqHtml)}
-      ${sec('4. Sources, avec leur statut réel', sourcesHtml)}
-      ${sec('5. Calcul à la main', `<div class="verif-hand muted">calcul en cours…</div>`, true)}
-      ${sec('6. Épreuves (à recalculer ici)', `<div style="margin-bottom:0.4rem;"><button class="verif-run-all primary" style="font-size:0.8rem;">Tout recalculer</button></div>${epreuvesHtml}`, true)}
-      ${sec('7. Interrupteurs ON/OFF', interrupteursHtml)}
-      ${phenomenonId === 'moteur-chambre' ? sec('7 bis. Et si… (bac à sable du démarrage, calculé ici)', '<div class="verif-sandbox muted">ouvrir cette section lance la simulation…</div>') : ''}
-      ${sec('8. Ce qui n\'est pas vérifié, et pièges de lecture', `<h4 style="margin:0.2rem 0;">Non vérifié</h4>${list(doc.non_verifie)}<h4 style="margin:0.5rem 0 0.2rem;">Pièges de lecture</h4>${list(doc.pieges)}`)}
-      ${sec('9. Historique des erreurs (les miennes comprises)', `<ul style="font-size:0.84rem;margin:0.2rem 0 0.2rem 1.1rem;padding:0;">${doc.historique.map((h) => `<li><span class="mono">${esc(h.date)}</span> — ${esc(h.texte)}</li>`).join('')}</ul>`)}
-      <p class="muted" style="font-size:0.76rem;margin-top:0.5rem;">Rejouer en ligne de commande : <code class="mono">bash prototypes/audit-independant-12-12/rejouer.sh</code> et <code class="mono">npx vitest run packages/analysis/tests/verification_runs.test.ts</code>.</p>
+      <h3 style="margin:0 0 0.2rem;">${tr('Page de vérification', 'Verification page')} <span class="badge warn">${tr('prototype', 'prototype')}</span></h3>
+      <div class="muted" style="font-size:0.8rem;">${tr(`Vérifié le ${esc(doc.verifie_le)} par ${esc(doc.verifie_par)}.`, `Verified on ${esc(doc.verifie_le)} by ${esc(doc.verifie_par)}.`)}</div>
+      <p style="font-size:0.86rem;margin:0.4rem 0;"><strong>${tr('Statut :', 'Status:')}</strong> ${esc(doc.statut_global)}</p>
+      <p class="muted" style="font-size:0.78rem;margin:0.2rem 0 0.5rem;">${tr("Niveaux de preuve : <strong>A</strong> solution exacte ou identité · <strong>B</strong> second calcul, formulation différente · <strong>C</strong> donnée publiée par un tiers. Un « PASS » n'est jamais donné sans tolérance affichée.", 'Evidence levels: <strong>A</strong> exact solution or identity · <strong>B</strong> second calculation, different formulation · <strong>C</strong> data published by a third party. A “PASS” is never given without a displayed tolerance.')}</p>
+      ${sec(tr('1. Identité et code', '1. Identity and code'), `<p style="font-size:0.86rem;">${esc(doc.identite.resume)}</p><ul style="font-size:0.84rem;margin:0.2rem 0 0.2rem 1.1rem;padding:0;">${codeHtml}</ul>${doc.identite.drapeaux.length ? `<p class="muted" style="font-size:0.8rem;">${tr('Drapeaux', 'Flags')} : ${doc.identite.drapeaux.map((d) => `<code class="mono">${d}</code>`).join(', ')}</p>` : ''}`)}
+      ${sec(tr('2. Hypothèses et domaine de validité', '2. Assumptions and validity domain'), list(doc.hypotheses))}
+      ${sec(tr('3. Équations', '3. Equations'), eqHtml)}
+      ${sec(tr('4. Sources, avec leur statut réel', '4. Sources, with their actual status'), sourcesHtml)}
+      ${sec(tr('5. Calcul à la main', '5. Hand calculation'), `<div class="verif-hand muted">${tr('calcul en cours…', 'computing…')}</div>`, true)}
+      ${sec(tr('6. Épreuves (à recalculer ici)', '6. Tests (recompute here)'), `<div style="margin-bottom:0.4rem;"><button class="verif-run-all primary" style="font-size:0.8rem;">${tr('Tout recalculer', 'Recompute all')}</button></div>${epreuvesHtml}`, true)}
+      ${sec(tr('7. Interrupteurs ON/OFF', '7. ON/OFF switches'), interrupteursHtml)}
+      ${phenomenonId === 'moteur-chambre' ? sec(tr('7 bis. Et si… (bac à sable du démarrage, calculé ici)', '7 bis. What if… (start-up sandbox, computed here)'), `<div class="verif-sandbox muted">${tr('ouvrir cette section lance la simulation…', 'opening this section starts the simulation…')}</div>`) : ''}
+      ${sec(tr('8. Ce qui n\'est pas vérifié, et pièges de lecture', '8. What is not verified, and reading pitfalls'), `<h4 style="margin:0.2rem 0;">${tr('Non vérifié', 'Not verified')}</h4>${list(doc.non_verifie)}<h4 style="margin:0.5rem 0 0.2rem;">${tr('Pièges de lecture', 'Reading pitfalls')}</h4>${list(doc.pieges)}`)}
+      ${sec(tr('9. Historique des erreurs (les miennes comprises)', '9. Error history (mine included)'), `<ul style="font-size:0.84rem;margin:0.2rem 0 0.2rem 1.1rem;padding:0;">${doc.historique.map((h) => `<li><span class="mono">${esc(h.date)}</span> — ${esc(h.texte)}</li>`).join('')}</ul>`)}
+      <p class="muted" style="font-size:0.76rem;margin-top:0.5rem;">${tr('Rejouer en ligne de commande', 'Replay from the command line')} : <code class="mono">bash prototypes/audit-independant-12-12/rejouer.sh</code> ${tr('et', 'and')} <code class="mono">npx vitest run packages/analysis/tests/verification_runs.test.ts</code>.</p>
     </div>`;
 
   // Bac à sable du moteur : monté à la première ouverture de la section (la simulation de référence coûte ~0,5 s)
@@ -305,18 +310,18 @@ export function mountVerification(root: HTMLElement, phenomenonId: string): void
     const out = card.querySelector<HTMLElement>('.verif-out')!;
     const csvBtn = card.querySelector<HTMLButtonElement>('.verif-csv')!;
     if (!runner) {
-      out.innerHTML = '<span class="badge err">ÉCHEC</span> épreuve introuvable';
+      out.innerHTML = `<span class="badge err">${tr('ÉCHEC', 'FAIL')}</span> ${tr('épreuve introuvable', 'test not found')}`;
       return;
     }
-    out.innerHTML = '<span class="muted">calcul en cours…</span>';
+    out.innerHTML = `<span class="muted">${tr('calcul en cours…', 'computing…')}</span>`;
     setTimeout(() => {
       try {
         const r = runner();
         const head = r.pass
-          ? '<span class="badge ok">ÉPREUVE RÉUSSIE</span>'
+          ? `<span class="badge ok">${tr('ÉPREUVE RÉUSSIE', 'TEST PASSED')}</span>`
           : r.echecDocumente
-            ? `<span class="badge err">DÉFAUT CONNU</span> <span style="font-size:0.82rem;">${esc(r.echecDocumente)}</span>`
-            : '<span class="badge err">ÉPREUVE ÉCHOUÉE</span>';
+            ? `<span class="badge err">${tr('DÉFAUT CONNU', 'KNOWN DEFECT')}</span> <span style="font-size:0.82rem;">${esc(r.echecDocumente)}</span>`
+            : `<span class="badge err">${tr('ÉPREUVE ÉCHOUÉE', 'TEST FAILED')}</span>`;
         out.innerHTML = `<div style="margin:0.3rem 0;">${head}</div>` + resultHtml(r);
         csvBtn.disabled = false;
         csvBtn.onclick = () => {
@@ -328,7 +333,7 @@ export function mountVerification(root: HTMLElement, phenomenonId: string): void
           setTimeout(() => URL.revokeObjectURL(a.href), 2000);
         };
       } catch (err) {
-        out.innerHTML = `<span class="badge err">ERREUR</span> <span class="mono">${esc(String(err))}</span>`;
+        out.innerHTML = `<span class="badge err">${tr('ERREUR', 'ERROR')}</span> <span class="mono">${esc(String(err))}</span>`;
       }
     }, 10);
   };

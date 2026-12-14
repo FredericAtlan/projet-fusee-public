@@ -3,7 +3,7 @@
  * et bilan de poussée. Le noyau est comparé à references_forces.ts (équations de NASA TR R-474, quadrature, rotations actives).
  * Ce fichier n'importe aucune valeur de verification_runs.ts (types seulement).
  */
-import { DEFAULT_N1_FLAGS, G0, STATE_INDEX, type GncCommand, type GncController, type GncObservation, type PropulsionTableSpec, type ScenarioSpec, type VehicleSpec } from '@projetfusee/specs';
+import { DEFAULT_N1_FLAGS, G0, STATE_INDEX, tr, type GncCommand, type GncController, type GncObservation, type PropulsionTableSpec, type ScenarioSpec, type VehicleSpec } from '@projetfusee/specs';
 import { PropulsionTableModel, RocketKernel, computeAeroBodyForces, type JorgensenOut } from '@projetfusee/kernel';
 import type { VerifChart, VerifResult, VerifRow } from './verification_runs.js';
 import { BODY2_FIG17, FIG17A_MEASURED, gimbalDirection, jetDampingCoefficientQuadrature, jorgensenReference, jorgensenXacOldVariant, type BodyGeometry } from './references_forces.js';
@@ -11,7 +11,7 @@ import { BODY2_FIG17, FIG17A_MEASURED, gimbalDirection, jetDampingCoefficientQua
 const sci = (v: number, d = 3) => (Number.isFinite(v) ? v.toExponential(d) : String(v));
 
 function rowMax(label: string, measured: number, limit: number, unit: string, reference?: string): VerifRow {
-  const ok = Math.abs(measured) <= limit;
+  unit = unit.replace('(relatif', tr('(relatif', '(relative')); const ok = Math.abs(measured) <= limit;
   const margin = Math.abs(measured) > 0 ? limit / Math.abs(measured) : Infinity;
   return {
     label,
@@ -24,7 +24,7 @@ function rowMax(label: string, measured: number, limit: number, unit: string, re
 }
 
 function toCsv(charts: VerifChart[], rows: VerifRow[]): string {
-  const lines: string[] = ['# lignes', 'label;valeur;reference;tolerance;marge;verdict'];
+  const lines: string[] = [tr('# lignes', '# rows'), tr('label;valeur;reference;tolerance;marge;verdict', 'label;value;reference;tolerance;margin;verdict')];
   for (const r of rows) lines.push([r.label, r.value, r.reference ?? '', r.tolerance ?? '', r.margin ?? '', r.verdict].join(';'));
   for (const c of charts) {
     lines.push('', `# ${c.title}`, `${c.xLabel};${c.series.map((s) => s.name).join(';')}`);
@@ -48,8 +48,8 @@ const S_REF = (Math.PI * D * D) / 4;
 function rocket(overrides: Partial<VehicleSpec['aero']> = {}): VehicleSpec {
   return {
     schemaVersion: '1.0',
-    name: 'Lanceur d\'épreuve (dimensions du fichier Falcon 9)',
-    status: 'hypothèse',
+    name: tr('Lanceur d\'épreuve (dimensions du fichier Falcon 9)', 'Test launcher (Falcon 9 file dimensions)'),
+    status: tr('hypothèse', 'assumption'),
     mass: { m0Kg: 549_054, mDryKg: 138_054 },
     inertia: { fullBodyKgM2: [1.1e6, 1.8e8, 1.8e8], dryBodyKgM2: [3.5e5, 5.5e7, 5.5e7] },
     geometry: { lengthM: 70, diameterM: D, sRefM2: S_REF, volumeM3: 680, planformM2: 245, xCgFromNoseM: 44, xPlanformCentroidFromNoseM: 35 },
@@ -150,22 +150,22 @@ function runAeroJorgensen(): VerifResult {
       }
     }
   }
-  rows.push({ label: 'Lanceur de 70 m × 3,7 m (dimensions du fichier Falcon 9 ; volume, CG et centroïde sont des hypothèses), 73 incidences de 0° à 180° × 4 azimuts', value: `C_dn·η = ${(v.aero.etaFiniteCyl * v.aero.cDnCrossflow).toFixed(3)}, centre de moments x_m = ${XM} m du nez`, reference: 'équations (2.12) à (2.14) de NASA TR R-474, page 10 (page 20 du PDF)', verdict: 'info' });
-  rows.push(rowMax('Coefficient de force normale : noyau contre l\'équation (2.12), écart absolu maximal', maxN, 1e-12, '', 'C_N = sin 2α\' cos(α\'/2) + η C_dn (A_p/A_r) sin² α\''));
-  rows.push(rowMax('Coefficient de moment, 0° ≤ α ≤ 90° : noyau contre l\'équation (2.13), écart absolu maximal', maxM, 1e-9, '', `pire incidence ${worstAlpha}° ; le noyau déduit le bras du centre de poussée x_CG − x_ac de C_m/C_N, puis borne x_ac à [5 %, 95 %] de la longueur`));
-  rows.push(rowMax('Coefficient de moment, 90° < α ≤ 180° : noyau contre l\'équation (2.14) du rapport, écart absolu maximal', maxMBack, 1e-9, '', `pire incidence ${backAlpha}° ; éq. 2.14 : coefficient potentiel (V − A_b·x_m), centre de poussée potentiel au culot (défaut corrigé le 12/12/2026, fiche 47)`));
+  rows.push({ label: tr('Lanceur de 70 m × 3,7 m (dimensions du fichier Falcon 9 ; volume, CG et centroïde sont des hypothèses), 73 incidences de 0° à 180° × 4 azimuts', '70 m × 3.7 m launcher (Falcon 9 file dimensions; volume, CG and centroid are assumptions), 73 angles of attack from 0° to 180° × 4 azimuths'), value: tr(`C_dn·η = ${(v.aero.etaFiniteCyl * v.aero.cDnCrossflow).toFixed(3)}, centre de moments x_m = ${XM} m du nez`, `C_dn·η = ${(v.aero.etaFiniteCyl * v.aero.cDnCrossflow).toFixed(3)}, moment center x_m = ${XM} m from the nose`), reference: tr('équations (2.12) à (2.14) de NASA TR R-474, page 10 (page 20 du PDF)', 'equations (2.12) to (2.14) of NASA TR R-474, page 10 (PDF page 20)'), verdict: 'info' });
+  rows.push(rowMax(tr('Coefficient de force normale : noyau contre l\'équation (2.12), écart absolu maximal', 'Normal force coefficient: kernel vs equation (2.12), maximum absolute deviation'), maxN, 1e-12, '', 'C_N = sin 2α\' cos(α\'/2) + η C_dn (A_p/A_r) sin² α\''));
+  rows.push(rowMax(tr('Coefficient de moment, 0° ≤ α ≤ 90° : noyau contre l\'équation (2.13), écart absolu maximal', 'Moment coefficient, 0° ≤ α ≤ 90°: kernel vs equation (2.13), maximum absolute deviation'), maxM, 1e-9, '', tr(`pire incidence ${worstAlpha}° ; le noyau déduit le bras du centre de poussée x_CG − x_ac de C_m/C_N, puis borne x_ac à [5 %, 95 %] de la longueur`, `worst angle of attack ${worstAlpha}°; the kernel derives the center-of-pressure arm x_CG − x_ac from C_m/C_N, then bounds x_ac to [5%, 95%] of the length`)));
+  rows.push(rowMax(tr('Coefficient de moment, 90° < α ≤ 180° : noyau contre l\'équation (2.14) du rapport, écart absolu maximal', 'Moment coefficient, 90° < α ≤ 180°: kernel vs the report equation (2.14), maximum absolute deviation'), maxMBack, 1e-9, '', tr(`pire incidence ${backAlpha}° ; éq. 2.14 : coefficient potentiel (V − A_b·x_m), centre de poussée potentiel au culot (défaut corrigé le 12/12/2026, fiche 47)`, `worst angle of attack ${backAlpha}°; eq. 2.14: potential coefficient (V − A_b·x_m), potential center of pressure at the base (defect fixed on 12/12/2026, sheet 47)`)));
   rows.push({
-    label: 'Zone où ce bridage s\'active (le bras est alors faux par rapport à l\'équation du rapport)',
-    value: `${nClamped} cas sur ${73 * 4}, à partir de α = ${clampMin}° ; écart maximal de C_m = ${sci(maxMClamped)} (à ${clampAlpha}°)`,
-    reference: 'près de α = 180° (vol culot en avant), C_N → 0 alors que C_m reste fini : le bras C_m/C_N diverge et le noyau le borne. Écart de l\'ordre de 0,1 % du C_m maximal (≈ 47), donc sans effet pratique ; mais c\'est une borne non physique',
+    label: tr('Zone où ce bridage s\'active (le bras est alors faux par rapport à l\'équation du rapport)', 'Zone where this clamp is active (the arm is then wrong with respect to the report equation)'),
+    value: tr(`${nClamped} cas sur ${73 * 4}, à partir de α = ${clampMin}° ; écart maximal de C_m = ${sci(maxMClamped)} (à ${clampAlpha}°)`, `${nClamped} cases out of ${73 * 4}, from α = ${clampMin}°; maximum C_m deviation = ${sci(maxMClamped)} (at ${clampAlpha}°)`),
+    reference: tr('près de α = 180° (vol culot en avant), C_N → 0 alors que C_m reste fini : le bras C_m/C_N diverge et le noyau le borne. Écart de l\'ordre de 0,1 % du C_m maximal (≈ 47), donc sans effet pratique ; mais c\'est une borne non physique', 'near α = 180° (base-first flight), C_N → 0 while C_m remains finite: the C_m/C_N arm diverges and the kernel clamps it. Deviation of the order of 0.1% of the maximum C_m (≈ 47), hence no practical effect; but it is a non-physical bound'),
     verdict: 'info',
   });
-  rows.push(rowMax('Force axiale : noyau contre C_d·cos²α (équations 2.18 et 2.19), écart absolu maximal', maxAx, 1e-12, ''));
-  rows.push(rowMax('Direction de la force normale : opposée à la vitesse transversale (1 + cos de l\'angle)', maxDir, 1e-12, ''));
+  rows.push(rowMax(tr('Force axiale : noyau contre C_d·cos²α (équations 2.18 et 2.19), écart absolu maximal', 'Axial force: kernel vs C_d·cos²α (equations 2.18 and 2.19), maximum absolute deviation'), maxAx, 1e-12, ''));
+  rows.push(rowMax(tr('Direction de la force normale : opposée à la vitesse transversale (1 + cos de l\'angle)', 'Normal force direction: opposite to the transverse velocity (1 + cosine of the angle)'), maxDir, 1e-12, ''));
   addAnalyticLimits(rows, v);
   const charts: VerifChart[] = [
-    { title: 'Coefficient de force normale C_N selon l\'incidence (plan de tangage, azimut 90°)', xLabel: 'incidence α [°]', yLabel: 'C_N', series: [{ name: 'noyau', x: al, y: cnK }, { name: 'TR R-474 éq. 2.12', x: al, y: cnR, dashed: true }] },
-    { title: 'Coefficient de moment C_m selon l\'incidence (plan de tangage, azimut 90°)', xLabel: 'incidence α [°]', yLabel: 'C_m', series: [{ name: 'noyau', x: al, y: cmK }, { name: 'TR R-474 éq. 2.13-2.14', x: al, y: cmR, dashed: true }] },
+    { title: tr('Coefficient de force normale C_N selon l\'incidence (plan de tangage, azimut 90°)', 'Normal force coefficient C_N vs angle of attack (pitch plane, azimuth 90°)'), xLabel: tr('incidence α [°]', 'angle of attack α [°]'), yLabel: 'C_N', series: [{ name: tr('noyau', 'kernel'), x: al, y: cnK }, { name: tr('TR R-474 éq. 2.12', 'TR R-474 eq. 2.12'), x: al, y: cnR, dashed: true }] },
+    { title: tr('Coefficient de moment C_m selon l\'incidence (plan de tangage, azimut 90°)', 'Moment coefficient C_m vs angle of attack (pitch plane, azimuth 90°)'), xLabel: tr('incidence α [°]', 'angle of attack α [°]'), yLabel: 'C_m', series: [{ name: tr('noyau', 'kernel'), x: al, y: cmK }, { name: tr('TR R-474 éq. 2.13-2.14', 'TR R-474 eq. 2.13-2.14'), x: al, y: cmR, dashed: true }] },
   ];
   return finish('fm-aero-jorgensen', t0, rows, charts);
 }
@@ -178,20 +178,20 @@ function addAnalyticLimits(rows: VerifRow[], v: VehicleSpec): void {
   const a = 1e-7;
   const r = aeroCall(v, a, Math.PI / 2, V, q);
   const slope = Math.hypot(r.f[1]!, r.f[2]!) / (q * S_REF) / a;
-  rows.push(rowMax('Pente de C_N à l\'origine (α = 10⁻⁷ rad) contre 2 (corps élancé, théorie de Munk)', slope - 2, 1e-4, '', 'C_N ≈ 2α + η·C_dn·(A_p/A_r)·α² : le terme visqueux ajoute 18,9×α = 1,9×10⁻⁶ ici'));
+  rows.push(rowMax(tr('Pente de C_N à l\'origine (α = 10⁻⁷ rad) contre 2 (corps élancé, théorie de Munk)', 'Slope of C_N at the origin (α = 10⁻⁷ rad) vs 2 (slender body, Munk theory)'), slope - 2, 1e-4, '', tr('C_N ≈ 2α + η·C_dn·(A_p/A_r)·α² : le terme visqueux ajoute 18,9×α = 1,9×10⁻⁶ ici', 'C_N ≈ 2α + η·C_dn·(A_p/A_r)·α²: the viscous term adds 18.9×α = 1.9×10⁻⁶ here')));
   // Moment destabilisant : centre de poussée AVANT le centre de gravité pour ce corps (V < A_b·ℓ) à incidence modérée
   const r10 = aeroCall(v, (10 * Math.PI) / 180, Math.PI / 2, V, q);
   const noseUp = r10.m[1]! > 0;
-  rows.push({ label: 'Moment à 10° d\'incidence : déstabilisant (nez vers le haut, centre de poussée en avant du centre de gravité)', value: noseUp ? 'M_y > 0 (déstabilisant)' : 'M_y < 0 (stabilisant)', reference: 'corps nu sans ailerons : instabilité de Munk, attendue', tolerance: 'signe attendu : M_y > 0', margin: noseUp ? 'signe correct' : 'signe inverse', verdict: noseUp ? 'pass' : 'fail' });
+  rows.push({ label: tr('Moment à 10° d\'incidence : déstabilisant (nez vers le haut, centre de poussée en avant du centre de gravité)', 'Moment at 10° angle of attack: destabilizing (nose up, center of pressure ahead of the center of gravity)'), value: noseUp ? tr('M_y > 0 (déstabilisant)', 'M_y > 0 (destabilizing)') : tr('M_y < 0 (stabilisant)', 'M_y < 0 (stabilizing)'), reference: tr('corps nu sans ailerons : instabilité de Munk, attendue', 'bare body without fins: Munk instability, expected'), tolerance: tr('signe attendu : M_y > 0', 'expected sign: M_y > 0'), margin: noseUp ? tr('signe correct', 'correct sign') : tr('signe inverse', 'reversed sign'), verdict: noseUp ? 'pass' : 'fail' });
   // Cylindre pur : centre de poussée potentiel au nez (volume = A_b·ℓ) → ℓ = x_m ; le noyau borne le bras à 95 % de la longueur de x_CG−x_ac
   const cylVeh = { ...v, geometry: { ...v.geometry, volumeM3: v.geometry.sRefM2 * v.geometry.lengthM }, aero: { ...v.aero, etaFiniteCyl: 0 } } as VehicleSpec;
   const rc = aeroCall(cylVeh, (10 * Math.PI) / 180, Math.PI / 2, V, q);
   const fz = rc.f[2]!;
   const arm = fz !== 0 ? -rc.m[1]! / fz : NaN; // bras effectif du noyau (centre de poussée devant le CG)
   rows.push({
-    label: 'Cylindre pur (V = A_b·ℓ, sans terme visqueux) : centre de poussée de Munk exactement au nez ; bras effectif du noyau',
-    value: `${arm.toFixed(3)} m contre ${(44).toFixed(3)} m (nez à 44 m du CG)`,
-    reference: `le noyau borne x_ac à ≥ 5 % de la longueur (3,5 m du nez) : le bras est réduit de ${((44 - arm) / 44 * 100).toFixed(1)} % pour ce cas limite seulement`,
+    label: tr('Cylindre pur (V = A_b·ℓ, sans terme visqueux) : centre de poussée de Munk exactement au nez ; bras effectif du noyau', 'Pure cylinder (V = A_b·ℓ, no viscous term): Munk center of pressure exactly at the nose; effective kernel arm'),
+    value: tr(`${arm.toFixed(3)} m contre ${(44).toFixed(3)} m (nez à 44 m du CG)`, `${arm.toFixed(3)} m vs ${(44).toFixed(3)} m (nose 44 m from the CG)`),
+    reference: tr(`le noyau borne x_ac à ≥ 5 % de la longueur (3,5 m du nez) : le bras est réduit de ${((44 - arm) / 44 * 100).toFixed(1)} % pour ce cas limite seulement`, `the kernel bounds x_ac to ≥ 5% of the length (3.5 m from the nose): the arm is reduced by ${((44 - arm) / 44 * 100).toFixed(1)}% for this limiting case only`),
     verdict: 'info',
   });
 }
@@ -212,8 +212,8 @@ function runAeroRobust(): VerifResult {
   // (1) STATIQUE : transport d'un moment. Pour une même distribution de pression, le moment autour d'un point décalé de δ vers le nez vaut
   // M'_y = M_y + δ·F_z et M'_z = M_z − δ·F_y. La force ne dépend pas du centre de moments. Aucun livre, aucune convention : de la statique.
   const geoms: [string, BodyGeometry, number][] = [
-    ['lanceur de 70 m (fichier Falcon 9)', GEOM, 1.15 * 0.72],
-    ['corps 2 de la figure 17 du rapport (cône + cylindre, ℓ/d = 9)', BODY2_FIG17, 1.0],
+    [tr('lanceur de 70 m (fichier Falcon 9)', '70 m launcher (Falcon 9 file)'), GEOM, 1.15 * 0.72],
+    [tr('corps 2 de la figure 17 du rapport (cône + cylindre, ℓ/d = 9)', 'body 2 of figure 17 of the report (cone + cylinder, ℓ/d = 9)'), BODY2_FIG17, 1.0],
   ];
   let worstTransfer = 0;
   let worstAt = '';
@@ -248,8 +248,8 @@ function runAeroRobust(): VerifResult {
       }
     }
   }
-  rows.push({ label: 'Méthode 1 — statique (transport d\'un moment) : M\'_y = M_y + δ·F_z, M\'_z = M_z − δ·F_y, force inchangée', value: `${nTests} comparaisons : 2 corps × 34 incidences de 5° à 175° × 4 azimuts × 3 déplacements du centre de moments`, reference: 'une identité de statique, valable pour toute distribution de pression : indépendante du rapport et de ses conventions. Le noyau d\'avant la correction la violait pour α > 90° (centre de poussée dépendant du centre de moments, jusqu\'à 108 % de la longueur du corps)', verdict: 'info' });
-  rows.push(rowMax('Transport d\'un moment : écart relatif maximal du noyau', worstTransfer, 1e-9, '', `pire cas : ${worstAt} ; ${nSkipped} cas où le noyau borne le bras du centre de poussée à [5 %, 95 %] de la longueur sont exclus`));
+  rows.push({ label: tr('Méthode 1 — statique (transport d\'un moment) : M\'_y = M_y + δ·F_z, M\'_z = M_z − δ·F_y, force inchangée', 'Method 1 — statics (moment transport): M\'_y = M_y + δ·F_z, M\'_z = M_z − δ·F_y, force unchanged'), value: tr(`${nTests} comparaisons : 2 corps × 34 incidences de 5° à 175° × 4 azimuts × 3 déplacements du centre de moments`, `${nTests} comparisons: 2 bodies × 34 angles of attack from 5° to 175° × 4 azimuths × 3 moment-center displacements`), reference: tr('une identité de statique, valable pour toute distribution de pression : indépendante du rapport et de ses conventions. Le noyau d\'avant la correction la violait pour α > 90° (centre de poussée dépendant du centre de moments, jusqu\'à 108 % de la longueur du corps)', 'a statics identity, valid for any pressure distribution: independent of the report and its conventions. The kernel before the fix violated it for α > 90° (center of pressure depending on the moment center, up to 108% of the body length)'), verdict: 'info' });
+  rows.push(rowMax(tr('Transport d\'un moment : écart relatif maximal du noyau', 'Moment transport: maximum relative deviation of the kernel'), worstTransfer, 1e-9, '', tr(`pire cas : ${worstAt} ; ${nSkipped} cas où le noyau borne le bras du centre de poussée à [5 %, 95 %] de la longueur sont exclus`, `worst case: ${worstAt}; ${nSkipped} cases where the kernel clamps the center-of-pressure arm to [5%, 95%] of the length are excluded`)));
   // (2) centre de poussée /ℓ en fonction de l'incidence : indépendance vis-à-vis du centre de moments, noyau corrigé et ancienne variante
   const g = BODY2_FIG17;
   const degs: number[] = [];
@@ -266,7 +266,7 @@ function runAeroRobust(): VerifResult {
     xacOld45.push(jorgensenXacOldVariant(alpha, g, 1.0, 0.5 * g.lengthM) / g.lengthM);
     xacOld65.push(jorgensenXacOldVariant(alpha, g, 1.0, 0.72 * g.lengthM) / g.lengthM);
   }
-  rows.push(rowMax('Position du centre de poussée x_ac/ℓ du noyau : étendue de ses valeurs pour 4 centres de moments différents (10° à 175°)', spread, 1e-9, '', 'un centre de poussée est une propriété de l\'écoulement, pas du point où l\'on mesure le moment'));
+  rows.push(rowMax(tr('Position du centre de poussée x_ac/ℓ du noyau : étendue de ses valeurs pour 4 centres de moments différents (10° à 175°)', 'Kernel center-of-pressure position x_ac/ℓ: range of its values for 4 different moment centers (10° to 175°)'), spread, 1e-9, '', tr('un centre de poussée est une propriété de l\'écoulement, pas du point où l\'on mesure le moment', 'a center of pressure is a property of the flow, not of the point where the moment is measured')));
   // (3) comparaison à l'expérience : figure 17(a) du rapport, corps 2
   let worstExp = 0;
   const expDeg: number[] = [];
@@ -278,20 +278,20 @@ function runAeroRobust(): VerifResult {
     expDeg.push(pt.alphaDeg);
     expVal.push(pt.xacOverL);
   }
-  rows.push(rowMax('Méthode 2 — expérience : x_ac/ℓ du noyau contre la mesure (figure 17(a) du rapport, M = 2,9, réf. 63), 5 incidences de 60° à 170°', worstExp, 0.06, '', 'valeurs lues à l\'œil sur la figure (±0,03) ; η·C_dn = 1,0 supposé (M = 2,9 : les valeurs admises du rapport n\'ont pas été confrontées) ; tolérance 0,06 = lecture + dispersion des corps 1 à 3'));
+  rows.push(rowMax(tr('Méthode 2 — expérience : x_ac/ℓ du noyau contre la mesure (figure 17(a) du rapport, M = 2,9, réf. 63), 5 incidences de 60° à 170°', 'Method 2 — experiment: kernel x_ac/ℓ vs measurement (figure 17(a) of the report, M = 2.9, ref. 63), 5 angles of attack from 60° to 170°'), worstExp, 0.06, '', tr('valeurs lues à l\'œil sur la figure (±0,03) ; η·C_dn = 1,0 supposé (M = 2,9 : les valeurs admises du rapport n\'ont pas été confrontées) ; tolérance 0,06 = lecture + dispersion des corps 1 à 3', 'values read by eye on the figure (±0.03); η·C_dn = 1.0 assumed (M = 2.9: the report accepted values were not compared); tolerance 0.06 = reading + scatter of bodies 1 to 3')));
   const k175 = aeroCall(bodyVehicle(g, g.xCgM, 1.0), (175 * Math.PI) / 180, Math.PI / 2, 300, 20_000).scratch.xAcM / g.lengthM;
-  rows.push({ label: 'Même comparaison à 175° (dans la chute brutale de la courbe mesurée)', value: `noyau ${k175.toFixed(3)} contre ≈ 0,80 mesuré`, reference: 'la courbe mesurée plonge de 0,68 à 0,88 entre 160° et 180° : l\'écart de 0,08 à 175° n\'est pas jugé (lecture trop incertaine dans une zone si raide)', verdict: 'info' });
+  rows.push({ label: tr('Même comparaison à 175° (dans la chute brutale de la courbe mesurée)', 'Same comparison at 175° (within the sharp drop of the measured curve)'), value: tr(`noyau ${k175.toFixed(3)} contre ≈ 0,80 mesuré`, `kernel ${k175.toFixed(3)} vs ≈ 0.80 measured`), reference: tr('la courbe mesurée plonge de 0,68 à 0,88 entre 160° et 180° : l\'écart de 0,08 à 175° n\'est pas jugé (lecture trop incertaine dans une zone si raide)', 'the measured curve plunges from 0.68 to 0.88 between 160° and 180°: the 0.08 deviation at 175° is not judged (reading too uncertain in such a steep zone)'), verdict: 'info' });
   charts.push({
-    title: 'Centre de poussée x_ac/ℓ selon l\'incidence (corps 2 de la figure 17(a) du rapport)',
-    xLabel: 'incidence α [°]',
-    yLabel: 'x_ac / ℓ (depuis le nez)',
+    title: tr('Centre de poussée x_ac/ℓ selon l\'incidence (corps 2 de la figure 17(a) du rapport)', 'Center of pressure x_ac/ℓ vs angle of attack (body 2 of figure 17(a) of the report)'),
+    xLabel: tr('incidence α [°]', 'angle of attack α [°]'),
+    yLabel: tr('x_ac / ℓ (depuis le nez)', 'x_ac / ℓ (from the nose)'),
     series: [
-      { name: 'noyau corrigé (indépendant du centre de moments)', x: degs, y: xacNew },
-      { name: 'mesure (figure 17(a), lue à l\'œil)', x: expDeg, y: expVal, markers: true },
-      { name: 'ancienne variante, x_m = 0,5 ℓ', x: degs, y: xacOld45, dashed: true },
-      { name: 'ancienne variante, x_m = 0,72 ℓ', x: degs, y: xacOld65, dashed: true },
+      { name: tr('noyau corrigé (indépendant du centre de moments)', 'corrected kernel (independent of the moment center)'), x: degs, y: xacNew },
+      { name: tr('mesure (figure 17(a), lue à l\'œil)', 'measurement (figure 17(a), read by eye)'), x: expDeg, y: expVal, markers: true },
+      { name: tr('ancienne variante, x_m = 0,5 ℓ', 'former variant, x_m = 0.5 ℓ'), x: degs, y: xacOld45, dashed: true },
+      { name: tr('ancienne variante, x_m = 0,72 ℓ', 'former variant, x_m = 0.72 ℓ'), x: degs, y: xacOld65, dashed: true },
     ],
-    note: 'L\'ancienne variante dépend du point où l\'on mesure le moment et sort du corps (x_ac > ℓ) : impossible physiquement.',
+    note: tr('L\'ancienne variante dépend du point où l\'on mesure le moment et sort du corps (x_ac > ℓ) : impossible physiquement.', 'The former variant depends on the point where the moment is measured and goes outside the body (x_ac > ℓ): physically impossible.'),
   });
   return finish('fm-aero-robuste', t0, rows, charts);
 }
@@ -308,24 +308,24 @@ function runAeroDamping(): VerifResult {
   // Incidence nulle : aucune force normale, seul l'amortissement agit : M = q·S·X·(X/2V)·C_mq·ω
   const r0 = aeroCall(v, 0, 0, V, q, wy, wz);
   const damp = q * S_REF * D * ((D / (2 * V)) * v.aero.cmQ);
-  rows.push(rowMax('Moment d\'amortissement en tangage : noyau contre q·S·X·(X/2V)·C_mq·ω_y', r0.m[1]! - damp * wy, 1e-9, 'N·m', `valeur attendue ${(damp * wy).toExponential(4)} N·m`));
-  rows.push(rowMax('Moment d\'amortissement en lacet : noyau contre q·S·X·(X/2V)·C_mq·ω_z', r0.m[2]! - damp * wz, 1e-9, 'N·m'));
-  rows.push(rowMax('Moment de roulis aérodynamique d\'un corps de révolution', r0.m[0]!, 1e-12, 'N·m', 'attendu : nul'));
-  rows.push({ label: 'Signe de l\'amortissement', value: `C_mq = ${v.aero.cmQ} (négatif)`, reference: 'un C_mq négatif oppose le moment à la vitesse de rotation : stabilisant', tolerance: 'M_y·ω_y < 0', margin: r0.m[1]! * wy < 0 ? 'signe correct' : 'signe inverse', verdict: r0.m[1]! * wy < 0 ? 'pass' : 'fail' });
+  rows.push(rowMax(tr('Moment d\'amortissement en tangage : noyau contre q·S·X·(X/2V)·C_mq·ω_y', 'Pitch damping moment: kernel vs q·S·X·(X/2V)·C_mq·ω_y'), r0.m[1]! - damp * wy, 1e-9, 'N·m', tr(`valeur attendue ${(damp * wy).toExponential(4)} N·m`, `expected value ${(damp * wy).toExponential(4)} N·m`)));
+  rows.push(rowMax(tr('Moment d\'amortissement en lacet : noyau contre q·S·X·(X/2V)·C_mq·ω_z', 'Yaw damping moment: kernel vs q·S·X·(X/2V)·C_mq·ω_z'), r0.m[2]! - damp * wz, 1e-9, 'N·m'));
+  rows.push(rowMax(tr('Moment de roulis aérodynamique d\'un corps de révolution', 'Aerodynamic roll moment of a body of revolution'), r0.m[0]!, 1e-12, 'N·m', tr('attendu : nul', 'expected: zero')));
+  rows.push({ label: tr('Signe de l\'amortissement', 'Damping sign'), value: tr(`C_mq = ${v.aero.cmQ} (négatif)`, `C_mq = ${v.aero.cmQ} (negative)`), reference: tr('un C_mq négatif oppose le moment à la vitesse de rotation : stabilisant', 'a negative C_mq opposes the moment to the rotation rate: stabilizing'), tolerance: 'M_y·ω_y < 0', margin: r0.m[1]! * wy < 0 ? tr('signe correct', 'correct sign') : tr('signe inverse', 'reversed sign'), verdict: r0.m[1]! * wy < 0 ? 'pass' : 'fail' });
   // Traînée à coefficient constant : exactement q S C_d opposée à la vitesse (c'est ce que les cas NASA 9 et 10 exercent déjà)
   const vC = rocket({ model: 'constant_cd' });
   const rd = aeroCall(vC, 0.3, 0.8, V, q, 0, 0, 'constant_cd');
   const dragMag = q * S_REF * vC.aero.cd0;
   const vv = [Math.cos(0.3), Math.sin(0.3) * Math.cos(0.8), Math.sin(0.3) * Math.sin(0.8)];
   const err = Math.hypot(rd.f[0]! + dragMag * vv[0]!, rd.f[1]! + dragMag * vv[1]!, rd.f[2]! + dragMag * vv[2]!) / dragMag;
-  rows.push(rowMax('Traînée à C_d constant : noyau contre −q·S·C_d·v/|v|, écart relatif', err, 1e-12, '(relatif)', 'même formule que les cas NASA 9 et 10 de la page Terre'));
-  rows.push(rowMax('Traînée à C_d constant : moment nul (pas de moment sans excentricité)', Math.hypot(rd.m[0]!, rd.m[1]!, rd.m[2]!), 1e-12, 'N·m'));
+  rows.push(rowMax(tr('Traînée à C_d constant : noyau contre −q·S·C_d·v/|v|, écart relatif', 'Drag at constant C_d: kernel vs −q·S·C_d·v/|v|, relative error'), err, 1e-12, '(relatif)', tr('même formule que les cas NASA 9 et 10 de la page Terre', 'same formula as NASA cases 9 and 10 of the Earth page')));
+  rows.push(rowMax(tr('Traînée à C_d constant : moment nul (pas de moment sans excentricité)', 'Drag at constant C_d: zero moment (no moment without eccentricity)'), Math.hypot(rd.m[0]!, rd.m[1]!, rd.m[2]!), 1e-12, 'N·m'));
   return finish('fm-aero-amortissement', t0, rows, []);
 }
 
 // ----------------------------------------------------------------------------------------- bancs cinétiques (jet damping, TVC)
 class FixedGimbal implements GncController {
-  readonly name = 'braquage fixe';
+  readonly name = tr('braquage fixe', 'fixed gimbal');
   constructor(
     private readonly bp: number,
     private readonly by: number,
@@ -346,8 +346,8 @@ const L_EXIT = 7;
 function benchVehicle(): VehicleSpec {
   return {
     schemaVersion: '1.0',
-    name: 'Banc de poussée',
-    status: 'hypothèse',
+    name: tr('Banc de poussée', 'Thrust test stand'),
+    status: tr('hypothèse', 'assumption'),
     mass: { m0Kg: 10_000, mDryKg: 2_000 },
     inertia: { fullBodyKgM2: [3000, 150_000, 150_000], dryBodyKgM2: [1000, 40_000, 40_000] },
     geometry: { lengthM: 30, diameterM: 2, sRefM2: Math.PI, volumeM3: 80, planformM2: 60, xCgFromNoseM: 15, xPlanformCentroidFromNoseM: 14 },
@@ -365,7 +365,7 @@ const benchTable: PropulsionTableSpec = {
 function benchScenario(jetDamping: boolean, w0: [number, number, number]): ScenarioSpec {
   return {
     id: 'BANC',
-    title: 'banc',
+    title: tr('banc', 'test stand'),
     initial: { latDeg: 10, lonDeg: 0, altM: 400_000, azimuthDeg: 90, pitchDeg: 60, vNed0: [0, 0, 0], omegaB0: w0 },
     flags: { ...DEFAULT_N1_FLAGS, atmosphere: false, jetDamping, transonicDragBump: false, earthJ2: false, earthRotation: false, cgCpMigration: false, aeroModel: 'constant_cd' as const },
     propulsionMode: 'steady_only',
@@ -402,25 +402,25 @@ function runJetDamping(): VerifResult {
   const dIdt = -(MDOT / 8000) * (150_000 - 40_000);
   const cQuad = jetDampingCoefficientQuadrature(L_EXIT, R_EXIT);
   const cExact = L_EXIT * L_EXIT + (R_EXIT * R_EXIT) / 4;
-  rows.push({ label: `Banc : ṁ = ${MDOT} kg/s, plan de sortie à ${L_EXIT} m du centre de gravité, rayon ${R_EXIT} m, ω₀ = (0,2 ; 0,08 ; −0,05) rad/s`, value: `I_y = I_z = ${iy.toFixed(0)} kg·m² (interpolé), dI/dt = ${dIdt.toFixed(0)} kg·m²/s`, reference: 'référence : bilan de moment cinétique du gaz éjecté, calculé par quadrature sur le disque de sortie', verdict: 'info' });
-  rows.push(rowMax('Coefficient ⟨l² + z²⟩ sur le disque de sortie : quadrature contre l² + R²/4', cQuad - cExact, 1e-6, 'm²', 'la moyenne de z² sur un disque uniforme de rayon R vaut R²/4 : justifie le terme 0,25·R² du noyau'));
+  rows.push({ label: tr(`Banc : ṁ = ${MDOT} kg/s, plan de sortie à ${L_EXIT} m du centre de gravité, rayon ${R_EXIT} m, ω₀ = (0,2 ; 0,08 ; −0,05) rad/s`, `Test stand: ṁ = ${MDOT} kg/s, exit plane ${L_EXIT} m from the center of gravity, radius ${R_EXIT} m, ω₀ = (0.2; 0.08; −0.05) rad/s`), value: tr(`I_y = I_z = ${iy.toFixed(0)} kg·m² (interpolé), dI/dt = ${dIdt.toFixed(0)} kg·m²/s`, `I_y = I_z = ${iy.toFixed(0)} kg·m² (interpolated), dI/dt = ${dIdt.toFixed(0)} kg·m²/s`), reference: tr('référence : bilan de moment cinétique du gaz éjecté, calculé par quadrature sur le disque de sortie', 'reference: angular momentum balance of the ejected gas, computed by quadrature over the exit disk'), verdict: 'info' });
+  rows.push(rowMax(tr('Coefficient ⟨l² + z²⟩ sur le disque de sortie : quadrature contre l² + R²/4', 'Coefficient ⟨l² + z²⟩ over the exit disk: quadrature vs l² + R²/4'), cQuad - cExact, 1e-6, 'm²', tr('la moyenne de z² sur un disque uniforme de rayon R vaut R²/4 : justifie le terme 0,25·R² du noyau', 'the mean of z² over a uniform disk of radius R is R²/4: justifies the 0.25·R² term of the kernel')));
   // Pitch / yaw : I ω̇ = −(İ + ṁ C) ω
   const coeff = -(dIdt + MDOT * cExact);
   const expY = (coeff * on.w0[1]!) / iy;
   const expZ = (coeff * on.w0[2]!) / iz;
   const dY = (on.wdot[1]! - off.wdot[1]!) - expY;
   const dZ = (on.wdot[2]! - off.wdot[2]!) - expZ;
-  rows.push(rowMax('Accélération angulaire en tangage due au jet damping (ON − OFF) : noyau contre −(İ + ṁ·C)·ω_y / I_y', dY, 1e-8, 'rad/s²', `attendu ${expY.toExponential(4)} rad/s²`));
-  rows.push(rowMax('Même chose en lacet', dZ, 1e-8, 'rad/s²', `attendu ${expZ.toExponential(4)} rad/s²`));
-  rows.push(rowMax('Roulis : aucun jet damping (ON − OFF)', on.wdot[0]! - off.wdot[0]!, 1e-9, 'rad/s²', 'attendu nul pour un jet axisymétrique centré (van der Ha & Janssens, 2005, cités par le noyau, non ouverts)'));
+  rows.push(rowMax(tr('Accélération angulaire en tangage due au jet damping (ON − OFF) : noyau contre −(İ + ṁ·C)·ω_y / I_y', 'Pitch angular acceleration due to jet damping (ON − OFF): kernel vs −(İ + ṁ·C)·ω_y / I_y'), dY, 1e-8, 'rad/s²', tr(`attendu ${expY.toExponential(4)} rad/s²`, `expected ${expY.toExponential(4)} rad/s²`)));
+  rows.push(rowMax(tr('Même chose en lacet', 'Same in yaw'), dZ, 1e-8, 'rad/s²', tr(`attendu ${expZ.toExponential(4)} rad/s²`, `expected ${expZ.toExponential(4)} rad/s²`)));
+  rows.push(rowMax(tr('Roulis : aucun jet damping (ON − OFF)', 'Roll: no jet damping (ON − OFF)'), on.wdot[0]! - off.wdot[0]!, 1e-9, 'rad/s²', tr('attendu nul pour un jet axisymétrique centré (van der Ha & Janssens, 2005, cités par le noyau, non ouverts)', 'expected zero for a centered axisymmetric jet (van der Ha & Janssens, 2005, cited by the kernel, not opened)')));
   // Interrupteur OFF : un corps qui tourne sans couple n'accélère que par le couplage gyroscopique (I_z − I_x)·ω_z·ω_x / I_y
   const ixNow = 1000 + frac * 2000; // I_x : 1000 (sec) à 3000 (plein)
   const gyroY = ((iz - ixNow) * on.w0[2]! * on.w0[0]!) / iy;
   const gyroZ = ((ixNow - iy) * on.w0[0]! * on.w0[1]!) / iz;
-  rows.push(rowMax('Interrupteur OFF : accélération angulaire en tangage contre le seul couplage gyroscopique (I_z − I_x)ω_zω_x / I_y', off.wdot[1]! - gyroY, 1e-8, 'rad/s²', `attendu ${gyroY.toExponential(4)} rad/s² : teste aussi la dynamique d'Euler de la page 6-DOF`));
-  rows.push(rowMax('Même chose en lacet : (I_x − I_y)ω_xω_y / I_z', off.wdot[2]! - gyroZ, 1e-8, 'rad/s²', `attendu ${gyroZ.toExponential(4)} rad/s²`));
+  rows.push(rowMax(tr('Interrupteur OFF : accélération angulaire en tangage contre le seul couplage gyroscopique (I_z − I_x)ω_zω_x / I_y', 'Switch OFF: pitch angular acceleration vs the gyroscopic coupling alone (I_z − I_x)ω_zω_x / I_y'), off.wdot[1]! - gyroY, 1e-8, 'rad/s²', tr(`attendu ${gyroY.toExponential(4)} rad/s² : teste aussi la dynamique d'Euler de la page 6-DOF`, `expected ${gyroY.toExponential(4)} rad/s²: also tests the Euler dynamics of the 6-DOF page`)));
+  rows.push(rowMax(tr('Même chose en lacet : (I_x − I_y)ω_xω_y / I_z', 'Same in yaw: (I_x − I_y)ω_xω_y / I_z'), off.wdot[2]! - gyroZ, 1e-8, 'rad/s²', tr(`attendu ${gyroZ.toExponential(4)} rad/s²`, `expected ${gyroZ.toExponential(4)} rad/s²`)));
   const signOk = on.wdot[1]! * on.w0[1]! < off.wdot[1]! * on.w0[1]! || Math.abs(expY) < 1e-12;
-  rows.push({ label: 'Effet net du jet damping sur la rotation', value: `ω̇_y ON = ${on.wdot[1]!.toExponential(3)} ; OFF = ${off.wdot[1]!.toExponential(3)} rad/s²`, reference: `l'amortissement par éjection (−ṁ·C = ${(-MDOT * cExact).toFixed(0)} kg·m²/s) l'emporte sur l'effet de l'inertie qui diminue (${(-dIdt).toFixed(0)} kg·m²/s) : ${coeff < 0 ? 'amortissement net' : 'amplification nette'}`, tolerance: 'signe de −(İ + ṁC)', margin: signOk ? 'cohérent' : 'incohérent', verdict: signOk ? 'pass' : 'fail' });
+  rows.push({ label: tr('Effet net du jet damping sur la rotation', 'Net effect of jet damping on rotation'), value: `ω̇_y ON = ${on.wdot[1]!.toExponential(3)} ; OFF = ${off.wdot[1]!.toExponential(3)} rad/s²`, reference: tr(`l'amortissement par éjection (−ṁ·C = ${(-MDOT * cExact).toFixed(0)} kg·m²/s) l'emporte sur l'effet de l'inertie qui diminue (${(-dIdt).toFixed(0)} kg·m²/s) : ${coeff < 0 ? 'amortissement net' : 'amplification nette'}`, `damping by ejection (−ṁ·C = ${(-MDOT * cExact).toFixed(0)} kg·m²/s) outweighs the effect of the decreasing inertia (${(-dIdt).toFixed(0)} kg·m²/s): ${coeff < 0 ? 'net damping' : 'net amplification'}`), tolerance: tr('signe de −(İ + ṁC)', 'sign of −(İ + ṁC)'), margin: signOk ? tr('cohérent', 'consistent') : tr('incohérent', 'inconsistent'), verdict: signOk ? 'pass' : 'fail' });
   return finish('fm-jet-damping', t0, rows, []);
 }
 
@@ -450,13 +450,13 @@ function runTvc(): VerifResult {
     bx.push(Math.hypot(bp, by) * 57.2958);
     err.push(Math.max(e / Math.hypot(expY, expZ), 1e-16));
   }
-  rows.push({ label: 'Banc : poussée 200 kN, plan de sortie à 7 m du centre de gravité, cinq braquages (tangage et lacet) jusqu\'à 11°', value: 'accélération angulaire à t = 0 (différences avant extrapolées), vitesses de rotation nulles, jet damping désactivé', reference: 'référence : direction R_y(β_p)·R_z(β_y)·x̂ et couple r × F écrits à part (rotations actives)', verdict: 'info' });
-  rows.push(rowMax('Direction de la poussée : norme du vecteur unitaire (identité cos²β_p cos²β_y + sin²β_y + sin²β_p cos²β_y = 1)', maxMom, 1e-15, ''));
-  rows.push(rowMax('Accélération angulaire due au braquage : noyau contre (r × F)/I, écart relatif maximal sur 5 braquages', maxAcc, 1e-4, '(relatif)', 'la masse et l\'inertie changent de 1×10⁻⁵ sur 2 ms : tolérance 1×10⁻⁴'));
+  rows.push({ label: tr('Banc : poussée 200 kN, plan de sortie à 7 m du centre de gravité, cinq braquages (tangage et lacet) jusqu\'à 11°', 'Test stand: 200 kN thrust, exit plane 7 m from the center of gravity, five gimbal deflections (pitch and yaw) up to 11°'), value: tr('accélération angulaire à t = 0 (différences avant extrapolées), vitesses de rotation nulles, jet damping désactivé', 'angular acceleration at t = 0 (extrapolated forward differences), zero rotation rates, jet damping disabled'), reference: tr('référence : direction R_y(β_p)·R_z(β_y)·x̂ et couple r × F écrits à part (rotations actives)', 'reference: direction R_y(β_p)·R_z(β_y)·x̂ and torque r × F written separately (active rotations)'), verdict: 'info' });
+  rows.push(rowMax(tr('Direction de la poussée : norme du vecteur unitaire (identité cos²β_p cos²β_y + sin²β_y + sin²β_p cos²β_y = 1)', 'Thrust direction: norm of the unit vector (identity cos²β_p cos²β_y + sin²β_y + sin²β_p cos²β_y = 1)'), maxMom, 1e-15, ''));
+  rows.push(rowMax(tr('Accélération angulaire due au braquage : noyau contre (r × F)/I, écart relatif maximal sur 5 braquages', 'Angular acceleration due to gimbal deflection: kernel vs (r × F)/I, maximum relative error over 5 deflections'), maxAcc, 1e-4, '(relatif)', tr('la masse et l\'inertie changent de 1×10⁻⁵ sur 2 ms : tolérance 1×10⁻⁴', 'the mass and inertia change by 1×10⁻⁵ over 2 ms: tolerance 1×10⁻⁴')));
   // Signe : un braquage de tangage positif crée un moment de tangage négatif (nez vers le bas) pour une tuyère en arrière du CG
   const a = angularAccel(new FixedGimbal(0.05, 0), false, [0, 0, 0]);
-  rows.push({ label: 'Signe : braquage de tangage positif β_p > 0', value: `ω̇_y = ${a.wdot[1]!.toExponential(3)} rad/s²`, reference: 'la poussée est déviée vers −z (vers le haut) au plan de sortie, en arrière du centre de gravité : elle fait piquer le nez (M_y < 0)', tolerance: 'ω̇_y < 0', margin: a.wdot[1]! < 0 ? 'signe correct' : 'signe inverse', verdict: a.wdot[1]! < 0 ? 'pass' : 'fail' });
-  const charts: VerifChart[] = [{ title: 'Accélération angulaire : écart relatif du noyau à r × F / I selon le braquage', xLabel: 'braquage total [°]', yLabel: 'écart relatif', yLog: true, series: [{ name: 'noyau', x: bx, y: err, markers: true }] }];
+  rows.push({ label: tr('Signe : braquage de tangage positif β_p > 0', 'Sign: positive pitch deflection β_p > 0'), value: `ω̇_y = ${a.wdot[1]!.toExponential(3)} rad/s²`, reference: tr('la poussée est déviée vers −z (vers le haut) au plan de sortie, en arrière du centre de gravité : elle fait piquer le nez (M_y < 0)', 'the thrust is deflected toward −z (upward) at the exit plane, aft of the center of gravity: it pitches the nose down (M_y < 0)'), tolerance: 'ω̇_y < 0', margin: a.wdot[1]! < 0 ? tr('signe correct', 'correct sign') : tr('signe inverse', 'reversed sign'), verdict: a.wdot[1]! < 0 ? 'pass' : 'fail' });
+  const charts: VerifChart[] = [{ title: tr('Accélération angulaire : écart relatif du noyau à r × F / I selon le braquage', 'Angular acceleration: relative deviation of the kernel from r × F / I vs gimbal deflection'), xLabel: tr('braquage total [°]', 'total deflection [°]'), yLabel: tr('écart relatif', 'relative error'), yLog: true, series: [{ name: tr('noyau', 'kernel'), x: bx, y: err, markers: true }] }];
   return finish('fm-tvc-poussee', t0, rows, charts);
 }
 
@@ -473,12 +473,12 @@ function runThrustBalance(): VerifResult {
   const ispVac = FVAC / (MD * G0);
   const ispSl = FSL / (MD * G0);
   const aFromDiff = (FVAC - FSL) / PSL;
-  rows.push({ label: 'Falcon 9 (fichier data/vehicles/falcon9.json) : 9 × Merlin 1D', value: `F_sol = 7 605 kN, F_vide = 8 226 kN, ṁ = 2 697 kg/s, A_e = 6,13 m²`, reference: 'chiffres « officiels » et « estimation publique » du fichier (spacex.com, non rouvert par cette vérification)', verdict: 'info' });
-  rows.push(rowMax('Cohérence interne : (F_vide − F_sol)/p_sol contre A_e du fichier, écart relatif', aFromDiff / AE - 1, 1e-3, '(relatif)', `A_e déduite ${aFromDiff.toFixed(4)} m² contre 6,13 m²`));
-  rows.push(rowMax('Isp du vide F_vide/(ṁ·g₀) contre 311 s (valeur du fichier), écart relatif', ispVac / 311 - 1, 2e-3, '(relatif)', `${ispVac.toFixed(2)} s`));
+  rows.push({ label: tr('Falcon 9 (fichier data/vehicles/falcon9.json) : 9 × Merlin 1D', 'Falcon 9 (file data/vehicles/falcon9.json): 9 × Merlin 1D'), value: tr(`F_sol = 7 605 kN, F_vide = 8 226 kN, ṁ = 2 697 kg/s, A_e = 6,13 m²`, `F_SL = 7,605 kN, F_vac = 8,226 kN, ṁ = 2,697 kg/s, A_e = 6.13 m²`), reference: tr('chiffres « officiels » et « estimation publique » du fichier (spacex.com, non rouvert par cette vérification)', 'the file “official” and “public estimate” figures (spacex.com, not reopened by this verification)'), verdict: 'info' });
+  rows.push(rowMax(tr('Cohérence interne : (F_vide − F_sol)/p_sol contre A_e du fichier, écart relatif', 'Internal consistency: (F_vac − F_SL)/p_SL vs A_e of the file, relative error'), aFromDiff / AE - 1, 1e-3, '(relatif)', tr(`A_e déduite ${aFromDiff.toFixed(4)} m² contre 6,13 m²`, `derived A_e ${aFromDiff.toFixed(4)} m² vs 6.13 m²`)));
+  rows.push(rowMax(tr('Isp du vide F_vide/(ṁ·g₀) contre 311 s (valeur du fichier), écart relatif', 'Vacuum Isp F_vac/(ṁ·g₀) vs 311 s (file value), relative error'), ispVac / 311 - 1, 2e-3, '(relatif)', `${ispVac.toFixed(2)} s`));
   // Constat : l'Isp au sol déduite diffère de la valeur citée (282 s)
   const gap = ispSl / 282 - 1;
-  rows.push({ label: 'Isp au niveau de la mer F_sol/(ṁ·g₀) contre 282 s (valeur citée par le fichier)', value: `${ispSl.toFixed(2)} s contre 282 s, soit ${(gap * 100).toFixed(1)} %`, reference: 'les quatre nombres (F_sol, F_vide, Isp sol, Isp vide) ne sont pas mutuellement cohérents : avec F_vide/F_sol = 1,082 et une Isp du vide de 311 s, l\'Isp au sol vaut 287,5 s. Le noyau tient F_sol, F_vide et ṁ (donc 287,5 s) ; l\'Isp sol de 282 s n\'est pas utilisée', verdict: 'info' });
+  rows.push({ label: tr('Isp au niveau de la mer F_sol/(ṁ·g₀) contre 282 s (valeur citée par le fichier)', 'Sea-level Isp F_SL/(ṁ·g₀) vs 282 s (value cited by the file)'), value: tr(`${ispSl.toFixed(2)} s contre 282 s, soit ${(gap * 100).toFixed(1)} %`, `${ispSl.toFixed(2)} s vs 282 s, i.e. ${(gap * 100).toFixed(1)}%`), reference: tr('les quatre nombres (F_sol, F_vide, Isp sol, Isp vide) ne sont pas mutuellement cohérents : avec F_vide/F_sol = 1,082 et une Isp du vide de 311 s, l\'Isp au sol vaut 287,5 s. Le noyau tient F_sol, F_vide et ṁ (donc 287,5 s) ; l\'Isp sol de 282 s n\'est pas utilisée', 'the four numbers (F_SL, F_vac, SL Isp, vacuum Isp) are not mutually consistent: with F_vac/F_SL = 1.082 and a vacuum Isp of 311 s, the sea-level Isp is 287.5 s. The kernel keeps F_SL, F_vac and ṁ (hence 287.5 s); the 282 s SL Isp is not used'), verdict: 'info' });
   // Noyau : poussée = F_vide − p·A_e à plusieurs pressions
   const table: PropulsionTableSpec = {
     schemaVersion: '1.0',
@@ -495,8 +495,8 @@ function runThrustBalance(): VerifResult {
     worst = Math.max(worst, Math.abs(out.thrustN - (FVAC - p * AE)) / FVAC);
     thr.push(out.thrustN / 1000);
   }
-  rows.push(rowMax('Poussée du noyau (régime établi) contre F_vide − p·A_e, écart relatif maximal sur 5 pressions', worst, 1e-12, '(relatif)', 'F = ṁ·v_e + (p_e − p_a)·A_e'));
-  const charts: VerifChart[] = [{ title: 'Poussée selon la pression ambiante (régime établi)', xLabel: 'p ambiante [kPa]', yLabel: 'poussée [kN]', series: [{ name: 'noyau', x: ps.map((p) => p / 1000), y: thr, markers: true }] }];
+  rows.push(rowMax(tr('Poussée du noyau (régime établi) contre F_vide − p·A_e, écart relatif maximal sur 5 pressions', 'Kernel thrust (steady state) vs F_vac − p·A_e, maximum relative error over 5 pressures'), worst, 1e-12, '(relatif)', 'F = ṁ·v_e + (p_e − p_a)·A_e'));
+  const charts: VerifChart[] = [{ title: tr('Poussée selon la pression ambiante (régime établi)', 'Thrust vs ambient pressure (steady state)'), xLabel: tr('p ambiante [kPa]', 'ambient p [kPa]'), yLabel: tr('poussée [kN]', 'thrust [kN]'), series: [{ name: tr('noyau', 'kernel'), x: ps.map((p) => p / 1000), y: thr, markers: true }] }];
   return finish('fm-poussee-bilan', t0, rows, charts);
 }
 
@@ -520,16 +520,16 @@ function runHandAero(): VerifResult {
   const cm = k * pot + visc * ((44 - 35) / D);
   const r = aeroCall(v, alpha, Math.PI / 2, 300, q);
   const steps = [
-    String.raw`\text{Surface de référence : } A_r=\frac{\pi D^2}{4}=${S_REF.toFixed(4)}\ \text{m}^2,\quad \eta C_{d_n}=0{,}72\times1{,}15=${ecn.toFixed(3)}`,
-    String.raw`\text{Terme potentiel à } 30^\circ : \sin 60^\circ\cos 15^\circ=${pot.toFixed(5)}`,
-    String.raw`\text{Terme visqueux : } \eta C_{d_n}\frac{A_p}{A_r}\sin^2 30^\circ=${ecn.toFixed(3)}\times\frac{245}{${S_REF.toFixed(3)}}\times0{,}25=${visc.toFixed(5)}`,
+    tr(String.raw`\text{Surface de référence : } A_r=\frac{\pi D^2}{4}=${S_REF.toFixed(4)}\ \text{m}^2,\quad \eta C_{d_n}=0{,}72\times1{,}15=${ecn.toFixed(3)}`, String.raw`\text{Reference area: } A_r=\frac{\pi D^2}{4}=${S_REF.toFixed(4)}\ \text{m}^2,\quad \eta C_{d_n}=0.72\times1.15=${ecn.toFixed(3)}`),
+    tr(String.raw`\text{Terme potentiel à } 30^\circ : \sin 60^\circ\cos 15^\circ=${pot.toFixed(5)}`, String.raw`\text{Potential term at } 30^\circ : \sin 60^\circ\cos 15^\circ=${pot.toFixed(5)}`),
+    tr(String.raw`\text{Terme visqueux : } \eta C_{d_n}\frac{A_p}{A_r}\sin^2 30^\circ=${ecn.toFixed(3)}\times\frac{245}{${S_REF.toFixed(3)}}\times0{,}25=${visc.toFixed(5)}`, String.raw`\text{Viscous term: } \eta C_{d_n}\frac{A_p}{A_r}\sin^2 30^\circ=${ecn.toFixed(3)}\times\frac{245}{${S_REF.toFixed(3)}}\times0.25=${visc.toFixed(5)}`),
     String.raw`C_N=${pot.toFixed(5)}+${visc.toFixed(5)}=${cn.toFixed(5)}\ \Rightarrow\ N=q A_r C_N=${(q * S_REF * cn).toFixed(0)}\ \text{N}`,
     String.raw`C_m=\frac{V-A_b(\ell-x_m)}{A_r D}\,\text{pot}+\text{visc}\,\frac{x_m-x_c}{D}=${k.toFixed(4)}\times${pot.toFixed(5)}+${visc.toFixed(5)}\times${((44 - 35) / D).toFixed(4)}=${cm.toFixed(4)}`,
-    String.raw`\text{Noyau : } N=${Math.hypot(r.f[1]!, r.f[2]!).toFixed(0)}\ \text{N},\quad C_m=${(r.m[1]! / (q * S_REF * D)).toFixed(4)}`,
+    tr(String.raw`\text{Noyau : } N=${Math.hypot(r.f[1]!, r.f[2]!).toFixed(0)}\ \text{N},\quad C_m=${(r.m[1]! / (q * S_REF * D)).toFixed(4)}`, String.raw`\text{Kernel: } N=${Math.hypot(r.f[1]!, r.f[2]!).toFixed(0)}\ \text{N},\quad C_m=${(r.m[1]! / (q * S_REF * D)).toFixed(4)}`),
   ];
   const rows: VerifRow[] = [
-    rowMax('Force normale à 30° : noyau contre le calcul à la main, écart relatif', Math.hypot(r.f[1]!, r.f[2]!) / (q * S_REF * cn) - 1, 1e-12, '(relatif)'),
-    rowMax('Coefficient de moment à 30° : noyau contre le calcul à la main, écart relatif', r.m[1]! / (q * S_REF * D) / cm - 1, 1e-12, '(relatif)'),
+    rowMax(tr('Force normale à 30° : noyau contre le calcul à la main, écart relatif', 'Normal force at 30°: kernel vs hand calculation, relative error'), Math.hypot(r.f[1]!, r.f[2]!) / (q * S_REF * cn) - 1, 1e-12, '(relatif)'),
+    rowMax(tr('Coefficient de moment à 30° : noyau contre le calcul à la main, écart relatif', 'Moment coefficient at 30°: kernel vs hand calculation, relative error'), r.m[1]! / (q * S_REF * D) / cm - 1, 1e-12, '(relatif)'),
   ];
   return finish('fm-calcul-aero', t0, rows, [], steps);
 }
@@ -544,14 +544,14 @@ function runHandJet(): VerifResult {
   const on = angularAccel(new FixedGimbal(0, 0), true);
   const off = angularAccel(new FixedGimbal(0, 0), false);
   const steps = [
-    String.raw`\text{Gaz éjecté en } (-l,\,y,\,z)\ \text{dans un corps qui tourne à } \omega_y:\quad \vec r\times(\vec\omega\times\vec r)\big|_y=\omega_y\,(l^2+z^2)`,
-    String.raw`\text{Moyenne sur le disque de rayon } R:\ \langle z^2
-angle=\frac{R^2}{4}\ \Rightarrow\ C=l^2+\frac{R^2}{4}=${L_EXIT}^2+\frac{${R_EXIT}^2}{4}=${c.toFixed(4)}\ \text{m}^2`,
+    tr(String.raw`\text{Gaz éjecté en } (-l,\,y,\,z)\ \text{dans un corps qui tourne à } \omega_y:\quad \vec r\times(\vec\omega\times\vec r)\big|_y=\omega_y\,(l^2+z^2)`, String.raw`\text{Gas ejected at } (-l,\,y,\,z)\ \text{in a body rotating at } \omega_y:\quad \vec r\times(\vec\omega\times\vec r)\big|_y=\omega_y\,(l^2+z^2)`),
+    tr(String.raw`\text{Moyenne sur le disque de rayon } R:\ \langle z^2
+angle=\frac{R^2}{4}\ \Rightarrow\ C=l^2+\frac{R^2}{4}=${L_EXIT}^2+\frac{${R_EXIT}^2}{4}=${c.toFixed(4)}\ \text{m}^2`, String.raw`\text{Average over the disk of radius } R:\ \langle z^2\rangle=\frac{R^2}{4}\ \Rightarrow\ C=l^2+\frac{R^2}{4}=${L_EXIT}^2+\frac{${R_EXIT}^2}{4}=${c.toFixed(4)}\ \text{m}^2`),
     String.raw`\dot I_y=-\frac{\dot m}{\Delta m}\,\Delta I_y=-\frac{${MDOT}}{8000}\times110000=${dIdt.toFixed(1)}\ \text{kg·m}^2/\text{s}`,
     String.raw`I_y\dot\omega_y=-(\dot I_y+\dot m\,C)\,\omega_y\ \Rightarrow\ \dot\omega_y=-\frac{(${dIdt.toFixed(1)}+${(MDOT * c).toFixed(1)})\times${w}}{${iy}}=${wdot.toExponential(4)}\ \text{rad/s}^2`,
-    String.raw`\text{Noyau (ON − OFF) : } ${(on.wdot[1]! - off.wdot[1]!).toExponential(4)}\ \text{rad/s}^2`,
+    tr(String.raw`\text{Noyau (ON − OFF) : } ${(on.wdot[1]! - off.wdot[1]!).toExponential(4)}\ \text{rad/s}^2`, String.raw`\text{Kernel (ON − OFF): } ${(on.wdot[1]! - off.wdot[1]!).toExponential(4)}\ \text{rad/s}^2`),
   ];
-  const rows: VerifRow[] = [rowMax('Jet damping en tangage : noyau (ON − OFF) contre le calcul à la main, écart', on.wdot[1]! - off.wdot[1]! - wdot, 1e-8, 'rad/s²')];
+  const rows: VerifRow[] = [rowMax(tr('Jet damping en tangage : noyau (ON − OFF) contre le calcul à la main, écart', 'Pitch jet damping: kernel (ON − OFF) vs hand calculation, deviation'), on.wdot[1]! - off.wdot[1]! - wdot, 1e-8, 'rad/s²')];
   return finish('fm-calcul-jet', t0, rows, [], steps);
 }
 

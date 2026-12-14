@@ -1,4 +1,5 @@
 import { allocateActuatorGroups } from '@projetfusee/gnc';
+import { tr } from '@projetfusee/specs';
 import type { VehicleSpec } from '@projetfusee/specs';
 import type { AscentEvaluationSummary } from '@projetfusee/analysis';
 
@@ -17,7 +18,7 @@ export function renderStep1ActuatorsHtml(opts: Step1ActuatorsOptions): string {
 
   const rocketDiagramSvg = isF9
     ? `
-      <svg viewBox="0 0 260 360" width="100%" style="max-width:260px; display:block; margin:0 auto;" aria-label="Schéma actionneurs Falcon 9">
+      <svg viewBox="0 0 260 360" width="100%" style="max-width:260px; display:block; margin:0 auto;" aria-label="${tr('Schéma actionneurs Falcon 9', 'Falcon 9 actuator diagram')}">
         <defs>
           <linearGradient id="ped-body-f9" x1="0" y1="0" x2="1" y2="0">
             <stop offset="0%" stop-color="#cbd5e1"/><stop offset="50%" stop-color="#f8fafc"/><stop offset="100%" stop-color="#94a3b8"/>
@@ -40,7 +41,7 @@ export function renderStep1ActuatorsHtml(opts: Step1ActuatorsOptions): string {
         <!-- CG -->
         <circle cx="130" cy="${regTab === 'landing' ? '238' : '195'}" r="6.5" fill="#0f172a" stroke="#fbbf24" stroke-width="1.8"/>
         <path d="M130 ${regTab === 'landing' ? '231.5' : '188.5'} L130 ${regTab === 'landing' ? '244.5' : '201.5'} M123.5 ${regTab === 'landing' ? '238' : '195'} L136.5 ${regTab === 'landing' ? '238' : '195'}" stroke="#fbbf24" stroke-width="1.3"/>
-        <text x="150" y="${regTab === 'landing' ? '242' : '199'}" fill="#fbbf24" font-size="9.5" font-weight="700">CG (${regTab === 'landing' ? 'vide, bas' : 'plein, milieu'})</text>
+        <text x="150" y="${regTab === 'landing' ? '242' : '199'}" fill="#fbbf24" font-size="9.5" font-weight="700">${tr(`CG (${regTab === 'landing' ? 'vide, bas' : 'plein, milieu'})`, `CG (${regTab === 'landing' ? 'empty, low' : 'full, mid'})`)}</text>
         <!-- Jambes -->
         <path d="M116 258 L108 292 L116 290 Z" fill="#34d399" opacity="0.8"/>
         <path d="M144 258 L152 292 L144 290 Z" fill="#34d399" opacity="0.8"/>
@@ -56,13 +57,13 @@ export function renderStep1ActuatorsHtml(opts: Step1ActuatorsOptions): string {
         <text x="198" y="118" fill="#7dd3fc" font-size="9.5" font-weight="700">4× Grid Fins</text>
         <line x1="146" y1="298" x2="188" y2="306" stroke="#fb923c" stroke-width="1.1"/>
         <text x="190" y="309" fill="#fdba74" font-size="9.5" font-weight="700">9× Merlin TVC</text>
-        <text x="190" y="321" fill="#94a3b8" font-size="8.2">(18 vérins EMA)</text>
+        <text x="190" y="321" fill="#94a3b8" font-size="8.2">${tr(`(18 vérins EMA)`, `(18 EMA actuators)`)}</text>
         <line x1="110" y1="278" x2="72" y2="278" stroke="#34d399" stroke-width="1.1"/>
-        <text x="8" y="281" fill="#6ee7b7" font-size="9" font-weight="700">4× Jambes</text>
+        <text x="8" y="281" fill="#6ee7b7" font-size="9" font-weight="700">${tr(`4× Jambes`, `4× Legs`)}</text>
       </svg>
     `
     : `
-      <svg viewBox="0 0 260 340" width="100%" style="max-width:260px; display:block; margin:0 auto;" aria-label="Schéma actionneurs Micro-lanceur N2">
+      <svg viewBox="0 0 260 340" width="100%" style="max-width:260px; display:block; margin:0 auto;" aria-label="${tr('Schéma actionneurs Micro-lanceur N2', 'N2 micro-launcher actuator diagram')}">
         <defs>
           <linearGradient id="ped-body-n2" x1="0" y1="0" x2="1" y2="0">
             <stop offset="0%" stop-color="#cbd5e1"/><stop offset="50%" stop-color="#f8fafc"/><stop offset="100%" stop-color="#94a3b8"/>
@@ -79,23 +80,23 @@ export function renderStep1ActuatorsHtml(opts: Step1ActuatorsOptions): string {
         <!-- CG -->
         <circle cx="130" cy="186" r="6.5" fill="#0f172a" stroke="#fbbf24" stroke-width="1.8"/>
         <path d="M130 179.5 L130 192.5 M123.5 186 L136.5 186" stroke="#fbbf24" stroke-width="1.3"/>
-        <text x="148" y="189" fill="#fbbf24" font-size="9.5" font-weight="700">CG (milieu)</text>
+        <text x="148" y="189" fill="#fbbf24" font-size="9.5" font-weight="700">${tr('CG (milieu)', 'CG (mid)')}</text>
         <!-- Tuyère unique Méthane -->
         <polygon points="122,274 138,274 142,292 118,292" fill="#38bdf8"/>
         <path d="M121 294 L130 330 L139 294 Z" fill="#60a5fa" opacity="0.65"/>
         <!-- Annotations -->
         <line x1="168" y1="96" x2="188" y2="86" stroke="#a78bfa" stroke-width="1.1"/>
         <text x="190" y="89" fill="#c4b5fd" font-size="9.5" font-weight="700">4× RCS N₂</text>
-        <text x="190" y="101" fill="#94a3b8" font-size="8.2">(roulis &amp; vide)</text>
+        <text x="190" y="101" fill="#94a3b8" font-size="8.2">${tr(`(roulis &amp; vide)`, `(roll &amp; vacuum)`)}</text>
         <line x1="144" y1="283" x2="184" y2="288" stroke="#38bdf8" stroke-width="1.1"/>
-        <text x="187" y="291" fill="#7dd3fc" font-size="9.5" font-weight="700">1× Tuyère TVC</text>
-        <text x="187" y="303" fill="#94a3b8" font-size="8.2">(2 vérins EMA)</text>
+        <text x="187" y="291" fill="#7dd3fc" font-size="9.5" font-weight="700">${tr(`1× Tuyère TVC`, `1× TVC nozzle`)}</text>
+        <text x="187" y="303" fill="#94a3b8" font-size="8.2">${tr(`(2 vérins EMA)`, `(2 EMA actuators)`)}</text>
       </svg>
     `;
 
   const bottomDiagramSvg = isF9
     ? `
-      <svg viewBox="0 0 260 260" width="100%" style="max-width:240px; display:block; margin:0 auto;" aria-label="Vue de dessous Falcon 9">
+      <svg viewBox="0 0 260 260" width="100%" style="max-width:240px; display:block; margin:0 auto;" aria-label="${tr('Vue de dessous Falcon 9', 'Falcon 9 bottom view')}">
         <!-- 4 Grid Fins en croix -->
         <rect x="115" y="18" width="30" height="10" rx="2" fill="#38bdf8" stroke="#0284c7"/>
         <rect x="115" y="232" width="30" height="10" rx="2" fill="#38bdf8" stroke="#0284c7"/>
@@ -110,24 +111,24 @@ export function renderStep1ActuatorsHtml(opts: Step1ActuatorsOptions): string {
           })
           .join('')}
         <circle cx="130" cy="130" r="12" fill="#f97316" stroke="#fffbeb" stroke-width="1.5"/>
-        <text x="130" y="14" text-anchor="middle" fill="#7dd3fc" font-size="9" font-weight="700">4× Grid Fins (croix)</text>
-        <text x="130" y="255" text-anchor="middle" fill="#fdba74" font-size="9" font-weight="700">Octaweb : 8 ext. + 1 central (TVC)</text>
+        <text x="130" y="14" text-anchor="middle" fill="#7dd3fc" font-size="9" font-weight="700">${tr(`4× Grid Fins (croix)`, `4× Grid Fins (cross)`)}</text>
+        <text x="130" y="255" text-anchor="middle" fill="#fdba74" font-size="9" font-weight="700">${tr(`Octaweb : 8 ext. + 1 central (TVC)`, `Octaweb: 8 outer + 1 center (TVC)`)}</text>
       </svg>
     `
     : `
-      <svg viewBox="0 0 260 260" width="100%" style="max-width:240px; display:block; margin:0 auto;" aria-label="Vue de dessous Micro-lanceur N2">
+      <svg viewBox="0 0 260 260" width="100%" style="max-width:240px; display:block; margin:0 auto;" aria-label="${tr('Vue de dessous Micro-lanceur N2', 'N2 micro-launcher bottom view')}">
         <circle cx="130" cy="130" r="62" fill="#0f172a" stroke="#64748b" stroke-width="2"/>
         <circle cx="130" cy="130" r="24" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.6"/>
         <circle cx="130" cy="56" r="5" fill="#a78bfa"/><circle cx="130" cy="204" r="5" fill="#a78bfa"/>
         <circle cx="56" cy="130" r="5" fill="#a78bfa"/><circle cx="204" cy="130" r="5" fill="#a78bfa"/>
-        <text x="130" y="26" text-anchor="middle" fill="#c4b5fd" font-size="9" font-weight="700">4× Buses RCS N₂</text>
-        <text x="130" y="246" text-anchor="middle" fill="#7dd3fc" font-size="9" font-weight="700">1× Tuyère Méthane centrale (0 roulis)</text>
+        <text x="130" y="26" text-anchor="middle" fill="#c4b5fd" font-size="9" font-weight="700">${tr(`4× Buses RCS N₂`, `4× RCS N₂ nozzles`)}</text>
+        <text x="130" y="246" text-anchor="middle" fill="#7dd3fc" font-size="9" font-weight="700">${tr(`1× Tuyère Méthane centrale (0 roulis)`, `1× central Methane nozzle (0 roll)`)}</text>
       </svg>
     `;
 
   const topDiagramSvg = isF9
     ? `
-      <svg viewBox="0 0 260 260" width="100%" style="max-width:240px; display:block; margin:0 auto;" aria-label="Vue de dessus Falcon 9">
+      <svg viewBox="0 0 260 260" width="100%" style="max-width:240px; display:block; margin:0 auto;" aria-label="${tr('Vue de dessus Falcon 9', 'Falcon 9 top view')}">
         <rect x="112" y="18" width="36" height="14" rx="2" fill="#38bdf8" stroke="#0284c7"/>
         <rect x="112" y="228" width="36" height="14" rx="2" fill="#38bdf8" stroke="#0284c7"/>
         <rect x="18" y="112" width="14" height="36" rx="2" fill="#38bdf8" stroke="#0284c7"/>
@@ -138,20 +139,20 @@ export function renderStep1ActuatorsHtml(opts: Step1ActuatorsOptions): string {
         <circle cx="130" cy="130" r="64" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>
         <circle cx="130" cy="130" r="46" fill="#e2e8f0" stroke="#64748b" stroke-width="1.2"/>
         <circle cx="130" cy="130" r="8" fill="#0f172a" stroke="#fbbf24" stroke-width="1.6"/>
-        <text x="130" y="14" text-anchor="middle" fill="#7dd3fc" font-size="9" font-weight="700">Vue de dessus : 4× Grid Fins + 8× RCS</text>
-        <text x="130" y="255" text-anchor="middle" fill="#c4b5fd" font-size="9" font-weight="700">Gouvernes hautes (bras de levier ~30 m)</text>
+        <text x="130" y="14" text-anchor="middle" fill="#7dd3fc" font-size="9" font-weight="700">${tr(`Vue de dessus : 4× Grid Fins + 8× RCS`, `Top view: 4× Grid Fins + 8× RCS`)}</text>
+        <text x="130" y="255" text-anchor="middle" fill="#c4b5fd" font-size="9" font-weight="700">${tr(`Gouvernes hautes (bras de levier ~30 m)`, `Upper control surfaces (lever arm ~30 m)`)}</text>
       </svg>
     `
     : `
-      <svg viewBox="0 0 260 260" width="100%" style="max-width:240px; display:block; margin:0 auto;" aria-label="Vue de dessus Micro-lanceur N2">
+      <svg viewBox="0 0 260 260" width="100%" style="max-width:240px; display:block; margin:0 auto;" aria-label="${tr('Vue de dessus Micro-lanceur N2', 'N2 micro-launcher top view')}">
         <polygon points="68,130 42,123 42,137" fill="#a78bfa" opacity="0.75"/>
         <polygon points="192,130 218,123 218,137" fill="#a78bfa" opacity="0.75"/>
         <polygon points="130,68 123,42 137,42" fill="#a78bfa" opacity="0.75"/>
         <polygon points="130,192 123,218 137,218" fill="#a78bfa" opacity="0.75"/>
         <circle cx="130" cy="130" r="56" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
         <circle cx="130" cy="130" r="14" fill="#cbd5e1" stroke="#475569"/>
-        <text x="130" y="24" text-anchor="middle" fill="#c4b5fd" font-size="9" font-weight="700">Vue de dessus : coiffe + 4× RCS N₂</text>
-        <text x="130" y="248" text-anchor="middle" fill="#94a3b8" font-size="8.5">Contrôle roulis &amp; attitude hors atmosphère</text>
+        <text x="130" y="24" text-anchor="middle" fill="#c4b5fd" font-size="9" font-weight="700">${tr(`Vue de dessus : coiffe + 4× RCS N₂`, `Top view: fairing + 4× RCS N₂`)}</text>
+        <text x="130" y="248" text-anchor="middle" fill="#94a3b8" font-size="8.5">${tr(`Contrôle roulis &amp; attitude hors atmosphère`, `Roll &amp; attitude control outside the atmosphere`)}</text>
       </svg>
     `;
 
@@ -159,22 +160,22 @@ export function renderStep1ActuatorsHtml(opts: Step1ActuatorsOptions): string {
     <div class="panel" style="margin-bottom:0.9rem; border-color:rgba(56,189,248,0.35);">
       <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.6rem; margin-bottom:0.75rem;">
         <div>
-          <h3 style="margin:0 0 0.25rem 0;">① Inventaire des actionneurs — Avec quoi agit-on sur ${shortName} ?</h3>
+          <h3 style="margin:0 0 0.25rem 0;">${tr(`① Inventaire des actionneurs — Avec quoi agit-on sur ${shortName} ?`, `① Actuator inventory — What do we act with on ${shortName}?`)}</h3>
           <p class="muted" style="margin:0; font-size:0.82rem; max-width:780px;">
-            Dans l’espace 3D, une fusée possède <strong>6 degrés de liberté</strong> (3 translations + 3 rotations : <strong>Tangage</strong>, <strong>Lacet</strong>, <strong>Roulis</strong>).
-            Sans roues ni ailes portantes, elle dispose uniquement de <strong>${isF9 ? '4' : '3'} familles d’organes mécaniques</strong> pour créer des forces et des couples autour de son centre de gravité (CG).
+            ${tr(`Dans l’espace 3D, une fusée possède <strong>6 degrés de liberté</strong> (3 translations + 3 rotations : <strong>Tangage</strong>, <strong>Lacet</strong>, <strong>Roulis</strong>).`, `In 3D space, a rocket has <strong>6 degrees of freedom</strong> (3 translations + 3 rotations: <strong>Pitch</strong>, <strong>Yaw</strong>, <strong>Roll</strong>).`)}
+            ${tr(`Sans roues ni ailes portantes, elle dispose uniquement de <strong>${isF9 ? '4' : '3'} familles d’organes mécaniques</strong> pour créer des forces et des couples autour de son centre de gravité (CG).`, `Without wheels or lifting wings, it only has <strong>${isF9 ? '4' : '3'} families of mechanical devices</strong> to create forces and torques about its center of gravity (CG).`)}
           </p>
         </div>
-        <span class="badge ok">Distinction clé : on tune le régulateur, pas les butées matérielles</span>
+        <span class="badge ok">${tr(`Distinction clé : on tune le régulateur, pas les butées matérielles`, `Key distinction: we tune the controller, not the hardware stops`)}</span>
       </div>
 
       <div style="display:grid; grid-template-columns:minmax(250px, 310px) 1fr; gap:1rem; align-items:start;">
         <div class="card" style="padding:0.7rem; background:rgba(7,13,25,0.68); text-align:center;">
           <div id="s1-view-bar" style="display:flex; gap:0.25rem; justify-content:center; flex-wrap:wrap; margin-bottom:0.5rem;">
-            <button data-s1-view="side" class="primary" style="font-size:0.7rem; padding:0.22rem 0.48rem;">Côté</button>
-            <button data-s1-view="bottom" style="font-size:0.7rem; padding:0.22rem 0.48rem;">Dessous</button>
-            <button data-s1-view="top" style="font-size:0.7rem; padding:0.22rem 0.48rem;">Dessus</button>
-            <button data-s1-view="all" style="font-size:0.7rem; padding:0.22rem 0.48rem;">Toutes</button>
+            <button data-s1-view="side" class="primary" style="font-size:0.7rem; padding:0.22rem 0.48rem;">${tr('Côté', 'Side')}</button>
+            <button data-s1-view="bottom" style="font-size:0.7rem; padding:0.22rem 0.48rem;">${tr('Dessous', 'Bottom')}</button>
+            <button data-s1-view="top" style="font-size:0.7rem; padding:0.22rem 0.48rem;">${tr('Dessus', 'Top')}</button>
+            <button data-s1-view="all" style="font-size:0.7rem; padding:0.22rem 0.48rem;">${tr('Toutes', 'All')}</button>
           </div>
           <div id="s1-pane-side">${rocketDiagramSvg}</div>
           <div id="s1-pane-bottom" style="display:none;">${bottomDiagramSvg}</div>
@@ -187,111 +188,111 @@ export function renderStep1ActuatorsHtml(opts: Step1ActuatorsOptions): string {
             </div>
           </div>
           <div class="muted" style="font-size:0.73rem; margin-top:0.35rem;">
-            Couple créé = <strong>Force × bras de levier (distance au CG)</strong>
+            ${tr(`Couple créé = <strong>Force × bras de levier (distance au CG)</strong>`, `Torque created = <strong>Force × lever arm (distance to CG)</strong>`)}
           </div>
         </div>
 
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(235px, 1fr)); gap:0.7rem;">
           <div class="card" style="padding:0.75rem; border-left:3px solid #34d399;">
             <div style="display:flex; justify-content:space-between; align-items:center;">
-              <strong style="color:#6ee7b7;">1. Poussée principale (Throttle)</strong>
-              <span class="badge">${isF9 ? '9× / 3× / 1×' : '1× Méthane'}</span>
+              <strong style="color:#6ee7b7;">${tr(`1. Poussée principale (Throttle)`, `1. Main thrust (Throttle)`)}</strong>
+              <span class="badge">${isF9 ? '9× / 3× / 1×' : tr('1× Méthane', '1× Methane')}</span>
             </div>
             <p class="muted" style="font-size:0.78rem; margin:0.35rem 0;">
-              Modulation du débit d’ergols (${isF9 ? '40–100 %' : '60–100 %'}) et sélection du nombre de moteurs allumés.
+              ${tr(`Modulation du débit d’ergols (${isF9 ? '40–100 %' : '60–100 %'}) et sélection du nombre de moteurs allumés.`, `Propellant flow modulation (${isF9 ? '40–100%' : '60–100%'}) and selection of the number of engines lit.`)}
             </p>
-            <div style="font-size:0.75rem; color:#cbd5e1;"><strong>Analogie :</strong> l’accélérateur + boîte de vitesses.</div>
-            <div style="font-size:0.73rem; color:#94a3b8; margin-top:0.2rem;">Actif : moteur allumé uniquement.</div>
+            <div style="font-size:0.75rem; color:#cbd5e1;">${tr(`<strong>Analogie :</strong> l’accélérateur + boîte de vitesses.`, `<strong>Analogy:</strong> the accelerator + gearbox.`)}</div>
+            <div style="font-size:0.73rem; color:#94a3b8; margin-top:0.2rem;">${tr(`Actif : moteur allumé uniquement.`, `Active: engine lit only.`)}</div>
           </div>
 
           <div class="card" style="padding:0.75rem; border-left:3px solid #fb923c;">
             <div style="display:flex; justify-content:space-between; align-items:center;">
-              <strong style="color:#fdba74;">2. Tuyères orientables (TVC)</strong>
-              <span class="badge">${isF9 ? '18 vérins EMA' : '2 vérins EMA'}</span>
+              <strong style="color:#fdba74;">${tr(`2. Tuyères orientables (TVC)`, `2. Gimballed nozzles (TVC)`)}</strong>
+              <span class="badge">${tr(`${isF9 ? '18 vérins EMA' : '2 vérins EMA'}`, `${isF9 ? '18 EMA actuators' : '2 EMA actuators'}`)}</span>
             </div>
             <p class="muted" style="font-size:0.78rem; margin:0.35rem 0;">
-              Des vérins électriques orientent la poussée de <code>±5° à ±8°</code> (courant max <code>95 A</code>). Couple colossal en propulsion.
+              ${tr(`Des vérins électriques orientent la poussée de <code>±5° à ±8°</code> (courant max <code>95 A</code>). Couple colossal en propulsion.`, `Electric actuators steer the thrust by <code>±5° to ±8°</code> (max current <code>95 A</code>). Colossal torque while under thrust.`)}
             </p>
-            <div style="font-size:0.75rem; color:#cbd5e1;"><strong>Analogie :</strong> garder un manche à balai en équilibre sur la paume.</div>
-            <div style="font-size:0.73rem; color:#94a3b8; margin-top:0.2rem;">Piège roulis : 1 moteur seul ne crée <strong>0 roulis</strong> !</div>
+            <div style="font-size:0.75rem; color:#cbd5e1;">${tr(`<strong>Analogie :</strong> garder un manche à balai en équilibre sur la paume.`, `<strong>Analogy:</strong> balancing a broomstick on your palm.`)}</div>
+            <div style="font-size:0.73rem; color:#94a3b8; margin-top:0.2rem;">${tr(`Piège roulis : 1 moteur seul ne crée <strong>0 roulis</strong> !`, `Roll trap: a single engine creates <strong>0 roll</strong>!`)}</div>
           </div>
 
           <div class="card" style="padding:0.75rem; border-left:3px solid #a78bfa;">
             <div style="display:flex; justify-content:space-between; align-items:center;">
-              <strong style="color:#c4b5fd;">3. Propulseurs gaz froids (RCS N₂)</strong>
-              <span class="badge">${isF9 ? '8 buses (2 pods)' : '4 buses'}</span>
+              <strong style="color:#c4b5fd;">${tr(`3. Propulseurs gaz froids (RCS N₂)`, `3. Cold-gas thrusters (RCS N₂)`)}</strong>
+              <span class="badge">${tr(`${isF9 ? '8 buses (2 pods)' : '4 buses'}`, `${isF9 ? '8 nozzles (2 pods)' : '4 nozzles'}`)}</span>
             </div>
             <p class="muted" style="font-size:0.78rem; margin:0.35rem 0;">
-              Petites buses d’azote comprimé en haut de l’étage. Couple faible mais grand bras de levier (~30 m sur F9 vide).
+              ${tr(`Petites buses d’azote comprimé en haut de l’étage. Couple faible mais grand bras de levier (~30 m sur F9 vide).`, `Small compressed-nitrogen nozzles at the top of the stage. Low torque but a long lever arm (~30 m on an empty F9).`)}
             </p>
-            <div style="font-size:0.75rem; color:#cbd5e1;"><strong>Analogie :</strong> des soufflettes d’air comprimé en bout de perche.</div>
-            <div style="font-size:0.73rem; color:#94a3b8; margin-top:0.2rem;">Indispensable : <strong>dans le vide / moteur éteint</strong> (Flip 180°).</div>
+            <div style="font-size:0.75rem; color:#cbd5e1;">${tr(`<strong>Analogie :</strong> des soufflettes d’air comprimé en bout de perche.`, `<strong>Analogy:</strong> compressed-air blowguns at the end of a pole.`)}</div>
+            <div style="font-size:0.73rem; color:#94a3b8; margin-top:0.2rem;">${tr(`Indispensable : <strong>dans le vide / moteur éteint</strong> (Flip 180°).`, `Essential: <strong>in vacuum / engine off</strong> (180° Flip).`)}</div>
           </div>
 
           <div class="card" style="padding:0.75rem; border-left:3px solid #38bdf8; ${isF9 ? '' : 'opacity:0.55;'}">
             <div style="display:flex; justify-content:space-between; align-items:center;">
-              <strong style="color:#7dd3fc;">4. Ailerons cellulaires (Grid Fins)</strong>
-              <span class="badge">${isF9 ? '4 ailerons' : 'Non équipés'}</span>
+              <strong style="color:#7dd3fc;">${tr(`4. Ailerons cellulaires (Grid Fins)`, `4. Lattice fins (Grid Fins)`)}</strong>
+              <span class="badge">${tr(`${isF9 ? '4 ailerons' : 'Non équipés'}`, `${isF9 ? '4 fins' : 'Not fitted'}`)}</span>
             </div>
             <p class="muted" style="font-size:0.78rem; margin:0.35rem 0;">
               ${
                 isF9
-                  ? '4 grilles rotatives en titane en haut du 1er étage. Effort proportionnel à la pression de l’air (q_dyn), avec creux autour de Mach 1.'
-                  : 'Le Micro-lanceur N2 est consommable (pas de retour sur Terre) : il ne dispose pas de Grid Fins ni de jambes.'
+                  ? tr(`4 grilles rotatives en titane en haut du 1er étage. Effort proportionnel à la pression de l’air (q_dyn), avec creux autour de Mach 1.`, `4 rotating titanium grids at the top of the 1st stage. Force proportional to air pressure (q_dyn), with a dip around Mach 1.`)
+                  : tr(`Le Micro-lanceur N2 est consommable (pas de retour sur Terre) : il ne dispose pas de Grid Fins ni de jambes.`, `The N2 micro-launcher is expendable (no return to Earth): it has no Grid Fins or legs.`)
               }
             </p>
-            <div style="font-size:0.75rem; color:#cbd5e1;"><strong>Analogie :</strong> la main sortie par la fenêtre d’une voiture (efficace à haute vitesse).</div>
+            <div style="font-size:0.75rem; color:#cbd5e1;">${tr(`<strong>Analogie :</strong> la main sortie par la fenêtre d’une voiture (efficace à haute vitesse).`, `<strong>Analogy:</strong> a hand held out of a car window (effective at high speed).`)}</div>
           </div>
         </div>
       </div>
 
       <!-- Frise : Qui fonctionne quand ? -->
       <div class="card" style="margin-top:0.85rem; padding:0.75rem; background:rgba(10,18,34,0.75);">
-        <strong style="font-size:0.84rem; display:block; margin-bottom:0.45rem;">Frise « Qui fonctionne quand ? » — Aucun actionneur ne couvre tout le vol seul</strong>
+        <strong style="font-size:0.84rem; display:block; margin-bottom:0.45rem;">${tr(`Frise « Qui fonctionne quand ? » — Aucun actionneur ne couvre tout le vol seul`, `“Who works when?” timeline — No single actuator covers the whole flight`)}</strong>
         <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:0.45rem; font-size:0.74rem;">
           <div style="padding:0.48rem; border-radius:6px; background:rgba(251,146,60,0.16); border:1px solid rgba(251,146,60,0.45);">
-            <div style="font-weight:700; color:#fdba74;">1. Décollage → 65 km</div>
-            <div class="muted" style="margin-top:0.15rem;">Moteur plein gaz → <strong>TVC maître absolu</strong>.</div>
+            <div style="font-weight:700; color:#fdba74;">${tr(`1. Décollage → 65 km`, `1. Liftoff → 65 km`)}</div>
+            <div class="muted" style="margin-top:0.15rem;">${tr(`Moteur plein gaz → <strong>TVC maître absolu</strong>.`, `Engine at full throttle → <strong>TVC is the absolute master</strong>.`)}</div>
           </div>
           <div style="padding:0.48rem; border-radius:6px; background:rgba(167,139,250,0.16); border:1px solid rgba(167,139,250,0.45);">
-            <div style="font-weight:700; color:#c4b5fd;">2. Vide &amp; Flip 180° (65–150 km)</div>
-            <div class="muted" style="margin-top:0.15rem;">Moteur OFF + zéro air → <strong>RCS N₂ seuls actifs</strong>.</div>
+            <div style="font-weight:700; color:#c4b5fd;">${tr(`2. Vide &amp; Flip 180° (65–150 km)`, `2. Vacuum &amp; 180° Flip (65–150 km)`)}</div>
+            <div class="muted" style="margin-top:0.15rem;">${tr(`Moteur OFF + zéro air → <strong>RCS N₂ seuls actifs</strong>.`, `Engine OFF + zero air → <strong>only RCS N₂ active</strong>.`)}</div>
           </div>
           <div style="padding:0.48rem; border-radius:6px; background:rgba(56,189,248,0.16); border:1px solid rgba(56,189,248,0.45);">
-            <div style="font-weight:700; color:#7dd3fc;">3. Rentrée air dense (70→1 km)</div>
-            <div class="muted" style="margin-top:0.15rem;">Moteur OFF + grande vitesse → <strong>Grid Fins dominants</strong>.</div>
+            <div style="font-weight:700; color:#7dd3fc;">${tr(`3. Rentrée air dense (70→1 km)`, `3. Dense-air reentry (70→1 km)`)}</div>
+            <div class="muted" style="margin-top:0.15rem;">${tr(`Moteur OFF + grande vitesse → <strong>Grid Fins dominants</strong>.`, `Engine OFF + high speed → <strong>Grid Fins dominate</strong>.`)}</div>
           </div>
           <div style="padding:0.48rem; border-radius:6px; background:rgba(52,211,153,0.16); border:1px solid rgba(52,211,153,0.45);">
-            <div style="font-weight:700; color:#6ee7b7;">4. Hoverslam final (1 km → 0 m)</div>
-            <div class="muted" style="margin-top:0.15rem;">Vitesse → 0 (fins inefficaces) → <strong>1× TVC reprend la main</strong>.</div>
+            <div style="font-weight:700; color:#6ee7b7;">${tr(`4. Hoverslam final (1 km → 0 m)`, `4. Final hoverslam (1 km → 0 m)`)}</div>
+            <div class="muted" style="margin-top:0.15rem;">${tr(`Vitesse → 0 (fins inefficaces) → <strong>1× TVC reprend la main</strong>.`, `Speed → 0 (fins ineffective) → <strong>1× TVC takes over</strong>.`)}</div>
           </div>
         </div>
       </div>
 
       <!-- Encart dédié : Comment compenser le vent ? -->
       <div class="card" style="margin-top:0.85rem; padding:0.8rem; border:1px solid rgba(251,191,36,0.42); background:rgba(251,191,36,0.06);">
-        <strong style="font-size:0.88rem; color:#fde68a; display:block; margin-bottom:0.4rem;">💨 Comment une fusée compense-t-elle le vent sans propulseur latéral puissant ?</strong>
+        <strong style="font-size:0.88rem; color:#fde68a; display:block; margin-bottom:0.4rem;">${tr(`💨 Comment une fusée compense-t-elle le vent sans propulseur latéral puissant ?`, `💨 How does a rocket compensate for wind without a powerful lateral thruster?`)}</strong>
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:0.65rem; font-size:0.77rem;">
           <div>
-            <div style="font-weight:700; color:#f8fafc; margin-bottom:0.2rem;">Effet 1 : Le vent fait BASCULER</div>
+            <div style="font-weight:700; color:#f8fafc; margin-bottom:0.2rem;">${tr(`Effet 1 : Le vent fait BASCULER`, `Effect 1: Wind makes it TIP OVER`)}</div>
             <p class="muted" style="margin:0; line-height:1.42;">
-              Le point d’appui du vent (CP) étant souvent au-dessus du CG, la fusée est instable comme un balai à l’envers.
-              Le <strong>TVC</strong> braque immédiatement la tuyère pour créer un couple opposé exact.
+              ${tr(`Le point d’appui du vent (CP) étant souvent au-dessus du CG, la fusée est instable comme un balai à l’envers.`, `Since the wind’s center of pressure (CP) is often above the CG, the rocket is unstable like an upside-down broom.`)}
+              ${tr(`Le <strong>TVC</strong> braque immédiatement la tuyère pour créer un couple opposé exact.`, `The <strong>TVC</strong> immediately deflects the nozzle to create an exactly opposing torque.`)}
             </p>
           </div>
           <div>
-            <div style="font-weight:700; color:#f8fafc; margin-bottom:0.2rem;">Effet 2 : Le vent fait DÉRIVER</div>
+            <div style="font-weight:700; color:#f8fafc; margin-bottom:0.2rem;">${tr(`Effet 2 : Le vent fait DÉRIVER`, `Effect 2: Wind makes it DRIFT`)}</div>
             <p class="muted" style="margin:0; line-height:1.42;">
-              Pour pousser latéralement contre le vent, on <strong>penche volontairement toute la fusée face au vent</strong> (vol en crabe, comme un hélicoptère) :
-              une fraction <code>T·sin(θ)</code> de la poussée principale annule la dérive.
+              ${tr(`Pour pousser latéralement contre le vent, on <strong>penche volontairement toute la fusée face au vent</strong> (vol en crabe, comme un hélicoptère) :`, `To push sideways against the wind, we <strong>deliberately tilt the whole rocket into the wind</strong> (crabbing, like a helicopter):`)}
+              ${tr(`une fraction <code>T·sin(θ)</code> de la poussée principale annule la dérive.`, `a fraction <code>T·sin(θ)</code> of the main thrust cancels the drift.`)}
             </p>
           </div>
           <div>
-            <div style="font-weight:700; color:#f8fafc; margin-bottom:0.2rem;">3 stratégies selon la phase</div>
+            <div style="font-weight:700; color:#f8fafc; margin-bottom:0.2rem;">${tr(`3 stratégies selon la phase`, `3 strategies depending on the phase`)}</div>
             <ul class="muted" style="margin:0; padding-left:1rem; line-height:1.42;">
-              <li><strong>Pas de tir (0–30 m) :</strong> résister à la dérive pour ne jamais toucher la tour.</li>
-              <li><strong>Max-Q (12 km) :</strong> <em>ne PAS lutter</em> contre la dérive ! S’aligner dans le vent (<code>α → 0</code>) pour éviter de casser la structure (<code>q·α</code>).</li>
-              <li><strong>Atterrissage :</strong> planer avec Grid Fins + pencher face au vent + redresser droit (<code>&lt; 5°</code>) sous 70 m.</li>
+              <li>${tr(`<strong>Pas de tir (0–30 m) :</strong> résister à la dérive pour ne jamais toucher la tour.`, `<strong>Launch pad (0–30 m):</strong> resist the drift so as never to touch the tower.`)}</li>
+              <li>${tr(`<strong>Max-Q (12 km) :</strong> <em>ne PAS lutter</em> contre la dérive ! S’aligner dans le vent (<code>α → 0</code>) pour éviter de casser la structure (<code>q·α</code>).`, `<strong>Max-Q (12 km):</strong> <em>do NOT fight</em> the drift! Align with the wind (<code>α → 0</code>) to avoid breaking the structure (<code>q·α</code>).`)}</li>
+              <li>${tr(`<strong>Atterrissage :</strong> planer avec Grid Fins + pencher face au vent + redresser droit (<code>&lt; 5°</code>) sous 70 m.`, `<strong>Landing:</strong> glide with Grid Fins + lean into the wind + straighten up (<code>&lt; 5°</code>) below 70 m.`)}</li>
             </ul>
           </div>
         </div>
@@ -343,8 +344,8 @@ interface MixerScenarioPreset {
 const F9_SCENARIOS: readonly MixerScenarioPreset[] = [
   {
     id: 'pad',
-    label: '1. Décollage (Sol)',
-    subtitle: '9× Merlin pleins gaz · air calme · CG milieu → TVC prioritaire',
+    label: tr('1. Décollage (Sol)', '1. Liftoff (Ground)'),
+    subtitle: tr('9× Merlin pleins gaz · air calme · CG milieu → TVC prioritaire', '9× Merlin at full throttle · calm air · mid CG → TVC first'),
     altM: 15,
     qDynPa: 250,
     mach: 0.05,
@@ -357,8 +358,8 @@ const F9_SCENARIOS: readonly MixerScenarioPreset[] = [
   },
   {
     id: 'maxq',
-    label: '2. Rafale Max-Q (12 km)',
-    subtitle: '9× Merlin · air très dense (28 kPa, Mach 1,3) → TVC contre le basculement du vent',
+    label: tr('2. Rafale Max-Q (12 km)', '2. Max-Q gust (12 km)'),
+    subtitle: tr('9× Merlin · air très dense (28 kPa, Mach 1,3) → TVC contre le basculement du vent', '9× Merlin · very dense air (28 kPa, Mach 1.3) → TVC against wind tipping'),
     altM: 12_000,
     qDynPa: 28_000,
     mach: 1.3,
@@ -371,8 +372,8 @@ const F9_SCENARIOS: readonly MixerScenarioPreset[] = [
   },
   {
     id: 'flip',
-    label: '3. Flip 180° dans le vide (90 km)',
-    subtitle: 'Moteurs OFF · vide spatial (q_dyn = 0) → seuls les RCS N₂ peuvent pivoter l’étage !',
+    label: tr('3. Flip 180° dans le vide (90 km)', '3. 180° Flip in vacuum (90 km)'),
+    subtitle: tr('Moteurs OFF · vide spatial (q_dyn = 0) → seuls les RCS N₂ peuvent pivoter l’étage !', 'Engines OFF · space vacuum (q_dyn = 0) → only the RCS N₂ can rotate the stage!'),
     altM: 90_000,
     qDynPa: 0,
     mach: 5.0,
@@ -385,8 +386,8 @@ const F9_SCENARIOS: readonly MixerScenarioPreset[] = [
   },
   {
     id: 'entry',
-    label: '4. Rentrée air dense (25 km)',
-    subtitle: 'Moteurs OFF · culot en avant (Mach 2, 18 kPa) → Grid Fins dominants (sens inversé)',
+    label: tr('4. Rentrée air dense (25 km)', '4. Dense-air reentry (25 km)'),
+    subtitle: tr('Moteurs OFF · culot en avant (Mach 2, 18 kPa) → Grid Fins dominants (sens inversé)', 'Engines OFF · base-first (Mach 2, 18 kPa) → Grid Fins dominate (reversed sense)'),
     altM: 25_000,
     qDynPa: 18_000,
     mach: 2.0,
@@ -399,8 +400,8 @@ const F9_SCENARIOS: readonly MixerScenarioPreset[] = [
   },
   {
     id: 'hover',
-    label: '5. Atterrissage Barge (500 m, 1×)',
-    subtitle: '1× Merlin central seul · tangage/lacet par TVC, mais ROULIS basculé sur Grid Fins / RCS !',
+    label: tr('5. Atterrissage Barge (500 m, 1×)', '5. Barge landing (500 m, 1×)'),
+    subtitle: tr('1× Merlin central seul · tangage/lacet par TVC, mais ROULIS basculé sur Grid Fins / RCS !', 'Single central Merlin · pitch/yaw via TVC, but ROLL handed over to Grid Fins / RCS!'),
     altM: 500,
     qDynPa: 3_500,
     mach: 0.22,
@@ -416,8 +417,8 @@ const F9_SCENARIOS: readonly MixerScenarioPreset[] = [
 const N2_SCENARIOS: readonly MixerScenarioPreset[] = [
   {
     id: 'pad',
-    label: '1. Décollage (Sol, 1× Méthane)',
-    subtitle: '1× moteur méthane · TVC pour tangage/lacet, mais ROULIS uniquement par les 4 RCS N₂ !',
+    label: tr('1. Décollage (Sol, 1× Méthane)', '1. Liftoff (Ground, 1× Methane)'),
+    subtitle: tr('1× moteur méthane · TVC pour tangage/lacet, mais ROULIS uniquement par les 4 RCS N₂ !', '1× methane engine · TVC for pitch/yaw, but ROLL only through the 4 RCS N₂!'),
     altM: 10,
     qDynPa: 150,
     mach: 0.04,
@@ -430,8 +431,8 @@ const N2_SCENARIOS: readonly MixerScenarioPreset[] = [
   },
   {
     id: 'maxq',
-    label: '2. Rafale Max-Q (11 km)',
-    subtitle: '1× Méthane · vent latéral fort (28 kPa) → TVC contre le basculement + RCS pour le roulis',
+    label: tr('2. Rafale Max-Q (11 km)', '2. Max-Q gust (11 km)'),
+    subtitle: tr('1× Méthane · vent latéral fort (28 kPa) → TVC contre le basculement + RCS pour le roulis', '1× Methane · strong crosswind (28 kPa) → TVC against tipping + RCS for roll'),
     altM: 11_000,
     qDynPa: 28_000,
     mach: 1.25,
@@ -444,8 +445,8 @@ const N2_SCENARIOS: readonly MixerScenarioPreset[] = [
   },
   {
     id: 'flip',
-    label: '3. Balistique haute altitude (90 km)',
-    subtitle: 'Moteur coupé (MECO) dans le vide → seuls les 4 RCS N₂ contrôlent l’attitude',
+    label: tr('3. Balistique haute altitude (90 km)', '3. High-altitude ballistic (90 km)'),
+    subtitle: tr('Moteur coupé (MECO) dans le vide → seuls les 4 RCS N₂ contrôlent l’attitude', 'Engine cut off (MECO) in vacuum → only the 4 RCS N₂ control attitude'),
     altM: 90_000,
     qDynPa: 0,
     mach: 5.5,
@@ -483,19 +484,19 @@ export function mountStep2MixerAnimator(
     <div class="panel" style="margin-bottom:0.9rem; border-color:rgba(56,189,248,0.35);">
       <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.65rem;">
         <div>
-          <h3 style="margin:0 0 0.25rem 0;">② Le regroupement (Mixeur) — Comment 4 ordres pilotent ${isF9 ? '30' : '6'} actionneurs</h3>
+          <h3 style="margin:0 0 0.25rem 0;">${tr(`② Le regroupement (Mixeur) — Comment 4 ordres pilotent ${isF9 ? '30' : '6'} actionneurs`, `② The grouping (Mixer) — How 4 commands drive ${isF9 ? '30' : '6'} actuators`)}</h3>
           <p class="muted" style="margin:0; font-size:0.81rem; max-width:820px;">
-            Le pilote automatique (ou un humain) ne commande jamais chaque vérin un par un. Il envoie seulement <strong>Tangage, Lacet, Roulis et Poussée</strong> au <strong>Mixeur</strong>,
-            qui répartit automatiquement l’effort sur les groupes disponibles (<code>TVC</code>, <code>Grid Fins</code>, <code>RCS N₂</code>) selon la phase de vol.
+            ${tr(`Le pilote automatique (ou un humain) ne commande jamais chaque vérin un par un. Il envoie seulement <strong>Tangage, Lacet, Roulis et Poussée</strong> au <strong>Mixeur</strong>,`, `The autopilot (or a human) never commands each actuator one by one. It only sends <strong>Pitch, Yaw, Roll and Thrust</strong> to the <strong>Mixer</strong>,`)}
+            ${tr(`qui répartit automatiquement l’effort sur les groupes disponibles (<code>TVC</code>, <code>Grid Fins</code>, <code>RCS N₂</code>) selon la phase de vol.`, `which automatically distributes the effort across the available groups (<code>TVC</code>, <code>Grid Fins</code>, <code>RCS N₂</code>) depending on the flight phase.`)}
           </p>
         </div>
-        <span class="badge ok">Calculé en direct par le vrai mixeur headless</span>
+        <span class="badge ok">${tr(`Calculé en direct par le vrai mixeur headless`, `Computed live by the real headless mixer`)}</span>
       </div>
 
       <!-- Sélecteur de scénarios + Sélecteur de vues -->
       <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:0.6rem; margin-bottom:0.65rem;">
         <div>
-          <div class="muted" style="font-size:0.72rem; margin-bottom:0.28rem; font-weight:700; text-transform:uppercase; letter-spacing:0.04em;">1. Scénario (phase de vol) :</div>
+          <div class="muted" style="font-size:0.72rem; margin-bottom:0.28rem; font-weight:700; text-transform:uppercase; letter-spacing:0.04em;">${tr(`1. Scénario (phase de vol) :`, `1. Scenario (flight phase):`)}</div>
           <div id="mx-scen-bar" style="display:flex; gap:0.32rem; flex-wrap:wrap;">
             ${presets
               .map(
@@ -506,14 +507,14 @@ export function mountStep2MixerAnimator(
           </div>
         </div>
         <div>
-          <div class="muted" style="font-size:0.72rem; margin-bottom:0.28rem; font-weight:700; text-transform:uppercase; letter-spacing:0.04em;">Vues d’animation :</div>
+          <div class="muted" style="font-size:0.72rem; margin-bottom:0.28rem; font-weight:700; text-transform:uppercase; letter-spacing:0.04em;">${tr(`Vues d’animation :`, `Animation views:`)}</div>
           <div id="mx-view-bar" style="display:flex; gap:0.28rem; flex-wrap:wrap;">
-            <button data-mx-view="quad" class="primary" style="font-size:0.72rem; padding:0.28rem 0.52rem;">QUAD 2×2 (Toutes)</button>
-            <button data-mx-view="duo" style="font-size:0.72rem; padding:0.28rem 0.52rem;">Duo Côté+Dessous</button>
-            <button data-mx-view="side" style="font-size:0.72rem; padding:0.28rem 0.52rem;">Côté (Tangage)</button>
-            <button data-mx-view="front" style="font-size:0.72rem; padding:0.28rem 0.52rem;">Face (Lacet)</button>
-            <button data-mx-view="bottom" style="font-size:0.72rem; padding:0.28rem 0.52rem;">Dessous (Tuyères)</button>
-            <button data-mx-view="top" style="font-size:0.72rem; padding:0.28rem 0.52rem;">Dessus (Fins/RCS)</button>
+            <button data-mx-view="quad" class="primary" style="font-size:0.72rem; padding:0.28rem 0.52rem;">${tr(`QUAD 2×2 (Toutes)`, `QUAD 2×2 (All)`)}</button>
+            <button data-mx-view="duo" style="font-size:0.72rem; padding:0.28rem 0.52rem;">${tr(`Duo Côté+Dessous`, `Duo Side+Bottom`)}</button>
+            <button data-mx-view="side" style="font-size:0.72rem; padding:0.28rem 0.52rem;">${tr(`Côté (Tangage)`, `Side (Pitch)`)}</button>
+            <button data-mx-view="front" style="font-size:0.72rem; padding:0.28rem 0.52rem;">${tr(`Face (Lacet)`, `Front (Yaw)`)}</button>
+            <button data-mx-view="bottom" style="font-size:0.72rem; padding:0.28rem 0.52rem;">${tr(`Dessous (Tuyères)`, `Bottom (Nozzles)`)}</button>
+            <button data-mx-view="top" style="font-size:0.72rem; padding:0.28rem 0.52rem;">${tr(`Dessus (Fins/RCS)`, `Top (Fins/RCS)`)}</button>
           </div>
         </div>
       </div>
@@ -524,32 +525,32 @@ export function mountStep2MixerAnimator(
         <div id="mx-views-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:0.6rem;">
           <div id="mx-card-side" class="card" style="padding:0.55rem; background:#070d19; display:flex; flex-direction:column;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.25rem;">
-              <button data-mx-focus="side" style="background:none; border:none; padding:0; color:#7dd3fc; font-weight:700; font-size:0.76rem; cursor:pointer;" title="Cliquer pour agrandir / revenir">VUE DE CÔTÉ · TANGAGE (Profil)</button>
-              <span class="mono muted" style="font-size:0.65rem;">CG + Air + Pitch</span>
+              <button data-mx-focus="side" style="background:none; border:none; padding:0; color:#7dd3fc; font-weight:700; font-size:0.76rem; cursor:pointer;" title="${tr('Cliquer pour agrandir / revenir', 'Click to enlarge / go back')}">${tr(`VUE DE CÔTÉ · TANGAGE (Profil)`, `SIDE VIEW · PITCH (Profile)`)}</button>
+              <span class="mono muted" style="font-size:0.65rem;">${tr(`CG + Air + Pitch`, `CG + Air + Pitch`)}</span>
             </div>
             <svg id="mx-svg-side" viewBox="0 0 280 340" width="100%" style="flex:1; max-height:280px; display:block;"></svg>
           </div>
 
           <div id="mx-card-front" class="card" style="padding:0.55rem; background:#070d19; display:flex; flex-direction:column;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.25rem;">
-              <button data-mx-focus="front" style="background:none; border:none; padding:0; color:#34d399; font-weight:700; font-size:0.76rem; cursor:pointer;" title="Cliquer pour agrandir / revenir">VUE DE FACE · LACET (Yaw)</button>
-              <span class="mono muted" style="font-size:0.65rem;">Gauche / Droite</span>
+              <button data-mx-focus="front" style="background:none; border:none; padding:0; color:#34d399; font-weight:700; font-size:0.76rem; cursor:pointer;" title="${tr('Cliquer pour agrandir / revenir', 'Click to enlarge / go back')}">${tr(`VUE DE FACE · LACET (Yaw)`, `FRONT VIEW · YAW`)}</button>
+              <span class="mono muted" style="font-size:0.65rem;">${tr(`Gauche / Droite`, `Left / Right`)}</span>
             </div>
             <svg id="mx-svg-front" viewBox="0 0 280 340" width="100%" style="flex:1; max-height:280px; display:block;"></svg>
           </div>
 
           <div id="mx-card-bottom" class="card" style="padding:0.55rem; background:#070d19; display:flex; flex-direction:column;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.25rem;">
-              <button data-mx-focus="bottom" style="background:none; border:none; padding:0; color:#fdba74; font-weight:700; font-size:0.76rem; cursor:pointer;" title="Cliquer pour agrandir / revenir">VUE DE DESSOUS · CULOT (${isF9 ? 'Octaweb 9×' : '1× Méthane'})</button>
-              <span class="mono muted" style="font-size:0.65rem;">Parallèle / Moulin à vent</span>
+              <button data-mx-focus="bottom" style="background:none; border:none; padding:0; color:#fdba74; font-weight:700; font-size:0.76rem; cursor:pointer;" title="${tr('Cliquer pour agrandir / revenir', 'Click to enlarge / go back')}">${tr(`VUE DE DESSOUS · CULOT (${isF9 ? 'Octaweb 9×' : '1× Méthane'})`, `BOTTOM VIEW · BASE (${isF9 ? 'Octaweb 9×' : '1× Methane'})`)}</button>
+              <span class="mono muted" style="font-size:0.65rem;">${tr(`Parallèle / Moulin à vent`, `Parallel / Windmill`)}</span>
             </div>
             <svg id="mx-svg-bot" viewBox="0 0 280 340" width="100%" style="flex:1; max-height:280px; display:block;"></svg>
           </div>
 
           <div id="mx-card-top" class="card" style="padding:0.55rem; background:#070d19; display:flex; flex-direction:column;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.25rem;">
-              <button data-mx-focus="top" style="background:none; border:none; padding:0; color:#c4b5fd; font-weight:700; font-size:0.76rem; cursor:pointer;" title="Cliquer pour agrandir / revenir">VUE DE DESSUS · SOMMET (Fins &amp; RCS)</button>
-              <span class="mono muted" style="font-size:0.65rem;">Hélice + Paires N₂</span>
+              <button data-mx-focus="top" style="background:none; border:none; padding:0; color:#c4b5fd; font-weight:700; font-size:0.76rem; cursor:pointer;" title="${tr('Cliquer pour agrandir / revenir', 'Click to enlarge / go back')}">${tr(`VUE DE DESSUS · SOMMET (Fins &amp; RCS)`, `TOP VIEW · TOP END (Fins &amp; RCS)`)}</button>
+              <span class="mono muted" style="font-size:0.65rem;">${tr(`Hélice + Paires N₂`, `Propeller + N₂ pairs`)}</span>
             </div>
             <svg id="mx-svg-top" viewBox="0 0 280 340" width="100%" style="flex:1; max-height:280px; display:block;"></svg>
           </div>
@@ -557,43 +558,43 @@ export function mountStep2MixerAnimator(
 
         <div class="card" style="padding:0.75rem; display:flex; flex-direction:column; gap:0.55rem;">
           <div>
-            <div class="muted" style="font-size:0.72rem; font-weight:700; text-transform:uppercase; margin-bottom:0.28rem;">2. Les 3 axes de rotation (commandes) :</div>
+            <div class="muted" style="font-size:0.72rem; font-weight:700; text-transform:uppercase; margin-bottom:0.28rem;">${tr(`2. Les 3 axes de rotation (commandes) :`, `2. The 3 rotation axes (commands):`)}</div>
             <div id="mx-demo-bar" style="display:flex; gap:0.28rem; flex-wrap:wrap; margin-bottom:0.38rem;">
-              <button data-mx-demo="pitch" style="font-size:0.73rem; padding:0.26rem 0.48rem;">▶ Tangage</button>
-              <button data-mx-demo="yaw" style="font-size:0.73rem; padding:0.26rem 0.48rem;">▶ Lacet</button>
-              <button data-mx-demo="roll" class="primary" style="font-size:0.73rem; padding:0.26rem 0.48rem;">▶ Roulis</button>
-              <button data-mx-demo="manual" style="font-size:0.73rem; padding:0.26rem 0.48rem;">✋ Manuel</button>
+              <button data-mx-demo="pitch" style="font-size:0.73rem; padding:0.26rem 0.48rem;">${tr(`▶ Tangage`, `▶ Pitch`)}</button>
+              <button data-mx-demo="yaw" style="font-size:0.73rem; padding:0.26rem 0.48rem;">${tr(`▶ Lacet`, `▶ Yaw`)}</button>
+              <button data-mx-demo="roll" class="primary" style="font-size:0.73rem; padding:0.26rem 0.48rem;">${tr(`▶ Roulis`, `▶ Roll`)}</button>
+              <button data-mx-demo="manual" style="font-size:0.73rem; padding:0.26rem 0.48rem;">${tr(`✋ Manuel`, `✋ Manual`)}</button>
             </div>
-            <div class="muted" style="font-size:0.69rem; font-weight:700; text-transform:uppercase; margin-bottom:0.22rem;">Perturbation externe (corrigée par Tangage/Lacet) :</div>
+            <div class="muted" style="font-size:0.69rem; font-weight:700; text-transform:uppercase; margin-bottom:0.22rem;">${tr(`Perturbation externe (corrigée par Tangage/Lacet) :`, `External disturbance (corrected by Pitch/Yaw):`)}</div>
             <div style="display:flex; align-items:center; gap:0.4rem; flex-wrap:wrap;">
-              <button data-mx-demo="wind" style="font-size:0.72rem; padding:0.26rem 0.5rem; border-color:rgba(248,113,113,0.45); color:#fca5a5;">💨 Démo Rafale vent</button>
-              <span class="muted" style="font-size:0.68rem;">(pas un 4ᵉ axe !)</span>
+              <button data-mx-demo="wind" style="font-size:0.72rem; padding:0.26rem 0.5rem; border-color:rgba(248,113,113,0.45); color:#fca5a5;">${tr(`💨 Démo Rafale vent`, `💨 Wind gust demo`)}</button>
+              <span class="muted" style="font-size:0.68rem;">${tr(`(pas un 4ᵉ axe !)`, `(not a 4th axis!)`)}</span>
             </div>
           </div>
 
           <div style="border-top:1px solid var(--border); padding-top:0.5rem;">
-            <div class="control-group"><label><span>Tangage souhaité</span><strong id="mx-v-pitch">0 %</strong></label>
+            <div class="control-group"><label><span>${tr(`Tangage souhaité`, `Desired pitch`)}</span><strong id="mx-v-pitch">0 %</strong></label>
               <input id="mx-sl-pitch" type="range" min="-100" max="100" step="2" value="0" /></div>
-            <div class="control-group"><label><span>Lacet souhaité</span><strong id="mx-v-yaw">0 %</strong></label>
+            <div class="control-group"><label><span>${tr(`Lacet souhaité`, `Desired yaw`)}</span><strong id="mx-v-yaw">0 %</strong></label>
               <input id="mx-sl-yaw" type="range" min="-100" max="100" step="2" value="0" /></div>
-            <div class="control-group"><label><span>Roulis souhaité</span><strong id="mx-v-roll">0 %</strong></label>
+            <div class="control-group"><label><span>${tr(`Roulis souhaité`, `Desired roll`)}</span><strong id="mx-v-roll">0 %</strong></label>
               <input id="mx-sl-roll" type="range" min="-100" max="100" step="2" value="0" /></div>
-            <div class="control-group"><label><span>Poussée moteurs</span><strong id="mx-v-thr">100 %</strong></label>
+            <div class="control-group"><label><span>${tr(`Poussée moteurs`, `Engine thrust`)}</span><strong id="mx-v-thr">100 %</strong></label>
               <input id="mx-sl-thr" type="range" min="0" max="100" step="5" value="100" /></div>
           </div>
 
           <div style="border-top:1px solid var(--border); padding-top:0.5rem;">
-            <div class="muted" style="font-size:0.72rem; font-weight:700; text-transform:uppercase; margin-bottom:0.35rem;">Répartition en direct du Mixeur :</div>
+            <div class="muted" style="font-size:0.72rem; font-weight:700; text-transform:uppercase; margin-bottom:0.35rem;">${tr(`Répartition en direct du Mixeur :`, `Live Mixer distribution:`)}</div>
             <div style="font-size:0.74rem; margin-bottom:0.3rem;">
-              <div style="display:flex; justify-content:space-between;"><span>🔥 TVC (Tuyères)</span><strong id="mx-g-tvc" class="mono">0 %</strong></div>
+              <div style="display:flex; justify-content:space-between;"><span>${tr(`🔥 TVC (Tuyères)`, `🔥 TVC (Nozzles)`)}</span><strong id="mx-g-tvc" class="mono">0 %</strong></div>
               <div style="height:6px; background:#1e293b; border-radius:4px; overflow:hidden;"><div id="mx-b-tvc" style="height:100%; width:0%; background:#fb923c;"></div></div>
             </div>
             <div style="font-size:0.74rem; margin-bottom:0.3rem;">
-              <div style="display:flex; justify-content:space-between;"><span>💨 Grid Fins (Air)</span><strong id="mx-g-gf" class="mono">0 %</strong></div>
+              <div style="display:flex; justify-content:space-between;"><span>${tr(`💨 Grid Fins (Air)`, `💨 Grid Fins (Air)`)}</span><strong id="mx-g-gf" class="mono">0 %</strong></div>
               <div style="height:6px; background:#1e293b; border-radius:4px; overflow:hidden;"><div id="mx-b-gf" style="height:100%; width:0%; background:#38bdf8;"></div></div>
             </div>
             <div style="font-size:0.74rem;">
-              <div style="display:flex; justify-content:space-between;"><span>❄️ RCS N₂ (Gaz froids)</span><strong id="mx-g-rcs" class="mono">0 %</strong></div>
+              <div style="display:flex; justify-content:space-between;"><span>${tr(`❄️ RCS N₂ (Gaz froids)`, `❄️ RCS N₂ (Cold gas)`)}</span><strong id="mx-g-rcs" class="mono">0 %</strong></div>
               <div style="height:6px; background:#1e293b; border-radius:4px; overflow:hidden;"><div id="mx-b-rcs" style="height:100%; width:0%; background:#a78bfa;"></div></div>
             </div>
           </div>
@@ -603,8 +604,8 @@ export function mountStep2MixerAnimator(
       </div>
 
       <div class="muted" style="font-size:0.75rem; margin-top:0.6rem;">
-        <strong>Analogie :</strong> comme la pédale de frein unique d’une voiture hybride (le calculateur répartit tout seul entre frein moteur électrique, disques et ESP).
-        Ici, <strong>${shortName}</strong> répartit une commande simple entre les bons groupes d’actionneurs à chaque milliseconde.
+        ${tr(`<strong>Analogie :</strong> comme la pédale de frein unique d’une voiture hybride (le calculateur répartit tout seul entre frein moteur électrique, disques et ESP).`, `<strong>Analogy:</strong> like the single brake pedal of a hybrid car (the computer distributes by itself between electric-motor braking, discs and ESP).`)}
+        ${tr(`Ici, <strong>${shortName}</strong> répartit une commande simple entre les bons groupes d’actionneurs à chaque milliseconde.`, `Here, <strong>${shortName}</strong> distributes a simple command among the right actuator groups every millisecond.`)}
       </div>
     </div>
   `;
@@ -794,7 +795,7 @@ export function mountStep2MixerAnimator(
     const rcsMag = Math.min(100, Math.max(Math.abs(tel.rcsPitchPct), Math.abs(tel.rcsYawPct), Math.abs(tel.rcsRollPct)));
 
     gTvc.textContent = `${Math.round(tvcMag)} %${cluster > 0 ? ` (${cluster}×)` : ' (OFF)'}`;
-    gGf.textContent = isF9 && activeScenario.gridFinsActive ? `${Math.round(gfMag)} % (eff ${Math.round(tel.gridFinTransonicEff * 100)}%)` : 'Inactif';
+    gGf.textContent = isF9 && activeScenario.gridFinsActive ? `${Math.round(gfMag)} % (eff ${Math.round(tel.gridFinTransonicEff * 100)}%)` : tr(`Inactif`, `Inactive`);
     gRcs.textContent = `${Math.round(rcsMag)} %`;
     bTvc.style.width = `${Math.round(tvcMag)}%`;
     bGf.style.width = `${Math.round(isF9 && activeScenario.gridFinsActive ? gfMag : 0)}%`;
@@ -803,20 +804,20 @@ export function mountStep2MixerAnimator(
     // Explication dynamique en français simple
     if ((activeDemo === 'roll' || Math.abs(rIn) > 0.08) && Math.abs(pIn) < 0.15 && Math.abs(yIn) < 0.15) {
       if (cluster >= 9) {
-        explainEl.innerHTML = '<strong>Roulis en 9× Merlin :</strong> regarde la vue de dessous ! Les 8 tuyères périphériques tournent en <em>moulin à vent</em>, le moteur central reste droit, les RCS restent économisés.';
+        explainEl.innerHTML = tr('<strong>Roulis en 9× Merlin :</strong> regarde la vue de dessous ! Les 8 tuyères périphériques tournent en <em>moulin à vent</em>, le moteur central reste droit, les RCS restent économisés.', '<strong>Roll with 9× Merlin:</strong> look at the bottom view! The 8 outer nozzles turn like a <em>windmill</em>, the central engine stays straight, the RCS are spared.');
       } else if (isF9 && activeScenario.gridFinsActive && tel.gridFinAuthorityPct > 10) {
-        explainEl.innerHTML = '<strong>Roulis dans l’air :</strong> les <strong>4 Grid Fins</strong> pivotent tous dans le même sens comme une hélice (le moteur central seul ne peut pas faire de roulis !).';
+        explainEl.innerHTML = tr('<strong>Roulis dans l’air :</strong> les <strong>4 Grid Fins</strong> pivotent tous dans le même sens comme une hélice (le moteur central seul ne peut pas faire de roulis !).', '<strong>Roll in the air:</strong> the <strong>4 Grid Fins</strong> all rotate in the same direction like a propeller (the central engine alone cannot produce roll!).');
       } else {
-        explainEl.innerHTML = '<strong>Roulis sans multi-moteur ni air :</strong> impossible avec 1 seule tuyère → le mixeur bascule automatiquement le roulis sur les <strong>paires opposées RCS N₂</strong> !';
+        explainEl.innerHTML = tr('<strong>Roulis sans multi-moteur ni air :</strong> impossible avec 1 seule tuyère → le mixeur bascule automatiquement le roulis sur les <strong>paires opposées RCS N₂</strong> !', '<strong>Roll with no multi-engine and no air:</strong> impossible with a single nozzle → the mixer automatically hands roll over to the <strong>opposing RCS N₂ pairs</strong>!');
       }
     } else if (activeDemo === 'wind') {
-      explainEl.innerHTML = '<strong>Contre-vent :</strong> la rafale (flèche rouge) pousse le nez et tend à faire basculer la fusée. Le mixeur braque instantanément les tuyères (flèche verte) pour créer un couple opposé exact.';
+      explainEl.innerHTML = tr('<strong>Contre-vent :</strong> la rafale (flèche rouge) pousse le nez et tend à faire basculer la fusée. Le mixeur braque instantanément les tuyères (flèche verte) pour créer un couple opposé exact.', '<strong>Counter-wind:</strong> the gust (red arrow) pushes the nose and tends to tip the rocket over. The mixer instantly deflects the nozzles (green arrow) to create an exactly opposing torque.');
     } else if (cluster === 0 && activeScenario.qDynPa < 100) {
-      explainEl.innerHTML = '<strong>Vide spatial, moteurs coupés :</strong> TVC = 0 % et Grid Fins = 0 %. Seuls les <strong>jets de gaz froid RCS N₂</strong> en haut de l’étage peuvent faire tourner la fusée.';
+      explainEl.innerHTML = tr('<strong>Vide spatial, moteurs coupés :</strong> TVC = 0 % et Grid Fins = 0 %. Seuls les <strong>jets de gaz froid RCS N₂</strong> en haut de l’étage peuvent faire tourner la fusée.', '<strong>Space vacuum, engines cut off:</strong> TVC = 0% and Grid Fins = 0%. Only the <strong>RCS N₂ cold-gas jets</strong> at the top of the stage can turn the rocket.');
     } else if (cluster === 0 && activeScenario.qDynPa >= 100) {
-      explainEl.innerHTML = '<strong>Rentrée atmosphérique (culot en avant) :</strong> l’air vient du bas ! Les <strong>Grid Fins</strong> prennent toute l’autorité aérodynamique (et les RCS n’interviennent qu’en renfort).';
+      explainEl.innerHTML = tr('<strong>Rentrée atmosphérique (culot en avant) :</strong> l’air vient du bas ! Les <strong>Grid Fins</strong> prennent toute l’autorité aérodynamique (et les RCS n’interviennent qu’en renfort).', '<strong>Atmospheric reentry (base-first):</strong> the air comes from below! The <strong>Grid Fins</strong> take all the aerodynamic authority (and the RCS only step in as backup).');
     } else {
-      explainEl.innerHTML = `<strong>Tangage / Lacet propulsé (${cluster}×) :</strong> toutes les tuyères actives braquent <em>en parallèle</em> dans le même sens (<code>β_pitch=${tel.tvcPitchDeg.toFixed(1)}° · β_yaw=${tel.tvcYawDeg.toFixed(1)}°</code>) pour faire pivoter la fusée autour du CG.`;
+      explainEl.innerHTML = tr(`<strong>Tangage / Lacet propulsé (${cluster}×) :</strong> toutes les tuyères actives braquent <em>en parallèle</em> dans le même sens (<code>β_pitch=${tel.tvcPitchDeg.toFixed(1)}° · β_yaw=${tel.tvcYawDeg.toFixed(1)}°</code>) pour faire pivoter la fusée autour du CG.`, `<strong>Powered pitch / yaw (${cluster}×):</strong> all active nozzles deflect <em>in parallel</em> in the same direction (<code>β_pitch=${tel.tvcPitchDeg.toFixed(1)}° · β_yaw=${tel.tvcYawDeg.toFixed(1)}°</code>) to rotate the rocket about the CG.`);
     }
 
     // --- DESSIN 1 : VUE DE CÔTÉ (Profil) ---
@@ -847,7 +848,7 @@ export function mountStep2MixerAnimator(
         ? `<g opacity="${Math.min(1, windDisturb + 0.2).toFixed(2)}">
             <line x1="20" y1="95" x2="${(20 + 78 * windDisturb).toFixed(1)}" y2="95" stroke="#f87171" stroke-width="3"/>
             <polygon points="${(20 + 78 * windDisturb).toFixed(1)},90 ${(30 + 78 * windDisturb).toFixed(1)},95 ${(20 + 78 * windDisturb).toFixed(1)},100" fill="#f87171"/>
-            <text x="16" y="84" fill="#fca5a5" font-size="9.5" font-weight="700">RAFALE VENT</text>
+            <text x="16" y="84" fill="#fca5a5" font-size="9.5" font-weight="700">${tr(`RAFALE VENT`, `WIND GUST`)}</text>
           </g>`
         : '';
 
@@ -895,7 +896,7 @@ export function mountStep2MixerAnimator(
             effEngines > 0
               ? `<polygon points="-8,14 8,14 0,${(14 + plumeLen).toFixed(1)}" fill="${plumeColor}" opacity="0.88"/>
                  <polygon points="-4,14 4,14 0,${(14 + plumeLen * 0.65).toFixed(1)}" fill="#fffbeb" opacity="0.95"/>`
-              : `<text x="16" y="12" fill="#94a3b8" font-size="8.5" font-weight="700">MOTEUR OFF</text>`
+              : `<text x="16" y="12" fill="#94a3b8" font-size="8.5" font-weight="700">${tr(`MOTEUR OFF`, `ENGINE OFF`)}</text>`
           }
         </g>
         <!-- Marqueur CG -->
@@ -909,7 +910,7 @@ export function mountStep2MixerAnimator(
             : ''
         }
       </g>
-      <text x="10" y="330" fill="#94a3b8" font-size="8.5">${activeScenario.airFlowDir > 0 ? '↑ Montée (air venant du haut)' : activeScenario.airFlowDir < 0 ? '↓ Descente culot en avant (air du bas)' : '✦ Vide spatial (zéro air)'}</text>
+      <text x="10" y="330" fill="#94a3b8" font-size="8.5">${activeScenario.airFlowDir > 0 ? tr(`↑ Montée (air venant du haut)`, `↑ Ascent (air coming from above)`) : activeScenario.airFlowDir < 0 ? tr(`↓ Descente culot en avant (air du bas)`, `↓ Descent base-first (air from below)`) : tr(`✦ Vide spatial (zéro air)`, `✦ Space vacuum (zero air)`)}</text>
     `;
 
     // --- DESSIN 2 : VUE DE DESSOUS (Culot Octaweb 9× ou 1× Méthane + 4 Grid Fins + 8 RCS) ---
@@ -1013,7 +1014,7 @@ export function mountStep2MixerAnimator(
       Math.abs(rIn) > 0.12
         ? `<path d="M ${cx - 32} ${cy - 95} A 96 96 0 0 ${rIn > 0 ? '1' : '0'} ${cx + 32} ${cy - 95}" fill="none" stroke="#34d399" stroke-width="2.5"/>
            <polygon points="${rIn > 0 ? cx + 32 : cx - 32},${cy - 100} ${rIn > 0 ? cx + 40 : cx - 40},${cy - 94} ${rIn > 0 ? cx + 30 : cx - 30},${cy - 90}" fill="#34d399"/>
-           <text x="${cx}" y="${cy - 106}" text-anchor="middle" fill="#6ee7b7" font-size="9.5" font-weight="700">ROULIS ${rIn > 0 ? '↻' : '↺'}</text>`
+           <text x="${cx}" y="${cy - 106}" text-anchor="middle" fill="#6ee7b7" font-size="9.5" font-weight="700">${tr('ROULIS', 'ROLL')} ${rIn > 0 ? '↻' : '↺'}</text>`
         : '';
 
     svgBot.innerHTML = `
@@ -1022,8 +1023,8 @@ export function mountStep2MixerAnimator(
       ${finsBotSvg}
       <circle cx="${cx}" cy="${cy}" r="${bodyR}" fill="#0f172a" stroke="#64748b" stroke-width="2"/>
       ${enginesSvg}
-      <text x="10" y="316" fill="#fdba74" font-size="8.4">● Orange/Bleu = moteurs allumés · Flèches = braquage TVC</text>
-      <text x="10" y="330" fill="#7dd3fc" font-size="8.4">■ Cyan = Grid Fins · ▸ Violet = paires RCS N₂</text>
+      <text x="10" y="316" fill="#fdba74" font-size="8.4">${tr('● Orange/Bleu = moteurs allumés · Flèches = braquage TVC', '● Orange/Blue = engines lit · Arrows = TVC deflection')}</text>
+      <text x="10" y="330" fill="#7dd3fc" font-size="8.4">${tr('■ Cyan = Grid Fins · ▸ Violet = paires RCS N₂', '■ Cyan = Grid Fins · ▸ Purple = RCS N₂ pairs')}</text>
     `;
 
     // --- DESSIN 3 : VUE DE FACE (Plan Lacet / Yaw) ---
@@ -1068,7 +1069,7 @@ export function mountStep2MixerAnimator(
             cluster > 0
               ? `<polygon points="-8,14 8,14 0,${(14 + plumeLen).toFixed(1)}" fill="${plumeColor}" opacity="0.88"/>
                  <polygon points="-4,14 4,14 0,${(14 + plumeLen * 0.65).toFixed(1)}" fill="#fffbeb" opacity="0.95"/>`
-              : `<text x="16" y="12" fill="#94a3b8" font-size="8.5" font-weight="700">MOTEUR OFF</text>`
+              : `<text x="16" y="12" fill="#94a3b8" font-size="8.5" font-weight="700">${tr(`MOTEUR OFF`, `ENGINE OFF`)}</text>`
           }
         </g>
         <circle cx="140" cy="${cgY.toFixed(1)}" r="6" fill="#0f172a" stroke="#fbbf24" stroke-width="1.8"/>
@@ -1080,7 +1081,7 @@ export function mountStep2MixerAnimator(
             : ''
         }
       </g>
-      <text x="10" y="330" fill="#6ee7b7" font-size="8.5">Plan Lacet (Yaw) : β_yaw=${tel.tvcYawDeg.toFixed(1)}° · Fins=${tel.gridFinYawDeg.toFixed(1)}°</text>
+      <text x="10" y="330" fill="#6ee7b7" font-size="8.5">${tr(`Plan Lacet (Yaw) : β_yaw=${tel.tvcYawDeg.toFixed(1)}° · Fins=${tel.gridFinYawDeg.toFixed(1)}°`, `Yaw plane: β_yaw=${tel.tvcYawDeg.toFixed(1)}° · Fins=${tel.gridFinYawDeg.toFixed(1)}°`)}</text>
     `;
 
     // --- DESSIN 4 : VUE DE DESSUS (Sommet / Coiffe + 4 Grid Fins + 8 RCS + Vent vu du dessus) ---
@@ -1089,7 +1090,7 @@ export function mountStep2MixerAnimator(
         ? `<g opacity="${Math.min(1, windDisturb + 0.2).toFixed(2)}">
             <line x1="16" y1="${cy}" x2="${(16 + 52 * windDisturb).toFixed(1)}" y2="${cy}" stroke="#f87171" stroke-width="3"/>
             <polygon points="${(16 + 52 * windDisturb).toFixed(1)},${cy - 5} ${(26 + 52 * windDisturb).toFixed(1)},${cy} ${(16 + 52 * windDisturb).toFixed(1)},${cy + 5}" fill="#f87171"/>
-            <text x="12" y="${cy - 10}" fill="#fca5a5" font-size="8.5" font-weight="700">VENT</text>
+            <text x="12" y="${cy - 10}" fill="#fca5a5" font-size="8.5" font-weight="700">${tr('VENT', 'WIND')}</text>
           </g>`
         : '';
 
@@ -1102,13 +1103,13 @@ export function mountStep2MixerAnimator(
       ${
         isF9 && activeScenario.gridFinsActive
           ? `<circle cx="${cx}" cy="${cy}" r="${bodyR - 14}" fill="#0f172a" stroke="#475569" stroke-width="1.4"/>
-             <text x="${cx}" y="${cy + 3}" text-anchor="middle" fill="#94a3b8" font-size="8.5" font-weight="700">INTER-ÉTAGE</text>`
+             <text x="${cx}" y="${cy + 3}" text-anchor="middle" fill="#94a3b8" font-size="8.5" font-weight="700">${tr('INTER-ÉTAGE', 'INTERSTAGE')}</text>`
           : `<circle cx="${cx}" cy="${cy}" r="${bodyR - 12}" fill="#e2e8f0" stroke="#64748b" stroke-width="1.2"/>
              <circle cx="${cx}" cy="${cy}" r="9" fill="#cbd5e1" stroke="#475569"/>
-             <text x="${cx}" y="${cy + 26}" text-anchor="middle" fill="#334155" font-size="8" font-weight="700">COIFFE</text>`
+             <text x="${cx}" y="${cy + 26}" text-anchor="middle" fill="#334155" font-size="8" font-weight="700">${tr('COIFFE', 'FAIRING')}</text>`
       }
-      <text x="10" y="316" fill="#7dd3fc" font-size="8.4">■ Grid Fins en croix : opposition (Pitch/Yaw) ou hélice (Roulis)</text>
-      <text x="10" y="330" fill="#c4b5fd" font-size="8.4">▸ Paires RCS N₂ : actives dans le vide &amp; secours roulis</text>
+      <text x="10" y="316" fill="#7dd3fc" font-size="8.4">${tr('■ Grid Fins en croix : opposition (Pitch/Yaw) ou hélice (Roulis)', '■ Cross Grid Fins: opposition (Pitch/Yaw) or propeller (Roll)')}</text>
+      <text x="10" y="330" fill="#c4b5fd" font-size="8.4">${tr('▸ Paires RCS N₂ : actives dans le vide &amp; secours roulis', '▸ RCS N₂ pairs: active in vacuum &amp; roll backup')}</text>
     `;
   };
 
@@ -1135,45 +1136,45 @@ export function renderStep4TuningGuideHtml(opts: {
   if (regTab === 'landing') {
     return `
       <div class="panel" style="margin-bottom:0.9rem; border-color:rgba(52,211,153,0.38);">
-        <h3 style="margin:0 0 0.3rem 0;">④ Comprendre le tuning — Retour sur Terre &amp; Hoverslam</h3>
+        <h3 style="margin:0 0 0.3rem 0;">${tr(`④ Comprendre le tuning — Retour sur Terre &amp; Hoverslam`, `④ Understanding the tuning — Return to Earth &amp; Hoverslam`)}</h3>
         <p class="muted" style="font-size:0.81rem; margin:0 0 0.75rem 0;">
-          Lors d’un atterrissage <strong>Hoverslam</strong>, 1 seul Merlin au ralenti (<code>40 %</code>) pousse déjà plus fort que le poids du booster vide (<strong>T/W ≈ 1,25 &gt; 1</strong>) :
-          la fusée ne peut donc <strong>jamais faire de vol stationnaire</strong>. Si elle freine trop tôt, elle repart vers le haut ; trop tard, elle s’écrase !
-          Le régulateur doit annuler l’altitude, la vitesse verticale et la dérive latérale <strong>à la même seconde exacte</strong>.
+          ${tr(`Lors d’un atterrissage <strong>Hoverslam</strong>, 1 seul Merlin au ralenti (<code>40 %</code>) pousse déjà plus fort que le poids du booster vide (<strong>T/W ≈ 1,25 &gt; 1</strong>) :`, `During a <strong>Hoverslam</strong> landing, a single Merlin at idle (<code>40%</code>) already pushes harder than the weight of the empty booster (<strong>T/W ≈ 1.25 &gt; 1</strong>):`)}
+          ${tr(`la fusée ne peut donc <strong>jamais faire de vol stationnaire</strong>. Si elle freine trop tôt, elle repart vers le haut ; trop tard, elle s’écrase !`, `the rocket can therefore <strong>never hover</strong>. If it brakes too early, it climbs back up; too late, it crashes!`)}
+          ${tr(`Le régulateur doit annuler l’altitude, la vitesse verticale et la dérive latérale <strong>à la même seconde exacte</strong>.`, `The controller must null the altitude, the vertical velocity and the lateral drift <strong>at the exact same second</strong>.`)}
         </p>
 
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(245px, 1fr)); gap:0.7rem; font-size:0.78rem;">
           <div class="card" style="padding:0.75rem; border-left:3px solid #34d399;">
-            <strong>1. Choix de la loi de guidage</strong>
+            ${tr(`<strong>1. Choix de la loi de guidage</strong>`, `<strong>1. Choosing the guidance law</strong>`)}
             <ul class="muted" style="margin:0.35rem 0 0 0; padding-left:1rem; line-height:1.45;">
-              <li><strong>1D Vertical :</strong> freine seulement en altitude (rate la barge dès qu’il y a du vent ou un déport).</li>
-              <li><strong>Forme fermée (ressort ZEM/ZEV) :</strong> ramène latéralement vers la barge comme un ressort amorti.</li>
-              <li><strong>Convexe temps libre t_f* :</strong> recalcule en direct la durée optimale restante pour poser juste et économiser les ergols.</li>
+              <li>${tr(`<strong>1D Vertical :</strong> freine seulement en altitude (rate la barge dès qu’il y a du vent ou un déport).`, `<strong>1D Vertical:</strong> brakes in altitude only (misses the barge as soon as there is wind or an offset).`)}</li>
+              <li>${tr(`<strong>Forme fermée (ressort ZEM/ZEV) :</strong> ramène latéralement vers la barge comme un ressort amorti.`, `<strong>Closed form (ZEM/ZEV spring):</strong> brings the rocket laterally back toward the barge like a damped spring.`)}</li>
+              <li>${tr(`<strong>Convexe temps libre t_f* :</strong> recalcule en direct la durée optimale restante pour poser juste et économiser les ergols.`, `<strong>Convex free-time t_f*:</strong> recomputes live the optimal remaining duration to land accurately and save propellant.`)}</li>
             </ul>
           </div>
           <div class="card" style="padding:0.75rem; border-left:3px solid #38bdf8;">
-            <strong>2. Couloir d’allumage &amp; Inclinaison max</strong>
+            ${tr(`<strong>2. Couloir d’allumage &amp; Inclinaison max</strong>`, `<strong>2. Ignition corridor &amp; Max tilt</strong>`)}
             <p class="muted" style="margin:0.35rem 0 0 0; line-height:1.45;">
-              <strong>Couloir :</strong> <code>0,2</code> = allumage tardif (économe mais risqué) ; <code>0,8</code> = allumage tôt (sûr mais gourmand en ergols).<br/>
-              <strong>Inclinaison max :</strong> autorise la fusée à se pencher davantage contre un fort vent ou un gros déport (<code>150–225 m</code>), au prix d’un redressement final plus marqué.
+              ${tr(`<strong>Couloir :</strong> <code>0,2</code> = allumage tardif (économe mais risqué) ; <code>0,8</code> = allumage tôt (sûr mais gourmand en ergols).<br/>`, `<strong>Corridor:</strong> <code>0.2</code> = late ignition (economical but risky); <code>0.8</code> = early ignition (safe but propellant-hungry).<br/>`)}
+              ${tr(`<strong>Inclinaison max :</strong> autorise la fusée à se pencher davantage contre un fort vent ou un gros déport (<code>150–225 m</code>), au prix d’un redressement final plus marqué.`, `<strong>Max tilt:</strong> lets the rocket lean further against a strong wind or a large offset (<code>150–225 m</code>), at the cost of a sharper final straightening.`)}
             </p>
           </div>
           <div class="card" style="padding:0.75rem; border-left:3px solid #fbbf24;">
-            <strong>3. Porte verticale &amp; Estimateur de masse</strong>
+            ${tr(`<strong>3. Porte verticale &amp; Estimateur de masse</strong>`, `<strong>3. Vertical gate &amp; Mass estimator</strong>`)}
             <p class="muted" style="margin:0.35rem 0 0 0; line-height:1.45;">
-              <strong>Porte verticale (ex. 70 m) :</strong> altitude sous laquelle le pilote arrête de corriger le latéral pour se redresser droit (<code>&lt; 5°</code>) avant de poser les 4 jambes.<br/>
-              <strong>Estimateur de masse :</strong> déduit en vol la vraie masse grâce aux accéléromètres pour compenser une erreur de ±10 %.
+              ${tr(`<strong>Porte verticale (ex. 70 m) :</strong> altitude sous laquelle le pilote arrête de corriger le latéral pour se redresser droit (<code>&lt; 5°</code>) avant de poser les 4 jambes.<br/>`, `<strong>Vertical gate (e.g. 70 m):</strong> altitude below which the pilot stops correcting laterally to straighten up (<code>&lt; 5°</code>) before touching down on the 4 legs.<br/>`)}
+              ${tr(`<strong>Estimateur de masse :</strong> déduit en vol la vraie masse grâce aux accéléromètres pour compenser une erreur de ±10 %.`, `<strong>Mass estimator:</strong> infers the true mass in flight from the accelerometers to compensate for a ±10% error.`)}
             </p>
           </div>
         </div>
 
         <div class="card" style="margin-top:0.75rem; padding:0.7rem; background:rgba(10,18,34,0.75);">
-          <strong style="font-size:0.82rem; display:block; margin-bottom:0.4rem;">Les 4 feux verts d’un posé réussi sur la barge</strong>
+          <strong style="font-size:0.82rem; display:block; margin-bottom:0.4rem;">${tr(`Les 4 feux verts d’un posé réussi sur la barge`, `The 4 green lights of a successful barge landing`)}</strong>
           <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:0.45rem; font-size:0.76rem;">
-            <div style="padding:0.42rem 0.55rem; border-radius:6px; background:rgba(52,211,153,0.12); border:1px solid rgba(52,211,153,0.35);">🎯 <strong>Précision :</strong> <code>|x| ≤ 25 m</code> (sur le pont)</div>
-            <div style="padding:0.42rem 0.55rem; border-radius:6px; background:rgba(52,211,153,0.12); border:1px solid rgba(52,211,153,0.35);">⬇️ <strong>Vitesse verticale :</strong> <code>|v_z| ≤ 3 m/s</code></div>
-            <div style="padding:0.42rem 0.55rem; border-radius:6px; background:rgba(52,211,153,0.12); border:1px solid rgba(52,211,153,0.35);">↔️ <strong>Glissement latéral :</strong> <code>|v_x| ≤ 1,5 m/s</code></div>
-            <div style="padding:0.42rem 0.55rem; border-radius:6px; background:rgba(52,211,153,0.12); border:1px solid rgba(52,211,153,0.35);">📐 <strong>Verticalité :</strong> <code>|θ| ≤ 5°</code></div>
+            <div style="padding:0.42rem 0.55rem; border-radius:6px; background:rgba(52,211,153,0.12); border:1px solid rgba(52,211,153,0.35);">${tr(`🎯 <strong>Précision :</strong> <code>|x| ≤ 25 m</code> (sur le pont)`, `🎯 <strong>Accuracy:</strong> <code>|x| ≤ 25 m</code> (on the deck)`)}</div>
+            <div style="padding:0.42rem 0.55rem; border-radius:6px; background:rgba(52,211,153,0.12); border:1px solid rgba(52,211,153,0.35);">${tr(`⬇️ <strong>Vitesse verticale :</strong> <code>|v_z| ≤ 3 m/s</code>`, `⬇️ <strong>Vertical velocity:</strong> <code>|v_z| ≤ 3 m/s</code>`)}</div>
+            <div style="padding:0.42rem 0.55rem; border-radius:6px; background:rgba(52,211,153,0.12); border:1px solid rgba(52,211,153,0.35);">${tr(`↔️ <strong>Glissement latéral :</strong> <code>|v_x| ≤ 1,5 m/s</code>`, `↔️ <strong>Lateral slip:</strong> <code>|v_x| ≤ 1.5 m/s</code>`)}</div>
+            <div style="padding:0.42rem 0.55rem; border-radius:6px; background:rgba(52,211,153,0.12); border:1px solid rgba(52,211,153,0.35);">${tr(`📐 <strong>Verticalité :</strong> <code>|θ| ≤ 5°</code>`, `📐 <strong>Verticality:</strong> <code>|θ| ≤ 5°</code>`)}</div>
           </div>
         </div>
       </div>
@@ -1195,10 +1196,10 @@ export function renderStep4TuningGuideHtml(opts: {
           <strong style="font-size:0.79rem;">${title}</strong>
           <span class="badge ${ok ? 'ok' : 'err'}">${val.toFixed(unit === 'dB' ? 1 : 0)} ${unit} (≥ ${minOk})</span>
         </div>
-        <div class="muted" style="font-size:0.69rem; margin:0.15rem 0 0.35rem 0;">Nom automaticien : <code>${techTag}</code></div>
+        <div class="muted" style="font-size:0.69rem; margin:0.15rem 0 0.35rem 0;">${tr(`Nom automaticien :`, `Control-engineering name:`)} <code>${techTag}</code></div>
         <div style="position:relative; height:8px; background:#1e293b; border-radius:4px; overflow:hidden; margin-bottom:0.35rem;">
           <div style="height:100%; width:${pct.toFixed(0)}%; background:${ok ? '#34d399' : '#f87171'};"></div>
-          <div style="position:absolute; top:0; bottom:0; left:${thrPct.toFixed(0)}%; width:2px; background:#fbbf24;" title="Seuil minimal ${minOk} ${unit}"></div>
+          <div style="position:absolute; top:0; bottom:0; left:${thrPct.toFixed(0)}%; width:2px; background:#fbbf24;" title="${tr(`Seuil minimal ${minOk} ${unit}`, `Minimum threshold ${minOk} ${unit}`)}"></div>
         </div>
         <div class="muted" style="font-size:0.73rem; line-height:1.35;">${plain}</div>
       </div>
@@ -1207,98 +1208,98 @@ export function renderStep4TuningGuideHtml(opts: {
 
   return `
     <div class="panel" style="margin-bottom:0.9rem; border-color:rgba(56,189,248,0.35);">
-      <h3 style="margin:0 0 0.3rem 0;">④ Comprendre le tuning — Que fait chaque bouton sur ${shortName} ?</h3>
+      <h3 style="margin:0 0 0.3rem 0;">${tr(`④ Comprendre le tuning — Que fait chaque bouton sur ${shortName} ?`, `④ Understanding the tuning — What does each knob do on ${shortName}?`)}</h3>
       <p class="muted" style="font-size:0.81rem; margin:0 0 0.75rem 0;">
-        Régler un pilote automatique, c’est un <strong>jeu de tir à la corde entre deux murs</strong> :
-        <strong>trop mou</strong> → la fusée bascule ou dérive vers la tour ;
-        <strong>trop nerveux</strong> → le pilote réveille la vibration souple ou colle les vérins en butée (<code>±8° / 95 A</code>).
-        <br/><span style="color:#bae6fd;"><strong>Bon à savoir (symétrie cylindrique) :</strong> une fusée n’a que <strong>4 vraies commandes</strong> (Tangage, Lacet, Roulis, Poussée — le vent est une perturbation externe, pas un 4ᵉ axe !). Comme le fuselage est rond, <strong>un seul jeu de gains <code>(Kp, Kd, Ki, Notch)</code> pilote à l’identique le Tangage et le Lacet</strong>.</span>
+        ${tr(`Régler un pilote automatique, c’est un <strong>jeu de tir à la corde entre deux murs</strong> :`, `Tuning an autopilot is a <strong>tug-of-war between two walls</strong>:`)}
+        ${tr(`<strong>trop mou</strong> → la fusée bascule ou dérive vers la tour ;`, `<strong>too soft</strong> → the rocket tips over or drifts toward the tower;`)}
+        ${tr(`<strong>trop nerveux</strong> → le pilote réveille la vibration souple ou colle les vérins en butée (<code>±8° / 95 A</code>).`, `<strong>too aggressive</strong> → the pilot wakes up the flexible vibration or pins the actuators against their stops (<code>±8° / 95 A</code>).`)}
+        ${tr(`<br/><span style="color:#bae6fd;"><strong>Bon à savoir (symétrie cylindrique) :</strong> une fusée n’a que <strong>4 vraies commandes</strong> (Tangage, Lacet, Roulis, Poussée — le vent est une perturbation externe, pas un 4ᵉ axe !). Comme le fuselage est rond, <strong>un seul jeu de gains <code>(Kp, Kd, Ki, Notch)</code> pilote à l’identique le Tangage et le Lacet</strong>.</span>`, `<br/><span style="color:#bae6fd;"><strong>Good to know (cylindrical symmetry):</strong> a rocket has only <strong>4 real commands</strong> (Pitch, Yaw, Roll, Thrust — wind is an external disturbance, not a 4th axis!). Since the fuselage is round, <strong>a single set of gains <code>(Kp, Kd, Ki, Notch)</code> drives Pitch and Yaw identically</strong>.</span>`)}
       </p>
 
       <!-- Tableau Cause -> Effet -->
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:0.65rem; margin-bottom:0.75rem; font-size:0.77rem;">
         <div class="card" style="padding:0.7rem; border-left:3px solid #38bdf8;">
-          <strong>K_p — La raideur (« le ressort »)</strong>
+          ${tr(`<strong>K_p — La raideur (« le ressort »)</strong>`, `<strong>K_p — Stiffness (“the spring”)</strong>`)}
           <p class="muted" style="margin:0.3rem 0 0 0; line-height:1.4;">
-            • <strong>Trop bas :</strong> la fusée est molle et bascule ou dérive vers la tour.<br/>
-            • <strong>Trop haut :</strong> coups de volant brutaux, oscillations et saturation TVC.
+            ${tr(`• <strong>Trop bas :</strong> la fusée est molle et bascule ou dérive vers la tour.<br/>`, `• <strong>Too low:</strong> the rocket is soft and tips over or drifts toward the tower.<br/>`)}
+            ${tr(`• <strong>Trop haut :</strong> coups de volant brutaux, oscillations et saturation TVC.`, `• <strong>Too high:</strong> abrupt steering jerks, oscillations and TVC saturation.`)}
           </p>
         </div>
         <div class="card" style="padding:0.7rem; border-left:3px solid #34d399;">
-          <strong>K_d — L’amortisseur (« le frein »)</strong>
+          ${tr(`<strong>K_d — L’amortisseur (« le frein »)</strong>`, `<strong>K_d — The damper (“the brake”)</strong>`)}
           <p class="muted" style="margin:0.3rem 0 0 0; line-height:1.4;">
-            • Freine la vitesse de bascule (comme un amortisseur de voiture).<br/>
-            • <strong>Trop bas :</strong> la fusée « pompe » ; <strong>trop haut :</strong> amplifie le bruit IMU et la flexion.
+            ${tr(`• Freine la vitesse de bascule (comme un amortisseur de voiture).<br/>`, `• Brakes the tipping rate (like a car shock absorber).<br/>`)}
+            ${tr(`• <strong>Trop bas :</strong> la fusée « pompe » ; <strong>trop haut :</strong> amplifie le bruit IMU et la flexion.`, `• <strong>Too low:</strong> the rocket “pumps”; <strong>too high:</strong> amplifies IMU noise and bending.`)}
           </p>
         </div>
         <div class="card" style="padding:0.7rem; border-left:3px solid #fbbf24;">
-          <strong>K_i — L’anti-dérive (« la mémoire »)</strong>
+          ${tr(`<strong>K_i — L’anti-dérive (« la mémoire »)</strong>`, `<strong>K_i — The anti-drift (“the memory”)</strong>`)}
           <p class="muted" style="margin:0.3rem 0 0 0; line-height:1.4;">
-            • Efface un biais constant (vent latéral au pas de tir ou moteur décentré de 6 cm).<br/>
-            • Borné (<em>anti-windup</em>) car trop élevé il ajoute du retard.
+            ${tr(`• Efface un biais constant (vent latéral au pas de tir ou moteur décentré de 6 cm).<br/>`, `• Erases a constant bias (crosswind on the pad or an engine offset by 6 cm).<br/>`)}
+            ${tr(`• Borné (<em>anti-windup</em>) car trop élevé il ajoute du retard.`, `• Bounded (<em>anti-windup</em>) because too high a value adds lag.`)}
           </p>
         </div>
         <div class="card" style="padding:0.7rem; border-left:3px solid #f472b6;">
-          <strong>Filtre Notch (« casque anti-bruit »)</strong>
+          ${tr(`<strong>Filtre Notch (« casque anti-bruit »)</strong>`, `<strong>Notch filter (“noise-cancelling headphones”)</strong>`)}
           <p class="muted" style="margin:0.3rem 0 0 0; line-height:1.4;">
-            • « Bouche les oreilles » du pilote juste à <code>f₁ = ${f1Hz.toFixed(2)} Hz</code> (flexion).<br/>
-            • <strong>Si coupé :</strong> résonance destructrice ; <strong>si trop large :</strong> ajoute du retard de phase.
+            ${tr(`• « Bouche les oreilles » du pilote juste à <code>f₁ = ${f1Hz.toFixed(2)} Hz</code> (flexion).<br/>`, `• “Plugs the pilot’s ears” right at <code>f₁ = ${f1Hz.toFixed(2)} Hz</code> (bending).<br/>`)}
+            ${tr(`• <strong>Si coupé :</strong> résonance destructrice ; <strong>si trop large :</strong> ajoute du retard de phase.`, `• <strong>If disabled:</strong> destructive resonance; <strong>if too wide:</strong> adds phase lag.`)}
           </p>
         </div>
       </div>
 
       <!-- Pourquoi une cartographie 4 points + Gain Scheduling physique par autorité μ_c(t) ? -->
       <div class="card" style="padding:0.72rem 0.82rem; margin-bottom:0.85rem; border:1px solid rgba(56,189,248,0.35); background:rgba(56,189,248,0.06); font-size:0.77rem; line-height:1.45;">
-        <strong style="color:#7dd3fc;">⚙️ Poussée T ↔ Autorité μ_c(t) = T·l_g / I_yy ↔ PID : pourquoi les gains doivent s’adapter ?</strong><br/>
+        <strong style="color:#7dd3fc;">${tr(`⚙️ Poussée T ↔ Autorité μ_c(t) = T·l_g / I_yy ↔ PID : pourquoi les gains doivent s’adapter ?`, `⚙️ Thrust T ↔ Authority μ_c(t) = T·l_g / I_yy ↔ PID: why must the gains adapt?`)}</strong><br/>
         <span class="muted">
           ${
             isF9Name
-              ? 'Au décollage, Falcon 9 pèse <strong>550 t</strong> (<code>T/W = 1,4</code>). Juste avant MECO, elle ne pèse plus que <strong>138 t</strong> avec la même poussée (<code>T/W &gt; 4</code>) et son CG remonte vers le nez (<code>l_g</code> passe de 25 m à 35 m) : <strong>1° de tuyère fait tourner la fusée ~4× plus fort qu’au sol !</strong> Inversement, pendant le <em>creux de poussée Max-Q</em> (72 %), la poussée baisse alors que le vent est au maximum.'
-              : 'Au décollage, le Micro-lanceur N2 pèse <strong>18,5 t</strong> (<code>T/W = 1,4</code>). Avant fin de combustion, il ne pèse plus que <strong>~2,4 t</strong> et son CG remonte : <strong>1° de tuyère fait tourner la fusée ~4× plus fort qu’au sol !</strong> Inversement, pendant le <em>creux de poussée Max-Q</em> (60 %), l’autorité chute brièvement.'
+              ? tr(`Au décollage, Falcon 9 pèse <strong>550 t</strong> (<code>T/W = 1,4</code>). Juste avant MECO, elle ne pèse plus que <strong>138 t</strong> avec la même poussée (<code>T/W &gt; 4</code>) et son CG remonte vers le nez (<code>l_g</code> passe de 25 m à 35 m) : <strong>1° de tuyère fait tourner la fusée ~4× plus fort qu’au sol !</strong> Inversement, pendant le <em>creux de poussée Max-Q</em> (72 %), la poussée baisse alors que le vent est au maximum.`, `At liftoff, Falcon 9 weighs <strong>550 t</strong> (<code>T/W = 1.4</code>). Just before MECO, it weighs only <strong>138 t</strong> with the same thrust (<code>T/W &gt; 4</code>) and its CG moves toward the nose (<code>l_g</code> goes from 25 m to 35 m): <strong>1° of nozzle deflection turns the rocket ~4× harder than on the ground!</strong> Conversely, during the <em>Max-Q thrust bucket</em> (72%), thrust drops just when the wind is at its maximum.`)
+              : tr(`Au décollage, le Micro-lanceur N2 pèse <strong>18,5 t</strong> (<code>T/W = 1,4</code>). Avant fin de combustion, il ne pèse plus que <strong>~2,4 t</strong> et son CG remonte : <strong>1° de tuyère fait tourner la fusée ~4× plus fort qu’au sol !</strong> Inversement, pendant le <em>creux de poussée Max-Q</em> (60 %), l’autorité chute brièvement.`, `At liftoff, the N2 micro-launcher weighs <strong>18.5 t</strong> (<code>T/W = 1.4</code>). Before burnout, it weighs only <strong>~2.4 t</strong> and its CG moves up: <strong>1° of nozzle deflection turns the rocket ~4× harder than on the ground!</strong> Conversely, during the <em>Max-Q thrust bucket</em> (60%), authority briefly drops.`)
           }
           <br/>
-          <strong>Invariance dynamique (Pack B2) :</strong> en normalisant en continu <code>K_p(t) = K_p0 · (μ_c0 / μ_c(t))</code> et <code>K_d(t) = K_d0 · (μ_c0 / μ_c(t))</code>, le produit <code>K_p · μ_c = ω_n²</code> et l’amortissement <code>ζ</code> restent <strong>constants du décollage à MECO</strong> — ce qui réduit la flexion de pointe en N3 couplé de <em>909 mm</em> à <em>4 mm</em> !
+          ${tr(`<strong>Invariance dynamique (Pack B2) :</strong> en normalisant en continu <code>K_p(t) = K_p0 · (μ_c0 / μ_c(t))</code> et <code>K_d(t) = K_d0 · (μ_c0 / μ_c(t))</code>, le produit <code>K_p · μ_c = ω_n²</code> et l’amortissement <code>ζ</code> restent <strong>constants du décollage à MECO</strong> — ce qui réduit la flexion de pointe en N3 couplé de <em>909 mm</em> à <em>4 mm</em> !`, `<strong>Dynamic invariance (Pack B2):</strong> by continuously normalizing <code>K_p(t) = K_p0 · (μ_c0 / μ_c(t))</code> and <code>K_d(t) = K_d0 · (μ_c0 / μ_c(t))</code>, the product <code>K_p · μ_c = ω_n²</code> and the damping <code>ζ</code> remain <strong>constant from liftoff to MECO</strong> — which reduces the peak bending in coupled N3 from <em>909 mm</em> to <em>4 mm</em>!`)}
         </span>
       </div>
 
       <!-- Décodeur simple des 4 feux verts -->
-      <strong style="font-size:0.84rem; display:block; margin-bottom:0.45rem;">Comment lire les 4 feux verts de stabilité (sans être automaticien — rappel : <code>6 dB = facteur 2</code>) :</strong>
+      <strong style="font-size:0.84rem; display:block; margin-bottom:0.45rem;">${tr(`Comment lire les 4 feux verts de stabilité (sans être automaticien — rappel : <code>6 dB = facteur 2</code>) :`, `How to read the 4 green stability lights (no control-engineering degree needed — reminder: <code>6 dB = factor 2</code>):`)}</strong>
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:0.65rem;">
         ${gauge(
-          '1. Marge anti-décrochage lent',
+          tr('1. Marge anti-décrochage lent', '1. Slow-divergence margin'),
           'LFGM',
           m?.lfgmDb ?? 0,
           6,
           18,
           'dB',
-          '6 dB = facteur 2 : même si la poussée moteur était divisée par 2, la fusée ne basculerait toujours pas !',
+          tr(`6 dB = facteur 2 : même si la poussée moteur était divisée par 2, la fusée ne basculerait toujours pas !`, `6 dB = factor 2: even if engine thrust were halved, the rocket would still not tip over!`),
         )}
         ${gauge(
-          '2. Marge anti-vibration',
+          tr('2. Marge anti-vibration', '2. Anti-vibration margin'),
           'HFGM',
           m?.hfgmDb ?? 0,
           6,
           18,
           'dB',
-          '6 dB = facteur 2 : même si le gain ou la sensibilité de flexion était multiplié par 2, aucune résonance !',
+          tr(`6 dB = facteur 2 : même si le gain ou la sensibilité de flexion était multiplié par 2, aucune résonance !`, `6 dB = factor 2: even if the gain or the bending sensitivity were doubled, no resonance!`),
         )}
         ${gauge(
-          '3. Marge d’amortissement',
-          'PM (Marge de phase)',
+          tr('3. Marge d’amortissement', '3. Damping margin'),
+          tr('PM (Marge de phase)', 'PM (Phase margin)'),
           m?.phaseMarginDeg ?? 0,
           30,
           70,
           '°',
-          'Sous 30° la fusée « pompe » ; à 0° elle oscille sans fin. Plus c’est haut, plus l’arrêt est propre.',
+          tr(`Sous 30° la fusée « pompe » ; à 0° elle oscille sans fin. Plus c’est haut, plus l’arrêt est propre.`, `Below 30° the rocket “pumps”; at 0° it oscillates endlessly. The higher it is, the cleaner the settling.`),
         )}
         ${gauge(
-          '4. Marge de retard',
-          'DM (Marge de délai)',
+          tr('4. Marge de retard', '4. Delay margin'),
+          tr('DM (Marge de délai)', 'DM (Delay margin)'),
           dmEff,
           100,
           250,
           'ms',
-          'Nombre de millisecondes de retard imprévu (capteur, bus, vérin) que la fusée peut encaisser sans diverger.',
+          tr(`Nombre de millisecondes de retard imprévu (capteur, bus, vérin) que la fusée peut encaisser sans diverger.`, `Number of milliseconds of unexpected delay (sensor, bus, actuator) the rocket can absorb without diverging.`),
         )}
       </div>
     </div>

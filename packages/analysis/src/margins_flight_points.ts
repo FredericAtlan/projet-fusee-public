@@ -4,7 +4,7 @@
  * Les trois points intermédiaires viennent de data/gnc/tvc_gains_generique.json (flight_points) ; décollage et fin de combustion sont des HYPOTHÈSES.
  */
 import { CoupledFlexibleRocket, DEFAULT_EMA_PARAMS, EmaActuator5thOrder, deriveFlexParamsFromVehicle, type ClosedLoopGustGains, type EmaParams, type FlexibleVehicleParams } from '@projetfusee/kernel';
-import type { PropulsionTableSpec, VehicleSpec } from '@projetfusee/specs';
+import { getLang, type PropulsionTableSpec, type VehicleSpec } from '@projetfusee/specs';
 import { AUTHORITY_SCALE_MAX, AUTHORITY_SCALE_MIN } from '@projetfusee/gnc';
 import { evaluateClosedLoopSpectrum17, evaluateExactMargins17, type ExactMarginsReport, type NicholsAlert } from './margins.js';
 
@@ -76,4 +76,16 @@ export function evaluateMarginsAtFlightPoints(
     const nichols = margins.stable ? evaluateClosedLoopSpectrum17(rocket, ema, g, true, 400).nicholsAlert : { hit: false, freqHz: 0, depth: 0 };
     return { point, authorityRadS2: mu, gainScale, margins, nichols, compliant: isCompliant(margins) };
   });
+}
+
+/** Libellé affichable d'un point de vol (les noms français servent de clés dans le code ; seul l'affichage change). */
+export function flightPointLabel(name: string): string {
+  const en: Record<string, string> = { 'décollage': 'liftoff', 'après Max-Q': 'after Max-Q', 'fin de combustion': 'burnout' };
+  return getLang() === 'en' ? (en[name] ?? name) : name;
+}
+
+/** Libellé affichable de la source d'un point de vol. */
+export function flightPointSourceLabel(source: string): string {
+  const en: Record<string, string> = { 'fichier de conception': 'design file', 'hypothèse': 'assumption' };
+  return getLang() === 'en' ? (en[source] ?? source) : source;
 }

@@ -1,3 +1,4 @@
+import { tr } from '@projetfusee/specs';
 import {
   DEFAULT_N1_FLAGS,
   DIAG_INDEX,
@@ -57,7 +58,7 @@ export function runFalcon9AscentToMeco(vehicle: VehicleSpec, tEndS = 162.0): Fal
   const dtFrame = 0.02;
   const scenario: ScenarioSpec = {
     id: 'FALCON9_ASCENT_MECO',
-    title: 'Ascension Falcon 9 Block 5 jusqu’à MECO (LC-39A)',
+    title: tr('Ascension Falcon 9 Block 5 jusqu’à MECO (LC-39A)', 'Falcon 9 Block 5 ascent to MECO (LC-39A)'),
     initial: {
       latDeg: 28.608389,
       lonDeg: -80.604333,
@@ -115,18 +116,18 @@ export interface NamedLandingCase {
 }
 
 export const STANDARD_LANDING_CASES: readonly NamedLandingCase[] = [
-  { id: 'nominal', label: 'Nominal (0 m, 0 m/s)', scenario: {} },
-  { id: 'offset_p150', label: 'Décalage +150 m', scenario: { x0M: 150.0 } },
-  { id: 'offset_m150', label: 'Décalage -150 m', scenario: { x0M: -150.0 } },
-  { id: 'offset_p225', label: 'Décalage +225 m', scenario: { x0M: 225.0 } },
-  { id: 'wind_p15', label: 'Vent +15 m/s', scenario: { windHorizontalMS: 15.0 } },
-  { id: 'wind_m15', label: 'Vent -15 m/s', scenario: { windHorizontalMS: -15.0 } },
-  { id: 'mass_p10', label: 'Masse +10 %', scenario: { massErrorFrac: 0.1 } },
-  { id: 'mass_m10', label: 'Masse -10 %', scenario: { massErrorFrac: -0.1 } },
-  { id: 'thrust_m5', label: 'Poussée -5 %', scenario: { thrustErrorFrac: -0.05 } },
+  { id: 'nominal', label: tr('Nominal (0 m, 0 m/s)', 'Nominal (0 m, 0 m/s)'), scenario: {} },
+  { id: 'offset_p150', label: tr('Décalage +150 m', 'Offset +150 m'), scenario: { x0M: 150.0 } },
+  { id: 'offset_m150', label: tr('Décalage -150 m', 'Offset -150 m'), scenario: { x0M: -150.0 } },
+  { id: 'offset_p225', label: tr('Décalage +225 m', 'Offset +225 m'), scenario: { x0M: 225.0 } },
+  { id: 'wind_p15', label: tr('Vent +15 m/s', 'Wind +15 m/s'), scenario: { windHorizontalMS: 15.0 } },
+  { id: 'wind_m15', label: tr('Vent -15 m/s', 'Wind -15 m/s'), scenario: { windHorizontalMS: -15.0 } },
+  { id: 'mass_p10', label: tr('Masse +10 %', 'Mass +10%'), scenario: { massErrorFrac: 0.1 } },
+  { id: 'mass_m10', label: tr('Masse -10 %', 'Mass -10%'), scenario: { massErrorFrac: -0.1 } },
+  { id: 'thrust_m5', label: tr('Poussée -5 %', 'Thrust -5%'), scenario: { thrustErrorFrac: -0.05 } },
   {
     id: 'combined',
-    label: 'Combiné (+120 m, vent +10, m+5%, Cd+15%)',
+    label: tr('Combiné (+120 m, vent +10, m+5%, Cd+15%)', 'Combined (+120 m, wind +10, m+5%, Cd+15%)'),
     scenario: { x0M: 120.0, vx0MS: -5.0, windHorizontalMS: 10.0, massErrorFrac: 0.05, dragErrorFrac: 0.15 },
   },
 ];
@@ -138,17 +139,17 @@ export interface NamedFullReturnCase {
 }
 
 export const STANDARD_FULL_RETURN_CASES: readonly NamedFullReturnCase[] = [
-  { id: 'nominal', label: 'Retour nominal', scenario: {} },
-  { id: 'wind_p15', label: 'Vent +15 m/s', scenario: { windHorizontalMS: 15.0 } },
-  { id: 'wind_m15', label: 'Vent -15 m/s', scenario: { windHorizontalMS: -15.0 } },
+  { id: 'nominal', label: tr('Retour nominal', 'Nominal return'), scenario: {} },
+  { id: 'wind_p15', label: tr('Vent +15 m/s', 'Wind +15 m/s'), scenario: { windHorizontalMS: 15.0 } },
+  { id: 'wind_m15', label: tr('Vent -15 m/s', 'Wind -15 m/s'), scenario: { windHorizontalMS: -15.0 } },
   {
     id: 'mass_drag',
-    label: 'Masse +5 % & Traînée +15 %',
+    label: tr('Masse +5 % & Traînée +15 %', 'Mass +5% & Drag +15%'),
     scenario: { massErrorFrac: 0.05, dragErrorFrac: 0.15 },
   },
   {
     id: 'thrust_wind',
-    label: 'Poussée -4 % & Vent +10 m/s',
+    label: tr('Poussée -4 % & Vent +10 m/s', 'Thrust -4% & Wind +10 m/s'),
     scenario: { thrustErrorFrac: -0.04, windHorizontalMS: 10.0 },
   },
 ];

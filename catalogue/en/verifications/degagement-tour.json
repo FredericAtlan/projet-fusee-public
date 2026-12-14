@@ -1,0 +1,63 @@
+{
+  "schema": "verification/1",
+  "id": "degagement-tour",
+  "titre": "Tower clearance under crosswind",
+  "verifie_le": "2026-12-13",
+  "verifie_par": "Claude (Sonnet 5.5) — not a party independent of the project",
+  "statut_global": "The simulateTowerClearanceUnderWind simulation (vertical climb along the tower with crosswind, thrust eccentricity and PD+I controller) is a simplified 3-degree-of-freedom model integrated by semi-implicit Euler at 10 ms. Compared with an RK4 integration at 1 ms of the SAME equations (written here), the minimum Falcon 9 clearance (wind of 0, 4, 8 and 12 m/s toward the tower: 10.70; 10.59; 10.28; 9.76 m) differs by 2.3 mm (criterion 5 cm); it does decrease with wind. BUT all its constants are unsourced (thrust = max(m × 11.8; sea-level thrust), initial offset 11.5 m, eccentricity 0.08 m, aerodynamic center of pressure at 8% of the length, lateral Cd 1.15) and it is not wired to the 6-DOF core.",
+  "identite": {
+    "resume": "Vertical climb from z = 0 to the top of the tower: thrust tilted by θ, TVC deflection by the PD+I controller, lateral wind drag, eccentricity moment; the clearance is the initial offset minus the drift toward the tower and the tilt of the launcher's lower end.",
+    "code": [
+      {
+        "fichier": "packages/analysis/src/calibration_scenarios.ts",
+        "symboles": [
+          "simulateTowerClearanceUnderWind"
+        ]
+      }
+    ],
+    "drapeaux": []
+  },
+  "hypotheses": [
+    "Hard-coded constants without source (see the status).",
+    "Single plane (pitch), no bending, slosh or actuator.",
+    "Semi-implicit Euler at a 10 ms step."
+  ],
+  "equations": [
+    {
+      "latex": "m\\ddot y=T\\sin\\theta-T\\sin\\beta+F_{wind},\\quad I\\ddot\\theta=T\\,l\\,\\beta+F_{wind}\\,h_{cp}-T e",
+      "lecture": "equations of the climb along the tower",
+      "sources": []
+    }
+  ],
+  "sources": [
+    "V40"
+  ],
+  "calcul_main": "pad-calcul-main",
+  "epreuves": [
+    {
+      "id": "pad-tour",
+      "runner": "pad-tour",
+      "titre": "Clearance under wind: Euler 10 ms against RK4 1 ms; monotonicity",
+      "niveau": "B",
+      "niveau_texte": "second calculation (fine integrator, same equations)",
+      "objectif": "2.3 mm gap between the two integrations over 4 winds; clearance decreases with wind."
+    }
+  ],
+  "interrupteurs": [],
+  "non_verifie": [
+    "All constants: unsourced.",
+    "The link with the 6-DOF core: the core's actual climb does not use this simulation (it has its own in-flight clearance, step 64).",
+    "The effect of bending, slosh and the actuator on the clearance.",
+    "Sheared or gusting wind near the tower."
+  ],
+  "pieges": [
+    "The reference rewrites the same equations: it detects only an integration error, not a model error.",
+    "The clearance values (≈ 10 m) depend almost entirely on the 11.5 m initial offset, an assumption."
+  ],
+  "historique": [
+    {
+      "date": "2026-12-13",
+      "texte": "First version: integration confirmed, constants unsourced, model standing apart from the core."
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import { tr } from '@projetfusee/specs';
 import {
   type ArtifactNode,
   type AscentRegulatorParams,
@@ -353,14 +354,14 @@ export function trainAscentNeuralBatch(
     schemaVersion: '1.0',
     id: batchId,
     kind: 'batch_campaign',
-    label: `Batch MLP Décollage (${list.length} scénarios · ${generations} gén.)`,
+    label: tr(`Batch MLP Décollage (${list.length} scénarios · ${generations} gén.)`, `MLP liftoff batch (${list.length} scenarios · ${generations} gen.)`),
     status,
     parentIds: [parentArtifactId],
     vehicleId: vehicleArtifactId,
     provenance: {
       createdAtIso,
       createdBy: 'ui_batch',
-      originNote: `Entraînement ES (1+${popSize}) × ${generations} gén. sur ${list.map((s) => s.id).join(', ')} (MLP 7→8→6→1, graine ${seed})`,
+      originNote: tr(`Entraînement ES (1+${popSize}) × ${generations} gén. sur ${list.map((s) => s.id).join(', ')} (MLP 7→8→6→1, graine ${seed})`, `ES training (1+${popSize}) × ${generations} gen. on ${list.map((s) => s.id).join(', ')} (MLP 7→8→6→1, seed ${seed})`),
     },
     metrics: {
       architecture: 'neural_mlp',
@@ -378,14 +379,14 @@ export function trainAscentNeuralBatch(
     schemaVersion: '1.0',
     id: paramId,
     kind: 'param_set',
-    label: `Réseau Neurones MLP (${isF9 ? 'Falcon 9' : 'Micro-N2'} · ${neuralSummary.passCount}/${neuralSummary.totalCount} · r=${neuralSummary.worstMinMarginRatio.toFixed(2)})`,
+    label: tr(`Réseau Neurones MLP (${isF9 ? 'Falcon 9' : 'Micro-N2'} · ${neuralSummary.passCount}/${neuralSummary.totalCount} · r=${neuralSummary.worstMinMarginRatio.toFixed(2)})`, `Neural network MLP (${isF9 ? 'Falcon 9' : 'Micro-N2'} · ${neuralSummary.passCount}/${neuralSummary.totalCount} · r=${neuralSummary.worstMinMarginRatio.toFixed(2)})`),
     status,
     parentIds: [batchId],
     vehicleId: vehicleArtifactId,
     provenance: {
       createdAtIso,
       createdBy: 'ui_batch',
-      originNote: `Politique MLP Stateflow calibrée sur ${list.length} scénario(s) depuis ${batchId}`,
+      originNote: tr(`Politique MLP Stateflow calibrée sur ${list.length} scénario(s) depuis ${batchId}`, `Stateflow MLP policy calibrated on ${list.length} scenario(s) from ${batchId}`),
     },
     metrics: {
       architecture: 'neural_mlp',
@@ -581,14 +582,14 @@ export function trainLandingNeuralBatch(
     schemaVersion: '1.0',
     id: batchId,
     kind: 'batch_campaign',
-    label: `Batch MLP Retour F9 (${list.length} scénarios · ${passCount}/${list.length} posés)`,
+    label: tr(`Batch MLP Retour F9 (${list.length} scénarios · ${passCount}/${list.length} posés)`, `MLP F9 return batch (${list.length} scenarios · ${passCount}/${list.length} landed)`),
     status,
     parentIds: [parentArtifactId],
     vehicleId: 'veh-falcon9-b5',
     provenance: {
       createdAtIso,
       createdBy: 'ui_batch',
-      originNote: `Entraînement MLP 6→8→6→2 (${generations} gén.) sur ${list.map((s) => s.id).join(', ')}`,
+      originNote: tr(`Entraînement MLP 6→8→6→2 (${generations} gén.) sur ${list.map((s) => s.id).join(', ')}`, `MLP training 6→8→6→2 (${generations} gen.) on ${list.map((s) => s.id).join(', ')}`),
     },
     metrics: {
       guidanceLaw: 'neural-mlp',
@@ -603,14 +604,14 @@ export function trainLandingNeuralBatch(
     schemaVersion: '1.0',
     id: paramId,
     kind: 'param_set',
-    label: `Retour Réseau Neurones MLP (${passCount}/${list.length} posés · pire |x|=${worstX.toFixed(1)}m)`,
+    label: tr(`Retour Réseau Neurones MLP (${passCount}/${list.length} posés · pire |x|=${worstX.toFixed(1)}m)`, `Neural network MLP return (${passCount}/${list.length} landed · worst |x|=${worstX.toFixed(1)}m)`),
     status,
     parentIds: [batchId],
     vehicleId: 'veh-falcon9-b5',
     provenance: {
       createdAtIso,
       createdBy: 'ui_batch',
-      originNote: `Politique MLP barge entraînée depuis ${batchId}`,
+      originNote: tr(`Politique MLP barge entraînée depuis ${batchId}`, `Barge MLP policy trained from ${batchId}`),
     },
     metrics: {
       guidanceLaw: 'neural-mlp',

@@ -1,0 +1,131 @@
+{
+  "schema": "verification/1",
+  "id": "capteur",
+  "titre": "Inertial unit: contamination by the modal bending slope",
+  "verifie_le": "2026-12-13",
+  "verifie_par": "Claude (Sonnet 5.5) — not a party independent of the project",
+  "statut_global": "The only sensor physics in the kernel is contamination by bending: the controller receives s = ψ₁η₁ + ψ₂η₂ (angle) and ṡ (rate) and adds them to the measured attitude and rate. Verified: formula with 0 deviation on 3 vehicles (18.5 t/19 m, 549 t/70 m, 5 t/8 m), 4 bending states, pitch and yaw; scaling laws in √(18,500/m₀) and 19/L; switches; sign of the correction in the controller (e − s, ω + ṡ); symmetries of the free-free beam (opposite end slopes for mode 1, equal for mode 2). 4 of 4 kernel mutants and 5 of 5 reference mutants detected. NO computation defect. BUT: the flag is called “modal slope AND NOISE” and no noise is implemented (no bias, delay, bandwidth or quantization); the ψ constants are unsourced; the sensor position is unknown (the sensor-slope/gimbal-slope ratio of mode 2 is 4.5 times too low for a sensor at the end of a uniform beam). INDEPENDENT REVIEW (C4): formula tolerance tightened from 10⁻⁴ to 10⁻⁹ with per-quantity normalization (the first version mixed rad and rad/s and its justification was wrong), hand calculation made real (the scale line did not call the kernel); beam symmetry is an identity of ANOTHER function: it does not exercise the kernel (stated plainly). The convention “the sensor measures θ + s” is postulated, not demonstrated against closed-loop dynamics (note 64).",
+  "identite": {
+    "resume": "The sensor is assumed perfect except for the structure's bending slope at its location: it measures θ + s instead of θ, ω + ṡ instead of ω. The modal slopes ψ₁, ψ₂ (at unit modal mass) are scaled with the vehicle's mass and length; the controller subtracts s from the error and adds ṡ to the rate.",
+    "code": [
+      {
+        "fichier": "packages/kernel/src/kernel.ts",
+        "symboles": [
+          "RocketKernel.reset (flexPsiImu1, flexPsiImu2)",
+          "RocketKernel.evaluateRhs (imuFlexPitchRad, imuFlexYawRad et vitesses)"
+        ]
+      },
+      {
+        "fichier": "packages/gnc/src/controllers.ts",
+        "symboles": [
+          "GravityTurnController.compute (ePitchMeas, omegaYMeas)"
+        ]
+      }
+    ],
+    "drapeaux": [
+      "imuModalSlope",
+      "flexBending3D"
+    ]
+  },
+  "hypotheses": [
+    "No sensor noise, bias, delay, bandwidth or quantization.",
+    "Reference modal slopes ψ_imu = (0.002; 0.001) for a 19 m, 18.5 t vehicle, scaled in √(18,500/m₀)·(19/L) (initial m₀, not the current mass).",
+    "Same ψ in pitch and yaw, no sign difference between the two planes.",
+    "The sensor position on the structure is not documented."
+  ],
+  "equations": [
+    {
+      "latex": "\\theta_{mes}=\\theta+\\psi_1\\eta_1+\\psi_2\\eta_2,\\quad \\omega_{mes}=\\omega+\\psi_1\\dot\\eta_1+\\psi_2\\dot\\eta_2",
+      "lecture": "the sensor sees the local slope of the structure",
+      "sources": [
+        "V39"
+      ]
+    },
+    {
+      "latex": "e_{mes}=e-(\\psi_1\\eta_1+\\psi_2\\eta_2)",
+      "lecture": "error perceived by the controller",
+      "sources": []
+    },
+    {
+      "latex": "\\psi_k=\\psi_k^{ref}\\sqrt{\\frac{18\\,500}{m_0}}\\,\\frac{19}{L}",
+      "lecture": "slope scaling laws (unit modal mass and homothetic mode shape)",
+      "sources": []
+    }
+  ],
+  "sources": [
+    "V39"
+  ],
+  "calcul_main": "imu-calcul-main",
+  "epreuves": [
+    {
+      "id": "imu-formule",
+      "runner": "imu-formule",
+      "titre": "Modal slope exposed to the controller against the formula and scaling laws; switches; mutants",
+      "niveau": "A",
+      "niveau_texte": "kinematic identity and scaling laws",
+      "objectif": "0 deviation on 48 quantities (3 vehicles × 4 modal states × pitch/yaw × angle/rate); switches exactly null; 5 reference mutants killed, 4 kernel mutants killed (sign, mode 2, length scale, sign of a yaw term)."
+    },
+    {
+      "id": "imu-signe",
+      "runner": "imu-signe",
+      "titre": "Sign of the correction in the controller",
+      "niveau": "A",
+      "niveau_texte": "convention verified algebraically",
+      "objectif": "The controller responds to PD(e − s, ω + ṡ) exactly; an aligned body whose sensor sees a 0.01 rad slope receives a command k_p·s: that is the contamination."
+    },
+    {
+      "id": "imu-poutre",
+      "runner": "imu-poutre",
+      "titre": "Free-free beam symmetries and sensor position",
+      "niveau": "A",
+      "niveau_texte": "symmetry identity",
+      "objectif": "End slopes: ratio −1 (mode 1) and +1 (mode 2) exact; the kernel constants give −0.91 and +0.22 (sensor away from the end?)."
+    },
+    {
+      "id": "imu-calcul-main",
+      "runner": "imu-calcul-main",
+      "titre": "Hand example",
+      "niveau": "A",
+      "niveau_texte": "hand calculation",
+      "objectif": "η₁ = 1 mm gives 2×10⁻⁶ rad for the reference vehicle."
+    }
+  ],
+  "interrupteurs": [
+    {
+      "flag": "imuModalSlope",
+      "attendu": "Without it, the contamination is exactly zero; with it (and bending), s = ψ₁η₁ + ψ₂η₂.",
+      "epreuve": "imu-formule"
+    },
+    {
+      "flag": "flexBending3D",
+      "attendu": "Without bending there is no modal slope: zero contamination.",
+      "epreuve": "imu-formule"
+    }
+  ],
+  "non_verifie": [
+    "Noise, bias, delay, bandwidth and quantization: not implemented.",
+    "The values of ψ and the sensor position: unsourced.",
+    "Separate gyroscope and accelerometer: the kernel directly exposes the true angular attitude and rate.",
+    "The effect of the contamination on the closed loop: margins (note 64).",
+    "The possible sign difference of the slope between pitch and yaw."
+  ],
+  "pieges": [
+    "The first attempt at the mutant test used a state whose two modes compensated exactly (zero slope): no mutant was detectable; fixed (state and vehicle changed).",
+    "The flag name “modal slope AND NOISE” promises a noise that does not exist.",
+    "The ψ values are scaled with the INITIAL mass m₀, whereas the bending frequency follows the current mass."
+  ],
+  "historique": [
+    {
+      "date": "2026-12-13",
+      "texte": "First version. No computation defect; misleading flag name flagged; 4 kernel mutants and 5 reference mutants detected."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "Independent review: tolerance 10⁻⁴ → 10⁻⁹, per-quantity normalization, real hand calculation."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "Flag renamed imuModalSlopeAndNoise → imuModalSlope (it adds no noise: decision by Fred, note 80)."
+    }
+  ]
+}

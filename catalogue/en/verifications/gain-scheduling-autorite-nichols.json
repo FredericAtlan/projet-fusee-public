@@ -1,0 +1,100 @@
+{
+  "schema": "verification/1",
+  "id": "gain-scheduling-autorite-nichols",
+  "titre": "Nichols template and gain scheduling (control authority, quintic transition)",
+  "verifie_le": "2026-12-13",
+  "verifie_par": "Claude (Sonnet 5.5) — not a party independent of the project",
+  "statut_global": "The Nichols template is an 8-vertex octagon centered at (−180°, 0 dB), whose 4 cardinal vertices (±30° at 0 dB, ±6 dB at −180°) lie exactly on the ellipse with semi-axes 30° and 6 dB and whose 4 intermediate vertices lie 2.5% beyond it; it is symmetric and its area is 89% of the ellipse's (the exact shape of the “NASA/ESA” template was not found in a source). Integrated into the loop: the open-loop curve of the nominal micro-launcher ENTERS the template at 10.0 Hz (phase −195°, gain −3.0 dB) even though its scalar margins are above the thresholds (high gain 7.7 dB, phase 30.6°): the template is more severe than the margins; the gain must be lowered by 2.4 dB to satisfy it, and the crossing is monotonic. The plotted curve starts at 0.08 Hz and therefore does not show the low-gain margin (unstable pair at 0.046 Hz). The quintic (C²) transition is exact (f(0) = 0, f(1) = 1, f(½) = ½, zero derivatives at the ends, monotonic, antisymmetric) but is USED BY NO FLIGHT (test only). Gain scheduling by control authority (the one used by the flights, verified in sheet 61) divides the maximum tip deflection of the Falcon 9 by 2.2 at nominal gains (1.9 versus 4.2 mm); with fixed gains doubled the bending is excited (264 mm); the claim of sheet 41 (“909 mm with fixed gains, 4.0 mm scheduled”) is not reproduced at nominal gains. 6 of 6 code mutants detected. NO calculation defect. CAVEATS: template shape without source; template not required by the margin tests; Nichols curve cut below 0.08 Hz; dead code (ScheduledFlightController); sheet 41 figure not reproducible.",
+  "identite": {
+    "resume": "The Nichols exclusion template is a polygon around the critical point (−180°, 0 dB) that the open-loop curve must not enter (±6 dB, ±30°). Gain scheduling multiplies kp, kd and ki by the ratio of the reference control authority to the current authority (bounds 0.25 and 2.2, 0.6 s smoothing). A C² quintic transition between launch-pad and flight gains was removed on Dec 13 (dead code).",
+    "code": [
+      {
+        "fichier": "packages/analysis/src/margins.ts",
+        "symboles": [
+          "computeNicholsExclusionTemplate",
+          "evaluateClosedLoopSpectrum17"
+        ]
+      },
+      {
+        "fichier": "packages/gnc/src/controllers.ts",
+        "symboles": [
+          "GravityTurnController.compute (authorityGainScheduling)"
+        ]
+      }
+    ],
+    "drapeaux": [
+      "authorityGainScheduling"
+    ]
+  },
+  "hypotheses": [
+    "Template of ±6 dB and ±30° (usual launcher values) in octagon form; source not found.",
+    "Authority scheduling: bounds 0.25 to 2.2 and 0.6 s smoothing constant without source."
+  ],
+  "equations": [
+    {
+      "latex": "\\left(\\dfrac{\\phi+180^\\circ}{30^\\circ}\\right)^2+\\left(\\dfrac{G_{dB}}{6}\\right)^2\\ge1",
+      "lecture": "ellipse inscribed in the Nichols template (the cardinal vertices lie on it)",
+      "sources": [
+        "V57"
+      ]
+    }
+  ],
+  "sources": [
+    "V57"
+  ],
+  "calcul_main": "gs-transition",
+  "epreuves": [
+    {
+      "id": "nic-gabarit",
+      "runner": "nic-gabarit",
+      "titre": "Nichols template: shape, area, symmetry, membership, micro-launcher curve",
+      "niveau": "B",
+      "niveau_texte": "exact geometry + integration",
+      "objectif": "Vertices on the ellipse, membership by ray casting, penetration by the nominal curve and exit gain."
+    },
+    {
+      "id": "gs-transition",
+      "runner": "gs-transition",
+      "titre": "Authority scheduling on the Falcon 9 (the quintic transition was removed)",
+      "niveau": "B",
+      "niveau_texte": "identities + 6-DOF flights",
+      "objectif": "Scheduled deflection ≤ 0.7 × fixed; gain sweep ×0.5 to ×6; the “909 mm” figure not reproduced."
+    }
+  ],
+  "interrupteurs": [
+    {
+      "flag": "authorityGainScheduling",
+      "attendu": "Disabled: gains no longer follow the control authority (tip deflection 2.2 times larger at nominal gains).",
+      "epreuve": "gs-transition"
+    }
+  ],
+  "non_verifie": [
+    "The exact shape and origin of the Nichols template (NASA/ESA).",
+    "The template applied to other vehicles and flight points.",
+    "The bounds (0.25; 2.2) and the 0.6 s constant of authority scheduling (the ratio itself is verified in sheet 61).",
+    "The “909 mm” figure of sheet 41: fixed gains not specified."
+  ],
+  "pieges": [
+    "My initial expectation “the nominal curve avoids the template” was wrong: the template is more severe than the scalar margins; the entry- and exit-gain tests were reworded accordingly.",
+    "My test of the low gain against the template could not succeed: the plotted curve starts at 0.08 Hz, above the frequency (0.046 Hz) where the low-gain crossing lies.",
+    "The octagon is not “slightly larger than the ellipse” as I had written: its edges cut it, area 89%."
+  ],
+  "historique": [
+    {
+      "date": "2026-12-13",
+      "texte": "First version (sheet 72). No calculation defect; template more severe than the scalar margins; quintic transition unused; sheet 41 figure not reproduced."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "Gain sweep (sheet 78): 909 mm not reproduced; fixed gains ×2 to ×4: 196 to 264 mm (deflection saturated at 6.3°); scheduled ×3 and ×4: 3 and 4 mm; ×6: both diverge."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "Removal of dead code ScheduledFlightController and quinticBlend (Fred's decision, sheet 80); quintic transition rows replaced by a note."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "Nichols template alert evaluateNicholsAlert (informative, changes neither stability nor compliance): 0 discrepancies over 7 gains; 2 of 3 mutants detected, the 3rd (modulo 360°) is equivalent on these curves; sheet 80."
+    }
+  ]
+}

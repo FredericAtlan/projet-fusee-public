@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Traçabilité des artefacts (Graphe DAG) — Projet Fusée</title>
+  <title data-en="Artifact traceability (DAG graph) — Rocket Project">Traçabilité des artefacts (Graphe DAG) — Projet Fusée</title>
   <link rel="stylesheet" href="../shared/theme.css" />
   <style>
     .trace-layout { display: grid; grid-template-columns: 1fr 370px; gap: 1rem; align-items: start; }
@@ -54,36 +54,36 @@
 <body>
   <header class="topbar">
     <div class="brand">
-      <span>TRAÇABILITÉ DES ARTEFACTS (DAG)</span>
-      <span class="badge ok" id="dag-badge">VALIDATION…</span>
-      <span class="badge" id="storage-badge">STOCKAGE…</span>
+      <span data-en="ARTIFACT TRACEABILITY (DAG)">TRAÇABILITÉ DES ARTEFACTS (DAG)</span>
+      <span class="badge ok" id="dag-badge" data-en="VALIDATING…">VALIDATION…</span>
+      <span class="badge" id="storage-badge" data-en="STORAGE…">STOCKAGE…</span>
     </div>
     <nav class="tabs">
-      <a href="../index.html">1. Bibliothèque</a>
-      <a href="../etude/index.html?new=1">2. Cas d'étude (2a→2d)</a>
-      <a href="./index.html" class="active">Traçabilité (Graphe)</a>
-      <a href="../physiques/index.html">Catalogue physiques</a>
-      <a href="../verification/index.html">Vérification</a>
+      <a href="../index.html" data-en="1. Library">1. Bibliothèque</a>
+      <a href="../etude/index.html?new=1" data-en="2. Case study (2a→2d)">2. Cas d'étude (2a→2d)</a>
+      <a href="./index.html" class="active" data-en="Traceability (Graph)">Traçabilité (Graphe)</a>
+      <a href="../physiques/index.html" data-en="Physics catalogue">Catalogue physiques</a>
+      <a href="../verification/index.html" data-en="Verification">Vérification</a>
     </nav>
   </header>
 
   <main class="container">
     <div class="toolbar">
       <div class="legend">
-        <span><i class="dot" style="background:#a78bfa"></i>Véhicule</span>
-        <span><i class="dot" style="background:#f472b6"></i>Cas d'étude</span>
-        <span><i class="dot" style="background:#38bdf8"></i>Campagne Batch</span>
-        <span><i class="dot" style="background:#34d399"></i>Jeu de paramètres</span>
-        <span><i class="dot" style="background:#fbbf24"></i>Run de simulation</span>
+        <span><i class="dot" style="background:#a78bfa"></i><span data-en="Vehicle">Véhicule</span></span>
+        <span><i class="dot" style="background:#f472b6"></i><span data-en="Case study">Cas d'étude</span></span>
+        <span><i class="dot" style="background:#38bdf8"></i><span data-en="Batch campaign">Campagne Batch</span></span>
+        <span><i class="dot" style="background:#34d399"></i><span data-en="Parameter set">Jeu de paramètres</span></span>
+        <span><i class="dot" style="background:#fbbf24"></i><span data-en="Simulation run">Run de simulation</span></span>
       </div>
       <div style="display:flex; gap:0.45rem; flex-wrap:wrap; align-items:center;">
         <label style="font-size:0.8rem; display:inline-flex; gap:0.35rem; align-items:center; color:var(--muted);">
-          <input type="checkbox" id="in-lineage-only" /> Filtrer sur la lignée sélectionnée
+          <input type="checkbox" id="in-lineage-only" /> <span data-en="Filter on selected lineage">Filtrer sur la lignée sélectionnée</span>
         </label>
-        <button id="btn-refresh">Actualiser</button>
-        <button id="btn-export">Exporter JSON</button>
+        <button id="btn-refresh" data-en="Refresh">Actualiser</button>
+        <button id="btn-export" data-en="Export JSON">Exporter JSON</button>
         <label style="display:inline-flex; align-items:center; gap:0.35rem; background:var(--surface-2); border:1px solid var(--border); border-radius:6px; padding:0.42rem 0.72rem; font-size:0.84rem; cursor:pointer;">
-          Importer JSON
+          <span data-en="Import JSON">Importer JSON</span>
           <input type="file" id="in-import" accept=".json" style="display:none;" />
         </label>
       </div>
@@ -95,13 +95,13 @@
       </section>
 
       <aside class="panel" id="inspector">
-        <h2 id="ins-title">Sélectionnez un nœud du graphe</h2>
+        <h2 id="ins-title" data-en="Select a graph node">Sélectionnez un nœud du graphe</h2>
         <div id="ins-badges" style="display:flex; gap:0.35rem; flex-wrap:wrap; margin-bottom:0.5rem;"></div>
         <p id="ins-origin" class="muted" style="font-size:0.8rem;"></p>
         <div id="ins-actions" style="margin:0.6rem 0; display:flex; gap:0.45rem; flex-wrap:wrap;"></div>
-        <h3>Métriques &amp; Résultats</h3>
+        <h3 data-en="Metrics &amp; Results">Métriques &amp; Résultats</h3>
         <table class="meta" id="ins-metrics"></table>
-        <h3>JSON tracé</h3>
+        <h3 data-en="Traced JSON">JSON tracé</h3>
         <pre class="json-box" id="ins-json">{}</pre>
       </aside>
     </div>

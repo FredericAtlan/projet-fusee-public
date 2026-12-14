@@ -1,0 +1,77 @@
+{
+  "schema": "verification/1",
+  "verifie_le": "2026-12-13",
+  "verifie_par": "Claude (Sonnet 5.5) — not a party independent of the project",
+  "id": "notch",
+  "titre": "Controller notch filter",
+  "statut_global": "The PID controller's notch filter is verified in the “controller” page (sheet 61, tests reg-notch and reg-calcul-main): depth exact to 7·10⁻⁷ on the four calls of each RK4 step (defect fixed on Dec 13 by the independent review: dip 2.2 times too shallow at h = 4 ms), response shape, step dependence, continuous filter, 4 code mutants detected. The ascent network embeds its own notch in its weights (page “neural-network controller”, 5% fidelity). The stability at f₁ ± 20% announced in the catalog (sheets 15 and 19) is a measurement of the margins model (page “linearization”), not of the filter alone.",
+  "identite": {
+    "resume": "Second-order digital filter with complex zeros at angular frequency f₀, numerator damping ζ_n and denominator damping ζ_d, discretized by the bilinear transform (Tustin) and applied to the deflection command of each axis.",
+    "code": [
+      {
+        "fichier": "packages/gnc/src/controllers.ts",
+        "symboles": [
+          "GravityTurnController.applyNotchAxis",
+          "GravityTurnController.compute (notch)"
+        ]
+      }
+    ],
+    "drapeaux": [
+      "useNotch"
+    ]
+  },
+  "hypotheses": [
+    "f₀ = 3.95 Hz (micro-launcher), ζ_n = 0.02, ζ_d = 1.05: unsourced settings."
+  ],
+  "equations": [
+    {
+      "latex": "H(s)=\\dfrac{s^2+2\\zeta_n\\omega_0 s+\\omega_0^2}{s^2+2\\zeta_d\\omega_0 s+\\omega_0^2}",
+      "lecture": "continuous notch filter",
+      "sources": [
+        "V38"
+      ]
+    }
+  ],
+  "sources": [
+    "V38"
+  ],
+  "calcul_main": "reg-calcul-main",
+  "epreuves": [
+    {
+      "id": "reg-notch",
+      "runner": "reg-notch",
+      "titre": "Notch filter: depth, response, step dependence, four RK4 calls",
+      "niveau": "B",
+      "niveau_texte": "independent reference",
+      "objectif": "Depth to 7·10⁻⁷ on the four calls; gain 4·10⁻⁴ at f₀."
+    },
+    {
+      "id": "reg-calcul-main",
+      "runner": "reg-calcul-main",
+      "titre": "Hand calculation of the controller",
+      "niveau": "A",
+      "niveau_texte": "identities",
+      "objectif": "See the “controller” page."
+    }
+  ],
+  "interrupteurs": [
+    {
+      "flag": "useNotch",
+      "attendu": "Disabled: the deflection is not filtered.",
+      "epreuve": "reg-notch"
+    }
+  ],
+  "non_verifie": [
+    "The choice of f₀, ζ_n, ζ_d (unsourced).",
+    "Stability of the whole: “linearization” page (margins)."
+  ],
+  "pieges": [
+    "This page reuses tests from the “controller” page: the test counts in the Verification tab count them twice."
+  ],
+  "historique": [
+    {
+      "date": "2026-12-13",
+      "texte": "Redirect page to the controller tests (sheet 61)."
+    }
+  ]
+}

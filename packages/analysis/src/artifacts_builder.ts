@@ -1,3 +1,4 @@
+import { tr } from '@projetfusee/specs';
 import {
   DEFAULT_N1_FLAGS,
   type ArtifactNode,
@@ -154,7 +155,7 @@ export function runPrecomputeAscentBatchArtifacts(
     provenance: {
       createdAtIso: now,
       createdBy,
-      originNote: `Balayage headless ${config.kpValues.length}×${config.kdValues.length} points (17 états, D1=${config.distributedAeroFlex})`,
+      originNote: tr(`Balayage headless ${config.kpValues.length}×${config.kdValues.length} points (17 états, D1=${config.distributedAeroFlex})`, `Headless sweep ${config.kpValues.length}×${config.kdValues.length} points (17 states, D1=${config.distributedAeroFlex})`),
     },
     metrics: {
       totalPoints: report.totalPoints,
@@ -174,15 +175,15 @@ export function runPrecomputeAscentBatchArtifacts(
     id: paramId,
     kind: 'param_set',
     label: best
-      ? `Ascension calibrée (kp=${best.kp}, kd=${best.kd})`
-      : 'Ascension nominale (repli)',
+      ? tr(`Ascension calibrée (kp=${best.kp}, kd=${best.kd})`, `Calibrated ascent (kp=${best.kp}, kd=${best.kd})`)
+      : tr('Ascension nominale (repli)', 'Nominal ascent (fallback)'),
     status: best?.compliant ? 'verified' : 'warn',
     parentIds: [batchId],
     vehicleId: vehicleArtifactId,
     provenance: {
       createdAtIso: now,
       createdBy,
-      originNote: `Synthèse issue du batch ${batchId}`,
+      originNote: tr(`Synthèse issue du batch ${batchId}`, `Synthesis from batch ${batchId}`),
     },
     metrics: {
       lfgmDb: best ? Number(best.lfgmDb.toFixed(2)) : 0,
@@ -237,7 +238,7 @@ export function runPrecomputeLandingBatchArtifacts(
     provenance: {
       createdAtIso: now,
       createdBy,
-      originNote: `Grille headless ${config.x0ValuesM.length}×${config.windValuesMS.length} × ${config.laws.length} lois (${report.cells.length} vols)`,
+      originNote: tr(`Grille headless ${config.x0ValuesM.length}×${config.windValuesMS.length} × ${config.laws.length} lois (${report.cells.length} vols)`, `Headless grid ${config.x0ValuesM.length}×${config.windValuesMS.length} × ${config.laws.length} laws (${report.cells.length} flights)`),
     },
     metrics: {
       totalFlights: report.cells.length,
@@ -256,14 +257,14 @@ export function runPrecomputeLandingBatchArtifacts(
     schemaVersion: '1.0',
     id: paramId,
     kind: 'param_set',
-    label: `Atterrissage optimal (${bestLawName}, ${Math.round(best.successRate * 100)}%)`,
+    label: tr(`Atterrissage optimal (${bestLawName}, ${Math.round(best.successRate * 100)}%)`, `Optimal landing (${bestLawName}, ${Math.round(best.successRate * 100)}%)`),
     status: best.successRate >= 0.7 ? 'verified' : 'warn',
     parentIds: [batchId],
     vehicleId: vehicleArtifactId,
     provenance: {
       createdAtIso: now,
       createdBy,
-      originNote: `Sélectionné depuis le batch ${batchId}`,
+      originNote: tr(`Sélectionné depuis le batch ${batchId}`, `Selected from batch ${batchId}`),
     },
     metrics: {
       guidanceLaw: bestLawName,
@@ -296,7 +297,7 @@ export function createLiveParamSetArtifact(
     provenance: {
       createdAtIso: new Date().toISOString(),
       createdBy: 'ui_live_edit',
-      originNote: `Modification live dérivée de ${parentNodeId}`,
+      originNote: tr(`Modification live dérivée de ${parentNodeId}`, `Live edit derived from ${parentNodeId}`),
     },
     metrics,
     params,
@@ -331,8 +332,8 @@ export function createStudyCaseArtifact(opts: {
       originNote:
         opts.originNote ??
         (opts.parentStudyId
-          ? `Fork tracé depuis le cas d'étude ${opts.parentStudyId}`
-          : `Nouveau cas d'étude sur ${opts.study.vehicleId}`),
+          ? tr(`Fork tracé depuis le cas d'étude ${opts.parentStudyId}`, `Fork traced from study case ${opts.parentStudyId}`)
+          : tr(`Nouveau cas d'étude sur ${opts.study.vehicleId}`, `New study case on ${opts.study.vehicleId}`)),
     },
     metrics: {
       vehicleId: opts.study.vehicleId,
@@ -367,8 +368,8 @@ export function createSimRunArtifact(
       createdAtIso: new Date().toISOString(),
       createdBy: 'ui_run',
       originNote: studyCaseId
-        ? `Run exécuté dans ${studyCaseId} avec ${parentParamSetId}`
-        : `Run exécuté avec le jeu de paramètres ${parentParamSetId}`,
+        ? tr(`Run exécuté dans ${studyCaseId} avec ${parentParamSetId}`, `Run executed in ${studyCaseId} with ${parentParamSetId}`)
+        : tr(`Run exécuté avec le jeu de paramètres ${parentParamSetId}`, `Run executed with parameter set ${parentParamSetId}`),
     },
     scenario,
     metrics,

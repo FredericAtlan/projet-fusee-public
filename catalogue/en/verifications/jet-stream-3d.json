@@ -1,0 +1,77 @@
+{
+  "schema": "verification/1",
+  "verifie_le": "2026-12-13",
+  "verifie_par": "Claude (Sonnet 5.5) — not a party independent of the project",
+  "id": "jet-stream-3d",
+  "titre": "Rotating 3D stratospheric jet stream",
+  "statut_global": "The Gaussian jet stream (30 m/s peak at 11.8 km, half-width 3.2 km, azimuth rotating at 4.5°/km) is verified in the “wind” page (sheet 65): N, E components to 10⁻¹² over 8 altitudes, 1/e width and azimuth rotation exact, mutants detected (veer sign). The 30 m/s jet stream alone does not prevent the micro-launcher from flying (21 km, angle of attack 4.9° at 90 s): the failure cited in sheet 57 comes from the mean wind. The “veer” is bounded by nothing (at ground level the azimuth is 47° but the magnitude is zero).",
+  "identite": {
+    "resume": "Gaussian peak of amplitude exp(−((h − h_j)/W)²) whose azimuth rotates by 4.5° per kilometer about the core azimuth, superimposed on the surface wind, gust and turbulence in WindField3D.",
+    "code": [
+      {
+        "fichier": "packages/kernel/src/physics/wind.ts",
+        "symboles": [
+          "WindField3D.evaluateNed (jet-stream)"
+        ]
+      }
+    ],
+    "drapeaux": [
+      "windAndDryden"
+    ]
+  },
+  "hypotheses": [
+    "Parametric Gaussian profile, no real sounding.",
+    "Azimuth rotation linear in altitude with no ceiling."
+  ],
+  "equations": [
+    {
+      "latex": "V_j(h)=V_{peak}\\,e^{-((h-h_j)/W)^2},\\qquad \\psi(h)=\\psi_0+\\gamma\\,(h-h_j)",
+      "lecture": "jet amplitude and azimuth",
+      "sources": [
+        "V42"
+      ]
+    }
+  ],
+  "sources": [
+    "V42"
+  ],
+  "calcul_main": "vent-calcul-main",
+  "epreuves": [
+    {
+      "id": "vent-profil",
+      "runner": "vent-profil",
+      "titre": "Mean profile, jet stream, veer, turbulence cutoff",
+      "niveau": "A",
+      "niveau_texte": "exact formulas",
+      "objectif": "See the “wind” page."
+    },
+    {
+      "id": "vent-calcul-main",
+      "runner": "vent-calcul-main",
+      "titre": "Hand calculation of the wind",
+      "niveau": "A",
+      "niveau_texte": "identities",
+      "objectif": "See the “wind” page."
+    }
+  ],
+  "interrupteurs": [
+    {
+      "flag": "windAndDryden",
+      "attendu": "Disabled: wind exactly zero.",
+      "epreuve": "vent-profil"
+    }
+  ],
+  "non_verifie": [
+    "A real weather sounding against the parametric profile.",
+    "The jet's own turbulence (it is only attenuated above 20 km)."
+  ],
+  "pieges": [
+    "This page reuses tests from the “wind” page: the Verification tab counts them twice."
+  ],
+  "historique": [
+    {
+      "date": "2026-12-13",
+      "texte": "Redirect page to the wind tests (sheet 65)."
+    }
+  ]
+}

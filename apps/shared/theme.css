@@ -571,3 +571,10 @@ details.scen-acc > summary:hover {
 .heatmap-cell:hover {
   filter: brightness(1.2);
 }
+
+/* Boutons de langue FR / EN (header) */
+.lang-switch { display: inline-flex; gap: 0; margin-left: 0.5rem; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; flex-shrink: 0; }
+.lang-switch .lang-btn { background: transparent; color: inherit; border: 0; padding: 0.25rem 0.6rem; font: inherit; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+.lang-switch .lang-btn + .lang-btn { border-left: 1px solid var(--border); }
+.lang-switch .lang-btn.active { background: var(--accent, #3b82f6); color: #fff; }
+.lang-switch .lang-btn:focus-visible { outline: 2px solid var(--accent, #3b82f6); outline-offset: -2px; }

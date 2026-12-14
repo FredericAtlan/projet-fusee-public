@@ -1,3 +1,4 @@
+import { tr } from '@projetfusee/specs';
 /**
  * Intégrateur implicite Radau IIA d'ordre 5 (3 étages) pour systèmes raides y' = f(t, y), écrit pour le moteur 0D.
  *
@@ -195,7 +196,7 @@ export class Radau5 {
       let guard = 0;
       while (t < target - 1e-13) {
         guard += 1;
-        if (guard > 100000) throw new Error('Radau5 : trop de pas');
+        if (guard > 100000) throw new Error(tr('Radau5 : trop de pas', 'Radau5: too many steps'));
         const hTry = Math.min(h, target - t);
         scaleOf(y, scale);
         const ok1 = this.step(t, y, hTry, yBig, scale);
@@ -207,7 +208,7 @@ export class Radau5 {
         if (!ok1 || !ok2) {
           nRejected += 1;
           h = 0.25 * hTry;
-          if (h < 1e-14) throw new Error('Radau5 : pas trop petit (échec de Newton)');
+          if (h < 1e-14) throw new Error(tr('Radau5 : pas trop petit (échec de Newton)', 'Radau5: step too small (Newton failure)'));
           continue;
         }
         let err = 0;

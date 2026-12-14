@@ -1,3 +1,4 @@
+import { tr } from '@projetfusee/specs';
 /**
  * Ballottement des ergols en réservoir cylindrique :
  * - AIAA JSR 2021 (DOI 10.2514/1.A35098) : correction de hauteur SP-106 à faible remplissage (h/R < 2.24).
@@ -67,7 +68,7 @@ export function computeCylindricalSloshModeOut(
 ): void {
   const xi = SLOSH_XI_MODES[mode - 1];
   if (xi === undefined) {
-    throw new Error(`Mode de ballottement invalide : ${mode} (attendu 1..4)`);
+    throw new Error(tr(`Mode de ballottement invalide : ${mode} (attendu 1..4)`, `Invalid slosh mode: ${mode} (expected 1..4)`));
   }
   const r = Math.max(radiusM, 1e-3);
   const h = Math.max(fillHeightM, 1e-4);

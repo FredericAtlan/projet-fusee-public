@@ -1,0 +1,133 @@
+{
+  "schema": "verification/1",
+  "id": "stateflow-physique",
+  "titre": "Stateflow physics state machine and controller update rate (RK4 call pattern)",
+  "verifie_le": "2026-12-13",
+  "verifie_par": "Claude (Sonnet 5.5) — not a party independent of the project",
+  "statut_global": "The flight-phase classification conforms to its printed guards over 5.4 million combinations (previous states, altitude, vertical velocity, q, Mach, thrust at the thresholds); the Max-Q hysteresis is exact (entry 15 kPa, hold down to 12.5 kPa, Mach 0.85 then 0.80) and withstands ±1 kPa of noise; in flight the state machine goes through TOWER_CLEAR, SUBSONIC, MAX_Q, SUPERSONIC with no back-and-forth between RK4 stages, with the PID as with the network. 13 of 13 non-equivalent code mutants detected (a 14th is dead code). NO computation defect in the state machine. THREE DESIGN RESERVATIONS (the first was FIXED Dec 13): (1) FIXED: the ascent network clocked its memory at 10 ms when the internal step was 20 ms (scenarios without bending or sloshing) while its notch filter is computed for 4 ms (notch moved from 3.95 Hz to 1.58 Hz); it now declares a maximum internal step of 4 ms and the kernel honors it (measured rate 4 ms for frames that are multiples of 4 ms); (2) FIXED: the two ascent controllers gave the state machine a fictitious thrust of mass × 14 N/kg (1.43 m g), which made ON_PAD unreachable; they now read the kernel's thrust (obs.thrustN, 10⁻¹² difference from THRUST_N) and ON_PAD is reachable during thrust build-up (2.30 s in the start-up case); steady-state flights are bit-for-bit identical; (3) FIXED: the Max-Q guard text omitted the Mach 2.2 / 2.4 ceiling (the micro-launcher went to SUPERSONIC at q = 26 kPa); the texts of TOWER_CLEAR, MAX_Q and SUPERSONIC now follow the code. Remaining: powered descent without a guard. The kernel and the GNC are not modified. POWERED DESCENT (fixed Dec 13): powered descent with the engine lit above 3.5 km (flip maneuver, boostback, entry burn outside the atmosphere) is classified ENTRY_DESCENT at any dynamic pressure; it used to be classified as ascent (SUPERSONIC_ASCENT).",
+  "identite": {
+    "resume": "A 9-state machine classifies the flight phase from physical quantities only (altitude, vertical velocity, dynamic pressure, Mach, thrust, mass) with hysteresis, without a clock. It selects the gain, the scheduling and the network's context input. It is updated at every controller call, including the intermediate stages of the RK4 integrator.",
+    "code": [
+      {
+        "fichier": "packages/gnc/src/flight_stateflow.ts",
+        "symboles": [
+          "evaluateFlightStateflow",
+          "FlightStateflowMachine.update"
+        ]
+      },
+      {
+        "fichier": "packages/gnc/src/controllers.ts",
+        "symboles": [
+          "GravityTurnController.compute (stateflow.update, advanceState)"
+        ]
+      },
+      {
+        "fichier": "packages/gnc/src/neural_controller.ts",
+        "symboles": [
+          "NeuralAscentController.compute (stateflow.update, advanceState, ASCENT_MLP_DT_REF_S)"
+        ]
+      }
+    ],
+    "drapeaux": []
+  },
+  "hypotheses": [
+    "Parametric thresholds: q = 15 kPa (12.5 kPa on hold), Mach 0.85 to 1.35 (0.80 to 1.42 on hold), landing 3.5 km, tower + 15 m: unsourced.",
+    "The thrust supplied to the state machine is mass × 14 N/kg as soon as the control authority exceeds 0.01 rad/s², otherwise 0.",
+    "The network's discrete memory is designed for a 4 ms step.",
+    "The kernel's RK4 stages are evaluated at t₀ + 10⁻¹²·h, t₀ + h/2 (twice) and t₀ + h."
+  ],
+  "equations": [
+    {
+      "latex": "\\tan(\\pi f_0\\,\\Delta t_{ref})=\\tan(\\pi f\\,\\Delta t)\\ \\Rightarrow\\ f=f_0\\dfrac{\\Delta t_{ref}}{\\Delta t}",
+      "lecture": "a bilinear filter computed for dt_ref and clocked at dt places its notch at f₀·dt_ref/dt",
+      "sources": [
+        "V43"
+      ]
+    },
+    {
+      "latex": "\\dfrac{T}{m g}=\\dfrac{14}{9{,}80665}=1{,}4276",
+      "lecture": "thrust-to-weight ratio assumed by the ascent controllers",
+      "sources": [
+        "V43"
+      ]
+    }
+  ],
+  "sources": [
+    "V43"
+  ],
+  "calcul_main": "sf-calcul-main",
+  "epreuves": [
+    {
+      "id": "sf-garde",
+      "runner": "sf-garde",
+      "titre": "Guards, hysteresis, sequence, descent: code against rewritten reference",
+      "niveau": "B",
+      "niveau_texte": "second implementation from the printed guards + properties",
+      "objectif": "0 divergences over 5.4 million combinations; thresholds 15 kPa, 12.5 kPa, Mach 0.85 and 0.80 exact by bisection; ±1 kPa noise with no spurious transition; ascent sequence and descent conforming; dead code flagged."
+    },
+    {
+      "id": "sf-vol",
+      "runner": "sf-vol",
+      "titre": "Micro-launcher flights with the PID and the primed network",
+      "niveau": "B",
+      "niveau_texte": "6-DOF flight experiment",
+      "objectif": "Sequence TOWER_CLEAR → SUBSONIC → MAX_Q → SUPERSONIC, no extra transition despite updates at every RK4 stage, Max-Q entry at 15 kPa within 5 %."
+    },
+    {
+      "id": "sf-memoire",
+      "runner": "sf-memoire",
+      "titre": "Controller memory advance rate and consequence on the network's notch filter",
+      "niveau": "B",
+      "niveau_texte": "prediction by the reference, measurement on the real code",
+      "objectif": "Increments 2 ms (PID, h = 4 ms), 10 ms (PID, h = 20 ms), 4 ms (network, h = 4 ms), 10 ms (network, h = 20 ms); network notch at 3.95 Hz at 4 ms and 1.58 Hz at 10 ms, within 3 %."
+    },
+    {
+      "id": "sf-poussee",
+      "runner": "sf-poussee",
+      "titre": "Fictitious thrust mass × 14: where it matters",
+      "niveau": "B",
+      "niveau_texte": "measurement on the real code + grid",
+      "objectif": "Both controllers transmit exactly 14 N/kg; the substitute changes the result only for ON_PAD; ON_PAD threshold at 1.05 m g."
+    },
+    {
+      "id": "sf-calcul-main",
+      "runner": "sf-calcul-main",
+      "titre": "Hand calculation: threshold, substitute, rate, notch frequency",
+      "niveau": "A",
+      "niveau_texte": "identities",
+      "objectif": "14/9.80665 = 1.4276; advances of 10 ms for h = 20 ms; 3.95 × 4/10 = 1.58 Hz; Max-Q threshold on either side of 15 kPa."
+    }
+  ],
+  "interrupteurs": [],
+  "non_verifie": [
+    "The threshold values (15 kPa, 12.5 kPa, Mach, 3.5 km): unsourced.",
+    "The behavior of the state machine on return (reentry, landing) in real flights: note 67.",
+    "The effect of q measurement noise on the hysteresis: the kernel has no q sensor noise.",
+    "The per-state PID gains (scheduling): only their selection by state, not their value.",
+    "The landing network and its return state machine."
+  ],
+  "pieges": [
+    "The SUPERSONIC hold guard (“M > 1.25 engine lit”) never changes the result: Max-Q entry takes precedence between Mach 1.25 and 1.35; a mutation with no effect, flagged as dead code.",
+    "The first version of the test grid had no vertical velocity between −4.5 and −3 m/s nor altitude between 120 and 150 m: two mutants survived, grid completed.",
+    "The state machine counts 4 transitions and observes 4: the first (ON_PAD → TOWER_CLEAR) precedes the first frame by 0.2 s; the initial criterion “observed − 1” was wrong.",
+    "First computation of the Max-Q exit threshold: bisection in the wrong direction (17 kPa gap); a test error, not a code error."
+  ],
+  "historique": [
+    {
+      "date": "2026-12-13",
+      "texte": "First version. No computation defect; design reservations on the network rate, the fictitious thrust and the guard text; 13 mutants detected."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "Fix: maxInternalStepS of the ascent network, enforced by the kernel; tests sf-memoire and sf-calcul-main reversed; mutant (enforced step removed) detected."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "Fixes: actual thrust transmitted to the state machine (obs.thrustN), guard texts aligned with the code; flights bit-for-bit identical in steady state; 5 mutants detected."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "Fix: powered descent with engine lit → ENTRY_DESCENT; reference grid and tests updated; mutant (branch removed) detected."
+    }
+  ]
+}

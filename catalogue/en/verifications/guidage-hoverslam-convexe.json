@@ -1,0 +1,104 @@
+{
+  "schema": "verification/1",
+  "verifie_le": "2026-12-13",
+  "verifie_par": "Claude (Sonnet 5.5) — not a party independent of the project",
+  "sources": [
+    "V44"
+  ],
+  "calcul_main": "ret-calcul-main",
+  "id": "guidage-hoverslam-convexe",
+  "titre": "Final braking (hoverslam): dynamics, mass estimator, convex law",
+  "statut_global": "The final-braking dynamics are exact against analytical solutions: free fall (4·10⁻⁴ m), Tsiolkovsky vertical burn with gravity (velocity 1.5·10⁻⁵ m/s, mass 4·10⁻¹⁴), gimbal torque with inertia m L²/12 (2.5·10⁻⁸), quadratic drag with wind (3·10⁻⁶), thrust at sea level and at 3 km (10⁻⁶), fall with drag (tanh, 2·10⁻⁷), touchdown outcome thresholds (velocity 3 m/s, barge 25 m, lateral velocity 1.5 m/s, tilt 5°), propellant reserve. The mass estimator converges: factor 1.10 for a +10% mass error (3·10⁻¹⁵), 0.90 for −10%, 1/0.95 for a −5% thrust (it confuses mass and thrust, with no consequence for guidance). The convex law lands the 5 dispersions tested. Without the estimator, a +10% mass crashes (−25.6 m/s). 9 of 9 mutants detected. NO calculation defect. CAVEATS: drag at constant Cd = 0.8 (assumption); rod inertia; starting mass 30 t.",
+  "identite": {
+    "resume": "2D model (x, z, θ) of a stage in free fall then braking: thrust F(p) of a constant-flow-rate engine, gimbal, quadratic drag with wind, inertia m L²/12, mass estimator from the accelerometer, interchangeable guidance law (convex with free final time by default).",
+    "code": [
+      {
+        "fichier": "packages/kernel/src/physics/first_stage_return.ts",
+        "symboles": [
+          "simulateLandingBurn"
+        ]
+      },
+      {
+        "fichier": "packages/gnc/src/landing_guidance.ts",
+        "symboles": [
+          "ConvexFreeTfGuidance",
+          "createLandingGuidanceFromParams"
+        ]
+      }
+    ],
+    "drapeaux": [
+      "enableMassEstimator"
+    ]
+  },
+  "hypotheses": [
+    "Constant gravity g₀; constant Cd = 0.8; area π D²/4; inertia m L²/12.",
+    "Flow rate of one engine = F_sea/(Isp_sea·g₀) (305.6 kg/s), independent of pressure.",
+    "Starting mass 30 t (dry mass + 4.4 t), 6 t of propellant available.",
+    "The mass estimator assumes that the acceleration discrepancy comes from the mass."
+  ],
+  "equations": [
+    {
+      "latex": "v(t)=v_0+\\dfrac{F}{\\dot m}\\ln\\dfrac{m_0}{m(t)}-g\\,t",
+      "lecture": "vertical burn with gravity",
+      "sources": [
+        "V44"
+      ]
+    },
+    {
+      "latex": "\\omega(t)=-\\dfrac{12\\,F\\,l\\,\\sin\\delta}{L^2\\dot m}\\ln\\dfrac{m_0}{m(t)}",
+      "lecture": "torque of a constant deflection on a rod",
+      "sources": [
+        "V44"
+      ]
+    }
+  ],
+  "epreuves": [
+    {
+      "id": "ret-freinage",
+      "runner": "ret-freinage",
+      "titre": "Final-braking dynamics against analytical solutions and outcome thresholds",
+      "niveau": "A",
+      "niveau_texte": "exact solutions",
+      "objectif": "Free fall, Tsiolkovsky, torque, drag, thrust versus pressure, fall with drag, outcomes."
+    },
+    {
+      "id": "ret-estimateur",
+      "runner": "ret-estimateur",
+      "titre": "Mass estimator and braking with the convex law",
+      "niveau": "B",
+      "niveau_texte": "algebraic results and flights",
+      "objectif": "Mass factor 1.10 / 0.90 / 1/0.95; propellant ≥ Tsiolkovsky bound; five dispersions landed; without estimator: crash."
+    },
+    {
+      "id": "ret-calcul-main",
+      "runner": "ret-calcul-main",
+      "titre": "Hand calculation (shared with the full return)",
+      "niveau": "A",
+      "niveau_texte": "identities",
+      "objectif": "See the full-return page."
+    }
+  ],
+  "interrupteurs": [
+    {
+      "flag": "enableMassEstimator",
+      "attendu": "Disabled: a +10% mass error crashes the stage.",
+      "epreuve": "ret-estimateur"
+    }
+  ],
+  "non_verifie": [
+    "The realism of Cd = 0.8 and of the inertia m L²/12.",
+    "The convex law itself (optimality): only its outcome.",
+    "Multi-engine ignition and thrust losses at cutoff.",
+    "The legs and contact mechanics (thresholds only)."
+  ],
+  "pieges": [
+    "My lower Tsiolkovsky propellant bound is violated at 96%: drag helps (6 m/s² near 1 km); bound taken at 85%, it is not a strict inequality.",
+    "An engine that starts at vz = 0 is cut immediately (rule vz ≥ 0 ⇒ cutoff): tests start at −1 m/s."
+  ],
+  "historique": [
+    {
+      "date": "2026-12-13",
+      "texte": "First version (sheet 67). No major calculation defect; caveats on the assumptions and on the −15 m/s wind case."
+    }
+  ]
+}

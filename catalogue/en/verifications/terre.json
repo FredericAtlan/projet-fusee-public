@@ -1,0 +1,268 @@
+{
+  "schema": "verification/1",
+  "id": "terre",
+  "titre": "Rotating oblate Earth (WGS-84, J₂, Coriolis)",
+  "verifie_le": "2026-12-12",
+  "verifie_par": "Claude (Sonnet 5.5) — not a party independent of the project",
+  "statut_global": "Verified by calculations independent of the kernel. The constants are checked against the primary WGS-84 document (NGA TR8350.2, archive copy) and the NASA case against the official NESC Academy definition and NASA report volume I. Volume II of the NASA report and the original papers remain unread.",
+  "identite": {
+    "resume": "The kernel computes in an inertial frame (ECI) with spherical gravity corrected for J₂, on a WGS-84 ellipsoid rotating at constant rate; the local vertical (NED) comes from the geodetic latitude.",
+    "code": [
+      {
+        "fichier": "packages/kernel/src/physics/wgs84.ts",
+        "symboles": [
+          "gravityJ2Eci",
+          "geodeticToEcef",
+          "ecefToGeodetic",
+          "dcmEciToEcef",
+          "dcmEcefToNed"
+        ]
+      },
+      {
+        "fichier": "packages/specs/src/constants.ts",
+        "symboles": [
+          "WGS84_RE",
+          "WGS84_F",
+          "WGS84_MU",
+          "WGS84_OMEGA_E",
+          "WGS84_J2"
+        ]
+      },
+      {
+        "fichier": "packages/kernel/src/kernel.ts",
+        "symboles": [
+          "RocketKernel.evaluateRhs (drapeaux earthJ2 et earthRotation)"
+        ]
+      }
+    ],
+    "drapeaux": [
+      "earthJ2",
+      "earthRotation"
+    ]
+  },
+  "hypotheses": [
+    "Rigid, ellipsoidal Earth in uniform rotation about a fixed axis: no precession, nutation, polar motion or tides.",
+    "Gravity with the zonal harmonic J₂ only: J₃, J₄ and the non-zonal terms are ignored (effect measured below: at most 1.2×10⁻⁴ m/s², i.e. 1.2×10⁻⁵ g). The kernel carries the GRS 80 J₂ (108263×10⁻⁸ = 1.08263×10⁻³). The primary document gives the WGS-84 geometric J₂ (1.0826298213×10⁻³, relative difference 1.65×10⁻⁷) and the EGM96 dynamic J₂ (1.0826266836×10⁻³, difference 3.1×10⁻⁶): no visible effect on the tests.",
+    "At t = 0, the inertial frame (ECI) and the Earth-fixed frame (ECEF) coincide.",
+    "The initial velocity conditions (vNed0) are relative to the Earth; when rotation is active, the inertial velocity includes Ω × r."
+  ],
+  "equations": [
+    {
+      "latex": "U(\\vec r)=\\frac{\\mu}{r}\\left[1-J_2\\left(\\frac{R_e}{r}\\right)^2 P_2(\\sin\\varphi)\\right],\\quad P_2(x)=\\tfrac12(3x^2-1),\\quad \\vec g=\\nabla U",
+      "lecture": "gravity potential with flattening; gravity is its gradient",
+      "sources": [
+        "V6"
+      ]
+    },
+    {
+      "latex": "\\vec g_{J_2}=-\\frac{\\mu}{r^3}\\vec r\\left[1+\\tfrac32J_2\\left(\\tfrac{R_e}{r}\\right)^2\\left(1-5\\tfrac{z^2}{r^2}\\right)\\right]\\ (x,y),\\quad \\left(3-5\\tfrac{z^2}{r^2}\\right)\\ (z)",
+      "lecture": "closed form used by the kernel",
+      "sources": [
+        "V6"
+      ]
+    },
+    {
+      "latex": "\\gamma(\\varphi)=\\gamma_e\\,\\frac{1+k\\sin^2\\varphi}{\\sqrt{1-e^2\\sin^2\\varphi}},\\quad k=\\frac{b\\gamma_p-a\\gamma_e}{a\\gamma_e}",
+      "lecture": "normal gravity (effective gravity, centrifugal included) at the surface of the ellipsoid",
+      "sources": [
+        "V15",
+        "V18",
+        "V11"
+      ]
+    },
+    {
+      "latex": "\\vec a=\\vec g-2\\vec\\Omega\\times\\vec v,\\quad \\vec\\Omega=\\omega(0,\\cos\\varphi,\\sin\\varphi)_{ENU}",
+      "lecture": "motion in the local rotating frame (reference independent of the kernel)",
+      "sources": [
+        "V9"
+      ]
+    },
+    {
+      "latex": "J_2=-\\sqrt5\\,\\bar C_{2,0}",
+      "lecture": "the WGS-84 document prints the normalized coefficient C̄₂,₀ (−484.166774985×10⁻⁶ geometric; −484.16685×10⁻⁶ EGM96 dynamic), not J₂: standard conversion, validated by the document's internal consistency",
+      "sources": [
+        "V1"
+      ]
+    },
+    {
+      "latex": "J_2=\\frac{e^2}{3}\\left[1-\\frac{2}{15}\\,\\frac{m\\,e'}{q_0}\\right],\\ \\ m=\\frac{\\omega^2a^2b}{GM},\\ \\ e'^2=\\frac{e^2}{1-e^2},\\ \\ q_0=\\tfrac12\\left[\\left(1+\\tfrac3{e'^2}\\right)\\arctan e'-\\tfrac3{e'}\\right]",
+      "lecture": "J₂ derived from the four defining parameters (Heiskanen & Moritz, eq. 2-90 and 2-92, cited by GeographicLib; the book itself was not opened): returns the printed geometric J₂ to the printing precision",
+      "sources": [
+        "V18",
+        "V1"
+      ]
+    },
+    {
+      "latex": "C^{NED}_{ECEF}=\\begin{pmatrix}-\\sin\\varphi\\cos\\lambda&-\\sin\\varphi\\sin\\lambda&\\cos\\varphi\\\\-\\sin\\lambda&\\cos\\lambda&0\\\\-\\cos\\varphi\\cos\\lambda&-\\cos\\varphi\\sin\\lambda&-\\sin\\varphi\\end{pmatrix}",
+      "lecture": "North-East-Down built on the GEODETIC latitude φ (normal to the ellipsoid), not on the direction to the Earth's center: the dedicated test rebuilds it from the geometry of the ellipsoid",
+      "sources": [
+        "V1"
+      ]
+    },
+    {
+      "latex": "\\dot\\Omega_{\\text{nœud}}=-\\tfrac32\\,J_2\\left(\\frac{R_e}{a(1-e^2)}\\right)^2 n\\cos i",
+      "lecture": "secular drift of the ascending node",
+      "sources": [
+        "V5"
+      ]
+    }
+  ],
+  "sources": [
+    "V1",
+    "V2",
+    "V3",
+    "V4",
+    "V5",
+    "V6",
+    "V8",
+    "V9",
+    "V10",
+    "V11",
+    "V12",
+    "V13",
+    "V14",
+    "V15",
+    "V16",
+    "V17",
+    "V18",
+    "V19"
+  ],
+  "calcul_main": "terre-calcul-main",
+  "epreuves": [
+    {
+      "id": "terre-constantes",
+      "runner": "terre-constantes",
+      "titre": "Kernel WGS-84 constants against the values printed in the sources read",
+      "niveau": "C",
+      "niveau_texte": "published data (secondary source)",
+      "objectif": "Rule out a typo in the constants. Agreement is proof only if the source is correct: see the caveats on V2 to V4."
+    },
+    {
+      "id": "terre-geodesie",
+      "runner": "terre-geodesie",
+      "titre": "Geodetic ↔ ECEF round trip, from the poles to geostationary orbit",
+      "niveau": "A",
+      "niveau_texte": "mathematical identity",
+      "objectif": "The forward conversion followed by the inverse must return the starting point, including at the poles."
+    },
+    {
+      "id": "terre-matrice-ned",
+      "runner": "terre-matrice-ned",
+      "titre": "North-East-Down matrix (local frame) against the ellipsoid geometry",
+      "niveau": "B",
+      "niveau_texte": "second calculation: geometric construction, without the kernel's trigonometric formula",
+      "objectif": "Check that the kernel's local frame is indeed right-handed orthonormal and that its axes are the tangent to the meridian, the tangent to the parallel and the geodetic normal."
+    },
+    {
+      "id": "terre-gravite-j2",
+      "runner": "terre-gravite-j2",
+      "titre": "J₂ gravity: closed form against the potential gradient, then against normal gravity",
+      "niveau": "A + C",
+      "niveau_texte": "identity (gradient) + published data (normal gravity)",
+      "objectif": "Check the signs and factors of the closed form without comparing it to itself, then measure the difference from normal gravity."
+    },
+    {
+      "id": "terre-precession-j2",
+      "runner": "terre-precession-j2",
+      "titre": "Node precession due to J₂ over 15 orbits",
+      "niveau": "B + C",
+      "niveau_texte": "secular theory + published worked example",
+      "objectif": "Check the effect of J₂ at the scale of one orbit and the earthJ2 switch."
+    },
+    {
+      "id": "terre-coriolis-chute",
+      "runner": "terre-coriolis-chute",
+      "titre": "1,000 m free fall at 45°: inertial kernel against rotating frame",
+      "niveau": "B",
+      "niveau_texte": "second calculation, different formulation",
+      "objectif": "Check Coriolis, the local vertical and the earthRotation switch."
+    },
+    {
+      "id": "terre-nasa-cas1",
+      "runner": "terre-nasa-cas1",
+      "titre": "NASA Case 1: sphere without drag, rotating WGS-84 Earth, J₂ gravity (kernel against six NASA tools)",
+      "niveau": "C",
+      "niveau_texte": "data published by a primary third party (NASA, six tools)",
+      "objectif": "Compare altitude and local velocities over 30 s with the envelope of the six NASA tools: isolates J₂ gravity, Earth rotation and WGS-84 geodesy, without air."
+    },
+    {
+      "id": "terre-nasa-cas9",
+      "runner": "terre-nasa-cas9",
+      "titre": "NASA Case 9: sphere launched eastward from the equator (kernel against six NASA tools)",
+      "niveau": "C",
+      "niveau_texte": "data published by a primary third party (NASA, six tools)",
+      "objectif": "Ballistic flight with drag: Coriolis on a 1,414 ft/s trajectory launched at 45°, US 1976 atmosphere."
+    },
+    {
+      "id": "terre-nasa-cas10",
+      "runner": "terre-nasa-cas10",
+      "titre": "NASA Case 10: sphere launched northward from the prime meridian (kernel against six NASA tools)",
+      "niveau": "C",
+      "niveau_texte": "data published by a primary third party (NASA, six tools)",
+      "objectif": "Same flight toward the North: the eastward deflection is due to Coriolis alone."
+    }
+  ],
+  "interrupteurs": [
+    {
+      "flag": "earthJ2",
+      "attendu": "Without J₂, the node no longer drifts.",
+      "epreuve": "terre-precession-j2"
+    },
+    {
+      "flag": "earthRotation",
+      "attendu": "Without rotation, no more eastward deflection; gravity is no longer aligned with the geodetic vertical, hence a predictable northward drift (reading trap below).",
+      "epreuve": "terre-coriolis-chute"
+    },
+    {
+      "flag": "earthRotation",
+      "attendu": "With rotation, the Case 10 sphere (launched northward) deflects eastward: the kernel must recover the East velocity of the NASA tools.",
+      "epreuve": "terre-nasa-cas10"
+    }
+  ],
+  "non_verifie": [
+    "The primary WGS-84 document is now read (V1), but only through a 2016 archive copy of the 3rd edition amended in 2000; the 2014 NGA.STND.0036 edition was not read. The document prints C̄₂,₀, not J₂: the conversion J₂ = −√5·C̄₂,₀ is the standard relation, validated by the document's internal consistency.",
+    "NASA Cases 4 and 5 (fixed round Earth, rotating round Earth, equal-area sphere radius) are not reproduced: the kernel has only the WGS-84 ellipsoid. Their archives are kept. For Cases 1, 9 and 10, the criterion adopted (deviation from the mean ≤ width of the spread between NASA tools) is my own: the report gives no numerical tolerance.",
+    "Volume II of the NASA report (616 pages: initial conditions, detailed results of the seven tools) could not be obtained: the repository has therefore never been compared with the dispersion curves of the NASA tools for Cases 1, 4 and 5, which would isolate exactly gravity, rotation and the ellipsoid (table 6.3-1 of volume I). Only the Case 6 envelopes are in the repository.",
+    "The eastward deflection of a free fall is printed in no source read: it is derived on the page; the American Journal of Physics papers cited by Persson (V17) were not opened.",
+    "The name “Somigliana” and the formula are confirmed by two secondary pages (V15, V18) but the 1929 paper was not opened.",
+    "No comparison with launch vehicle telemetry: physical validity rests on analytical solutions, a second calculation, and NASA Case 6 alone."
+  ],
+  "pieges": [
+    "With “Earth without rotation”, a free fall is not vertical: it drifts northward (0.24 m/s in 14 s at 45°). This is not a bug: the centrifugal force has disappeared, and it was what made effective gravity parallel to the geodetic vertical.",
+    "Node precession measured over a finite number of orbits oscillates around the secular value (periodic terms): a deviation of the order of 0.2% is not a model error."
+  ],
+  "historique": [
+    {
+      "date": "2026-12-12",
+      "texte": "First version (sheet 43): reference values (WGS-84 constants, Somigliana coefficients, J₂ “EGM96 1.08262982×10⁻³”) written from memory, and “Vallado/Brouwer” sources cited without having been opened. The pages read afterwards confirm neither the J₂ value nor these two authors: removed from the list of sources used."
+    },
+    {
+      "date": "2026-12-12",
+      "texte": "An apparent 0.26% deviation on the Coriolis East velocity came from MY sampling (one frame after contact). Corrected by interpolation at the instant of contact; the actual deviation is 8×10⁻⁵."
+    },
+    {
+      "date": "2026-12-12",
+      "texte": "Honesty about tolerances: they are written in plain view in the code, but were chosen after a first series of informal measurements (sheet 43). Each is physically justified on its own line; the tightest ones (normal gravity, V5 example) were set with the measured value in mind."
+    },
+    {
+      "date": "2026-12-12",
+      "texte": "Second opening of the sources: NASA report volume I read (text extracted from the PDF, report pages cited); Atmos 06 definition read on the NESC Academy site; WGS-84 constants confirmed by the GeographicLib documentation (which cites TR8350.2); normal gravity formula read with its numerical constants. Discovery: the kernel's J₂ is the GRS 80 value, and the value “1.08262982×10⁻³” that I cited from memory is actually the WGS-84 J₂ derived from the defining parameters (1.08262982131×10⁻³ recomputed here), mislabeled “EGM96”: the label was wrong, the value plausible."
+    },
+    {
+      "date": "2026-12-12",
+      "texte": "Third opening: the NGA TR8350.2 PDF (archive copy, downloaded with Fred's agreement) is read. It confirms identically the defining parameters, b, e², γ_e, γ_p and k, names the formula “Somigliana” (eq. 4-1), and gives both C̄₂,₀ values (geometric and EGM96 dynamic). Correction of my correction: the value “1.08262982×10⁻³” that I attributed to EGM96 is the WGS-84 GEOMETRIC J₂; the EGM96 dynamic J₂ is 1.08262668×10⁻³, which is exactly the value in the Nodal_precession page example. A tolerance (2×10⁻⁸) is justified by the 8-digit rounding of the original C̄₂,₀."
+    },
+    {
+      "date": "2026-12-12",
+      "texte": "Level C comparison: the kernel against the six NASA tools for Cases 1, 9 and 10. Case 1 (no air, J₂/WGS-84): the kernel is INSIDE the envelope of the six tools at all times, and within 6×10⁻⁵ m of their mean for a spread between tools of 6×10⁻⁴ m. Cases 9 and 10 (with drag): deviation from the mean of 0.6 m in altitude for a spread of 1.3 m, and exceedance of the envelope by at most 0.1 m. The criterion (≤ one spread between tools) was chosen after seeing the orders of magnitude, because the NASA report gives no tolerance: my first tolerances (0.05 m and 5 m) were arbitrary and too loose. Rebuilding the Case 6 envelope from the CSVs returns Gemini's file to within 1×10⁻⁹."
+    },
+    {
+      "date": "2026-12-12",
+      "texte": "ECEF → NED matrix: dedicated test added (it was only verified indirectly). Independent construction from the ellipsoid geometry; it also validates that the kernel's vertical is the geodetic normal, not the direction to the Earth's center."
+    },
+    {
+      "date": "2026-12-12",
+      "texte": "Equations completed: conversion J₂ = −√5·C̄₂,₀, Heiskanen–Moritz relation and North-East-Down matrix. The hand calculation now redoes these three steps, the node deviation and the comparison criterion for NASA Case 1 (deviation from the tool mean ≤ their spread)."
+    }
+  ]
+}

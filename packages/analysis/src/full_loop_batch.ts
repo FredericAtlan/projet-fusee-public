@@ -7,6 +7,7 @@
  *   4. Cycle de vie complet : Transposition (Fork) F9 -> N2 + enregistrement runs + validation graphe DAG complet
  */
 
+import { tr } from '@projetfusee/specs';
 import {
   DIAG_INDEX,
   RAD_TO_DEG,
@@ -220,7 +221,7 @@ export function runFullLoopVerificationBatch(inputs: {
     (f9CalibParams.gainSchedule?.length ?? 0) === 4;
   checks.push({
     id: 'F9_2C_ASCENT',
-    title: `Falcon 9 : 2a/2b → 2c Décollage (${defaultAscIds.length}/${defaultAscIds.length} nominaux, couplage 2b & batch cartographie)`,
+    title: tr(`Falcon 9 : 2a/2b → 2c Décollage (${defaultAscIds.length}/${defaultAscIds.length} nominaux, couplage 2b & batch cartographie)`, `Falcon 9: 2a/2b → 2c Liftoff (${defaultAscIds.length}/${defaultAscIds.length} nominal, 2b coupling & map batch)`),
     passed: c1Ok,
     summary: `nom=${f9EvalNom.passCount}/${defaultAscIds.length}, batch=${f9EvalCalib.passCount}/${defaultAscIds.length} (kp=${f9BatchAsc.bestKp}, kd=${f9BatchAsc.bestKd}), f1=${f9EvalNom.flexParams.freqModesHz[0].toFixed(2)}Hz, ΔHFGM_2b=${f9FlexImpactDb.toFixed(1)}dB`,
     details: {
@@ -265,7 +266,7 @@ export function runFullLoopVerificationBatch(inputs: {
     (cartoDeltaBetaDeg > 0.005 || Math.abs(f9FlightCartoWind.altKm - f9FlightNoCarto.altKm) > 0.001);
   checks.push({
     id: 'F9_2D_ASCENT',
-    title: 'Falcon 9 : 2c → 2d Ascension 6-DOF MECO (Carto 4 pts + Vent 2b actifs)',
+    title: tr('Falcon 9 : 2c → 2d Ascension 6-DOF MECO (Carto 4 pts + Vent 2b actifs)', 'Falcon 9: 2c → 2d 6-DOF ascent to MECO (4-pt map + 2b wind active)'),
     passed: c2Ok,
     summary: `MECO h=${f9FlightCartoWind.altKm.toFixed(1)}km M=${f9FlightCartoWind.mach.toFixed(2)} MaxQ=${f9FlightCartoWind.maxQKpa.toFixed(1)}kPa |α|=${f9FlightCartoWind.maxAlphaDeg.toFixed(2)}° | Δα_vent=${windDeltaAlphaDeg.toFixed(2)}°`,
     details: {
@@ -351,9 +352,9 @@ export function runFullLoopVerificationBatch(inputs: {
     estDeltaV > 0.01;
   checks.push({
     id: 'F9_2C_2D_RETURN',
-    title: 'Falcon 9 Retour : 2c (6/6 + batch 3 lois) → 2d (Retour 180° + Hoverslam + couplage 2b)',
+    title: tr('Falcon 9 Retour : 2c (6/6 + batch 3 lois) → 2d (Retour 180° + Hoverslam + couplage 2b)', 'Falcon 9 Return: 2c (6/6 + 3-law batch) → 2d (180° return + Hoverslam + 2b coupling)'),
     passed: c3Ok,
-    summary: `scénarios=${f9LandAll6Pass}/6, gagnant=${f9BatchLand.bestLaw}, Retour180=${full2d.outcome}(x=${full2d.xContactM.toFixed(1)}m), Hover=${hover2d.outcome}(x=${hover2d.xContactM.toFixed(1)}m), Δrétro=${retroDeltaPropKg.toFixed(0)}kg`,
+    summary: tr(`scénarios=${f9LandAll6Pass}/6, gagnant=${f9BatchLand.bestLaw}, Retour180=${full2d.outcome}(x=${full2d.xContactM.toFixed(1)}m), Hover=${hover2d.outcome}(x=${hover2d.xContactM.toFixed(1)}m), Δrétro=${retroDeltaPropKg.toFixed(0)}kg`, `scenarios=${f9LandAll6Pass}/6, winner=${f9BatchLand.bestLaw}, Return180=${full2d.outcome}(x=${full2d.xContactM.toFixed(1)}m), Hover=${hover2d.outcome}(x=${hover2d.xContactM.toFixed(1)}m), Δretro=${retroDeltaPropKg.toFixed(0)}kg`),
     details: {
       scenariosPass: f9LandAll6Pass,
       bestLaw: f9BatchLand.bestLaw,
@@ -399,7 +400,7 @@ export function runFullLoopVerificationBatch(inputs: {
     genFlight.maxQKpa <= 45;
   checks.push({
     id: 'GEN_N2_FULL_LOOP',
-    title: `Micro-lanceur N2 : 2a/2b → 2c (${defaultAscIds.length}/${defaultAscIds.length} + batch carto) → 2d Ascension 6-DOF 120 s`,
+    title: tr(`Micro-lanceur N2 : 2a/2b → 2c (${defaultAscIds.length}/${defaultAscIds.length} + batch carto) → 2d Ascension 6-DOF 120 s`, `Micro-launcher N2: 2a/2b → 2c (${defaultAscIds.length}/${defaultAscIds.length} + map batch) → 2d 6-DOF ascent 120 s`),
     passed: c4Ok,
     summary: `f1=${genEvalNom.flexParams.freqModesHz[0].toFixed(2)}Hz, nom=${genEvalNom.passCount}/${defaultAscIds.length}, batch=${genEvalCalib.passCount}/${defaultAscIds.length}, vol120s h=${genFlight.altKm.toFixed(1)}km MaxQ=${genFlight.maxQKpa.toFixed(1)}kPa`,
     details: {
@@ -417,9 +418,9 @@ export function runFullLoopVerificationBatch(inputs: {
     const lim = inputs.genericReturn.landingLimits;
     checks.push({
       id: 'GEN_N2_RETURN',
-      title: 'Micro-lanceur : retour propulsif quasi vertical (hypothèses déclarées) → pose par hoverslam',
+      title: tr('Micro-lanceur : retour propulsif quasi vertical (hypothèses déclarées) → pose par hoverslam', 'Micro-launcher: nearly vertical propulsive return (declared assumptions) → hoverslam landing'),
       passed: gr.outcome === 'pose' && Math.abs(gr.vContactMS) <= lim.vContactMaxMS && Math.abs(gr.vxContactMS) <= lim.vLatMaxMS,
-      summary: `${gr.outcome} v=${gr.vContactMS.toFixed(2)} m/s, vlat=${gr.vxContactMS.toFixed(2)} m/s, x=${gr.xContactM.toFixed(1)} m, allumage à ${gr.ignitionAltM?.toFixed(0)} m, ergols restants ${gr.propellantRemainingKg.toFixed(0)} kg`,
+      summary: tr(`${gr.outcome} v=${gr.vContactMS.toFixed(2)} m/s, vlat=${gr.vxContactMS.toFixed(2)} m/s, x=${gr.xContactM.toFixed(1)} m, allumage à ${gr.ignitionAltM?.toFixed(0)} m, ergols restants ${gr.propellantRemainingKg.toFixed(0)} kg`, `${gr.outcome} v=${gr.vContactMS.toFixed(2)} m/s, vlat=${gr.vxContactMS.toFixed(2)} m/s, x=${gr.xContactM.toFixed(1)} m, ignition at ${gr.ignitionAltM?.toFixed(0)} m, propellant remaining ${gr.propellantRemainingKg.toFixed(0)} kg`),
       details: { outcome: gr.outcome, vContactMS: Number(gr.vContactMS.toFixed(2)), vLatMS: Number(gr.vxContactMS.toFixed(2)), xM: Number(gr.xContactM.toFixed(1)) },
     });
   }
@@ -431,7 +432,7 @@ export function runFullLoopVerificationBatch(inputs: {
     enableMassEstimator: false,
   };
   const forkedStudy = createStudyCaseArtifact({
-    label: 'Transposition F9 → Micro-N2 (E2E batch)',
+    label: tr('Transposition F9 → Micro-N2 (E2E batch)', 'F9 → Micro-N2 transposition (E2E batch)'),
     parentStudyId: 'study-f9-mission-complete',
     createdBy: 'cli',
     status: 'verified',
@@ -492,9 +493,9 @@ export function runFullLoopVerificationBatch(inputs: {
   const c5Ok = dag.ok && dag.issues.length === 0 && depthMonotonic;
   checks.push({
     id: 'LIFECYCLE_DAG_INTEGRITY',
-    title: 'Cycle de vie complet : Fork + Batchs + ParamSets + Runs → Graphe DAG',
+    title: tr('Cycle de vie complet : Fork + Batchs + ParamSets + Runs → Graphe DAG', 'Full lifecycle: Fork + Batches + ParamSets + Runs → DAG graph'),
     passed: c5Ok,
-    summary: `DAG ${dag.ok ? 'VALIDE' : 'INVALIDE'} (${dag.nodeCount} nœuds, ${dag.edgeCount} liens, ${dag.issues.length} erreur)`,
+    summary: tr(`DAG ${dag.ok ? 'VALIDE' : 'INVALIDE'} (${dag.nodeCount} nœuds, ${dag.edgeCount} liens, ${dag.issues.length} erreur)`, `DAG ${dag.ok ? 'VALID' : 'INVALID'} (${dag.nodeCount} nodes, ${dag.edgeCount} links, ${dag.issues.length} error)`),
     details: {
       nodes: dag.nodeCount,
       edges: dag.edgeCount,

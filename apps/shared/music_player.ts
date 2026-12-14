@@ -4,6 +4,9 @@
  * Piste par défaut : 03_Galaxies.mp3 (cache local instantané si présent, repli streaming Archive.org).
  */
 
+import { applyStaticI18n, mountLangSwitch } from './i18n_dom.js';
+import { tr } from '@projetfusee/specs';
+
 export interface EchoesTrack {
   readonly file: string;
   readonly label: string;
@@ -141,6 +144,7 @@ function initChildInShell(): void {
 export function mountHeaderMusicPlayer(): void {
   if (mounted) return;
   mounted = true;
+  applyStaticI18n();
 
   if (window.self !== window.top) {
     initChildInShell();
@@ -149,6 +153,7 @@ export function mountHeaderMusicPlayer(): void {
 
   const header = document.querySelector('header.topbar');
   if (!header) return;
+  mountLangSwitch(header as HTMLElement);
 
   const st = loadState();
   const audio = new Audio();
@@ -162,16 +167,16 @@ export function mountHeaderMusicPlayer(): void {
 
   const wrap = document.createElement('div');
   wrap.className = 'header-music';
-  wrap.title = 'Stellardrone — Album Echoes (CC BY-NC-ND 3.0 · Internet Archive stasis009)';
+  wrap.title = tr('Stellardrone — Album Echoes (CC BY-NC-ND 3.0 · Internet Archive stasis009)', 'Stellardrone — Echoes album (CC BY-NC-ND 3.0 · Internet Archive stasis009)');
   wrap.innerHTML = `
     <button type="button" class="hm-btn ${st.enabled ? 'on' : ''}" id="hm-toggle">${st.enabled ? '♫ ON' : '♫ OFF'}</button>
-    <select class="hm-select" id="hm-track" aria-label="Piste Stellardrone — Echoes">
+    <select class="hm-select" id="hm-track" aria-label="${tr('Piste Stellardrone — Echoes', 'Stellardrone track — Echoes')}">
       ${ECHOES_TRACKS.map(
         (t) =>
           `<option value="${t.file}" ${t.file === st.trackFile ? 'selected' : ''}>${t.label} (${t.duration})</option>`,
       ).join('')}
     </select>
-    <input type="range" class="hm-vol" id="hm-vol" min="0" max="100" step="5" value="${st.volumePct}" aria-label="Volume musique" title="Volume (${st.volumePct}%)" />
+    <input type="range" class="hm-vol" id="hm-vol" min="0" max="100" step="5" value="${st.volumePct}" aria-label="${tr('Volume musique', 'Music volume')}" title="Volume (${st.volumePct}%)" />
     <a class="hm-credit" href="https://archive.org/details/stasis009" target="_blank" rel="noopener noreferrer" title="Stellardrone — Echoes (CC BY-NC-ND 3.0)">CC</a>
   `;
 

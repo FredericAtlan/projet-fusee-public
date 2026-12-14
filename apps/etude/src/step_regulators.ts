@@ -1,6 +1,6 @@
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
-import type { FlightStateflowId, GainSchedulePoint } from '@projetfusee/specs';
+import { tr, type FlightStateflowId, type GainSchedulePoint } from '@projetfusee/specs';
 import { FLIGHT_STATEFLOW_META, resolveAscentMlpSpec } from '@projetfusee/gnc';
 import {
   ASCENT_CALIBRATION_SCENARIOS,
@@ -42,6 +42,7 @@ import {
 import {
   getParamSetsForStudy,
   getVehicleEntry,
+  outcomeLabel,
   persistStudyCase,
   propF9Spec,
   propGenSpec,
@@ -51,12 +52,12 @@ import {
 
 type PedSubStep = 1 | 2 | 3 | 4 | 5 | 6;
 const PED_STEPS: readonly { readonly id: PedSubStep; readonly short: string; readonly title: string }[] = [
-  { id: 1, short: '① Actionneurs', title: 'Inventaire des actionneurs & vent' },
-  { id: 2, short: '② Regroupement', title: 'Mixeur animé (Côté + Dessous)' },
-  { id: 3, short: '③ Boucles de pilotage', title: 'Les boucles de contrôle & Simulink' },
-  { id: 4, short: '④ Comprendre le tuning', title: 'Comment on règle chaque boucle (PID ou réseau)' },
-  { id: 5, short: '⑤ Faire le tuning', title: 'Scénarios, réglages & batch' },
-  { id: 6, short: '⑥ Choisir le régulateur', title: 'PID classique ou Réseau de Neurones End-to-End' },
+  { id: 1, short: tr('① Actionneurs', '① Actuators'), title: tr('Inventaire des actionneurs & vent', 'Actuator & wind inventory') },
+  { id: 2, short: tr('② Regroupement', '② Grouping'), title: tr('Mixeur animé (Côté + Dessous)', 'Animated mixer (Side + Bottom)') },
+  { id: 3, short: tr('③ Boucles de pilotage', '③ Control loops'), title: tr('Les boucles de contrôle & Simulink', 'Control loops & Simulink') },
+  { id: 4, short: tr('④ Comprendre le tuning', '④ Understanding tuning'), title: tr('Comment on règle chaque boucle (PID ou réseau)', 'How each loop is tuned (PID or network)') },
+  { id: 5, short: tr('⑤ Faire le tuning', '⑤ Do the tuning'), title: tr('Scénarios, réglages & batch', 'Scenarios, settings & batch') },
+  { id: 6, short: tr('⑥ Choisir le régulateur', '⑥ Choose the regulator'), title: tr('PID classique ou Réseau de Neurones End-to-End', 'Classic PID or End-to-End Neural Network') },
 ];
 
 let regTab: 'ascent' | 'landing' = 'ascent';
@@ -290,62 +291,62 @@ function renderAscentBlockInspector(st: StudyWorkbenchState, f1Hz: number): stri
   let controlsHtml = '';
   if (selectedAscBlock === 'pid') {
     controlsHtml = `
-      <div class="control-group"><label><span>Gain proportionnel K_p</span><strong>${st.ascentParams.kp.toFixed(2)}</strong></label>
+      <div class="control-group"><label><span>${tr('Gain proportionnel K_p', 'Proportional gain K_p')}</span><strong>${st.ascentParams.kp.toFixed(2)}</strong></label>
         <input id="sl-kp" type="range" min="${isF9 ? 1.5 : 0.45}" max="${isF9 ? 8.0 : 2.2}" step="0.05" value="${st.ascentParams.kp}" /></div>
-      <div class="control-group"><label><span>Gain dérivé K_d</span><strong>${st.ascentParams.kd.toFixed(2)}</strong></label>
+      <div class="control-group"><label><span>${tr('Gain dérivé K_d', 'Derivative gain K_d')}</span><strong>${st.ascentParams.kd.toFixed(2)}</strong></label>
         <input id="sl-kd" type="range" min="${isF9 ? 1.0 : 0.3}" max="${isF9 ? 6.5 : 1.6}" step="0.05" value="${st.ascentParams.kd}" /></div>
-      <div class="control-group"><label><span>Gain intégral K_i</span><strong>${ki.toFixed(2)}</strong></label>
+      <div class="control-group"><label><span>${tr('Gain intégral K_i', 'Integral gain K_i')}</span><strong>${ki.toFixed(2)}</strong></label>
         <input id="sl-ki" type="range" min="0" max="0.5" step="0.01" value="${ki}" /></div>
       <label style="font-size:0.79rem; display:flex; gap:0.45rem; align-items:center; margin-top:0.3rem;">
-        <input id="sl-sched-on" type="checkbox" ${st.ascentParams.gainScheduleEnabled ? 'checked' : ''} /> Activer la cartographie (Gain Scheduling 4 pts)
+        <input id="sl-sched-on" type="checkbox" ${st.ascentParams.gainScheduleEnabled ? 'checked' : ''} /> ${tr('Activer la cartographie (Gain Scheduling 4 pts)', 'Enable scheduling map (4-point gain scheduling)')}
       </label>
       <label style="font-size:0.79rem; display:flex; gap:0.45rem; align-items:center; margin-top:0.28rem;">
-        <input id="sl-auth-gs-on" type="checkbox" ${st.ascentParams.authorityGainScheduling !== false ? 'checked' : ''} /> Adaptation physique par autorité μ_c(t) = T·l_g / I_yy (Pack B2)
+        <input id="sl-auth-gs-on" type="checkbox" ${st.ascentParams.authorityGainScheduling !== false ? 'checked' : ''} /> ${tr('Adaptation physique par autorité μ_c(t) = T·l_g / I_yy (Pack B2)', 'Physical adaptation by authority μ_c(t) = T·l_g / I_yy (Pack B2)')}
       </label>`;
   } else if (selectedAscBlock === 'notch') {
     controlsHtml = `
       <label style="font-size:0.8rem; display:flex; gap:0.45rem; align-items:center; margin-bottom:0.45rem;">
-        <input id="sl-notch-on" type="checkbox" ${st.ascentParams.useNotch ? 'checked' : ''} /> Activer le filtre coupe-bande (Notch)
+        <input id="sl-notch-on" type="checkbox" ${st.ascentParams.useNotch ? 'checked' : ''} /> ${tr('Activer le filtre coupe-bande (Notch)', 'Enable the notch filter')}
       </label>
-      <div class="control-group"><label><span>Fréquence f₀ [Hz] (mode f₁=${f1Hz.toFixed(2)} Hz)</span><strong>${st.ascentParams.notchF0Hz.toFixed(2)}</strong></label>
+      <div class="control-group"><label><span>${tr(`Fréquence f₀ [Hz] (mode f₁=${f1Hz.toFixed(2)} Hz)`, `Frequency f₀ [Hz] (mode f₁=${f1Hz.toFixed(2)} Hz)`)}</span><strong>${st.ascentParams.notchF0Hz.toFixed(2)}</strong></label>
         <input id="sl-f0" type="range" min="1.2" max="5.0" step="0.05" value="${st.ascentParams.notchF0Hz}" /></div>
-      <div class="control-group"><label><span>Profondeur ζ_num</span><strong>${st.ascentParams.notchZetaNum.toFixed(3)}</strong></label>
+      <div class="control-group"><label><span>${tr('Profondeur ζ_num', 'Depth ζ_num')}</span><strong>${st.ascentParams.notchZetaNum.toFixed(3)}</strong></label>
         <input id="sl-zn" type="range" min="0.01" max="0.2" step="0.005" value="${st.ascentParams.notchZetaNum}" /></div>
-      <div class="control-group"><label><span>Largeur ζ_den</span><strong>${st.ascentParams.notchZetaDen.toFixed(2)}</strong></label>
+      <div class="control-group"><label><span>${tr('Largeur ζ_den', 'Width ζ_den')}</span><strong>${st.ascentParams.notchZetaDen.toFixed(2)}</strong></label>
         <input id="sl-zd" type="range" min="0.1" max="1.5" step="0.05" value="${st.ascentParams.notchZetaDen}" /></div>`;
   } else if (selectedAscBlock === 'delay') {
     controlsHtml = `
-      <div class="control-group"><label><span>Retard calculateur τ_calc [ms]</span><strong>${delayMs} ms</strong></label>
+      <div class="control-group"><label><span>${tr('Retard calculateur τ_calc [ms]', 'Computer delay τ_calc [ms]')}</span><strong>${delayMs} ms</strong></label>
         <input id="sl-delay" type="range" min="0" max="60" step="5" value="${delayMs}" /></div>`;
   } else if (selectedAscBlock === 'sat') {
     controlsHtml = `
-      <div class="control-group"><label><span>Butée cardan β_max [°]</span><strong>±${betaMax.toFixed(1)}°</strong></label>
+      <div class="control-group"><label><span>${tr('Butée cardan β_max [°]', 'Gimbal limit β_max [°]')}</span><strong>±${betaMax.toFixed(1)}°</strong></label>
         <input id="sl-bmax" type="range" min="3.0" max="12.0" step="0.5" value="${betaMax}" /></div>`;
   } else if (selectedAscBlock === 'ref') {
     controlsHtml = `
-      <div class="control-group"><label><span>Bascule pitchover [°]</span><strong>${st.ascentParams.kickDeg.toFixed(1)}°</strong></label>
+      <div class="control-group"><label><span>${tr('Bascule pitchover [°]', 'Pitchover kick [°]')}</span><strong>${st.ascentParams.kickDeg.toFixed(1)}°</strong></label>
         <input id="sl-kick" type="range" min="1.5" max="10.0" step="0.5" value="${st.ascentParams.kickDeg}" /></div>
-      <div class="control-group"><label><span>Creux poussée Max-Q [%]</span><strong>${Math.round(st.ascentParams.throttleMin * 100)} %</strong></label>
+      <div class="control-group"><label><span>${tr('Creux poussée Max-Q [%]', 'Max-Q thrust bucket [%]')}</span><strong>${Math.round(st.ascentParams.throttleMin * 100)} %</strong></label>
         <input id="sl-thr" type="range" min="55" max="100" step="1" value="${Math.round(st.ascentParams.throttleMin * 100)}" /></div>`;
   } else if (selectedAscBlock === 'ema') {
     controlsHtml = `
       <label style="font-size:0.8rem; display:flex; gap:0.45rem; align-items:center;">
-        <input id="sl-flag-ema" type="checkbox" ${st.physicsFlags.emaActuator5thOrder ? 'checked' : ''} /> Modèle EMA complet ordre 5 (lié à 2b)
+        <input id="sl-flag-ema" type="checkbox" ${st.physicsFlags.emaActuator5thOrder ? 'checked' : ''} /> ${tr('Modèle EMA complet ordre 5 (lié à 2b)', 'Full 5th-order EMA model (linked to 2b)')}
       </label>
-      <p class="muted" style="font-size:0.74rem; margin-top:0.35rem;">Décocher pour comparer avec un vérin idéal sans limite 95 A ni compliance mécanique.</p>`;
+      <p class="muted" style="font-size:0.74rem; margin-top:0.35rem;">${tr('Décocher pour comparer avec un vérin idéal sans limite 95 A ni compliance mécanique.', 'Uncheck to compare with an ideal actuator with no 95 A limit or mechanical compliance.')}</p>`;
   } else if (selectedAscBlock === 'imu') {
     controlsHtml = `
       <label style="font-size:0.8rem; display:flex; gap:0.45rem; align-items:center;">
-        <input id="sl-flag-imu" type="checkbox" ${st.physicsFlags.imuModalSlope ? 'checked' : ''} /> Couplage pente modale IMU ψ·η (lié à 2b)
+        <input id="sl-flag-imu" type="checkbox" ${st.physicsFlags.imuModalSlope ? 'checked' : ''} /> ${tr('Couplage pente modale IMU ψ·η (lié à 2b)', 'IMU modal slope coupling ψ·η (linked to 2b)')}
       </label>
-      <p class="muted" style="font-size:0.74rem; margin-top:0.35rem;">Lorsque coché, l’IMU mesure la flexion structurale : le filtre Notch devient indispensable.</p>`;
+      <p class="muted" style="font-size:0.74rem; margin-top:0.35rem;">${tr('Lorsque coché, l’IMU mesure la flexion structurale : le filtre Notch devient indispensable.', 'When checked, the IMU measures structural bending: the notch filter becomes essential.')}</p>`;
   } else {
     controlsHtml = `
       <div style="display:flex; flex-direction:column; gap:0.32rem; font-size:0.78rem;">
-        <label style="display:flex; gap:0.4rem; align-items:center;"><input id="sl-flag-flex" type="checkbox" ${st.physicsFlags.flexBending3D ? 'checked' : ''} /> Flexion structurale 2 modes (2b)</label>
-        <label style="display:flex; gap:0.4rem; align-items:center;"><input id="sl-flag-slosh" type="checkbox" ${st.physicsFlags.slosh3D ? 'checked' : ''} /> Ballottement ergols (2b)</label>
-        <label style="display:flex; gap:0.4rem; align-items:center;"><input id="sl-flag-d1" type="checkbox" ${st.physicsFlags.distributedAeroFlex ? 'checked' : ''} /> Portance répartie D1 sur flexion (2b)</label>
-        <label style="display:flex; gap:0.4rem; align-items:center;"><input id="sl-flag-wind" type="checkbox" ${st.physicsFlags.windAndDryden ? 'checked' : ''} /> Vent &amp; rafales actives (2b)</label>
+        <label style="display:flex; gap:0.4rem; align-items:center;"><input id="sl-flag-flex" type="checkbox" ${st.physicsFlags.flexBending3D ? 'checked' : ''} /> ${tr('Flexion structurale 2 modes (2b)', 'Structural bending, 2 modes (2b)')}</label>
+        <label style="display:flex; gap:0.4rem; align-items:center;"><input id="sl-flag-slosh" type="checkbox" ${st.physicsFlags.slosh3D ? 'checked' : ''} /> ${tr('Ballottement ergols (2b)', 'Propellant slosh (2b)')}</label>
+        <label style="display:flex; gap:0.4rem; align-items:center;"><input id="sl-flag-d1" type="checkbox" ${st.physicsFlags.distributedAeroFlex ? 'checked' : ''} /> ${tr('Portance répartie D1 sur flexion (2b)', 'Distributed lift D1 on bending (2b)')}</label>
+        <label style="display:flex; gap:0.4rem; align-items:center;"><input id="sl-flag-wind" type="checkbox" ${st.physicsFlags.windAndDryden ? 'checked' : ''} /> ${tr('Vent &amp; rafales actives (2b)', 'Wind &amp; gusts active (2b)')}</label>
       </div>`;
   }
 
@@ -353,7 +354,7 @@ function renderAscentBlockInspector(st: StudyWorkbenchState, f1Hz: number): stri
     <div class="panel" style="padding:0.78rem;">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem; margin-bottom:0.35rem;">
         <strong style="font-size:0.88rem; color:var(--accent);">${doc.title}</strong>
-        <span class="badge ${st.ascentDirty ? 'warn' : 'ok'}">${st.ascentDirty ? 'MODIFIÉ' : 'SYNCHRO'}</span>
+        <span class="badge ${st.ascentDirty ? 'warn' : 'ok'}">${st.ascentDirty ? tr('MODIFIÉ', 'MODIFIED') : tr('SYNCHRO', 'SYNCED')}</span>
       </div>
       <div class="muted" style="font-size:0.74rem; margin-bottom:0.45rem;">${doc.subtitle}</div>
       ${
@@ -372,40 +373,40 @@ function renderLandingBlockInspector(st: StudyWorkbenchState): string {
   let controlsHtml = '';
   if (selectedLandBlock === 'guidance') {
     controlsHtml = `
-      <div class="control-group"><label><span>Loi de guidage</span></label>
+      <div class="control-group"><label><span>${tr('Loi de guidage', 'Guidance law')}</span></label>
         <select id="c-land-law">
-          <option value="convex-free-tf" ${st.landingParams.guidanceLaw === 'convex-free-tf' ? 'selected' : ''}>Convexe temps final libre t_f*</option>
-          <option value="closed-form-spring" ${st.landingParams.guidanceLaw === 'closed-form-spring' ? 'selected' : ''}>Forme fermée (ZEM/ZEV + ressort)</option>
-          <option value="hoverslam-1d-vertical" ${st.landingParams.guidanceLaw === 'hoverslam-1d-vertical' ? 'selected' : ''}>Hoverslam 1D vertical seul</option>
-          <option value="neural-mlp" ${st.landingParams.guidanceLaw === 'neural-mlp' ? 'selected' : ''}>🧠 Réseau de Neurones (MLP 6→8→6→2)</option>
+          <option value="convex-free-tf" ${st.landingParams.guidanceLaw === 'convex-free-tf' ? 'selected' : ''}>${tr('Convexe temps final libre t_f*', 'Convex, free final time t_f*')}</option>
+          <option value="closed-form-spring" ${st.landingParams.guidanceLaw === 'closed-form-spring' ? 'selected' : ''}>${tr('Forme fermée (ZEM/ZEV + ressort)', 'Closed form (ZEM/ZEV + spring)')}</option>
+          <option value="hoverslam-1d-vertical" ${st.landingParams.guidanceLaw === 'hoverslam-1d-vertical' ? 'selected' : ''}>${tr('Hoverslam 1D vertical seul', 'Vertical-only 1D hoverslam')}</option>
+          <option value="neural-mlp" ${st.landingParams.guidanceLaw === 'neural-mlp' ? 'selected' : ''}>🧠 ${tr('Réseau de Neurones (MLP 6→8→6→2)', 'Neural Network (MLP 6→8→6→2)')}</option>
         </select></div>
-      <div class="control-group"><label><span>Couloir d’allumage</span><strong>${st.landingParams.corridorFrac.toFixed(2)}</strong></label>
+      <div class="control-group"><label><span>${tr('Couloir d’allumage', 'Ignition corridor')}</span><strong>${st.landingParams.corridorFrac.toFixed(2)}</strong></label>
         <input id="c-land-corr" type="range" min="0.2" max="0.8" step="0.02" value="${st.landingParams.corridorFrac}" /></div>
-      <div class="control-group"><label><span>Inclinaison max [°]</span><strong>${st.landingParams.maxTiltDeg}°</strong></label>
+      <div class="control-group"><label><span>${tr('Inclinaison max [°]', 'Max tilt [°]')}</span><strong>${st.landingParams.maxTiltDeg}°</strong></label>
         <input id="c-land-tilt" type="range" min="6" max="36" step="1" value="${st.landingParams.maxTiltDeg}" /></div>
-      <div class="control-group"><label><span>Avance latérale t_lead [s]</span><strong>${st.landingParams.lateralLeadS.toFixed(1)}</strong></label>
+      <div class="control-group"><label><span>${tr('Avance latérale t_lead [s]', 'Lateral lead t_lead [s]')}</span><strong>${st.landingParams.lateralLeadS.toFixed(1)}</strong></label>
         <input id="c-land-lead" type="range" min="0.5" max="4.5" step="0.1" value="${st.landingParams.lateralLeadS}" /></div>
-      <div class="control-group"><label><span>Pulsation ressort ω_lat</span><strong>${st.landingParams.wLat.toFixed(2)}</strong></label>
+      <div class="control-group"><label><span>${tr('Pulsation ressort ω_lat', 'Spring natural frequency ω_lat')}</span><strong>${st.landingParams.wLat.toFixed(2)}</strong></label>
         <input id="c-land-wlat" type="range" min="0.25" max="0.85" step="0.02" value="${st.landingParams.wLat}" /></div>`;
   } else if (selectedLandBlock === 'target') {
     controlsHtml = `
-      <div class="control-group"><label><span>Porte verticale [m]</span><strong>${st.landingParams.gateAltM} m</strong></label>
+      <div class="control-group"><label><span>${tr('Porte verticale [m]', 'Vertical gate [m]')}</span><strong>${st.landingParams.gateAltM} m</strong></label>
         <input id="c-land-gate" type="range" min="20" max="140" step="5" value="${st.landingParams.gateAltM}" /></div>`;
   } else if (selectedLandBlock === 'mass_est') {
     controlsHtml = `
       <label style="font-size:0.8rem; display:flex; gap:0.45rem; align-items:center;">
-        <input id="sl-rflag-mass" type="checkbox" ${st.returnPhysicsFlags.enableMassEstimator ? 'checked' : ''} /> Activer l’estimateur de masse (2b)
+        <input id="sl-rflag-mass" type="checkbox" ${st.returnPhysicsFlags.enableMassEstimator ? 'checked' : ''} /> ${tr('Activer l’estimateur de masse (2b)', 'Enable the mass estimator (2b)')}
       </label>
-      <p class="muted" style="font-size:0.74rem; margin-top:0.35rem;">Observez l’impact immédiat sur le scénario « Incertitude masse +10 % » ci-dessous.</p>`;
+      <p class="muted" style="font-size:0.74rem; margin-top:0.35rem;">${tr('Observez l’impact immédiat sur le scénario « Incertitude masse +10 % » ci-dessous.', 'Observe the immediate impact on the “Mass uncertainty +10%” scenario below.')}</p>`;
   } else if (selectedLandBlock === 'actuators') {
     controlsHtml = `
       <label style="font-size:0.8rem; display:flex; gap:0.45rem; align-items:center;">
-        <input id="sl-rflag-gf" type="checkbox" ${st.returnPhysicsFlags.enableGridFinTransonicLoss ? 'checked' : ''} /> Perte transsonique grid fins (2b)
+        <input id="sl-rflag-gf" type="checkbox" ${st.returnPhysicsFlags.enableGridFinTransonicLoss ? 'checked' : ''} /> ${tr('Perte transsonique grid fins (2b)', 'Grid fin transonic loss (2b)')}
       </label>`;
   } else {
     controlsHtml = `
       <label style="font-size:0.8rem; display:flex; gap:0.45rem; align-items:center;">
-        <input id="sl-rflag-retro" type="checkbox" ${st.returnPhysicsFlags.enableRetroScreening ? 'checked' : ''} /> Écrantage rétropropulsif supersonique (2b)
+        <input id="sl-rflag-retro" type="checkbox" ${st.returnPhysicsFlags.enableRetroScreening ? 'checked' : ''} /> ${tr('Écrantage rétropropulsif supersonique (2b)', 'Supersonic retropropulsion screening (2b)')}
       </label>`;
   }
 
@@ -413,7 +414,7 @@ function renderLandingBlockInspector(st: StudyWorkbenchState): string {
     <div class="panel" style="padding:0.78rem;">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem; margin-bottom:0.35rem;">
         <strong style="font-size:0.88rem; color:var(--ok);">${doc.title}</strong>
-        <span class="badge ${st.landingDirty ? 'warn' : 'ok'}">${st.landingDirty ? 'MODIFIÉ' : 'SYNCHRO'}</span>
+        <span class="badge ${st.landingDirty ? 'warn' : 'ok'}">${st.landingDirty ? tr('MODIFIÉ', 'MODIFIED') : tr('SYNCHRO', 'SYNCED')}</span>
       </div>
       <div class="muted" style="font-size:0.74rem; margin-bottom:0.45rem;">${doc.subtitle}</div>
       ${
@@ -472,13 +473,13 @@ export function renderStepRegulators(
       : [];
 
   const activePhysicsSummary = [
-    st.physicsFlags.flexBending3D ? 'Flex 3D' : null,
-    st.physicsFlags.slosh3D ? 'Ballottement' : null,
-    st.physicsFlags.distributedAeroFlex ? 'Aéro D1' : null,
+    st.physicsFlags.flexBending3D ? tr('Flex 3D', '3D flex') : null,
+    st.physicsFlags.slosh3D ? tr('Ballottement', 'Slosh') : null,
+    st.physicsFlags.distributedAeroFlex ? tr('Aéro D1', 'Aero D1') : null,
     st.physicsFlags.cgCpMigration ? 'CG/CP(M)' : null,
-    st.physicsFlags.emaActuator5thOrder ? 'EMA 5e' : null,
-    st.physicsFlags.imuModalSlope ? 'IMU modal' : null,
-    st.physicsFlags.windAndDryden ? 'Vent & Jet-Stream' : null,
+    st.physicsFlags.emaActuator5thOrder ? tr('EMA 5e', 'EMA 5th') : null,
+    st.physicsFlags.imuModalSlope ? tr('IMU modal', 'Modal IMU') : null,
+    st.physicsFlags.windAndDryden ? tr('Vent & Jet-Stream', 'Wind & Jet stream') : null,
   ]
     .filter(Boolean)
     .join(' · ');
@@ -523,22 +524,22 @@ export function renderStepRegulators(
           ? `
         <details class="panel" open style="margin-bottom:0.9rem;">
           <summary style="cursor:pointer; font-weight:700; font-size:0.84rem; color:#7dd3fc;">
-            📈 Analyse fréquentielle avancée (Nichols ±6 dB/±30°, Bode &amp; Pôles 17 états — niveau physicien)
+            📈 ${tr('Analyse fréquentielle avancée (Nichols ±6 dB/±30°, Bode &amp; Pôles 17 états — niveau physicien)', 'Advanced frequency analysis (Nichols ±6 dB/±30°, Bode &amp; 17-state poles — physicist level)')}
           </summary>
           <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:0.7rem; margin-top:0.75rem;">
             <div class="card" style="padding:0.65rem;">
-              <h4 style="margin:0 0 0.3rem 0; font-size:0.8rem;">Black-Nichols · Gabarit lanceur ±6 dB / ±30°</h4>
-              <div class="muted" style="font-size:0.7rem; margin-bottom:0.35rem;">La courbe cyan L(jω) doit contourner la zone rouge autour de (−180°, 0 dB).</div>
+              <h4 style="margin:0 0 0.3rem 0; font-size:0.8rem;">${tr('Black-Nichols · Gabarit lanceur ±6 dB / ±30°', 'Black-Nichols · Launcher template ±6 dB / ±30°')}</h4>
+              <div class="muted" style="font-size:0.7rem; margin-bottom:0.35rem;">${tr('La courbe cyan L(jω) doit contourner la zone rouge autour de (−180°, 0 dB).', 'The cyan curve L(jω) must stay clear of the red zone around (−180°, 0 dB).')}</div>
               <canvas id="c-nichols" class="plot" width="420" height="215"></canvas>
             </div>
             <div class="card" style="padding:0.65rem;">
-              <h4 style="margin:0 0 0.3rem 0; font-size:0.8rem;">Plan complexe (pôles 17 états · f₁=${f1Hz.toFixed(2)} Hz)</h4>
-              <div class="muted" style="font-size:0.7rem; margin-bottom:0.35rem;">Tous les pôles doivent rester à gauche (Re &lt; 0) pour garantir l’amortissement.</div>
+              <h4 style="margin:0 0 0.3rem 0; font-size:0.8rem;">${tr(`Plan complexe (pôles 17 états · f₁=${f1Hz.toFixed(2)} Hz)`, `Complex plane (17-state poles · f₁=${f1Hz.toFixed(2)} Hz)`)}</h4>
+              <div class="muted" style="font-size:0.7rem; margin-bottom:0.35rem;">${tr('Tous les pôles doivent rester à gauche (Re &lt; 0) pour garantir l’amortissement.', 'All poles must stay in the left half-plane (Re &lt; 0) to guarantee damping.')}</div>
               <canvas id="c-poles" class="plot" width="420" height="215"></canvas>
             </div>
             <div class="card" style="padding:0.65rem;">
-              <h4 style="margin:0 0 0.3rem 0; font-size:0.8rem;">Bode boucle ouverte (D1=${st.physicsFlags.distributedAeroFlex ? 'ON' : 'OFF'})</h4>
-              <div class="muted" style="font-size:0.7rem; margin-bottom:0.35rem;">Ligne dorée : fréquence du filtre Notch f₀ = ${st.ascentParams.notchF0Hz.toFixed(2)} Hz.</div>
+              <h4 style="margin:0 0 0.3rem 0; font-size:0.8rem;">${tr(`Bode boucle ouverte (D1=${st.physicsFlags.distributedAeroFlex ? 'ON' : 'OFF'})`, `Open-loop Bode (D1=${st.physicsFlags.distributedAeroFlex ? 'ON' : 'OFF'})`)}</h4>
+              <div class="muted" style="font-size:0.7rem; margin-bottom:0.35rem;">${tr(`Ligne dorée : fréquence du filtre Notch f₀ = ${st.ascentParams.notchF0Hz.toFixed(2)} Hz.`, `Gold line: notch filter frequency f₀ = ${st.ascentParams.notchF0Hz.toFixed(2)} Hz.`)}</div>
               <canvas id="c-bode" class="plot" width="420" height="215"></canvas>
             </div>
           </div>
@@ -564,14 +565,14 @@ export function renderStepRegulators(
         ${
           prevPed
             ? `<button id="ped-btn-prev">← ${prevPed.short}</button>`
-            : `<span class="muted" style="font-size:0.76rem;">Étape ①/⑥ — Comprendre avant de régler</span>`
+            : `<span class="muted" style="font-size:0.76rem;">${tr('Étape ①/⑥ — Comprendre avant de régler', 'Step ①/⑥ — Understand before tuning')}</span>`
         }
       </div>
       <div style="display:flex; gap:0.5rem; align-items:center;">
         ${
           nextPed
-            ? `<button id="ped-btn-next" class="primary">Suivant : ${nextPed.short} →</button>`
-            : `<button id="ped-btn-goto-sim" class="primary" style="background:rgba(52,211,153,0.22); border-color:#34d399; color:#a7f3d0;">🚀 Tester ce réglage en simulation 3D (2d) →</button>`
+            ? `<button id="ped-btn-next" class="primary">${tr(`Suivant : ${nextPed.short} →`, `Next: ${nextPed.short} →`)}</button>`
+            : `<button id="ped-btn-goto-sim" class="primary" style="background:rgba(52,211,153,0.22); border-color:#34d399; color:#a7f3d0;">🚀 ${tr('Tester ce réglage en simulation 3D (2d) →', 'Test this setting in 3D simulation (2d) →')}</button>`
         }
       </div>
     </div>
@@ -586,15 +587,15 @@ export function renderStepRegulators(
       }
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem;">
         <div>
-          <h2 style="margin:0;">2c. Pilotage, Régulateurs &amp; Batch — Parcours didactique ① → ⑥</h2>
+          <h2 style="margin:0;">${tr('2c. Pilotage, Régulateurs &amp; Batch — Parcours didactique ① → ⑥', '2c. Guidance, Regulators &amp; Batch — Teaching path ① → ⑥')}</h2>
           <div class="muted" style="font-size:0.79rem;">
-            Véhicule 2a : <strong style="color:var(--text);">${veh.shortName}</strong> · Physiques 2b actives : <span style="color:var(--accent);">${activePhysicsSummary || 'Corps rigide pur'}</span>
+            ${tr('Véhicule 2a :', 'Vehicle 2a:')} <strong style="color:var(--text);">${veh.shortName}</strong> · ${tr('Physiques 2b actives :', 'Active 2b physics:')} <span style="color:var(--accent);">${activePhysicsSummary || tr('Corps rigide pur', 'Pure rigid body')}</span>
           </div>
         </div>
         <div style="display:flex; gap:0.4rem; align-items:center; flex-wrap:wrap;">
-          <button id="tab-reg-ascent" class="${regTab === 'ascent' ? 'primary' : ''}">Décollage / Ascension (${ascSets.length})</button>
+          <button id="tab-reg-ascent" class="${regTab === 'ascent' ? 'primary' : ''}">${tr(`Décollage / Ascension (${ascSets.length})`, `Liftoff / Ascent (${ascSets.length})`)}</button>
           <button id="tab-reg-landing" class="${regTab === 'landing' ? 'primary' : ''}" ${!veh.supportsReturn ? 'disabled' : ''}>
-            Retour sur Terre (${landSets.length})${!veh.supportsReturn ? ' — N/A' : ''}
+            ${tr(`Retour sur Terre (${landSets.length})`, `Return to Earth (${landSets.length})`)}${!veh.supportsReturn ? ' — N/A' : ''}
           </button>
         </div>
       </div>
@@ -984,13 +985,13 @@ export function renderStepRegulators(
     st.activeAscentParamId = res.paramNode.id;
     if (res.paramNode.params?.domain === 'ascent') st.ascentParams = { ...res.paramNode.params };
     st.ascentDirty = false;
-    lastBatchBanner = `Batch PID Décollage (${selectedAscScenarios.size} scénarios) sauvegardé : <strong>${res.batchNode.id}</strong> → <strong>${res.paramNode.id}</strong> (optimal kp=${res.bestKp}, kd=${res.bestKd} + Stateflow) · <a href="../tracabilite/index.html?focus=${encodeURIComponent(res.paramNode.id)}&lineageOnly=1">Traçabilité DAG ↗</a>`;
+    lastBatchBanner = tr(`Batch PID Décollage (${selectedAscScenarios.size} scénarios) sauvegardé : <strong>${res.batchNode.id}</strong> → <strong>${res.paramNode.id}</strong> (optimal kp=${res.bestKp}, kd=${res.bestKd} + Stateflow) · <a href="../tracabilite/index.html?focus=${encodeURIComponent(res.paramNode.id)}&lineageOnly=1">Traçabilité DAG ↗</a>`, `Liftoff PID batch (${selectedAscScenarios.size} scenarios) saved: <strong>${res.batchNode.id}</strong> → <strong>${res.paramNode.id}</strong> (optimal kp=${res.bestKp}, kd=${res.bestKd} + Stateflow) · <a href="../tracabilite/index.html?focus=${encodeURIComponent(res.paramNode.id)}&lineageOnly=1">DAG traceability ↗</a>`);
     onChange();
   });
 
   // Batch entraînement Réseau de Neurones MLP sur les MÊMES scénarios Décollage cochés
   root.querySelector('#btn-batch-nn-asc')?.addEventListener('click', async () => {
-    lastBatchBanner = '🧠 Entraînement du réseau Décollage en cours (ES avec garde de vol 6-DOF, 10 à 25 s)…';
+    lastBatchBanner = tr('🧠 Entraînement du réseau Décollage en cours (ES avec garde de vol 6-DOF, 10 à 25 s)…', '🧠 Training the Liftoff network (ES with 6-DOF flight guard, 10 to 25 s)…');
     onChange();
     await new Promise((resolve) => setTimeout(resolve, 60));
     const studyNode = st.studyId ? null : await persistStudyCase(st);
@@ -1010,7 +1011,7 @@ export function renderStepRegulators(
     st.activeAscentParamId = res.paramNode.id;
     if (res.paramNode.params?.domain === 'ascent') st.ascentParams = { ...res.paramNode.params };
     st.ascentDirty = false;
-    lastBatchBanner = `🧠 Batch Réseau de Neurones MLP (${selectedAscScenarios.size} scénarios) sauvegardé : <strong>${res.batchNode.id}</strong> → <strong>${res.paramNode.id}</strong> (${res.neuralSummary.passCount}/${res.neuralSummary.totalCount}, Kp_eq=${res.comparison.neural.eqKpMaxQ}, Kd_eq=${res.comparison.neural.eqKdMaxQ}) · <a href="../tracabilite/index.html?focus=${encodeURIComponent(res.paramNode.id)}&lineageOnly=1">Traçabilité DAG ↗</a>`;
+    lastBatchBanner = tr(`🧠 Batch Réseau de Neurones MLP (${selectedAscScenarios.size} scénarios) sauvegardé : <strong>${res.batchNode.id}</strong> → <strong>${res.paramNode.id}</strong> (${res.neuralSummary.passCount}/${res.neuralSummary.totalCount}, Kp_eq=${res.comparison.neural.eqKpMaxQ}, Kd_eq=${res.comparison.neural.eqKdMaxQ}) · <a href="../tracabilite/index.html?focus=${encodeURIComponent(res.paramNode.id)}&lineageOnly=1">Traçabilité DAG ↗</a>`, `🧠 MLP Neural Network batch (${selectedAscScenarios.size} scenarios) saved: <strong>${res.batchNode.id}</strong> → <strong>${res.paramNode.id}</strong> (${res.neuralSummary.passCount}/${res.neuralSummary.totalCount}, Kp_eq=${res.comparison.neural.eqKpMaxQ}, Kd_eq=${res.comparison.neural.eqKdMaxQ}) · <a href="../tracabilite/index.html?focus=${encodeURIComponent(res.paramNode.id)}&lineageOnly=1">DAG traceability ↗</a>`);
     onChange();
   });
 
@@ -1018,7 +1019,7 @@ export function renderStepRegulators(
   root.querySelector('#btn-batch-nn-land')?.addEventListener('click', async () => {
     if (!retSpec) return;
     // l'entraînement (ES 30×8 avec garde de validation) bloque l'onglet 13 à 17 s : on l'annonce et on laisse l'écran se rafraîchir avant
-    lastBatchBanner = '🧠 Entraînement du réseau Retour Barge en cours (ES 30 générations × 8, garde de validation, 13 à 17 s)…';
+    lastBatchBanner = tr('🧠 Entraînement du réseau Retour Barge en cours (ES 30 générations × 8, garde de validation, 13 à 17 s)…', '🧠 Training the Drone-ship Return network (ES 30 generations × 8, validation guard, 13 to 17 s)…');
     onChange();
     await new Promise((resolve) => setTimeout(resolve, 60));
     const studyNode = st.studyId ? null : await persistStudyCase(st);
@@ -1037,7 +1038,7 @@ export function renderStepRegulators(
     if (res.paramNode.params?.domain === 'landing') st.landingParams = { ...res.paramNode.params };
     st.landingDirty = false;
     const okCount = res.neuralResults.filter((r) => r.status === 'pass').length;
-    lastBatchBanner = `🧠 Batch Réseau de Neurones Retour Barge (${selectedLandScenarios.size} scénarios) sauvegardé : <strong>${res.paramNode.id}</strong> (${okCount}/${res.neuralResults.length} posés) · <a href="../tracabilite/index.html?focus=${encodeURIComponent(res.paramNode.id)}&lineageOnly=1">Traçabilité DAG ↗</a>`;
+    lastBatchBanner = tr(`🧠 Batch Réseau de Neurones Retour Barge (${selectedLandScenarios.size} scénarios) sauvegardé : <strong>${res.paramNode.id}</strong> (${okCount}/${res.neuralResults.length} posés) · <a href="../tracabilite/index.html?focus=${encodeURIComponent(res.paramNode.id)}&lineageOnly=1">Traçabilité DAG ↗</a>`, `🧠 Drone-ship Return Neural Network batch (${selectedLandScenarios.size} scenarios) saved: <strong>${res.paramNode.id}</strong> (${okCount}/${res.neuralResults.length} landed) · <a href="../tracabilite/index.html?focus=${encodeURIComponent(res.paramNode.id)}&lineageOnly=1">DAG traceability ↗</a>`);
     onChange();
   });
 
@@ -1049,7 +1050,7 @@ export function renderStepRegulators(
     const node = createLiveParamSetArtifact(
       parentId,
       st.vehicleId,
-      `Décollage ${veh.shortName} (kp=${st.ascentParams.kp.toFixed(2)}, kd=${st.ascentParams.kd.toFixed(2)}${st.ascentParams.gainScheduleEnabled ? ', Carto' : ''})`,
+      tr(`Décollage ${veh.shortName} (kp=${st.ascentParams.kp.toFixed(2)}, kd=${st.ascentParams.kd.toFixed(2)}${st.ascentParams.gainScheduleEnabled ? ', Carto' : ''})`, `Liftoff ${veh.shortName} (kp=${st.ascentParams.kp.toFixed(2)}, kd=${st.ascentParams.kd.toFixed(2)}${st.ascentParams.gainScheduleEnabled ? ', Map' : ''})`),
       { ...st.ascentParams },
       {
         lfgmDb: Number(m.lfgmDb.toFixed(2)),
@@ -1064,7 +1065,7 @@ export function renderStepRegulators(
     await reloadArtifactsIntoState(st);
     st.activeAscentParamId = node.id;
     st.ascentDirty = false;
-    lastBatchBanner = `Réglage sauvegardé : <strong>${node.id}</strong> · <a href="../tracabilite/index.html?focus=${encodeURIComponent(node.id)}&lineageOnly=1">Traçabilité ↗</a>`;
+    lastBatchBanner = tr(`Réglage sauvegardé : <strong>${node.id}</strong> · <a href="../tracabilite/index.html?focus=${encodeURIComponent(node.id)}&lineageOnly=1">Traçabilité ↗</a>`, `Setting saved: <strong>${node.id}</strong> · <a href="../tracabilite/index.html?focus=${encodeURIComponent(node.id)}&lineageOnly=1">Traceability ↗</a>`);
     onChange();
   });
 
@@ -1086,7 +1087,7 @@ export function renderStepRegulators(
     st.activeLandingParamId = res.paramNode.id;
     if (res.paramNode.params?.domain === 'landing') st.landingParams = { ...res.paramNode.params };
     st.landingDirty = false;
-    lastBatchBanner = `Batch Retour (${selectedLandScenarios.size} scénarios) sauvegardé : <strong>${res.batchNode.id}</strong> → <strong>${res.paramNode.id}</strong> (meilleure loi : ${res.bestLaw}) · <a href="../tracabilite/index.html?focus=${encodeURIComponent(res.paramNode.id)}&lineageOnly=1">Traçabilité DAG ↗</a>`;
+    lastBatchBanner = tr(`Batch Retour (${selectedLandScenarios.size} scénarios) sauvegardé : <strong>${res.batchNode.id}</strong> → <strong>${res.paramNode.id}</strong> (meilleure loi : ${res.bestLaw}) · <a href="../tracabilite/index.html?focus=${encodeURIComponent(res.paramNode.id)}&lineageOnly=1">Traçabilité DAG ↗</a>`, `Return batch (${selectedLandScenarios.size} scenarios) saved: <strong>${res.batchNode.id}</strong> → <strong>${res.paramNode.id}</strong> (best law: ${res.bestLaw}) · <a href="../tracabilite/index.html?focus=${encodeURIComponent(res.paramNode.id)}&lineageOnly=1">DAG traceability ↗</a>`);
     onChange();
   });
 
@@ -1097,7 +1098,7 @@ export function renderStepRegulators(
     const node = createLiveParamSetArtifact(
       parentId,
       st.vehicleId,
-      `Retour ${st.landingParams.guidanceLaw} (corr=${st.landingParams.corridorFrac.toFixed(2)}, tilt=${st.landingParams.maxTiltDeg}°)`,
+      tr(`Retour ${st.landingParams.guidanceLaw} (corr=${st.landingParams.corridorFrac.toFixed(2)}, tilt=${st.landingParams.maxTiltDeg}°)`, `Return ${st.landingParams.guidanceLaw} (corr=${st.landingParams.corridorFrac.toFixed(2)}, tilt=${st.landingParams.maxTiltDeg}°)`),
       { ...st.landingParams },
       {
         guidanceLaw: st.landingParams.guidanceLaw,
@@ -1111,7 +1112,7 @@ export function renderStepRegulators(
     await reloadArtifactsIntoState(st);
     st.activeLandingParamId = node.id;
     st.landingDirty = false;
-    lastBatchBanner = `Réglage Retour sauvegardé : <strong>${node.id}</strong> · <a href="../tracabilite/index.html?focus=${encodeURIComponent(node.id)}&lineageOnly=1">Traçabilité ↗</a>`;
+    lastBatchBanner = tr(`Réglage Retour sauvegardé : <strong>${node.id}</strong> · <a href="../tracabilite/index.html?focus=${encodeURIComponent(node.id)}&lineageOnly=1">Traçabilité ↗</a>`, `Return setting saved: <strong>${node.id}</strong> · <a href="../tracabilite/index.html?focus=${encodeURIComponent(node.id)}&lineageOnly=1">Traceability ↗</a>`);
     onChange();
   });
 
@@ -1137,34 +1138,36 @@ function renderStep3PilotageHtml(
     <div class="panel" style="margin-bottom:0.9rem; border-color:rgba(56,189,248,0.35);">
       <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.65rem;">
         <div>
-          <h3 style="margin:0 0 0.25rem 0;">③ Le pilotage en boucle fermée — Comment le pilote automatique garde l’équilibre</h3>
+          <h3 style="margin:0 0 0.25rem 0;">${tr('③ Le pilotage en boucle fermée — Comment le pilote automatique garde l’équilibre', '③ Closed-loop control — How the autopilot keeps its balance')}</h3>
           <p class="muted" style="margin:0; font-size:0.81rem; max-width:820px;">
-            Tenir une fusée droite, c’est tenir un <strong>manche à balai sur la paume de la main</strong> :
+            ${tr(`Tenir une fusée droite, c’est tenir un <strong>manche à balai sur la paume de la main</strong> :
             <strong>tes yeux</strong> (capteur IMU) mesurent l’inclinaison, <strong>ton cerveau</strong> (PID) décide de la correction,
-            et <strong>tes muscles</strong> (Mixeur + vérins) déplacent la poussée <strong>50 à 100 fois par seconde</strong>.
+            et <strong>tes muscles</strong> (Mixeur + vérins) déplacent la poussée <strong>50 à 100 fois par seconde</strong>.`, `Keeping a rocket upright is like balancing a <strong>broomstick on the palm of your hand</strong>:
+            <strong>your eyes</strong> (IMU sensor) measure the tilt, <strong>your brain</strong> (PID) decides the correction,
+            and <strong>your muscles</strong> (Mixer + actuators) shift the thrust <strong>50 to 100 times per second</strong>.`)}
           </p>
         </div>
         <button id="btn-toggle-eq-mode" style="font-size:0.76rem; padding:0.32rem 0.62rem;">
-          ${showEquationsMode ? '🎓 Passer en Vue vulgarisée' : '📐 Afficher les équations KaTeX'}
+          ${showEquationsMode ? tr('🎓 Passer en Vue vulgarisée', '🎓 Switch to simplified view') : tr('📐 Afficher les équations KaTeX', '📐 Show KaTeX equations')}
         </button>
       </div>
 
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:0.6rem; margin-bottom:0.8rem; font-size:0.76rem;">
         <div class="card" style="padding:0.6rem; border-left:3px solid #f472b6;">
-          <strong>Piège n°1 : Le balai est MOU (Flexion)</strong>
-          <div class="muted" style="margin-top:0.2rem; line-height:1.38;">La fusée vibre comme une règle en plastique (<code>f₁=${f1Hz.toFixed(2)} Hz</code>). Sans <strong>filtre Notch</strong>, le pilote pousse la vibration en rythme !</div>
+          <strong>${tr('Piège n°1 : Le balai est MOU (Flexion)', 'Trap #1: The broomstick is FLOPPY (Bending)')}</strong>
+          <div class="muted" style="margin-top:0.2rem; line-height:1.38;">${tr(`La fusée vibre comme une règle en plastique (<code>f₁=${f1Hz.toFixed(2)} Hz</code>). Sans <strong>filtre Notch</strong>, le pilote pousse la vibration en rythme !`, `The rocket vibrates like a plastic ruler (<code>f₁=${f1Hz.toFixed(2)} Hz</code>). Without a <strong>notch filter</strong>, the autopilot pushes the vibration in rhythm!`)}</div>
         </div>
         <div class="card" style="padding:0.6rem; border-left:3px solid #fbbf24;">
-          <strong>Piège n°2 : Les retards s’additionnent</strong>
-          <div class="muted" style="margin-top:0.2rem; line-height:1.38;">Calculateur (~15 ms) + vérin électrique (<code>95 A</code> max) : réagir trop fort trop tard fait pousser à contretemps.</div>
+          <strong>${tr('Piège n°2 : Les retards s’additionnent', 'Trap #2: Delays add up')}</strong>
+          <div class="muted" style="margin-top:0.2rem; line-height:1.38;">${tr('Calculateur (~15 ms) + vérin électrique (<code>95 A</code> max) : réagir trop fort trop tard fait pousser à contretemps.', 'Computer (~15 ms) + electric actuator (<code>95 A</code> max): reacting too hard too late makes the thrust push out of phase.')}</div>
         </div>
         <div class="card" style="padding:0.6rem; border-left:3px solid #38bdf8;">
-          <strong>${isAsc ? 'Piège n°3 : Carburant qui ballotte' : '2 boucles imbriquées au Retour !'}</strong>
+          <strong>${isAsc ? tr('Piège n°3 : Carburant qui ballotte', 'Trap #3: Sloshing propellant') : tr('2 boucles imbriquées au Retour !', '2 nested loops on the Return!')}</strong>
           <div class="muted" style="margin-top:0.2rem; line-height:1.38;">
             ${
               isAsc
-                ? 'Des centaines de tonnes de liquide oscillent dans les réservoirs (~0,5–1 Hz) et déplacent le centre de gravité.'
-                : '<strong>Boucle externe (Guidage)</strong> : calcule l’angle et la poussée pour viser la barge. <strong>Boucle interne (Pilotage)</strong> : réalise cet angle via le Mixeur.'
+                ? tr('Des centaines de tonnes de liquide oscillent dans les réservoirs (~0,5–1 Hz) et déplacent le centre de gravité.', 'Hundreds of tonnes of liquid oscillate in the tanks (~0.5–1 Hz) and shift the center of gravity.')
+                : tr('<strong>Boucle externe (Guidage)</strong> : calcule l’angle et la poussée pour viser la barge. <strong>Boucle interne (Pilotage)</strong> : réalise cet angle via le Mixeur.', '<strong>Outer loop (Guidance)</strong>: computes the angle and thrust to target the drone ship. <strong>Inner loop (Control)</strong>: achieves this angle through the Mixer.')
             }
           </div>
         </div>
@@ -1172,20 +1175,20 @@ function renderStep3PilotageHtml(
 
       <div class="card" style="padding:0.7rem; margin-bottom:0.75rem; border:1px solid rgba(56,189,248,0.32); background:rgba(10,18,34,0.65);">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem; margin-bottom:0.45rem;">
-          <strong style="font-size:0.84rem; color:#7dd3fc;">🔀 Automate physique Stateflow — Le régulateur dépend de l’état physique, jamais du temps t</strong>
-          <span class="badge ok">Valable en Vol Auto &amp; Vol Libre</span>
+          <strong style="font-size:0.84rem; color:#7dd3fc;">🔀 ${tr('Automate physique Stateflow — Le régulateur dépend de l’état physique, jamais du temps t', 'Physical Stateflow automaton — The regulator depends on the physical state, never on time t')}</strong>
+          <span class="badge ok">${tr('Valable en Vol Auto &amp; Vol Libre', 'Valid in Auto Flight &amp; Free Flight')}</span>
         </div>
         ${renderFlightStateflowSvg(selectedStateflow, st.vehicleId === 'veh-falcon9-b5')}
         <div style="margin-top:0.45rem; padding:0.45rem 0.65rem; border-radius:6px; background:rgba(15,23,42,0.85); border-left:3px solid ${FLIGHT_STATEFLOW_META[selectedStateflow].color}; font-size:0.76rem; display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:0.45rem;">
           <div><strong style="color:${FLIGHT_STATEFLOW_META[selectedStateflow].color};">${FLIGHT_STATEFLOW_META[selectedStateflow].shortLabel}</strong> — ${FLIGHT_STATEFLOW_META[selectedStateflow].title}</div>
-          <div><span class="muted">Condition physique :</span> <code>${FLIGHT_STATEFLOW_META[selectedStateflow].guardSummary}</code></div>
-          <div><span class="muted">Actionneurs :</span> ${FLIGHT_STATEFLOW_META[selectedStateflow].activeActuators}</div>
-          <div><span class="muted">Rôle régulateur :</span> ${FLIGHT_STATEFLOW_META[selectedStateflow].regulatorRole}</div>
+          <div><span class="muted">${tr('Condition physique :', 'Physical condition:')}</span> <code>${FLIGHT_STATEFLOW_META[selectedStateflow].guardSummary}</code></div>
+          <div><span class="muted">${tr('Actionneurs :', 'Actuators:')}</span> ${FLIGHT_STATEFLOW_META[selectedStateflow].activeActuators}</div>
+          <div><span class="muted">${tr('Rôle régulateur :', 'Regulator role:')}</span> ${FLIGHT_STATEFLOW_META[selectedStateflow].regulatorRole}</div>
         </div>
       </div>
 
       <div class="muted" style="font-size:0.75rem; margin-bottom:0.45rem;">
-        👇 <strong>Clique sur n’importe quel bloc</strong> du schéma ci-dessous pour découvrir son rôle et tester son effet en direct :
+        👇 ${tr('<strong>Clique sur n’importe quel bloc</strong> du schéma ci-dessous pour découvrir son rôle et tester son effet en direct :', '<strong>Click on any block</strong> of the diagram below to discover its role and test its effect live:')}
       </div>
 
       ${
@@ -1195,10 +1198,10 @@ function renderStep3PilotageHtml(
           <div>
             ${renderAscentSimulinkSvg(st.ascentParams, st.physicsFlags, ascSummary, vehicleName, selectedAscBlock)}
             <div class="kpi-row" style="margin-top:0.7rem;">
-              <div class="kpi"><div class="label">Scénarios conformes</div><div class="val" style="color:${ascSummary.passCount === ascSummary.totalCount ? 'var(--ok)' : 'var(--warn)'}">${ascSummary.passCount} / ${ascSummary.totalCount}</div></div>
-              <div class="kpi"><div class="label">Anti-décrochage (LFGM)</div><div class="val">${ascSummary.spectrum.margins.lfgmDb.toFixed(1)} dB</div></div>
-              <div class="kpi"><div class="label">Anti-vibration (HFGM)</div><div class="val">${ascSummary.spectrum.margins.hfgmDb.toFixed(1)} dB</div></div>
-              <div class="kpi"><div class="label">Amort. / Retard</div><div class="val">${ascSummary.spectrum.margins.phaseMarginDeg.toFixed(0)}° / ${ascSummary.spectrum.margins.delayMarginMs.toFixed(0)} ms</div></div>
+              <div class="kpi"><div class="label">${tr('Scénarios conformes', 'Compliant scenarios')}</div><div class="val" style="color:${ascSummary.passCount === ascSummary.totalCount ? 'var(--ok)' : 'var(--warn)'}">${ascSummary.passCount} / ${ascSummary.totalCount}</div></div>
+              <div class="kpi"><div class="label">${tr('Anti-décrochage (LFGM)', 'Anti-stall (LFGM)')}</div><div class="val">${ascSummary.spectrum.margins.lfgmDb.toFixed(1)} dB</div></div>
+              <div class="kpi"><div class="label">${tr('Anti-vibration (HFGM)', 'Anti-vibration (HFGM)')}</div><div class="val">${ascSummary.spectrum.margins.hfgmDb.toFixed(1)} dB</div></div>
+              <div class="kpi"><div class="label">${tr('Amort. / Retard', 'Damping / Delay')}</div><div class="val">${ascSummary.spectrum.margins.phaseMarginDeg.toFixed(0)}° / ${ascSummary.spectrum.margins.delayMarginMs.toFixed(0)} ms</div></div>
             </div>
           </div>
           ${renderAscentBlockInspector(st, f1Hz)}
@@ -1209,9 +1212,9 @@ function renderStep3PilotageHtml(
           <div>
             ${renderLandingSimulinkSvg(st.landingParams, st.returnPhysicsFlags, landEvals, selectedLandBlock)}
             <div class="kpi-row" style="margin-top:0.7rem;">
-              <div class="kpi"><div class="label">Posés sur barge</div><div class="val">${landEvals.filter((e) => e.status === 'pass').length} / ${landEvals.length}</div></div>
-              <div class="kpi"><div class="label">Loi active</div><div class="val" style="font-size:0.84rem;">${st.landingParams.guidanceLaw}</div></div>
-              <div class="kpi"><div class="label">Estimateur masse</div><div class="val" style="color:${st.returnPhysicsFlags.enableMassEstimator ? 'var(--ok)' : 'var(--warn)'}">${st.returnPhysicsFlags.enableMassEstimator ? 'ACTIF' : 'OFF'}</div></div>
+              <div class="kpi"><div class="label">${tr('Posés sur barge', 'Landed on drone ship')}</div><div class="val">${landEvals.filter((e) => e.status === 'pass').length} / ${landEvals.length}</div></div>
+              <div class="kpi"><div class="label">${tr('Loi active', 'Active law')}</div><div class="val" style="font-size:0.84rem;">${st.landingParams.guidanceLaw}</div></div>
+              <div class="kpi"><div class="label">${tr('Estimateur masse', 'Mass estimator')}</div><div class="val" style="color:${st.returnPhysicsFlags.enableMassEstimator ? 'var(--ok)' : 'var(--warn)'}">${st.returnPhysicsFlags.enableMassEstimator ? tr('ACTIF', 'ACTIVE') : 'OFF'}</div></div>
             </div>
           </div>
           ${renderLandingBlockInspector(st)}
@@ -1238,8 +1241,8 @@ function renderAscentTabHtml(
     ? `
       <div class="panel" style="margin-top:0.9rem;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem; margin-bottom:0.5rem;">
-          <h3 style="margin:0;">Cartographie de robustesse batch (kp × kd sur les scénarios cochés)</h3>
-          <span class="muted" style="font-size:0.75rem;">Cliquez une cellule pour appliquer ce couple (kp, kd) en direct</span>
+          <h3 style="margin:0;">${tr('Cartographie de robustesse batch (kp × kd sur les scénarios cochés)', 'Batch robustness map (kp × kd over the checked scenarios)')}</h3>
+          <span class="muted" style="font-size:0.75rem;">${tr('Cliquez une cellule pour appliquer ce couple (kp, kd) en direct', 'Click a cell to apply this (kp, kd) pair live')}</span>
         </div>
         <table class="heatmap-table">
           <thead>
@@ -1264,7 +1267,7 @@ function renderAscentTabHtml(
                         : 'rgba(251, 191, 36, 0.22)';
                     const isBest = kp === lastAscBatch!.bestKp && kd === lastAscBatch!.bestKd;
                     return `<td class="heatmap-cell" data-hm-kp="${kp}" data-hm-kd="${kd}" style="background:${bg}; ${isBest ? 'outline:2px solid #38bdf8;' : ''}">
-                      <div style="font-weight:700;">${!c.stable ? 'INSTABLE' : c.compliant ? 'CONFORME' : 'HORS GAB.'}</div>
+                      <div style="font-weight:700;">${!c.stable ? tr('INSTABLE', 'UNSTABLE') : c.compliant ? tr('CONFORME', 'COMPLIANT') : tr('HORS GAB.', 'OUT OF TEMPLATE')}</div>
                       <div style="font-size:0.68rem; color:var(--muted);">r=${c.minRatio.toFixed(2)} · PM=${c.pmDeg.toFixed(0)}°</div>
                     </td>`;
                   })
@@ -1283,21 +1286,21 @@ function renderAscentTabHtml(
     ? `
       <div class="panel" style="margin-top:0.9rem; border-color:rgba(192,132,252,0.45);">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem; margin-bottom:0.55rem;">
-          <h3 style="margin:0; color:#e9d5ff;">🧠 Comparatif face-à-face : PID Classique vs Réseau de Neurones (MLP 7→8→6→1)</h3>
-          <span class="badge ok">${lastAscNeuralBatch.trainedMlp.weights.length} poids · graine ${lastAscNeuralBatch.trainedMlp.trainedSeed}</span>
+          <h3 style="margin:0; color:#e9d5ff;">🧠 ${tr('Comparatif face-à-face : PID Classique vs Réseau de Neurones (MLP 7→8→6→1)', 'Head-to-head comparison: Classic PID vs Neural Network (MLP 7→8→6→1)')}</h3>
+          <span class="badge ok">${tr(`${lastAscNeuralBatch.trainedMlp.weights.length} poids · graine ${lastAscNeuralBatch.trainedMlp.trainedSeed}`, `${lastAscNeuralBatch.trainedMlp.weights.length} weights · seed ${lastAscNeuralBatch.trainedMlp.trainedSeed}`)}</span>
         </div>
         <div class="grid-2" style="align-items:start;">
-          <div>${renderNeuralLearningSvg(lastAscNeuralBatch.history, `Apprentissage MLP — ${vehicleName} (${lastAscNeuralBatch.neuralSummary.totalCount} scénarios)`)}</div>
+          <div>${renderNeuralLearningSvg(lastAscNeuralBatch.history, tr(`Apprentissage MLP — ${vehicleName} (${lastAscNeuralBatch.neuralSummary.totalCount} scénarios)`, `MLP learning — ${vehicleName} (${lastAscNeuralBatch.neuralSummary.totalCount} scenarios)`))}</div>
           <table class="heatmap-table" style="font-size:0.74rem;">
             <thead>
-              <tr><th>Critère (mêmes scénarios)</th><th>⚙️ PID Classique</th><th>🧠 Réseau MLP</th></tr>
+              <tr><th>${tr('Critère (mêmes scénarios)', 'Criterion (same scenarios)')}</th><th>⚙️ ${tr('PID Classique', 'Classic PID')}</th><th>🧠 ${tr('Réseau MLP', 'MLP network')}</th></tr>
             </thead>
             <tbody>
-              <tr><td><strong>Scénarios conformes</strong></td><td>${lastAscNeuralBatch.comparison.pid.passCount} / ${lastAscNeuralBatch.comparison.pid.totalCount}</td><td style="color:#c084fc; font-weight:700;">${lastAscNeuralBatch.comparison.neural.passCount} / ${lastAscNeuralBatch.comparison.neural.totalCount}</td></tr>
-              <tr><td><strong>Score Minimax r</strong></td><td>${lastAscNeuralBatch.comparison.pid.worstRatio.toFixed(2)}</td><td style="color:#34d399; font-weight:700;">${lastAscNeuralBatch.comparison.neural.worstRatio.toFixed(2)}</td></tr>
+              <tr><td><strong>${tr('Scénarios conformes', 'Compliant scenarios')}</strong></td><td>${lastAscNeuralBatch.comparison.pid.passCount} / ${lastAscNeuralBatch.comparison.pid.totalCount}</td><td style="color:#c084fc; font-weight:700;">${lastAscNeuralBatch.comparison.neural.passCount} / ${lastAscNeuralBatch.comparison.neural.totalCount}</td></tr>
+              <tr><td><strong>${tr('Score Minimax r', 'Minimax score r')}</strong></td><td>${lastAscNeuralBatch.comparison.pid.worstRatio.toFixed(2)}</td><td style="color:#34d399; font-weight:700;">${lastAscNeuralBatch.comparison.neural.worstRatio.toFixed(2)}</td></tr>
               <tr><td><strong>LFGM / HFGM [dB]</strong></td><td>${lastAscNeuralBatch.comparison.pid.lfgmDb.toFixed(1)} / ${lastAscNeuralBatch.comparison.pid.hfgmDb.toFixed(1)}</td><td>${lastAscNeuralBatch.comparison.neural.lfgmDb.toFixed(1)} / ${lastAscNeuralBatch.comparison.neural.hfgmDb.toFixed(1)}</td></tr>
               <tr><td><strong>PM [°] / DM [ms]</strong></td><td>${lastAscNeuralBatch.comparison.pid.pmDeg.toFixed(0)}° / ${lastAscNeuralBatch.comparison.pid.dmMs.toFixed(0)} ms</td><td>${lastAscNeuralBatch.comparison.neural.pmDeg.toFixed(0)}° / ${lastAscNeuralBatch.comparison.neural.dmMs.toFixed(0)} ms</td></tr>
-              <tr><td><strong>Gains équiv. Max-Q</strong></td><td>Kp=${st.ascentParams.kp.toFixed(2)} · Kd=${st.ascentParams.kd.toFixed(2)}</td><td>Kp_eq=${lastAscNeuralBatch.comparison.neural.eqKpMaxQ} · Kd_eq=${lastAscNeuralBatch.comparison.neural.eqKdMaxQ}</td></tr>
+              <tr><td><strong>${tr('Gains équiv. Max-Q', 'Max-Q equiv. gains')}</strong></td><td>Kp=${st.ascentParams.kp.toFixed(2)} · Kd=${st.ascentParams.kd.toFixed(2)}</td><td>Kp_eq=${lastAscNeuralBatch.comparison.neural.eqKpMaxQ} · Kd_eq=${lastAscNeuralBatch.comparison.neural.eqKdMaxQ}</td></tr>
             </tbody>
           </table>
         </div>
@@ -1310,44 +1313,44 @@ function renderAscentTabHtml(
     <div class="panel" style="margin-bottom:0.9rem; border-color:${isNeural ? 'rgba(192,132,252,0.5)' : 'rgba(52,211,153,0.38)'};">
       <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.65rem;">
         <div>
-          <h3 style="margin:0 0 0.2rem 0;">⑤ Atelier Tuning &amp; Campagne Batch — ${vehicleName} (Décollage)</h3>
+          <h3 style="margin:0 0 0.2rem 0;">${tr(`⑤ Atelier Tuning &amp; Campagne Batch — ${vehicleName} (Décollage)`, `⑤ Tuning Workshop &amp; Batch Campaign — ${vehicleName} (Liftoff)`)}</h3>
           <p class="muted" style="margin:0; font-size:0.79rem;">
-            Choisis ton architecture (<strong>PID Classique</strong> ou <strong>Réseau de Neurones MLP</strong>) couplée au <strong>Stateflow physique</strong>, puis calibre sur <strong>les mêmes scénarios cochés</strong>.
+            ${tr('Choisis ton architecture (<strong>PID Classique</strong> ou <strong>Réseau de Neurones MLP</strong>) couplée au <strong>Stateflow physique</strong>, puis calibre sur <strong>les mêmes scénarios cochés</strong>.', 'Choose your architecture (<strong>Classic PID</strong> or <strong>MLP Neural Network</strong>) coupled with the <strong>physical Stateflow</strong>, then calibrate on <strong>the same checked scenarios</strong>.')}
           </p>
         </div>
         <div class="kpi-row" style="margin:0;">
-          <div class="kpi" style="padding:0.35rem 0.65rem;"><div class="label">Architecture</div><div class="val" style="font-size:0.9rem; color:${isNeural ? '#c084fc' : '#38bdf8'}">${isNeural ? '🧠 MLP 7→8→6→1' : '⚙️ PID Stateflow'}</div></div>
-          <div class="kpi" style="padding:0.35rem 0.65rem;"><div class="label">Scénarios OK</div><div class="val" style="font-size:1rem; color:${summary.passCount === summary.totalCount ? 'var(--ok)' : 'var(--warn)'}">${summary.passCount} / ${summary.totalCount}</div></div>
-          <div class="kpi" style="padding:0.35rem 0.65rem;"><div class="label">Stabilité</div><div class="val" style="font-size:1rem; color:${!m.stable ? 'var(--err)' : mOk ? 'var(--ok)' : 'var(--warn)'}">${!m.stable ? 'INSTABLE' : mOk ? '4 FEUX VERTS' : 'À AJUSTER'}</div></div>
+          <div class="kpi" style="padding:0.35rem 0.65rem;"><div class="label">${tr('Architecture', 'Architecture')}</div><div class="val" style="font-size:0.9rem; color:${isNeural ? '#c084fc' : '#38bdf8'}">${isNeural ? '🧠 MLP 7→8→6→1' : '⚙️ PID Stateflow'}</div></div>
+          <div class="kpi" style="padding:0.35rem 0.65rem;"><div class="label">${tr('Scénarios OK', 'Scenarios OK')}</div><div class="val" style="font-size:1rem; color:${summary.passCount === summary.totalCount ? 'var(--ok)' : 'var(--warn)'}">${summary.passCount} / ${summary.totalCount}</div></div>
+          <div class="kpi" style="padding:0.35rem 0.65rem;"><div class="label">${tr('Stabilité', 'Stability')}</div><div class="val" style="font-size:1rem; color:${!m.stable ? 'var(--err)' : mOk ? 'var(--ok)' : 'var(--warn)'}">${!m.stable ? tr('INSTABLE', 'UNSTABLE') : mOk ? tr('4 FEUX VERTS', '4 GREEN LIGHTS') : tr('À AJUSTER', 'TO ADJUST')}</div></div>
         </div>
       </div>
 
       <div style="display:flex; gap:0.45rem; flex-wrap:wrap; align-items:center; margin-bottom:0.65rem; padding:0.48rem 0.65rem; border-radius:8px; background:rgba(15,23,42,0.72); border:1px solid var(--border);">
-        <span class="muted" style="font-size:0.75rem; font-weight:700;">Type de régulateur :</span>
-        <button id="btn-arch-pid" class="${!isNeural ? 'primary' : ''}" style="font-size:0.77rem;">⚙️ PID Classique + Stateflow</button>
-        <button id="btn-arch-mlp" class="${isNeural ? 'primary' : ''}" style="font-size:0.77rem; ${isNeural ? 'background:rgba(192,132,252,0.22); border-color:#c084fc; color:#f3e8ff;' : ''}">🧠 Réseau de Neurones (MLP) + Stateflow</button>
+        <span class="muted" style="font-size:0.75rem; font-weight:700;">${tr('Type de régulateur :', 'Regulator type:')}</span>
+        <button id="btn-arch-pid" class="${!isNeural ? 'primary' : ''}" style="font-size:0.77rem;">⚙️ ${tr('PID Classique + Stateflow', 'Classic PID + Stateflow')}</button>
+        <button id="btn-arch-mlp" class="${isNeural ? 'primary' : ''}" style="font-size:0.77rem; ${isNeural ? 'background:rgba(192,132,252,0.22); border-color:#c084fc; color:#f3e8ff;' : ''}">🧠 ${tr('Réseau de Neurones (MLP) + Stateflow', 'Neural Network (MLP) + Stateflow')}</button>
         ${
           isNeural
-            ? `<span class="muted" style="font-size:0.73rem;">Entrées : <code>[e, ω, ∫e, e₋₁, e₋₂, ω₋₁, ω₋₂, u₋₁, u₋₂, q, M, ln μ_c, État Stateflow]</code> · sorties <code>[β tuyère, poussée]</code> · ${st.ascentParams.neuralMlp?.weights.length ?? 416} poids · remplace PID + Notch + cartographie + μ_c + creux Max-Q · zéro temps <code>t</code></span>`
-            : `<span class="muted" style="font-size:0.73rem;">Gains pilotés par l’état Stateflow + autorité physique <code>μ_c(t)</code></span>`
+            ? `<span class="muted" style="font-size:0.73rem;">${tr(`Entrées : <code>[e, ω, ∫e, e₋₁, e₋₂, ω₋₁, ω₋₂, u₋₁, u₋₂, q, M, ln μ_c, État Stateflow]</code> · sorties <code>[β tuyère, poussée]</code> · ${st.ascentParams.neuralMlp?.weights.length ?? 416} poids · remplace PID + Notch + cartographie + μ_c + creux Max-Q · zéro temps <code>t</code>`, `Inputs: <code>[e, ω, ∫e, e₋₁, e₋₂, ω₋₁, ω₋₂, u₋₁, u₋₂, q, M, ln μ_c, Stateflow state]</code> · outputs <code>[nozzle β, thrust]</code> · ${st.ascentParams.neuralMlp?.weights.length ?? 416} weights · replaces PID + Notch + scheduling map + μ_c + Max-Q bucket · zero time <code>t</code>`)}</span>`
+            : `<span class="muted" style="font-size:0.73rem;">${tr('Gains pilotés par l’état Stateflow + autorité physique <code>μ_c(t)</code>', 'Gains driven by the Stateflow state + physical authority <code>μ_c(t)</code>')}</span>`
         }
       </div>
 
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(185px, 1fr)); gap:0.65rem;">
-        <div class="control-group"><label><span>K_p (raideur ressort${isNeural ? ' / init MLP' : ''})</span><strong>${st.ascentParams.kp.toFixed(2)}</strong></label>
+        <div class="control-group"><label><span>${tr(`K_p (raideur ressort${isNeural ? ' / init MLP' : ''})`, `K_p (spring stiffness${isNeural ? ' / MLP init' : ''})`)}</span><strong>${st.ascentParams.kp.toFixed(2)}</strong></label>
           <input id="sl-kp" type="range" min="${st.vehicleId === 'veh-falcon9-b5' ? 1.5 : 0.45}" max="${st.vehicleId === 'veh-falcon9-b5' ? 8.0 : 2.2}" step="0.05" value="${st.ascentParams.kp}" /></div>
-        <div class="control-group"><label><span>K_d (amortisseur${isNeural ? ' / init MLP' : ''})</span><strong>${st.ascentParams.kd.toFixed(2)}</strong></label>
+        <div class="control-group"><label><span>${tr(`K_d (amortisseur${isNeural ? ' / init MLP' : ''})`, `K_d (damper${isNeural ? ' / MLP init' : ''})`)}</span><strong>${st.ascentParams.kd.toFixed(2)}</strong></label>
           <input id="sl-kd" type="range" min="${st.vehicleId === 'veh-falcon9-b5' ? 1.0 : 0.3}" max="${st.vehicleId === 'veh-falcon9-b5' ? 6.5 : 1.6}" step="0.05" value="${st.ascentParams.kd}" /></div>
-        <div class="control-group"><label><span>K_i (anti-dérive tour)</span><strong>${(st.ascentParams.ki ?? 0.08).toFixed(2)}</strong></label>
+        <div class="control-group"><label><span>${tr('K_i (anti-dérive tour)', 'K_i (tower anti-drift)')}</span><strong>${(st.ascentParams.ki ?? 0.08).toFixed(2)}</strong></label>
           <input id="sl-ki" type="range" min="0" max="0.5" step="0.01" value="${st.ascentParams.ki ?? 0.08}" /></div>
         <div class="control-group"><label><span>Notch f₀ (f₁=${f1Hz.toFixed(2)} Hz)</span><strong>${st.ascentParams.notchF0Hz.toFixed(2)} Hz</strong></label>
           <input id="sl-f0" type="range" min="1.2" max="5.0" step="0.05" value="${st.ascentParams.notchF0Hz}" /></div>
       </div>
       <div style="display:flex; gap:1rem; flex-wrap:wrap; margin-top:0.35rem; font-size:0.78rem;">
-        <label style="display:flex; gap:0.35rem; align-items:center;"><input id="sl-notch-on" type="checkbox" ${st.ascentParams.useNotch ? 'checked' : ''} /> Filtre anti-vibration (Notch)</label>
-        <label style="display:flex; gap:0.35rem; align-items:center;"><input id="sl-stateflow-on" type="checkbox" ${st.ascentParams.stateflowEnabled !== false ? 'checked' : ''} /> Automate physique Stateflow (zéro t)</label>
-        <label style="display:flex; gap:0.35rem; align-items:center;"><input id="sl-sched-on" type="checkbox" ${st.ascentParams.gainScheduleEnabled ? 'checked' : ''} /> Cartographie 4 états Stateflow</label>
-        <label style="display:flex; gap:0.35rem; align-items:center;"><input id="sl-auth-gs-on" type="checkbox" ${st.ascentParams.authorityGainScheduling !== false ? 'checked' : ''} /> Adaptation physique par autorité μ_c(t)</label>
+        <label style="display:flex; gap:0.35rem; align-items:center;"><input id="sl-notch-on" type="checkbox" ${st.ascentParams.useNotch ? 'checked' : ''} /> ${tr('Filtre anti-vibration (Notch)', 'Anti-vibration filter (Notch)')}</label>
+        <label style="display:flex; gap:0.35rem; align-items:center;"><input id="sl-stateflow-on" type="checkbox" ${st.ascentParams.stateflowEnabled !== false ? 'checked' : ''} /> ${tr('Automate physique Stateflow (zéro t)', 'Physical Stateflow automaton (zero t)')}</label>
+        <label style="display:flex; gap:0.35rem; align-items:center;"><input id="sl-sched-on" type="checkbox" ${st.ascentParams.gainScheduleEnabled ? 'checked' : ''} /> ${tr('Cartographie 4 états Stateflow', '4-state Stateflow scheduling map')}</label>
+        <label style="display:flex; gap:0.35rem; align-items:center;"><input id="sl-auth-gs-on" type="checkbox" ${st.ascentParams.authorityGainScheduling !== false ? 'checked' : ''} /> ${tr('Adaptation physique par autorité μ_c(t)', 'Physical adaptation by authority μ_c(t)')}</label>
       </div>
     </div>
 
@@ -1355,21 +1358,21 @@ function renderAscentTabHtml(
     <div class="panel" style="margin-bottom:0.9rem;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.65rem;">
         <div>
-          <h3 style="margin:0;">Cartographie des gains (Gain Scheduling — 4 points de vol)</h3>
-          <div class="muted" style="font-size:0.76rem;">Fait évoluer Kp, Kd, Ki et la fréquence du filtre Notch du pas de tir jusqu’à la fin de combustion.</div>
+          <h3 style="margin:0;">${tr('Cartographie des gains (Gain Scheduling — 4 points de vol)', 'Gain map (Gain Scheduling — 4 flight points)')}</h3>
+          <div class="muted" style="font-size:0.76rem;">${tr('Fait évoluer Kp, Kd, Ki et la fréquence du filtre Notch du pas de tir jusqu’à la fin de combustion.', 'Varies Kp, Kd, Ki and the notch filter frequency from the launch pad to burnout.')}</div>
         </div>
         <div style="display:flex; gap:0.5rem; align-items:center;">
           <label style="font-size:0.79rem; display:flex; gap:0.35rem; align-items:center;">
-            <input id="carto-enable-top" type="checkbox" ${st.ascentParams.gainScheduleEnabled ? 'checked' : ''} /> Activer cartographie
+            <input id="carto-enable-top" type="checkbox" ${st.ascentParams.gainScheduleEnabled ? 'checked' : ''} /> ${tr('Activer cartographie', 'Enable scheduling map')}
           </label>
-          <button id="btn-reset-carto" style="font-size:0.75rem; padding:0.25rem 0.55rem;">Recalculer depuis Kp/Kd</button>
+          <button id="btn-reset-carto" style="font-size:0.75rem; padding:0.25rem 0.55rem;">${tr('Recalculer depuis Kp/Kd', 'Recompute from Kp/Kd')}</button>
         </div>
       </div>
       <div class="carto-layout">
         <div>${renderGainScheduleSvg(schedule, Boolean(st.ascentParams.gainScheduleEnabled))}</div>
         <table class="carto-table">
           <thead>
-            <tr><th>Phase de vol</th><th>q_dyn</th><th>Kp</th><th>Kd</th><th>Ki</th><th>f₀ [Hz]</th></tr>
+            <tr><th>${tr('Phase de vol', 'Flight phase')}</th><th>q_dyn</th><th>Kp</th><th>Kd</th><th>Ki</th><th>f₀ [Hz]</th></tr>
           </thead>
           <tbody>
             ${schedule
@@ -1394,20 +1397,20 @@ function renderAscentTabHtml(
     <div class="panel" style="margin-bottom:0.9rem;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.65rem;">
         <div>
-          <h3 style="margin:0;">Scénarios de calibration Décollage (${selectedAscScenarios.size}/${ASCENT_CALIBRATION_SCENARIOS.length} cochés)</h3>
-          <div class="muted" style="font-size:0.76rem;">Cochez les scénarios à inclure dans la calibration batch et dépliez chaque accordéon pour inspecter le chronogramme et le verdict.</div>
+          <h3 style="margin:0;">${tr(`Scénarios de calibration Décollage (${selectedAscScenarios.size}/${ASCENT_CALIBRATION_SCENARIOS.length} cochés)`, `Liftoff calibration scenarios (${selectedAscScenarios.size}/${ASCENT_CALIBRATION_SCENARIOS.length} checked)`)}</h3>
+          <div class="muted" style="font-size:0.76rem;">${tr('Cochez les scénarios à inclure dans la calibration batch et dépliez chaque accordéon pour inspecter le chronogramme et le verdict.', 'Check the scenarios to include in the batch calibration and expand each accordion to inspect the timeline and the verdict.')}</div>
         </div>
         <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
-          <button id="btn-scen-all" style="font-size:0.75rem; padding:0.25rem 0.55rem;">Tout cocher</button>
-          <button id="btn-scen-def" style="font-size:0.75rem; padding:0.25rem 0.55rem;">Sélection nominale</button>
-          <button id="btn-batch-asc" class="primary">⚙️ Calibrer batch PID (${selectedAscScenarios.size})</button>
-          <button id="btn-batch-nn-asc" style="border-color:#c084fc; background:rgba(192,132,252,0.18); color:#f3e8ff; font-weight:600;">🧠 Entraîner batch MLP (${selectedAscScenarios.size})</button>
-          <button id="btn-save-asc">Sauver ce réglage</button>
+          <button id="btn-scen-all" style="font-size:0.75rem; padding:0.25rem 0.55rem;">${tr('Tout cocher', 'Check all')}</button>
+          <button id="btn-scen-def" style="font-size:0.75rem; padding:0.25rem 0.55rem;">${tr('Sélection nominale', 'Nominal selection')}</button>
+          <button id="btn-batch-asc" class="primary">${tr(`⚙️ Calibrer batch PID (${selectedAscScenarios.size})`, `⚙️ Calibrate PID batch (${selectedAscScenarios.size})`)}</button>
+          <button id="btn-batch-nn-asc" style="border-color:#c084fc; background:rgba(192,132,252,0.18); color:#f3e8ff; font-weight:600;">${tr(`🧠 Entraîner batch MLP (${selectedAscScenarios.size})`, `🧠 Train MLP batch (${selectedAscScenarios.size})`)}</button>
+          <button id="btn-save-asc">${tr('Sauver ce réglage', 'Save this setting')}</button>
         </div>
       </div>
       <div class="card" style="padding:0.55rem 0.7rem; margin-bottom:0.65rem; border:1px solid rgba(56,189,248,0.3); background:rgba(56,189,248,0.06); font-size:0.75rem; line-height:1.4;">
-        <strong style="color:#7dd3fc;">🤖 Comment le Batch choisit le meilleur réglage (critère Minimax <code>r</code>) :</strong>
-        <span class="muted">il teste automatiquement une grille <code>(Kp × Kd)</code> sur <strong>tous</strong> les scénarios cochés, calcule le pire ratio de marge <code>r = min(LFGM/6, HFGM/6, PM/30, DM/100)</code> et retient la case <strong>verte (<code>r ≥ 1,0</code>)</strong> qui maximise cette marge de sécurité (ex. <code>r = 1,56</code> = +56 % au-dessus du minimum sur le pire critère).</span>
+        <strong style="color:#7dd3fc;">🤖 ${tr('Comment le Batch choisit le meilleur réglage (critère Minimax <code>r</code>) :', 'How the Batch picks the best setting (Minimax criterion <code>r</code>):')}</strong>
+        <span class="muted">${tr('il teste automatiquement une grille <code>(Kp × Kd)</code> sur <strong>tous</strong> les scénarios cochés, calcule le pire ratio de marge <code>r = min(LFGM/6, HFGM/6, PM/30, DM/100)</code> et retient la case <strong>verte (<code>r ≥ 1,0</code>)</strong> qui maximise cette marge de sécurité (ex. <code>r = 1,56</code> = +56 % au-dessus du minimum sur le pire critère).', 'it automatically tests a <code>(Kp × Kd)</code> grid over <strong>all</strong> checked scenarios, computes the worst margin ratio <code>r = min(LFGM/6, HFGM/6, PM/30, DM/100)</code> and keeps the <strong>green</strong> cell (<code>r ≥ 1.0</code>) that maximizes this safety margin (e.g. <code>r = 1.56</code> = +56% above the minimum on the worst criterion).')}</span>
       </div>
 
       ${ASCENT_CALIBRATION_SCENARIOS.map((sc) => {
@@ -1415,20 +1418,20 @@ function renderAscentTabHtml(
         const ev = evalById.get(sc.id);
         const isOpen = openAccordions.has(sc.id);
         const badgeCls = !ev ? 'muted' : ev.status === 'pass' ? 'ok' : ev.status === 'warn' ? 'warn' : 'err';
-        const badgeTxt = !ev ? 'NON COCHÉ' : ev.status === 'pass' ? 'CONFORME' : ev.status === 'warn' ? 'HORS GAB.' : 'INSTABLE';
+        const badgeTxt = !ev ? tr('NON COCHÉ', 'UNCHECKED') : ev.status === 'pass' ? tr('CONFORME', 'COMPLIANT') : ev.status === 'warn' ? tr('HORS GAB.', 'OUT OF TEMPLATE') : tr('INSTABLE', 'UNSTABLE');
         return `
           <details class="scen-acc" data-scen-id="${sc.id}" ${isOpen ? 'open' : ''}>
             <summary>
               <div style="display:flex; align-items:center; gap:0.55rem; min-width:0;">
-                <input type="checkbox" data-scen-check="${sc.id}" ${checked ? 'checked' : ''} title="Inclure dans la calibration" />
+                <input type="checkbox" data-scen-check="${sc.id}" ${checked ? 'checked' : ''} title="${tr('Inclure dans la calibration', 'Include in calibration')}" />
                 <span class="badge" style="font-size:0.66rem;">${sc.badge}</span>
                 <strong style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${sc.title}</strong>
               </div>
               <div style="display:flex; align-items:center; gap:0.55rem; flex-shrink:0; font-family:var(--mono); font-size:0.74rem;">
                 ${
                   ev
-                    ? `<span class="muted">${ev.towerClearanceM !== undefined ? `Tour=${ev.towerClearanceM.toFixed(1)}m · ` : ''}|θ|=${ev.maxThetaDeg.toFixed(2)}° · |β|=${ev.maxBetaDeg.toFixed(2)}° · DM=${ev.dmMs.toFixed(0)}ms</span>`
-                    : `<span class="muted">Dépliez pour voir le stimulus</span>`
+                    ? `<span class="muted">${ev.towerClearanceM !== undefined ? `${tr('Tour', 'Tower')}=${ev.towerClearanceM.toFixed(1)}m · ` : ''}|θ|=${ev.maxThetaDeg.toFixed(2)}° · |β|=${ev.maxBetaDeg.toFixed(2)}° · DM=${ev.dmMs.toFixed(0)}ms</span>`
+                    : `<span class="muted">${tr('Dépliez pour voir le stimulus', 'Expand to see the stimulus')}</span>`
                 }
                 <span class="badge ${badgeCls}">${badgeTxt}</span>
               </div>
@@ -1442,14 +1445,14 @@ function renderAscentTabHtml(
                     ? `<div style="display:grid; grid-template-columns:repeat(${ev.towerClearanceM !== undefined ? 4 : 3},1fr); gap:0.35rem; font-family:var(--mono); font-size:0.72rem;">
                         ${
                           ev.towerClearanceM !== undefined
-                            ? `<div class="kpi" style="padding:0.3rem 0.45rem;"><div class="label">Dégagement tour</div><div style="color:${ev.towerClearanceM >= 3.0 ? 'var(--ok)' : ev.towerClearanceM >= 1.5 ? 'var(--warn)' : 'var(--err)'}">${ev.towerClearanceM.toFixed(2)} m</div></div>`
+                            ? `<div class="kpi" style="padding:0.3rem 0.45rem;"><div class="label">${tr('Dégagement tour', 'Tower clearance')}</div><div style="color:${ev.towerClearanceM >= 3.0 ? 'var(--ok)' : ev.towerClearanceM >= 1.5 ? 'var(--warn)' : 'var(--err)'}">${ev.towerClearanceM.toFixed(2)} m</div></div>`
                             : ''
                         }
                         <div class="kpi" style="padding:0.3rem 0.45rem;"><div class="label">LFGM / HFGM</div><div>${ev.lfgmDb.toFixed(1)} / ${ev.hfgmDb.toFixed(1)} dB</div></div>
-                        <div class="kpi" style="padding:0.3rem 0.45rem;"><div class="label">PM / DM eff.</div><div>${ev.pmDeg.toFixed(1)}° / ${ev.dmMs.toFixed(0)} ms</div></div>
-                        <div class="kpi" style="padding:0.3rem 0.45rem;"><div class="label">Pic |β| / |i_q|</div><div style="color:${ev.saturatedGimbal || ev.saturatedCurrent ? 'var(--err)' : 'inherit'}">${ev.maxBetaDeg.toFixed(2)}° / ${ev.maxCurrentA.toFixed(0)} A</div></div>
+                        <div class="kpi" style="padding:0.3rem 0.45rem;"><div class="label">${tr('PM / DM eff.', 'PM / DM eff.')}</div><div>${ev.pmDeg.toFixed(1)}° / ${ev.dmMs.toFixed(0)} ms</div></div>
+                        <div class="kpi" style="padding:0.3rem 0.45rem;"><div class="label">${tr('Pic |β| / |i_q|', 'Peak |β| / |i_q|')}</div><div style="color:${ev.saturatedGimbal || ev.saturatedCurrent ? 'var(--err)' : 'inherit'}">${ev.maxBetaDeg.toFixed(2)}° / ${ev.maxCurrentA.toFixed(0)} A</div></div>
                       </div>`
-                    : `<div class="muted" style="font-size:0.75rem;">Cochez ce scénario pour l’évaluer en direct et l’inclure dans le prochain batch.</div>`
+                    : `<div class="muted" style="font-size:0.75rem;">${tr('Cochez ce scénario pour l’évaluer en direct et l’inclure dans le prochain batch.', 'Check this scenario to evaluate it live and include it in the next batch.')}</div>`
                 }
               </div>
             </div>
@@ -1461,7 +1464,7 @@ function renderAscentTabHtml(
 
     <!-- 4. Réglages sauvegardés & traçabilité -->
     <div class="panel">
-      <h3>Réglages Décollage sauvegardés (cliquez pour charger)</h3>
+      <h3>${tr('Réglages Décollage sauvegardés (cliquez pour charger)', 'Saved Liftoff settings (click to load)')}</h3>
       <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(290px, 1fr)); gap:0.45rem;">
         ${ascSets
           .map(
@@ -1490,14 +1493,14 @@ function renderLandingTabHtml(
   const batchMatrixHtml = lastLandBatch
     ? `
       <div class="panel" style="margin-top:0.9rem;">
-        <h3 style="margin-top:0;">Comparatif Batch des 3 lois sur les scénarios cochés (gagnant : ${lastLandBatch.bestLaw})</h3>
+        <h3 style="margin-top:0;">${tr(`Comparatif Batch des 3 lois sur les scénarios cochés (gagnant : ${lastLandBatch.bestLaw})`, `Batch comparison of the 3 laws over the checked scenarios (winner: ${lastLandBatch.bestLaw})`)}</h3>
         <table class="heatmap-table">
           <thead>
             <tr>
-              <th>Loi de guidage</th>
-              <th>Réussite</th>
-              <th>Pire |x|</th>
-              <th>Ergols moy.</th>
+              <th>${tr('Loi de guidage', 'Guidance law')}</th>
+              <th>${tr('Réussite', 'Success')}</th>
+              <th>${tr('Pire |x|', 'Worst |x|')}</th>
+              <th>${tr('Ergols moy.', 'Avg. propellant')}</th>
             </tr>
           </thead>
           <tbody>
@@ -1523,31 +1526,31 @@ function renderLandingTabHtml(
     <div class="panel" style="margin-bottom:0.9rem; border-color:rgba(52,211,153,0.38);">
       <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.65rem;">
         <div>
-          <h3 style="margin:0 0 0.2rem 0;">⑤ Atelier Tuning &amp; Campagne Batch — Retour sur Terre (Barge ASDS)</h3>
+          <h3 style="margin:0 0 0.2rem 0;">${tr('⑤ Atelier Tuning &amp; Campagne Batch — Retour sur Terre (Barge ASDS)', '⑤ Tuning Workshop &amp; Batch Campaign — Return to Earth (ASDS drone ship)')}</h3>
           <p class="muted" style="margin:0; font-size:0.79rem;">
-            Ajuste la loi de guidage et les gardes ci-dessous <strong>ou</strong> lance le <strong>Batch 3 lois</strong> qui compare automatiquement 1D Vertical, Ressort et Convexe sur les scénarios cochés.
+            ${tr('Ajuste la loi de guidage et les gardes ci-dessous <strong>ou</strong> lance le <strong>Batch 3 lois</strong> qui compare automatiquement 1D Vertical, Ressort et Convexe sur les scénarios cochés.', 'Adjust the guidance law and the guards below <strong>or</strong> run the <strong>3-law Batch</strong> that automatically compares 1D Vertical, Spring and Convex over the checked scenarios.')}
           </p>
         </div>
         <div class="kpi-row" style="margin:0;">
-          <div class="kpi" style="padding:0.35rem 0.65rem;"><div class="label">Posés sur barge</div><div class="val" style="font-size:1rem; color:${passCount === evals.length ? 'var(--ok)' : 'var(--err)'}">${passCount} / ${evals.length}</div></div>
-          <div class="kpi" style="padding:0.35rem 0.65rem;"><div class="label">Pire écart |x|</div><div class="val" style="font-size:1rem;">${worstX.toFixed(1)} m</div></div>
-          <div class="kpi" style="padding:0.35rem 0.65rem;"><div class="label">Cardan pic</div><div class="val" style="font-size:1rem;">${worstG.toFixed(1)}°</div></div>
+          <div class="kpi" style="padding:0.35rem 0.65rem;"><div class="label">${tr('Posés sur barge', 'Landed on drone ship')}</div><div class="val" style="font-size:1rem; color:${passCount === evals.length ? 'var(--ok)' : 'var(--err)'}">${passCount} / ${evals.length}</div></div>
+          <div class="kpi" style="padding:0.35rem 0.65rem;"><div class="label">${tr('Pire écart |x|', 'Worst offset |x|')}</div><div class="val" style="font-size:1rem;">${worstX.toFixed(1)} m</div></div>
+          <div class="kpi" style="padding:0.35rem 0.65rem;"><div class="label">${tr('Cardan pic', 'Peak gimbal')}</div><div class="val" style="font-size:1rem;">${worstG.toFixed(1)}°</div></div>
         </div>
       </div>
 
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(185px, 1fr)); gap:0.65rem;">
-        <div class="control-group"><label><span>Loi de guidage</span></label>
+        <div class="control-group"><label><span>${tr('Loi de guidage', 'Guidance law')}</span></label>
           <select id="c-land-law">
-            <option value="convex-free-tf" ${st.landingParams.guidanceLaw === 'convex-free-tf' ? 'selected' : ''}>Convexe temps libre t_f*</option>
-            <option value="closed-form-spring" ${st.landingParams.guidanceLaw === 'closed-form-spring' ? 'selected' : ''}>Forme fermée (ZEM/ZEV)</option>
-            <option value="hoverslam-1d-vertical" ${st.landingParams.guidanceLaw === 'hoverslam-1d-vertical' ? 'selected' : ''}>Hoverslam 1D vertical</option>
-            <option value="neural-mlp" ${st.landingParams.guidanceLaw === 'neural-mlp' ? 'selected' : ''}>🧠 Réseau de Neurones (MLP 6→8→6→2)</option>
+            <option value="convex-free-tf" ${st.landingParams.guidanceLaw === 'convex-free-tf' ? 'selected' : ''}>${tr('Convexe temps libre t_f*', 'Convex, free time t_f*')}</option>
+            <option value="closed-form-spring" ${st.landingParams.guidanceLaw === 'closed-form-spring' ? 'selected' : ''}>${tr('Forme fermée (ZEM/ZEV)', 'Closed form (ZEM/ZEV)')}</option>
+            <option value="hoverslam-1d-vertical" ${st.landingParams.guidanceLaw === 'hoverslam-1d-vertical' ? 'selected' : ''}>${tr('Hoverslam 1D vertical', 'Vertical 1D hoverslam')}</option>
+            <option value="neural-mlp" ${st.landingParams.guidanceLaw === 'neural-mlp' ? 'selected' : ''}>🧠 ${tr('Réseau de Neurones (MLP 6→8→6→2)', 'Neural Network (MLP 6→8→6→2)')}</option>
           </select></div>
-        <div class="control-group"><label><span>Couloir allumage</span><strong>${st.landingParams.corridorFrac.toFixed(2)}</strong></label>
+        <div class="control-group"><label><span>${tr('Couloir allumage', 'Ignition corridor')}</span><strong>${st.landingParams.corridorFrac.toFixed(2)}</strong></label>
           <input id="c-land-corr" type="range" min="0.2" max="0.8" step="0.02" value="${st.landingParams.corridorFrac}" /></div>
-        <div class="control-group"><label><span>Inclinaison max [°]</span><strong>${st.landingParams.maxTiltDeg}°</strong></label>
+        <div class="control-group"><label><span>${tr('Inclinaison max [°]', 'Max tilt [°]')}</span><strong>${st.landingParams.maxTiltDeg}°</strong></label>
           <input id="c-land-tilt" type="range" min="6" max="36" step="1" value="${st.landingParams.maxTiltDeg}" /></div>
-        <div class="control-group"><label><span>Porte verticale [m]</span><strong>${st.landingParams.gateAltM} m</strong></label>
+        <div class="control-group"><label><span>${tr('Porte verticale [m]', 'Vertical gate [m]')}</span><strong>${st.landingParams.gateAltM} m</strong></label>
           <input id="c-land-gate" type="range" min="20" max="140" step="5" value="${st.landingParams.gateAltM}" /></div>
       </div>
     </div>
@@ -1556,15 +1559,15 @@ function renderLandingTabHtml(
     <div class="panel" style="margin-bottom:0.9rem;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.65rem;">
         <div>
-          <h3 style="margin:0;">Scénarios de validation Retour sur Terre (${selectedLandScenarios.size}/${LANDING_CALIBRATION_SCENARIOS.length} cochés)</h3>
-          <div class="muted" style="font-size:0.76rem;">Cochez les profils de retour (dont incertitude masse +10 % et retour complet 180°) pour comparer et calibrer les 3 lois de guidage.</div>
+          <h3 style="margin:0;">${tr(`Scénarios de validation Retour sur Terre (${selectedLandScenarios.size}/${LANDING_CALIBRATION_SCENARIOS.length} cochés)`, `Return-to-Earth validation scenarios (${selectedLandScenarios.size}/${LANDING_CALIBRATION_SCENARIOS.length} checked)`)}</h3>
+          <div class="muted" style="font-size:0.76rem;">${tr('Cochez les profils de retour (dont incertitude masse +10 % et retour complet 180°) pour comparer et calibrer les 3 lois de guidage.', 'Check the return profiles (including +10% mass uncertainty and the full 180° return) to compare and calibrate the 3 guidance laws.')}</div>
         </div>
         <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
-          <button id="btn-scen-all" style="font-size:0.75rem; padding:0.25rem 0.55rem;">Tout cocher</button>
-          <button id="btn-scen-def" style="font-size:0.75rem; padding:0.25rem 0.55rem;">Sélection nominale</button>
-          <button id="btn-batch-land" class="primary">⚙️ Calibrer batch 4 lois (${selectedLandScenarios.size})</button>
-          <button id="btn-batch-nn-land" style="border-color:#c084fc; background:rgba(192,132,252,0.18); color:#f3e8ff; font-weight:600;">🧠 Entraîner batch MLP Barge (${selectedLandScenarios.size})</button>
-          <button id="btn-save-land">Sauver ce réglage</button>
+          <button id="btn-scen-all" style="font-size:0.75rem; padding:0.25rem 0.55rem;">${tr('Tout cocher', 'Check all')}</button>
+          <button id="btn-scen-def" style="font-size:0.75rem; padding:0.25rem 0.55rem;">${tr('Sélection nominale', 'Nominal selection')}</button>
+          <button id="btn-batch-land" class="primary">${tr(`⚙️ Calibrer batch 4 lois (${selectedLandScenarios.size})`, `⚙️ Calibrate 4-law batch (${selectedLandScenarios.size})`)}</button>
+          <button id="btn-batch-nn-land" style="border-color:#c084fc; background:rgba(192,132,252,0.18); color:#f3e8ff; font-weight:600;">${tr(`🧠 Entraîner batch MLP Barge (${selectedLandScenarios.size})`, `🧠 Train drone-ship MLP batch (${selectedLandScenarios.size})`)}</button>
+          <button id="btn-save-land">${tr('Sauver ce réglage', 'Save this setting')}</button>
         </div>
       </div>
 
@@ -1573,12 +1576,12 @@ function renderLandingTabHtml(
         const ev = evalById.get(sc.id);
         const isOpen = openAccordions.has(sc.id);
         const badgeCls = !ev ? 'muted' : ev.status === 'pass' ? 'ok' : 'err';
-        const badgeTxt = !ev ? 'NON COCHÉ' : ev.outcome.toUpperCase();
+        const badgeTxt = !ev ? tr('NON COCHÉ', 'UNCHECKED') : outcomeLabel(ev.outcome);
         return `
           <details class="scen-acc" data-scen-id="${sc.id}" ${isOpen ? 'open' : ''}>
             <summary>
               <div style="display:flex; align-items:center; gap:0.55rem; min-width:0;">
-                <input type="checkbox" data-scen-check="${sc.id}" ${checked ? 'checked' : ''} title="Inclure dans la calibration" />
+                <input type="checkbox" data-scen-check="${sc.id}" ${checked ? 'checked' : ''} title="${tr('Inclure dans la calibration', 'Include in calibration')}" />
                 <span class="badge" style="font-size:0.66rem;">${sc.badge}</span>
                 <strong style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${sc.title}</strong>
               </div>
@@ -1586,7 +1589,7 @@ function renderLandingTabHtml(
                 ${
                   ev
                     ? `<span class="muted">x=${ev.xContactM.toFixed(1)}m · v=${ev.vContactMS.toFixed(1)}m/s · δ=${ev.maxGimbalDeg.toFixed(1)}°</span>`
-                    : `<span class="muted">Dépliez pour voir le profil</span>`
+                    : `<span class="muted">${tr('Dépliez pour voir le profil', 'Expand to see the profile')}</span>`
                 }
                 <span class="badge ${badgeCls}">${badgeTxt}</span>
               </div>
@@ -1598,11 +1601,11 @@ function renderLandingTabHtml(
                 ${
                   ev
                     ? `<div style="display:grid; grid-template-columns:repeat(3,1fr); gap:0.35rem; font-family:var(--mono); font-size:0.72rem;">
-                        <div class="kpi" style="padding:0.3rem 0.45rem;"><div class="label">Contact x / v</div><div>${ev.xContactM.toFixed(1)}m / ${ev.vContactMS.toFixed(1)}m/s</div></div>
-                        <div class="kpi" style="padding:0.3rem 0.45rem;"><div class="label">Tilt / Cardan</div><div>${ev.maxTiltDeg.toFixed(1)}° / ${ev.maxGimbalDeg.toFixed(1)}°</div></div>
-                        <div class="kpi" style="padding:0.3rem 0.45rem;"><div class="label">Ergols</div><div>${(ev.propellantUsedKg / 1000).toFixed(2)} t</div></div>
+                        <div class="kpi" style="padding:0.3rem 0.45rem;"><div class="label">${tr('Contact x / v', 'Contact x / v')}</div><div>${ev.xContactM.toFixed(1)}m / ${ev.vContactMS.toFixed(1)}m/s</div></div>
+                        <div class="kpi" style="padding:0.3rem 0.45rem;"><div class="label">${tr('Tilt / Cardan', 'Tilt / Gimbal')}</div><div>${ev.maxTiltDeg.toFixed(1)}° / ${ev.maxGimbalDeg.toFixed(1)}°</div></div>
+                        <div class="kpi" style="padding:0.3rem 0.45rem;"><div class="label">${tr('Ergols', 'Propellant')}</div><div>${(ev.propellantUsedKg / 1000).toFixed(2)} t</div></div>
                       </div>`
-                    : `<div class="muted" style="font-size:0.75rem;">Cochez ce scénario pour l’évaluer en direct avec la loi courante.</div>`
+                    : `<div class="muted" style="font-size:0.75rem;">${tr('Cochez ce scénario pour l’évaluer en direct avec la loi courante.', 'Check this scenario to evaluate it live with the current law.')}</div>`
                 }
               </div>
             </div>
@@ -1610,7 +1613,7 @@ function renderLandingTabHtml(
       }).join('')}
       ${
         lastLandNeuralBatch
-          ? `<div class="panel" style="margin-top:0.9rem; border-color:rgba(192,132,252,0.45);">${renderNeuralLearningSvg(lastLandNeuralBatch.history, `Apprentissage MLP Retour Barge (${lastLandNeuralBatch.neuralResults.filter((r) => r.status === 'pass').length}/${lastLandNeuralBatch.neuralResults.length} posés)`)}</div>`
+          ? `<div class="panel" style="margin-top:0.9rem; border-color:rgba(192,132,252,0.45);">${renderNeuralLearningSvg(lastLandNeuralBatch.history, tr(`Apprentissage MLP Retour Barge (${lastLandNeuralBatch.neuralResults.filter((r) => r.status === 'pass').length}/${lastLandNeuralBatch.neuralResults.length} posés)`, `MLP learning Drone-ship Return (${lastLandNeuralBatch.neuralResults.filter((r) => r.status === 'pass').length}/${lastLandNeuralBatch.neuralResults.length} landed)`))}</div>`
           : ''
       }
       ${batchMatrixHtml}
@@ -1618,7 +1621,7 @@ function renderLandingTabHtml(
 
     <!-- 3. Réglages Retour sauvegardés -->
     <div class="panel">
-      <h3>Réglages Retour sur Terre sauvegardés</h3>
+      <h3>${tr('Réglages Retour sur Terre sauvegardés', 'Saved Return-to-Earth settings')}</h3>
       <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(290px, 1fr)); gap:0.45rem;">
         ${landSets
           .map(

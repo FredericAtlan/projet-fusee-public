@@ -1,3 +1,4 @@
+import { tr } from '@projetfusee/specs';
 import type {
   ActuatorAllocationTelemetry,
   ActuatorGroupState,
@@ -167,8 +168,8 @@ export class FreeFlightPanel {
     this.modeBarEl.className = 'ff-seg';
     this.modeBarEl.innerHTML = `
       <button data-mode="auto">AUTO GNC</button>
-      <button data-mode="sas">SAS AMORTI</button>
-      <button data-mode="manual" class="warn">MANUEL PUR</button>
+      <button data-mode="sas">${tr('SAS AMORTI', 'SAS DAMPED')}</button>
+      <button data-mode="manual" class="warn">${tr('MANUEL PUR', 'PURE MANUAL')}</button>
     `;
     opts.container.appendChild(this.modeBarEl);
 
@@ -176,13 +177,13 @@ export class FreeFlightPanel {
     this.bodyEl = document.createElement('div');
     this.bodyEl.innerHTML = `
       <div style="display:flex; gap:0.35rem; margin-bottom:0.5rem;">
-        <button id="ff-start-pad" style="flex:1; font-size:0.68rem; padding:0.32rem 0.45rem;">Départ Pas de tir</button>
-        <button id="ff-start-app" style="flex:1; font-size:0.68rem; padding:0.32rem 0.45rem;">Approche Barge 2,5 km</button>
+        <button id="ff-start-pad" style="flex:1; font-size:0.68rem; padding:0.32rem 0.45rem;">${tr('Départ Pas de tir', 'Start from pad')}</button>
+        <button id="ff-start-app" style="flex:1; font-size:0.68rem; padding:0.32rem 0.45rem;">${tr('Approche Barge 2,5 km', 'Barge approach 2.5 km')}</button>
       </div>
 
       <div class="ff-stick-row">
         <div class="ff-pad-wrap">
-          <div style="font-size:0.64rem; color:#94a3b8; font-weight:700; letter-spacing:0.04em;">TANGAGE ↑↓ / LACET ←→</div>
+          <div style="font-size:0.64rem; color:#94a3b8; font-weight:700; letter-spacing:0.04em;">${tr('TANGAGE ↑↓ / LACET ←→', 'PITCH ↑↓ / YAW ←→')}</div>
           <div class="ff-pad" id="ff-pad">
             <div class="ff-pad-ring"></div>
             <span class="ff-pad-lbl n">Z</span>
@@ -192,13 +193,13 @@ export class FreeFlightPanel {
             <div class="ff-knob" id="ff-knob"></div>
           </div>
           <div style="width:100%; display:flex; align-items:center; gap:6px; font-size:0.64rem; color:#94a3b8;">
-            <span style="min-width:52px;">ROULIS A/E</span>
+            <span style="min-width:52px;">${tr('ROULIS A/E', 'ROLL A/E')}</span>
             <input id="ff-roll" type="range" min="-1" max="1" step="0.05" value="0" style="flex:1;" />
           </div>
         </div>
 
         <div class="ff-thr-col">
-          <div style="font-size:0.62rem; color:#94a3b8; font-weight:700;">POUSSÉE</div>
+          <div style="font-size:0.62rem; color:#94a3b8; font-weight:700;">${tr('POUSSÉE', 'THRUST')}</div>
           <input id="ff-thr" class="ff-thr-range" type="range" min="0" max="100" step="1" value="100" />
           <div class="ff-thr-val" id="ff-thr-val">100%</div>
           <div class="ff-clusters" id="ff-clusters">
@@ -211,31 +212,31 @@ export class FreeFlightPanel {
         </div>
       </div>
 
-      <div style="font-size:0.64rem; color:#94a3b8; font-weight:700; letter-spacing:0.05em; margin-bottom:0.3rem;">GROUPES D'ACTIONNEURS (MIXEUR COORDONNÉ)</div>
+      <div style="font-size:0.64rem; color:#94a3b8; font-weight:700; letter-spacing:0.05em; margin-bottom:0.3rem;">${tr("GROUPES D'ACTIONNEURS (MIXEUR COORDONNÉ)", 'ACTUATOR GROUPS (COORDINATED MIXER)')}</div>
 
       <div class="ff-card">
         <div class="ff-card-head">
-          <span style="color:#38bdf8;">TVC · CARDAN MOTEURS</span>
+          <span style="color:#38bdf8;">${tr('TVC · CARDAN MOTEURS', 'TVC · ENGINE GIMBAL')}</span>
           <label class="ff-switch"><input id="ff-g-tvc" type="checkbox" checked /> ON</label>
         </div>
-        <div class="ff-meter"><span>Tangage</span><div class="ff-mbar"><div id="ff-b-tvcp" class="ff-mfill" style="background:#38bdf8; left:50%; width:0%;"></div></div><span id="ff-v-tvcp">0.0°</span></div>
-        <div class="ff-meter"><span>Lacet</span><div class="ff-mbar"><div id="ff-b-tvcy" class="ff-mfill" style="background:#38bdf8; left:50%; width:0%;"></div></div><span id="ff-v-tvcy">0.0°</span></div>
-        <div class="ff-meter"><span>Roulis diff</span><div class="ff-mbar"><div id="ff-b-tvcr" class="ff-mfill" style="background:#7dd3fc; left:50%; width:0%;"></div></div><span id="ff-v-tvcr">0 kNm</span></div>
+        <div class="ff-meter"><span>${tr('Tangage', 'Pitch')}</span><div class="ff-mbar"><div id="ff-b-tvcp" class="ff-mfill" style="background:#38bdf8; left:50%; width:0%;"></div></div><span id="ff-v-tvcp">0.0°</span></div>
+        <div class="ff-meter"><span>${tr('Lacet', 'Yaw')}</span><div class="ff-mbar"><div id="ff-b-tvcy" class="ff-mfill" style="background:#38bdf8; left:50%; width:0%;"></div></div><span id="ff-v-tvcy">0.0°</span></div>
+        <div class="ff-meter"><span>${tr('Roulis diff', 'Diff. roll')}</span><div class="ff-mbar"><div id="ff-b-tvcr" class="ff-mfill" style="background:#7dd3fc; left:50%; width:0%;"></div></div><span id="ff-v-tvcr">0 kNm</span></div>
       </div>
 
       <div class="ff-card">
         <div class="ff-card-head">
-          <span style="color:#34d399;">RCS · GAZ FROIDS N₂</span>
+          <span style="color:#34d399;">${tr('RCS · GAZ FROIDS N₂', 'RCS · N₂ COLD GAS')}</span>
           <label class="ff-switch"><input id="ff-g-rcs" type="checkbox" checked /> ON</label>
         </div>
-        <div class="ff-meter"><span>Autorité</span><div class="ff-mbar"><div id="ff-b-rcs" class="ff-mfill" style="background:#34d399; left:0; width:100%;"></div></div><span id="ff-v-rcs">100%</span></div>
+        <div class="ff-meter"><span>${tr('Autorité', 'Authority')}</span><div class="ff-mbar"><div id="ff-b-rcs" class="ff-mfill" style="background:#34d399; left:0; width:100%;"></div></div><span id="ff-v-rcs">100%</span></div>
       </div>
 
       <div class="ff-card" style="${opts.supportsGridFins ? '' : 'opacity:0.45;'}">
         <div class="ff-card-head">
-          <span style="color:#fbbf24;">GRID FINS · 4 AILERONS</span>
+          <span style="color:#fbbf24;">${tr('GRID FINS · 4 AILERONS', 'GRID FINS · 4 FINS')}</span>
           <div style="display:flex; align-items:center; gap:6px;">
-            ${opts.supportsGridFins ? '<button id="ff-legs" style="font-size:0.6rem; padding:2px 6px;">JAMBES (L)</button>' : ''}
+            ${opts.supportsGridFins ? `<button id="ff-legs" style="font-size:0.6rem; padding:2px 6px;">${tr('JAMBES (L)', 'LEGS (L)')}</button>` : ''}
             <label class="ff-switch"><input id="ff-g-gf" type="checkbox" ${opts.supportsGridFins ? 'checked' : 'disabled'} /> ${opts.supportsGridFins ? 'ON' : 'N/A'}</label>
           </div>
         </div>
@@ -243,7 +244,7 @@ export class FreeFlightPanel {
       </div>
 
       <div class="ff-schem">
-        <svg width="160" height="34" viewBox="0 0 160 34" aria-label="Synoptique groupes actionneurs">
+        <svg width="160" height="34" viewBox="0 0 160 34" aria-label="${tr('Synoptique groupes actionneurs', 'Actuator groups schematic')}">
           <rect x="26" y="13" width="96" height="8" rx="3" fill="#e2e8f0" />
           <polygon points="122,13 136,17 122,21" fill="#cbd5e1" />
           <rect x="16" y="14" width="10" height="6" rx="1" fill="#334155" />
@@ -253,14 +254,14 @@ export class FreeFlightPanel {
           <polygon id="ff-s-tvc" points="16,13 4,17 16,21" fill="#38bdf8" opacity="0.3" />
         </svg>
         <div class="ff-schem-tags">
-          <span id="ff-t-rcs" style="color:#34d399;">RCS N₂ : prêt</span>
-          <span id="ff-t-gf" style="color:#fbbf24;">Grid Fins : 0%</span>
-          <span id="ff-t-tvc" style="color:#38bdf8;">TVC : prêt</span>
+          <span id="ff-t-rcs" style="color:#34d399;">${tr('RCS N₂ : prêt', 'RCS N₂: ready')}</span>
+          <span id="ff-t-gf" style="color:#fbbf24;">${tr('Grid Fins : 0%', 'Grid Fins: 0%')}</span>
+          <span id="ff-t-tvc" style="color:#38bdf8;">${tr('TVC : prêt', 'TVC: ready')}</span>
         </div>
       </div>
 
       <div class="ff-kbd">
-        Clavier : <code>Z/S</code> Tangage · <code>Q/D</code> Lacet · <code>A/E</code> Roulis · <code>Shift/Ctrl</code> Gaz · <code>Espace</code> Coupure · <code>1-5</code> Vues
+        ${tr('Clavier : <code>Z/S</code> Tangage · <code>Q/D</code> Lacet · <code>A/E</code> Roulis · <code>Shift/Ctrl</code> Gaz · <code>Espace</code> Coupure · <code>1-5</code> Vues', 'Keyboard: <code>Z/S</code> Pitch · <code>Q/D</code> Yaw · <code>A/E</code> Roll · <code>Shift/Ctrl</code> Throttle · <code>Space</code> Cut-off · <code>1-5</code> Views')}
       </div>
     `;
     opts.container.appendChild(this.bodyEl);
@@ -512,7 +513,7 @@ export class FreeFlightPanel {
 
     const rcsMag = Math.min(100, Math.hypot(tel.rcsPitchPct, tel.rcsYawPct, tel.rcsRollPct));
     q('ff-b-rcs').style.width = `${tel.rcsAuthorityPct.toFixed(0)}%`;
-    q('ff-v-rcs').textContent = tel.rcsAuthorityPct > 0 ? `${rcsMag > 2 ? 'ACTIF' : 'PRÊT'}` : 'OFF';
+    q('ff-v-rcs').textContent = tel.rcsAuthorityPct > 0 ? `${rcsMag > 2 ? tr('ACTIF', 'ACTIVE') : tr('PRÊT', 'READY')}` : 'OFF';
 
     q('ff-b-gf').style.width = `${tel.gridFinAuthorityPct.toFixed(0)}%`;
     q('ff-v-gf').textContent = `${tel.gridFinAuthorityPct.toFixed(0)}%`;
@@ -528,9 +529,9 @@ export class FreeFlightPanel {
     sGf2.setAttribute('opacity', gfOp);
     sTvc.setAttribute('opacity', tel.effectiveThrottle > 0.01 && this.groups.tvc ? '0.95' : '0.15');
 
-    q('ff-t-rcs').textContent = `RCS N₂ : ${rcsMag > 4 ? `${rcsMag.toFixed(0)}%` : tel.rcsAuthorityPct > 0 ? 'prêt' : 'OFF'}`;
-    q('ff-t-gf').textContent = `Grid Fins : ${tel.gridFinAuthorityPct.toFixed(0)}%`;
-    q('ff-t-tvc').textContent = `TVC : ${tel.activeEngines > 0 && this.groups.tvc ? `${tel.activeEngines}× (${(tel.effectiveThrottle * 100).toFixed(0)}%)` : 'OFF'}`;
+    q('ff-t-rcs').textContent = `${tr('RCS N₂ : ', 'RCS N₂: ')}${rcsMag > 4 ? `${rcsMag.toFixed(0)}%` : tel.rcsAuthorityPct > 0 ? tr('prêt', 'ready') : 'OFF'}`;
+    q('ff-t-gf').textContent = `${tr('Grid Fins : ', 'Grid Fins: ')}${tel.gridFinAuthorityPct.toFixed(0)}%`;
+    q('ff-t-tvc').textContent = `${tr('TVC : ', 'TVC: ')}${tel.activeEngines > 0 && this.groups.tvc ? `${tel.activeEngines}× (${(tel.effectiveThrottle * 100).toFixed(0)}%)` : 'OFF'}`;
   }
 
   dispose(): void {

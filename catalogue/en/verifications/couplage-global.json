@@ -1,0 +1,113 @@
+{
+  "schema": "verification/1",
+  "id": "couplage-global",
+  "titre": "End-to-end coupling of the physics building blocks",
+  "verifie_le": "2026-12-13",
+  "verifie_par": "Claude (Sonnet 5.5) — not a party independent of the project",
+  "statut_global": "A 100 s Falcon 9 flight with the full core (preset N3: bending, slosh, actuator, tail-wags-dog, CG/CP migration, Jorgensen, J2, rotation) closes nine identities that cross two or more blocks: mass lost = integrated flow rate (7·10⁻⁵), effective Isp from 287.5 to 310.4 s increasing with altitude, q = ½γpM² (7·10⁻¹⁶), ideal Δv = ∫T/m (9·10⁻⁵), Tsiolkovsky (5·10⁻³), velocity budget Δv − losses = relative velocity gain (1.2·10⁻³), specific energy (0.05 MJ/kg), TWR (2·10⁻¹⁶), bounded flight (deflection 0.30°, tip 1.9 mm). Numerical convergence of the inner step 0.02 s → 0.01 s: zero gap; flights are deterministic. 4 of 4 core mutants detected. Three findings: (1) the core's velocity budget is a budget in the EARTH-fixed frame (my first inertial reference gave a 3.8% gap: error in my reference); (2) ablation shows that the atmosphere (+12 km without it) and Earth's rotation (−340 m/s without it) dominate, while J2, jetDamping, transonic bump and CG/CP migration are of the order of 0.1%; (3) windAndDryden, padHoldDown and returnHardware have no effect on this flight (wind requires a field defined by the caller; with an 8 m/s field and a 30 m/s jet the flag costs 4.5 km of altitude at 100 s). Simulated altitude at 100 s: 25 km, not compared with telemetry. FLAGS (sheet 80): the four flags that changed neither altitude nor velocity (distributedAeroFlex, slosh3D, tailWagsDog, imuModalSlope) do act on their own channels (tip deflection, slosh and bending amplitude, q·α, deflection); only padHoldDown (initial phase only) and returnHardware (read nowhere: dead flag) have no effect on the ascent; 3 wiring mutants detected. OPTIONS (sheet 85, disabled by default, flights without options bit-identical): realistic sensor (gyro and attitude noise, bias, delay, 100 Hz sampling) — the Falcon 9 flight holds with 20 ms delay and 2 mrad/s noise (deflection 0.35°) and remains stable with 100 ms (0.38°); one-of-nine engine failure at 60 s: thrust and flow rate at exactly 8/9, Δv lost 91 m/s (estimated 96), altitude 24.2 km versus 25.4; 6 Hz hydraulic-type servo (assumption): flight unchanged. 5 of 5 mutants detected.",
+  "identite": {
+    "resume": "Full 6-DOF core flight with all N3 blocks and cross-checking of their outputs.",
+    "code": [
+      {
+        "fichier": "packages/analysis/src/verification_runs_couplage.ts",
+        "symboles": [
+          "runCouplage",
+          "runAblation",
+          "runNumerique"
+        ]
+      },
+      {
+        "fichier": "packages/kernel/src/kernel.ts",
+        "symboles": [
+          "RocketKernel.step_frame"
+        ]
+      }
+    ],
+    "drapeaux": []
+  },
+  "hypotheses": [
+    "Falcon 9 from the data file, default gains, 100 s, 0.2 s frames.",
+    "Equatorial radius and point mass for the energy reference (tolerance 1 MJ/kg)."
+  ],
+  "equations": [
+    {
+      "latex": "q=\\tfrac12\\gamma pM^2,\\quad \\Delta m=\\int\\dot m\\,dt,\\quad \\Delta v_{id}=\\int T/m\\,dt",
+      "lecture": "cross identities between atmosphere, aerodynamics, propulsion, mass",
+      "sources": [
+        "V59"
+      ]
+    }
+  ],
+  "sources": [
+    "V59"
+  ],
+  "calcul_main": "cpl-bout-en-bout",
+  "epreuves": [
+    {
+      "id": "cpl-bout-en-bout",
+      "runner": "cpl-bout-en-bout",
+      "titre": "Cross identities over a full flight",
+      "niveau": "B",
+      "niveau_texte": "second expression of the same quantities",
+      "objectif": "Mass, Isp, q, Δv, Tsiolkovsky, budget, energy, TWR, bounded flight."
+    },
+    {
+      "id": "cpl-ablation",
+      "runner": "cpl-ablation",
+      "titre": "Ablation of the physics flags, one at a time",
+      "niveau": "C",
+      "niveau_texte": "sensitivity sweep",
+      "objectif": "Effect of each block on altitude, velocity, q_max, tip; inert flags; defined wind."
+    },
+    {
+      "id": "cpl-numerique",
+      "runner": "cpl-numerique",
+      "titre": "Step convergence and determinism of the coupled flight",
+      "niveau": "B",
+      "niveau_texte": "comparison of two steps",
+      "objectif": "Step 0.02 s against 0.01 s; same seeds identical."
+    },
+    {
+      "id": "cpl-drapeaux",
+      "runner": "cpl-drapeaux",
+      "titre": "Does each block act where it should? (eight channels)",
+      "niveau": "B",
+      "niveau_texte": "comparison of two flights",
+      "objectif": "Seven flags toggled; no flag of a coupled block leaves all channels identical; padHoldDown documented."
+    },
+    {
+      "id": "cpl-options",
+      "runner": "cpl-options",
+      "titre": "Options disabled by default: realistic sensor, engine failure, hydraulic-type servo",
+      "niveau": "B",
+      "niveau_texte": "model statistics + compared flights",
+      "objectif": "2 mrad/s noise within 3%, delay of exactly 3 samples, failure = 8/9 of thrust and flow rate, 6 Hz servo obtained within 2%."
+    }
+  ],
+  "interrupteurs": [],
+  "non_verifie": [
+    "No comparison with flight telemetry: the 25 km altitude at 100 s is plausible but unverified.",
+    "Coupling on the return (reentry, landing): sheets 66 and 67, not a single end-to-end flight.",
+    "Coupling of wind with bending and control (the wind campaign is a separate flight).",
+    "Couplings under the ablation of two flags at once."
+  ],
+  "pieges": [
+    "My velocity-budget reference was inertial: wrong (3.8%); the core's budget is Earth-fixed.",
+    "My altitude bound at 100 s (40 to 90 km) was an unsourced guess: removed from the criterion.",
+    "Wind looks “without effect” if the caller has not defined a wind field: this is not a defect of the flag."
+  ],
+  "historique": [
+    {
+      "date": "2026-12-13",
+      "texte": "First version (sheet 79): end-to-end coupling, ablation, convergence; 4 core mutants detected."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "Test cpl-drapeaux (sheet 80): wiring checked flag by flag; returnHardware identified as a dead flag then removed."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "Realistic sensor, engine failure, hydraulic servo options (sheet 85)."
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "schema": "verification/1",
+  "id": "integration",
+  "titre": "Stepping forward in time (numerical integration)",
+  "verifie_le": "2026-12-12",
+  "verifie_par": "Claude (Sonnet 5.5) — not a party independent of the project",
+  "statut_global": "Convergence order and conservation verified against an exact solution. Discontinuities and the stiff actuator system are NOT covered here.",
+  "identite": {
+    "resume": "Fixed-step fourth-order Runge-Kutta integrator split into substeps, with quaternion renormalization at each substep.",
+    "code": [
+      { "fichier": "packages/kernel/src/kernel.ts", "symboles": ["RocketKernel.step_frame", "RocketKernel.rk4StepN1"] }
+    ],
+    "drapeaux": []
+  },
+  "hypotheses": [
+    "Fixed step: a display frame dtFrame is split into ⌈dtFrame / dtInternal⌉ equal substeps; dtInternal is capped at 4 ms if bending or slosh are active.",
+    "The right-hand side is evaluated on both sides of known discontinuities (thrust dip, release of the clamps) to avoid a lower-order error.",
+    "The quaternion is renormalized after each substep; mass is bounded by the dry mass; the slosh position is bounded by the walls (outside the scope of this test)."
+  ],
+  "equations": [
+    { "latex": "k_1=f(t_n,y_n),\\ k_2=f(t_n+\\tfrac h2,\\,y_n+\\tfrac h2k_1),\\ k_3=f(t_n+\\tfrac h2,\\,y_n+\\tfrac h2k_2),\\ k_4=f(t_n+h,\\,y_n+hk_3)", "lecture": "four slope evaluations per step", "sources": ["V7"] },
+    { "latex": "y_{n+1}=y_n+\\tfrac h6\\,(k_1+2k_2+2k_3+k_4)", "lecture": "weighted combination; local error O(h⁵), accumulated error O(h⁴)", "sources": ["V7"] },
+    { "latex": "v_c=\\sqrt{\\mu/r_0},\\qquad T=2\\pi\\sqrt{r_0^3/\\mu}", "lecture": "Kepler circular orbit: exact solution used as the reference", "sources": [] }
+  ],
+  "sources": ["V7"],
+  "calcul_main": "int-calcul-main",
+  "epreuves": [
+    { "id": "int-orbite-rk4", "runner": "int-orbite-rk4", "titre": "400 km circular orbit: convergence order and energy conservation", "niveau": "A", "niveau_texte": "exact solution (Kepler)", "objectif": "The point mass must return to its starting point after one period. The error, measured for decreasing steps, must follow a slope of 4." }
+  ],
+  "interrupteurs": [],
+  "non_verifie": [
+    "The integrator's behavior under discontinuities (thrust dip, release of the clamps) and with bending active (step ≤ 4 ms).",
+    "The stiff actuator system (pole at −2077 s⁻¹), handled by an exact Strang exponential: physics 12.",
+    "Quaternion renormalization and attitude accuracy: physics 1 (6-DOF motion)."
+  ],
+  "pieges": [
+    "Order 4 is observed only if the solution is smooth: a thrust discontinuity locally degrades the order.",
+    "The error floor near 3×10⁻⁷ m is not from integration but from double-precision rounding on a position of 6.8×10⁶ m."
+  ],
+  "historique": [
+    { "date": "2026-12-12", "texte": "My first test showed a constant error of 2,881 m for the 2 s and 1 s steps: it was MY test (number of steps rounded instead of truncated, so a period overshot), not the core. Fixed before sheet 43." }
+  ]
+}

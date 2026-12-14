@@ -1,0 +1,58 @@
+{
+  "schema": "verification/1",
+  "id": "mouvement-6dof",
+  "titre": "Rocket motion (6 degrees of freedom)",
+  "verifie_le": "2026-12-12",
+  "verifie_par": "Claude (Sonnet 5.5) — not a party independent of the project",
+  "statut_global": "Verified by exact solutions, invariants and an independent second formulation: Euler equations, quaternion, Euler angles, frame chain and translation under thrust are correct, with no defect found. The effects of variable inertia, gravity-gradient torque and non-principal moments of inertia are not modeled or not verified here.",
+  "identite": {
+    "resume": "The kernel integrates 14 rigid-body states: inertial position and velocity (ECI), attitude quaternion, body angular velocity, mass. Forces (thrust, air, sloshing) are expressed in the body frame then brought into the inertial frame by the quaternion matrix; moments follow the Euler equations with diagonal inertia.",
+    "code": [
+      { "fichier": "packages/kernel/src/kernel.ts", "symboles": ["RocketKernel.evaluateRhs (sections 7, 8, 9)", "RocketKernel.rk4StepN1", "RocketKernel.reset (attitude initiale)"] },
+      { "fichier": "packages/kernel/src/physics/wgs84.ts", "symboles": ["quatToDcm", "dcmToQuat", "quatDerivative", "dcmBNedToEulerZyx"] }
+    ],
+    "drapeaux": []
+  },
+  "hypotheses": [
+    "Rigid body with diagonal inertia (principal axes = body axes); inertia varies linearly with remaining mass between the “full” and “dry” values.",
+    "No gravity-gradient torque: gravity acts at the center of mass only. For a 70 m launch vehicle in low orbit this effect is not negligible over the very long term, but it is over a flight of a few minutes.",
+    "The İ·ω term of variable inertia is only accounted for by jet damping in pitch and yaw (“jet-damping” physics, verified separately); it is missing in roll.",
+    "The matrix C_{body/inertial} is that of the quaternion (Shuster convention: v_body = C v_inertial); the matrix to the NED frame is obtained by composing it with the rotations of the Earth and of the ellipsoid.",
+    "The quaternion is renormalized after each substep; a soft Baumgarte restoring term adds (1 − |q|)/2 · q to its derivative."
+  ],
+  "equations": [
+    { "latex": "I\\,\\dot{\\vec\\omega}=\\vec M-\\vec\\omega\\times(I\\vec\\omega),\\qquad I=\\mathrm{diag}(I_x,I_y,I_z)", "lecture": "Euler equations of rigid-body rotation (components in the body frame)", "sources": ["V23"] },
+    { "latex": "\\dot C=-[\\vec\\omega\\times]\\,C", "lecture": "kinematics of the transformation matrix C (inertial → body), second reference formulation, without a quaternion", "sources": ["V22"] },
+    { "latex": "\\dot q=\\tfrac12\\,\\Omega(\\vec\\omega)\\,q,\\qquad C(q)=(w^2-|\\vec v|^2)I+2\\vec v\\vec v^{\\,T}-2w[\\vec v\\times]", "lecture": "quaternion kinematics q = (w, v) and its matrix (Shuster convention)", "sources": ["V22"] },
+    { "latex": "\\vec L_{\\text{inertiel}}=C^{T}\\,I\\,\\vec\\omega=\\text{constante},\\qquad T=\\tfrac12\\vec\\omega^{T}I\\vec\\omega=\\text{constante}\\quad(\\vec M=\\vec 0)", "lecture": "invariants of the free rigid body: they test dynamics and kinematics TOGETHER", "sources": ["V23"] },
+    { "latex": "\\lambda=\\frac{I_t-I_x}{I_t}\\,\\omega_x,\\quad \\omega_y+i\\omega_z\\propto e^{-i\\lambda t}", "lecture": "free body of revolution: exact solution used as a reference", "sources": ["V23"] },
+    { "latex": "C_{\\text{corps/NED}}=R_x(\\varphi)\\,R_y(\\theta)\\,R_z(\\psi),\\qquad \\theta=\\arcsin(-C_{13}),\\ \\varphi=\\mathrm{atan2}(C_{23},C_{33}),\\ \\psi=\\mathrm{atan2}(C_{12},C_{11})", "lecture": "3-2-1 Euler angles (yaw, pitch, roll) and their extraction", "sources": [] },
+    { "latex": "m\\,\\dot{\\vec v}=\\vec F_{\\text{poussée}}+\\vec F_{\\text{aéro}}+m\\,\\vec g,\\qquad \\Delta v=I_{sp}\\,g_0\\ln\\frac{m_0}{m_f}", "lecture": "translation in the inertial frame and the Tsiolkovsky equation", "sources": [] }
+  ],
+  "sources": ["V22", "V23"],
+  "calcul_main": "mvt-calcul-main",
+  "epreuves": [
+    { "id": "mvt-rotation-libre", "runner": "mvt-rotation-libre", "titre": "Free rigid body: exact solution, invariants L and T, and independent integration with a direction cosine matrix", "niveau": "A + B", "niveau_texte": "exact solution and second formulation (DCM, no quaternion)", "objectif": "Without torque, ω follows the Euler solution, the inertial angular momentum and the energy remain constant, and the orientation equals that of an integration written differently. A sign error in the quaternion or in the gyroscopic term would be detected." },
+    { "id": "mvt-cinematique-ordre", "runner": "mvt-cinematique-ordre", "titre": "Kinematics: uniform rotation of 2.5 turns, order of convergence in time step", "niveau": "A", "niveau_texte": "exact solution (fixed-axis rotation)", "objectif": "The orientation error must decrease as h⁴ (RK4) and stay below the theoretical bound." },
+    { "id": "mvt-angles-euler", "runner": "mvt-angles-euler", "titre": "Euler angles, quaternion, gimbal lock and initial attitude", "niveau": "A", "niveau_texte": "identity (elementary rotation matrices)", "objectif": "14,580 orientations: angles → matrix → quaternion → angles, gimbal lock, and initial attitude of the scenarios against the ellipsoid geometry." },
+    { "id": "mvt-translation-poussee", "runner": "mvt-translation-poussee", "titre": "Translation under thrust: kernel against an independent point mass and Tsiolkovsky", "niveau": "B", "niveau_texte": "second formulation (point mass, thrust direction taken from the ellipsoid)", "objectif": "Thrust rotates correctly from the body to the inertial frame, mass follows ṁ·t, and the kernel's ΔV equals Isp·g₀·ln(m₀/m_f)." }
+  ],
+  "interrupteurs": [],
+  "non_verifie": [
+    "The effect of variable inertia in roll (İ·ω term) and the validity of linearly interpolating inertia on remaining mass: assumption, not compared with a measurement.",
+    "The shift of the center of gravity during burn: inertia is still computed at the reference center of gravity; the corresponding moment is not verified here (“CG/CP migration” physics).",
+    "Torques due to thrust misalignment, aerodynamics, jet damping, sloshing and bending: other physics, verified one by one afterwards.",
+    "Earth rotation on the attitude seen in the NED frame: the chain is that of the Earth page (NED matrix verified); the full transport of a fixed inertial orientation has not been compared with an independent reference.",
+    "Durations of several hours: only the 90-minute orbit is covered by the integration page; the slow attitude drift over several orbits is not measured.",
+    "Non-diagonal inertia tensors (products of inertia): the kernel does not have them."
+  ],
+  "pieges": [
+    "Gimbal lock at θ = ±90° is not a defect: at the top of the pitch, roll and yaw are no longer separable. The kernel keeps the attitude (quaternion) correct and only imposes φ = 0 for display.",
+    "A body spinning about its intermediate axis flips (Dzhanibekov effect) with no torque at all: the triaxial test uses this on purpose as a severe test.",
+    "A Tsiolkovsky ΔV is not the velocity gained: it accounts for neither gravity nor air (the loss budget is another physics)."
+  ],
+  "historique": [
+    { "date": "2026-12-12", "texte": "First version: four tests and a hand calculation. No kernel defect found: exact ω(t) to 3×10⁻¹¹ rad/s, L drift 5×10⁻¹³, orientation within 2×10⁻¹⁰ of the independent integration, order 3.8 to 4.0, 14,580 orientations to 10⁻¹⁵, thrust to 10⁻⁶ m and Tsiolkovsky to 2×10⁻¹⁴." },
+    { "date": "2026-12-12", "texte": "My first orientation-error threshold at the 0.25 s step (10⁻⁷) was arbitrary and wrong: order 4 is indeed there (3.8 then 4.0) but, at 0.2 rad of rotation per step, the theoretical RK4 error is of the order of 2×10⁻⁴. Threshold replaced by this bound, with its calculation displayed." }
+  ]
+}

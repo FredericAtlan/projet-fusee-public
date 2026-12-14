@@ -1,4 +1,4 @@
-import { validateArtifactGraph, type ArtifactKind, type ArtifactNode } from '@projetfusee/specs';
+import { tr, getLang, validateArtifactGraph, type ArtifactKind, type ArtifactNode } from '@projetfusee/specs';
 import {
   downloadArtifactsJson,
   importArtifactsFromText,
@@ -19,11 +19,11 @@ const KIND_COLOR: Record<ArtifactKind, string> = {
 };
 
 const KIND_LABEL: Record<ArtifactKind, string> = {
-  vehicle: 'VÉHICULE',
-  study_case: 'CAS D’ÉTUDE',
-  batch_campaign: 'BATCH',
-  param_set: 'PARAMÈTRES',
-  sim_run: 'RUN SIMU',
+  vehicle: tr('VÉHICULE', 'VEHICLE'),
+  study_case: tr('CAS D’ÉTUDE', 'CASE STUDY'),
+  batch_campaign: tr('BATCH', 'BATCH'),
+  param_set: tr('PARAMÈTRES', 'PARAMETERS'),
+  sim_run: tr('RUN SIMU', 'SIM RUN'),
 };
 
 const STATUS_CLASS: Record<string, string> = {
@@ -76,8 +76,8 @@ function renderDag(): void {
   const badge = el('dag-badge');
   badge.className = `badge ${check.ok ? 'ok' : 'err'}`;
   badge.textContent = check.ok
-    ? `DAG VALIDE (${check.nodeCount} nœuds, ${check.edgeCount} liens)`
-    : `DAG ERREUR (${check.issues.length})`;
+    ? tr(`DAG VALIDE (${check.nodeCount} nœuds, ${check.edgeCount} liens)`, `DAG VALID (${check.nodeCount} nodes, ${check.edgeCount} links)`)
+    : tr(`DAG ERREUR (${check.issues.length})`, `DAG ERROR (${check.issues.length})`);
 
   const lineage = selectedId ? collectLineage(selectedId) : null;
   const visibleNodes = lineageOnly && lineage ? nodes.filter((n) => lineage.has(n.id)) : nodes;
@@ -141,7 +141,7 @@ function renderDag(): void {
   svg.appendChild(defs);
 
   // En-têtes de colonnes
-  const colTitles = ['Véhicules', 'Cas d’études', 'Précalculs Batch', 'Paramètres', 'Révisions / Runs'];
+  const colTitles = [tr('Véhicules', 'Vehicles'), tr('Cas d’études', 'Case studies'), tr('Précalculs Batch', 'Batch precomputations'), tr('Paramètres', 'Parameters'), tr('Révisions / Runs', 'Revisions / Runs')];
   for (let d = 0; d <= maxDepth; d += 1) {
     const txt = document.createElementNS(ns, 'text');
     txt.setAttribute('x', String(padX + d * colWidth + nodeW / 2));
@@ -150,7 +150,7 @@ function renderDag(): void {
     txt.setAttribute('fill', '#64748b');
     txt.setAttribute('font-size', '11');
     txt.setAttribute('font-family', 'monospace');
-    txt.textContent = (colTitles[d] ?? `Niveau ${d}`).toUpperCase();
+    txt.textContent = (colTitles[d] ?? tr(`Niveau ${d}`, `Level ${d}`)).toUpperCase();
     svg.appendChild(txt);
   }
 
@@ -251,14 +251,14 @@ function renderInspector(n: ArtifactNode): void {
     `<span class="badge ${STATUS_CLASS[n.status] ?? ''}">${n.status.toUpperCase()}</span>` +
     `<span class="badge">${n.provenance.createdBy}</span>`;
   el('ins-origin').textContent =
-    `${n.provenance.originNote} — ${new Date(n.provenance.createdAtIso).toLocaleString('fr-FR')}`;
+    `${n.provenance.originNote} — ${new Date(n.provenance.createdAtIso).toLocaleString(getLang() === 'en' ? 'en-US' : 'fr-FR')}`;
 
   const actions = el('ins-actions');
   actions.innerHTML = '';
   if (n.kind === 'study_case') {
     const a = document.createElement('a');
     a.href = `../etude/index.html?study=${encodeURIComponent(n.id)}`;
-    a.innerHTML = `<button class="primary">Rejouer ce cas d'étude (2a → 2d) →</button>`;
+    a.innerHTML = `<button class="primary">${tr("Rejouer ce cas d'étude (2a → 2d) →", 'Replay this case study (2a → 2d) →')}</button>`;
     actions.appendChild(a);
   }
   const paramIdToLoad =
@@ -278,7 +278,7 @@ function renderInspector(n: ArtifactNode): void {
     const qs = new URLSearchParams({ paramSet: paramIdToLoad, step: '2d' });
     if (relatedStudyId) qs.set('study', relatedStudyId);
     a.href = `../etude/index.html?${qs.toString()}`;
-    a.innerHTML = `<button class="primary">Ouvrir en Simulation (2d) →</button>`;
+    a.innerHTML = `<button class="primary">${tr('Ouvrir en Simulation (2d) →', 'Open in Simulation (2d) →')}</button>`;
     actions.appendChild(a);
   }
 
@@ -295,7 +295,7 @@ function renderInspector(n: ArtifactNode): void {
 async function refresh(): Promise<void> {
   const loaded = await loadArtifacts();
   nodes = loaded.artifacts;
-  el('storage-badge').textContent = loaded.storage === 'disk' ? 'DISQUE data/artifacts/' : 'LOCALSTORAGE';
+  el('storage-badge').textContent = loaded.storage === 'disk' ? tr('DISQUE data/artifacts/', 'DISK data/artifacts/') : 'LOCALSTORAGE';
 
   const qp = new URLSearchParams(window.location.search);
   const urlFocus = qp.get('focus');

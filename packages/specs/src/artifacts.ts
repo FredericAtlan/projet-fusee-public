@@ -4,6 +4,7 @@
  * 100 % headless, utilisable identiquement sous Node (CLI) et dans le navigateur.
  */
 
+import { tr } from './i18n.js';
 import type { PhysicsFlags } from './types.js';
 
 export type ArtifactKind = 'vehicle' | 'study_case' | 'batch_campaign' | 'param_set' | 'sim_run';
@@ -159,10 +160,10 @@ export function validateArtifactGraph(nodes: readonly ArtifactNode[]): ArtifactG
   const byId = new Map<string, ArtifactNode>();
   for (const n of nodes) {
     if (!n.id || !/^[a-zA-Z0-9._-]+$/.test(n.id)) {
-      issues.push(`ID d'artefact invalide : "${n.id}"`);
+      issues.push(tr(`ID d'artefact invalide : "${n.id}"`, `Invalid artifact ID: "${n.id}"`));
     }
     if (byId.has(n.id)) {
-      issues.push(`ID d'artefact en double : "${n.id}"`);
+      issues.push(tr(`ID d'artefact en double : "${n.id}"`, `Duplicate artifact ID: "${n.id}"`));
     }
     byId.set(n.id, n);
   }
@@ -172,7 +173,7 @@ export function validateArtifactGraph(nodes: readonly ArtifactNode[]): ArtifactG
     for (const pid of n.parentIds) {
       edgeCount += 1;
       if (!byId.has(pid)) {
-        issues.push(`Artefact "${n.id}" référence un parent introuvable : "${pid}"`);
+        issues.push(tr(`Artefact "${n.id}" référence un parent introuvable : "${pid}"`, `Artifact "${n.id}" references a missing parent: "${pid}"`));
       }
     }
   }
@@ -184,7 +185,7 @@ export function validateArtifactGraph(nodes: readonly ArtifactNode[]): ArtifactG
   const visit = (id: string): number => {
     const st = state.get(id) ?? 0;
     if (st === 1) {
-      issues.push(`Cycle détecté dans le graphe de traçabilité autour de "${id}"`);
+      issues.push(tr(`Cycle détecté dans le graphe de traçabilité autour de "${id}"`, `Cycle detected in the traceability graph around "${id}"`));
       return 0;
     }
     if (st === 2) return depths[id] ?? 0;

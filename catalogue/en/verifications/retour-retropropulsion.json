@@ -1,0 +1,150 @@
+{
+  "schema": "verification/1",
+  "verifie_le": "2026-12-13",
+  "verifie_par": "Claude (Sonnet 5.5) — not a party independent of the project",
+  "sources": [
+    "V44"
+  ],
+  "calcul_main": "ret-calcul-main",
+  "id": "retour-retropropulsion",
+  "titre": "Full first-stage return: flip maneuver, entry burn, trajectory",
+  "statut_global": "The full return is exact wherever an independent reference exists: the ballistic arc conserves energy (1.4·10⁻⁹) and angular momentum (1.9·10⁻⁸) and its apogee coincides with the Keplerian orbit to within 2 mm; the entry-burn thrust follows F_vac − (F_vac − F_sl)·p/p₀ to 2·10⁻⁹, the mass flow rate equals 3·F_vac/(Isp_vac·g₀) to 10⁻¹², and the dynamic pressure and Sutton-Graves heat flux match the US 1976 reference to 3·10⁻⁵; the axis is opposed to the velocity to within 2° after the flip maneuver; the retropropulsion shielding factor (factor 0.35, Mach 1.2 threshold) is confirmed by isolating the drag (engines off) to 10⁻¹⁵. 19 of 21 code mutants detected; 2 survive: the shielding's Mach 1.2 threshold is never decisive (the entry burn is always above Mach 4) and the grid-fin torque during descent is not covered. NO major computation defect. RESERVATIONS: (1) propellant balance wrong by at most one time step (1.3 kg) at touchdown; (2) the mass flow rate of one engine differs by 1.9 % between the standalone braking burn (F_sl/Isp_sl = 305.6 kg/s) and the full return (F_vac/Isp_vac = 299.7 kg/s): inconsistent public estimates; (3) peak dynamic pressure of 146 kPa (Mach 3.4), far above the 30-40 kPa usually quoted: to be checked against a source; (4) the “wind −15 m/s” case tips over (lateral velocity at touchdown 2.61 m/s against 1.5) and the nominal case is at 83 % of the lateral limit; (5) the landing ES has no guard on the full return. PROPELLANT BALANCE (corrected Dec 13, note 76): at the touchdown step the kernel counted all of the step's propellant while the mass is interpolated (remaining propellant underestimated by 1.3 kg); the balance remaining + used = propellant at separation is now exact to 0 kg, with or without mass error (+4 %, −3 %); 3 mutants detected. PROPELLANT GUARD (note 83): remaining and required propellant estimated at landing-burn ignition (7,427 versus 4,599 kg at nominal; the estimate is conservative by 13 %; propellant failure below 3,000 kg at separation); 3 mutants detected. MICRO-LAUNCHER RETURN (declared assumptions, data/vehicles/generique_retour.json): propulsive return from a near-vertical suborbital flight (cutoff at 12 km, 500 m/s, 89°, 1,500 kg of propellant, 30 % idle); touchdown at −1.70 m/s, 0.03 m/s lateral, 0.6 m from the target; tolerates only ±2 m/s of wind (±5 m/s: 32 m/s lateral drift not recovered), ±5 % thrust; tips over for ±5 % mass and ±20 % drag.",
+  "identite": {
+    "resume": "2D model in the orbital plane, spherical non-rotating Earth (µ = 3.986·10¹⁴, R = 6371 km), US 1976 atmosphere, drag Cd(Mach) × area × dynamic pressure, RK4 integrator. Phases: separation, flip maneuver by cold-gas jets, ballistic arc, 3-engine entry burn with retropropulsion shielding, descent under grid fins, final braking (hoverslam) with an interchangeable guidance law.",
+    "code": [
+      {
+        "fichier": "packages/kernel/src/physics/first_stage_return.ts",
+        "symboles": [
+          "simulateFullReturn",
+          "computeNominalReturnReference",
+          "boosterRetroCd"
+        ]
+      }
+    ],
+    "drapeaux": [
+      "enableRetroScreening",
+      "enableGridFinTransonicLoss",
+      "enableMassEstimator"
+    ]
+  },
+  "hypotheses": [
+    "Spherical non-rotating Earth, orbital plane, no wind above 15 km.",
+    "Cd(Mach) of the engines-forward shape, no angle of attack (drag aligned with the air velocity).",
+    "Shielding factor of 0.35 during the supersonic entry burn: assumption without CFD.",
+    "Sutton-Graves nose radius = D/2.",
+    "Inertia m L²/12 (rod).",
+    "Thrusts and Isp: public estimates that are not mutually consistent (1.9 %)."
+  ],
+  "equations": [
+    {
+      "latex": "E=\\tfrac12 v^2-\\dfrac{\\mu}{r},\\quad h=r\\,v_t,\\quad r_{apo}=\\dfrac{-\\mu-\\sqrt{\\mu^2+2Eh^2}}{2E}",
+      "lecture": "conservation in ballistic flight; Keplerian apogee",
+      "sources": [
+        "V44"
+      ]
+    },
+    {
+      "latex": "\\dot q=k\\sqrt{\\dfrac{\\rho}{R_n}}\\,v^3,\\quad k=1{,}7415\\times10^{-4}",
+      "lecture": "Sutton-Graves stagnation-point heat flux",
+      "sources": [
+        "V44"
+      ]
+    },
+    {
+      "latex": "F(p)=F_{vide}-(F_{vide}-F_{sol})\\dfrac{p}{p_0}",
+      "lecture": "thrust of one engine as a function of ambient pressure",
+      "sources": [
+        "V44"
+      ]
+    }
+  ],
+  "epreuves": [
+    {
+      "id": "ret-orbite",
+      "runner": "ret-orbite",
+      "titre": "Ballistic arc: energy, angular momentum, Keplerian apogee",
+      "niveau": "A",
+      "niveau_texte": "exact solution (Keplerian orbit)",
+      "objectif": "Energy and angular momentum drift ≤ 10⁻⁵ (measured 10⁻⁹ and 10⁻⁸); apogee within 50 m (measured 2 mm)."
+    },
+    {
+      "id": "ret-retour",
+      "runner": "ret-retour",
+      "titre": "Full nominal return: phases, thrust, mass flow, q, heat flux, shielding, alignment, distance",
+      "niveau": "B",
+      "niveau_texte": "independent references (US 1976, Sutton-Graves, geometry)",
+      "objectif": "All quantities in the trace against their formula to 10⁻³ or better."
+    },
+    {
+      "id": "ret-cas",
+      "runner": "ret-cas",
+      "titre": "Five standard cases of the full return",
+      "niveau": "B",
+      "niveau_texte": "frozen result",
+      "objectif": "touchdown, touchdown, tip-over (wind −15), touchdown, touchdown; no guard on the full return for the ES."
+    },
+    {
+      "id": "ret-coherence",
+      "runner": "ret-coherence",
+      "titre": "Merlin 1D thrust / Isp consistency and return sensitivity",
+      "niveau": "B",
+      "niveau_texte": "nozzle identities + experiment on the kernel",
+      "objectif": "Sea-level flow 305.6 kg/s versus vacuum 299.7 kg/s (1.96 %); consistent vacuum Isp 305.0 s or vacuum thrust 932 kN; effect on return propellant +1.4 % (204 kg); standalone braking burn unchanged by the vacuum Isp."
+    },
+    {
+      "id": "ret-micro",
+      "runner": "ret-micro",
+      "titre": "Micro-launcher return (declared assumptions): touchdown, limits, sensitivities",
+      "niveau": "C",
+      "niveau_texte": "unsourced assumptions + simulation",
+      "objectif": "Touchdown at −1.70 m/s and 0.03 m/s lateral; tolerates ±2 m/s of wind and ±5 % thrust; does not tolerate ±5 % mass, ±20 % drag or 5 m/s of wind; Falcon 9 non-regression."
+    },
+    {
+      "id": "ret-calcul-main",
+      "runner": "ret-calcul-main",
+      "titre": "Hand calculation: free fall, mass flow, mass loss, Sutton-Graves",
+      "niveau": "A",
+      "niveau_texte": "identities",
+      "objectif": "Hand-calculated figures against the kernel."
+    }
+  ],
+  "interrupteurs": [
+    {
+      "flag": "enableRetroScreening",
+      "attendu": "Without shielding, the entry-burn drag is that of Cd(Mach).",
+      "epreuve": "ret-retour"
+    }
+  ],
+  "non_verifie": [
+    "The values of Cd(Mach), the shielding factor, thrusts and Isp: no source or measurement.",
+    "The peak dynamic pressure of 146 kPa: plausibility not established.",
+    "The grid-fin torque during descent (attitude authority).",
+    "A return with Earth rotation, wind at altitude, or angle of attack: outside the 2D model.",
+    "A full-return guard for the landing ES.",
+    "The true value of the vacuum Isp (305 or 311 s) and of the vacuum thrust (914 or 932 kN): none of the eight archived documents gives it; a published nozzle exit dimension would settle it (0.93 m with 914 kN, 1.05 m with 932 kN).",
+    "All micro-launcher return values (propellant, idle, fins, cutoff conditions) are unsourced assumptions; the return is near-vertical: a more inclined trajectory (70°) is not landed with the current laws."
+  ],
+  "pieges": [
+    "My first criterion for the final-braking mass flow averaged two different throttle settings (6 % gap): corrected by comparing only consecutive points at constant throttle.",
+    "My first propellant criterion wanted all five cases landed: the wind −15 m/s case tips over; result frozen.",
+    "The shielding's Mach 1.2 threshold is never decisive during the entry burn (always high supersonic): a mutant with no effect, not a test gap."
+  ],
+  "historique": [
+    {
+      "date": "2026-12-13",
+      "texte": "First version (note 67). No major computation defect; reservations on the assumptions and on the wind −15 m/s case."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "Correction of the propellant balance at touchdown (note 76): tolerance of 3.1 kg reduced to 10⁻⁶ kg; two cases with mass error added."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "Test ret-coherence (note 77): the thrust/Isp inconsistency in the data file is measured (1.96 % on the mass flow) and its effect quantified (+204 kg out of 14,650 kg for the full return); data not modified for lack of a source; 3 of 4 mutants detected."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "Propellant guard and micro-launcher return (note 83); 6 scenarios out of 6 in the CLI end-to-end test."
+    }
+  ]
+}

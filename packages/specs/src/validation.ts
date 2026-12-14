@@ -1,8 +1,9 @@
+import { tr } from './i18n.js';
 import type { AeroModelKind, FirstStageReturnSpec, PropulsionTableSpec, VehicleSpec } from './types.js';
 
 function assertFinitePositive(name: string, val: unknown): number {
   if (typeof val !== 'number' || !Number.isFinite(val) || val <= 0) {
-    throw new Error(`VehicleSpec/Table invalide : '${name}' doit être un nombre fini > 0 (reçu: ${String(val)})`);
+    throw new Error(tr(`VehicleSpec/Table invalide : '${name}' doit être un nombre fini > 0 (reçu: ${String(val)})`, `Invalid VehicleSpec/Table: '${name}' must be a finite number > 0 (got: ${String(val)})`));
   }
   return val;
 }
@@ -14,21 +15,21 @@ function parseGimbal(raw: unknown): { massKg: number; cgFromPivotM: number; iner
   const cgFromPivotM = assertFinitePositive('propulsion.cardan.cg_depuis_pivot_m', g['cg_depuis_pivot_m']);
   const inertiaPivotKgM2 = assertFinitePositive('propulsion.cardan.inertie_pivot_kg_m2', g['inertie_pivot_kg_m2']);
   if (inertiaPivotKgM2 < massKg * cgFromPivotM * cgFromPivotM) {
-    throw new Error("propulsion.cardan : l'inertie autour du pivot doit valoir au moins m·l² (Huygens-Steiner)");
+    throw new Error(tr("propulsion.cardan : l'inertie autour du pivot doit valoir au moins m·l² (Huygens-Steiner)", 'propulsion.cardan: the inertia about the pivot must be at least m·l² (Huygens-Steiner)'));
   }
   return { massKg, cgFromPivotM, inertiaPivotKgM2, source: String(g['source'] ?? 'non spécifiée') };
 }
 
 function assertFiniteNumber(name: string, val: unknown): number {
   if (typeof val !== 'number' || !Number.isFinite(val)) {
-    throw new Error(`VehicleSpec/Table invalide : '${name}' doit être un nombre fini (reçu: ${String(val)})`);
+    throw new Error(tr(`VehicleSpec/Table invalide : '${name}' doit être un nombre fini (reçu: ${String(val)})`, `Invalid VehicleSpec/Table: '${name}' must be a finite number (got: ${String(val)})`));
   }
   return val;
 }
 
 function assertVec3Positive(name: string, val: unknown): readonly [number, number, number] {
   if (!Array.isArray(val) || val.length !== 3) {
-    throw new Error(`VehicleSpec invalide : '${name}' doit être un triplet de nombres`);
+    throw new Error(tr(`VehicleSpec invalide : '${name}' doit être un triplet de nombres`, `Invalid VehicleSpec: '${name}' must be a triplet of numbers`));
   }
   return [
     assertFinitePositive(`${name}[0]`, val[0]),
@@ -96,7 +97,7 @@ export function parseFirstStageReturnSpec(retRaw: Record<string, unknown>): Firs
 
 export function parseVehicleSpec(raw: unknown): VehicleSpec {
   if (!raw || typeof raw !== 'object') {
-    throw new Error('VehicleSpec invalide : objet JSON attendu');
+    throw new Error(tr('VehicleSpec invalide : objet JSON attendu', 'Invalid VehicleSpec: JSON object expected'));
   }
   const obj = raw as Record<string, unknown>;
   const masse = obj['masse'] as Record<string, unknown>;
@@ -107,13 +108,13 @@ export function parseVehicleSpec(raw: unknown): VehicleSpec {
   const pad = obj['pas_de_tir'] as Record<string, unknown>;
 
   if (!masse || !inertie || !geom || !aero || !prop || !pad) {
-    throw new Error('VehicleSpec invalide : sections masse/inertie/geometrie/aero/propulsion/pas_de_tir requises');
+    throw new Error(tr('VehicleSpec invalide : sections masse/inertie/geometrie/aero/propulsion/pas_de_tir requises', 'Invalid VehicleSpec: sections masse/inertie/geometrie/aero/propulsion/pas_de_tir are required'));
   }
 
   const m0Kg = assertFinitePositive('masse.m0_kg', masse['m0_kg']);
   const mDryKg = assertFinitePositive('masse.m_seche_kg', masse['m_seche_kg']);
   if (mDryKg > m0Kg) {
-    throw new Error(`VehicleSpec invalide : masse sèche (${mDryKg}) > masse initiale (${m0Kg})`);
+    throw new Error(tr(`VehicleSpec invalide : masse sèche (${mDryKg}) > masse initiale (${m0Kg})`, `Invalid VehicleSpec: dry mass (${mDryKg}) > initial mass (${m0Kg})`));
   }
 
   const diameterM = assertFinitePositive('geometrie.diametre_m', geom['diametre_m']);
@@ -127,7 +128,7 @@ export function parseVehicleSpec(raw: unknown): VehicleSpec {
     modelRaw === 'jorgensen' || modelRaw === 'linear' || modelRaw === 'constant_cd'
       ? modelRaw
       : (() => {
-          throw new Error(`Modèle aérodynamique inconnu : '${modelRaw}'`);
+          throw new Error(tr(`Modèle aérodynamique inconnu : '${modelRaw}'`, `Unknown aerodynamic model: '${modelRaw}'`));
         })();
 
   const lacher = (prop['lacher_pinces'] as Record<string, unknown> | undefined) ?? {};
@@ -183,7 +184,7 @@ export function parseVehicleSpec(raw: unknown): VehicleSpec {
 
 function assertNumberArray(name: string, val: unknown): readonly number[] {
   if (!Array.isArray(val) || val.length < 2) {
-    throw new Error(`PropulsionTableSpec invalide : '${name}' doit être un tableau de >= 2 nombres`);
+    throw new Error(tr(`PropulsionTableSpec invalide : '${name}' doit être un tableau de >= 2 nombres`, `Invalid PropulsionTableSpec: '${name}' must be an array of >= 2 numbers`));
   }
   return val.map((v, i) => assertFiniteNumber(`${name}[${i}]`, v));
 }
@@ -193,13 +194,13 @@ function assertNumberArray(name: string, val: unknown): readonly number[] {
  */
 export function parsePropulsionTableSpec(raw: unknown): PropulsionTableSpec {
   if (!raw || typeof raw !== 'object') {
-    throw new Error('PropulsionTableSpec invalide : objet JSON attendu');
+    throw new Error(tr('PropulsionTableSpec invalide : objet JSON attendu', 'Invalid PropulsionTableSpec: JSON object expected'));
   }
   const obj = raw as Record<string, unknown>;
   const ss = obj['steady_state'] as Record<string, unknown>;
   const st = obj['startup_table'] as Record<string, unknown>;
   if (!ss || !st) {
-    throw new Error('PropulsionTableSpec invalide : sections steady_state et startup_table requises');
+    throw new Error(tr('PropulsionTableSpec invalide : sections steady_state et startup_table requises', 'Invalid PropulsionTableSpec: sections steady_state and startup_table are required'));
   }
 
   const tS = assertNumberArray('startup_table.t_s', st['t_s']);
@@ -217,11 +218,11 @@ export function parsePropulsionTableSpec(raw: unknown): PropulsionTableSpec {
     xSepM.length !== n ||
     sideLoadN.length !== n
   ) {
-    throw new Error('PropulsionTableSpec invalide : longueurs de colonnes incohérentes');
+    throw new Error(tr('PropulsionTableSpec invalide : longueurs de colonnes incohérentes', 'Invalid PropulsionTableSpec: inconsistent column lengths'));
   }
   for (let i = 1; i < n; i += 1) {
     if (tS[i]! <= tS[i - 1]!) {
-      throw new Error(`PropulsionTableSpec invalide : t_s doit être strictement croissant à l'indice ${i}`);
+      throw new Error(tr(`PropulsionTableSpec invalide : t_s doit être strictement croissant à l'indice ${i}`, `Invalid PropulsionTableSpec: t_s must be strictly increasing at index ${i}`));
     }
   }
 

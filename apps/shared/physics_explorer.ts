@@ -2,6 +2,7 @@ import katex from 'katex';
 import 'katex/dist/katex.min.css';
 import {
   auditInterfaceGraph,
+  tr,
   type PhysicsFlags,
   type ReturnPhysicsFlags,
 } from '@projetfusee/specs';
@@ -19,7 +20,8 @@ import {
   PRESET_PHYSICS_N2,
   PRESET_PHYSICS_N3,
 } from '@projetfusee/analysis';
-import catalogue from '@catalogue/physiques.json';
+import catalogueFr from '@catalogue/physiques.json';
+import { localizedDoc, type GlobModules } from './catalogue_i18n.js';
 import { renderRocketSketchSvg, type SketchVehicleId } from './rocket_sketch.js';
 import { hasVerification, mountVerification } from './verification_panel.js';
 
@@ -55,28 +57,28 @@ export interface PhysicsToggleBinding {
 /** Liaison explicite entre chaque phénomène du catalogue et les drapeaux réels du noyau (zéro case cosmétique). */
 const PHENOMENON_BINDINGS: Record<string, readonly PhysicsToggleBinding[]> = {
   terre: [
-    { kind: 'physics', key: 'earthJ2', shortLabel: 'Gravité J₂' },
+    { kind: 'physics', key: 'earthJ2', shortLabel: tr('Gravité J₂', 'J₂ gravity') },
     { kind: 'physics', key: 'earthRotation', shortLabel: 'Coriolis Ω_E' },
   ],
   atmosphere: [{ kind: 'physics', key: 'atmosphere', shortLabel: 'US 1976' }],
-  'aero-basculement': [{ kind: 'physics', key: 'transonicDragBump', shortLabel: 'Bosse transsonique' }],
-  'migration-cg-cp-transsonique': [{ kind: 'physics', key: 'cgCpMigration', shortLabel: 'Migration CG/CP (M)' }],
-  'jet-stream-3d': [{ kind: 'physics', key: 'windAndDryden', shortLabel: 'Jet-Stream 3D & Vent' }],
+  'aero-basculement': [{ kind: 'physics', key: 'transonicDragBump', shortLabel: tr('Bosse transsonique', 'Transonic drag bump') }],
+  'migration-cg-cp-transsonique': [{ kind: 'physics', key: 'cgCpMigration', shortLabel: tr('Migration CG/CP (M)', 'CG/CP migration (M)') }],
+  'jet-stream-3d': [{ kind: 'physics', key: 'windAndDryden', shortLabel: tr('Jet-Stream 3D & Vent', '3D jet stream & wind') }],
   'jet-damping': [{ kind: 'physics', key: 'jetDamping', shortLabel: 'Jet Damping' }],
-  vent: [{ kind: 'physics', key: 'windAndDryden', shortLabel: 'Vent & Dryden' }],
-  'pas-de-tir': [{ kind: 'physics', key: 'padHoldDown', shortLabel: '4 pinces & twang' }],
+  vent: [{ kind: 'physics', key: 'windAndDryden', shortLabel: tr('Vent & Dryden', 'Wind & Dryden') }],
+  'pas-de-tir': [{ kind: 'physics', key: 'padHoldDown', shortLabel: tr('4 pinces & twang', '4 hold-down clamps & twang') }],
   ballottement: [{ kind: 'physics', key: 'slosh3D', shortLabel: 'Slosh AIAA/Miles' }],
   flexion: [
     { kind: 'physics', key: 'flexBending3D', shortLabel: 'Modes η₁, η₂' },
-    { kind: 'physics', key: 'distributedAeroFlex', shortLabel: 'Aéro D1 (6 tronçons)' },
+    { kind: 'physics', key: 'distributedAeroFlex', shortLabel: tr('Aéro D1 (6 tronçons)', 'Aero D1 (6 sections)') },
   ],
-  'tail-wags-dog': [{ kind: 'physics', key: 'tailWagsDog', shortLabel: 'Inertie TWD' }],
-  actionneur: [{ kind: 'physics', key: 'emaActuator5thOrder', shortLabel: 'EMA ordre 5' }],
-  capteur: [{ kind: 'physics', key: 'imuModalSlope', shortLabel: 'Pentes IMU ψ' }],
-  notch: [{ kind: 'notch', key: 'useNotch', shortLabel: 'Filtre Notch' }],
-  'retour-retropropulsion': [{ kind: 'return', key: 'enableRetroScreening', shortLabel: 'Écrantage C_D ×0,35' }],
-  'grid-fins-transsonique': [{ kind: 'return', key: 'enableGridFinTransonicLoss', shortLabel: 'Perte transsonique M≈1' }],
-  'guidage-hoverslam-convexe': [{ kind: 'return', key: 'enableMassEstimator', shortLabel: 'Estimateur masse' }],
+  'tail-wags-dog': [{ kind: 'physics', key: 'tailWagsDog', shortLabel: tr('Inertie TWD', 'TWD inertia') }],
+  actionneur: [{ kind: 'physics', key: 'emaActuator5thOrder', shortLabel: tr('EMA ordre 5', '5th-order EMA') }],
+  capteur: [{ kind: 'physics', key: 'imuModalSlope', shortLabel: tr('Pentes IMU ψ', 'IMU ψ slopes') }],
+  notch: [{ kind: 'notch', key: 'useNotch', shortLabel: tr('Filtre Notch', 'Notch filter') }],
+  'retour-retropropulsion': [{ kind: 'return', key: 'enableRetroScreening', shortLabel: tr('Écrantage C_D ×0,35', 'C_D screening ×0.35') }],
+  'grid-fins-transsonique': [{ kind: 'return', key: 'enableGridFinTransonicLoss', shortLabel: tr('Perte transsonique M≈1', 'Transonic loss M≈1') }],
+  'guidage-hoverslam-convexe': [{ kind: 'return', key: 'enableMassEstimator', shortLabel: tr('Estimateur masse', 'Mass estimator') }],
 };
 
 const RETURN_ONLY_PHENOMENA = new Set<string>([
@@ -109,6 +111,9 @@ export interface PhysicsExplorerOptions {
   readonly onAuditSummary?: (summary: { ok: boolean; subsystemsCount: number; signalsCount: number; issuesCount: number }) => void;
 }
 
+// Traduction EN superposée (catalogue/en/physiques.json) : absente = repli silencieux sur le français
+const catalogueEn = import.meta.glob('../../catalogue/en/physiques.json', { eager: true }) as GlobModules;
+const catalogue = localizedDoc(catalogueFr, catalogueEn, 'physiques.json');
 const phenomenes = catalogue.phenomenes as CataloguePhenomenon[];
 const categories = catalogue.categories as Record<string, string>;
 const CATEGORY_ORDER: readonly string[] = [
@@ -245,13 +250,13 @@ export function mountPhysicsExplorer(
     const warnings: string[] = [];
     if (cfg) {
       if (cfg.physicsFlags.distributedAeroFlex && (!cfg.physicsFlags.flexBending3D || !cfg.physicsFlags.atmosphere)) {
-        warnings.push('Charges aéro D1 (6 tronçons) requiert Flexion structurale et Atmosphère US76.');
+        warnings.push(tr('Charges aéro D1 (6 tronçons) requiert Flexion structurale et Atmosphère US76.', 'Aero loads D1 (6 sections) require Structural flexure and the US76 atmosphere.'));
       }
       if (!cfg.physicsFlags.earthRotation) {
-        warnings.push('Terre sans rotation : une chute n\u2019est plus verticale (plus de force centrifuge, donc une dérive vers le Nord d\u2019environ 0,24 m/s en 14 s à 45° de latitude). Ce n\u2019est pas un bogue.');
+        warnings.push(tr('Terre sans rotation : une chute n\u2019est plus verticale (plus de force centrifuge, donc une dérive vers le Nord d\u2019environ 0,24 m/s en 14 s à 45° de latitude). Ce n\u2019est pas un bogue.', 'Earth without rotation: a fall is no longer vertical (no centrifugal force, hence a drift towards the north of about 0.24 m/s over 14 s at 45° latitude). This is not a bug.'));
       }
       if (cfg.physicsFlags.imuModalSlope && !cfg.physicsFlags.flexBending3D) {
-        warnings.push('Les pentes modales IMU nécessitent l’activation de la Flexion structurale.');
+        warnings.push(tr('Les pentes modales IMU nécessitent l’activation de la Flexion structurale.', 'IMU modal slopes require Structural flexure to be enabled.'));
       }
     }
 
@@ -273,16 +278,16 @@ export function mountPhysicsExplorer(
         <div class="panel" style="margin-bottom: 1rem;">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem;">
             <div>
-              <h2 style="margin:0;">2b. Choix des physiques embarquées (cocher / décocher)</h2>
+              <h2 style="margin:0;">${tr('2b. Choix des physiques embarquées (cocher / décocher)', '2b. Choice of onboard physics (check / uncheck)')}</h2>
               <div class="muted" style="font-size:0.8rem;">
-                Cliquez une zone de la fusée pour filtrer, cochez/décochez les modèles actifs (${activeFlagCount} drapeaux actifs) et inspectez leurs équations.
+                ${tr(`Cliquez une zone de la fusée pour filtrer, cochez/décochez les modèles actifs (${activeFlagCount} drapeaux actifs) et inspectez leurs équations.`, `Click a zone of the rocket to filter, check/uncheck the active models (${activeFlagCount} active flags) and inspect their equations.`)}
               </div>
             </div>
             <div style="display:flex; gap:0.4rem; flex-wrap:wrap; align-items:center;">
-              <button id="exp-preset-n1">Preset N1 (Rigide)</button>
-              <button id="exp-preset-n2">Preset N2 (Réaliste)</button>
-              <button id="exp-preset-n3" class="primary">Preset N3 (Complet + D1)</button>
-              <span class="badge ${audit.ok ? 'ok' : 'err'}">COUPLAGE ${audit.ok ? 'OK' : 'ERR'} (${audit.subsystemsCount} mod. / ${audit.signalsCount} sig.)</span>
+              <button id="exp-preset-n1">${tr('Preset N1 (Rigide)', 'Preset N1 (Rigid)')}</button>
+              <button id="exp-preset-n2">${tr('Preset N2 (Réaliste)', 'Preset N2 (Realistic)')}</button>
+              <button id="exp-preset-n3" class="primary">${tr('Preset N3 (Complet + D1)', 'Preset N3 (Full + D1)')}</button>
+              <span class="badge ${audit.ok ? 'ok' : 'err'}">${tr('COUPLAGE', 'COUPLING')} ${audit.ok ? 'OK' : 'ERR'} (${audit.subsystemsCount} ${tr('mod.', 'mod.')} / ${audit.signalsCount} ${tr('sig.', 'sig.')})</span>
             </div>
           </div>
           ${
@@ -297,9 +302,9 @@ export function mountPhysicsExplorer(
       ? `
         <div style="display:flex; gap:0.35rem; margin-bottom:0.6rem;">
           <button class="exp-veh-btn ${opts.vehicleId === 'veh-falcon9-b5' ? 'primary' : ''}" data-veh="veh-falcon9-b5" style="flex:1; font-size:0.75rem; padding:0.35rem 0.45rem;">Falcon 9 Block 5</button>
-          <button class="exp-veh-btn ${opts.vehicleId === 'veh-generique-n2' ? 'primary' : ''}" data-veh="veh-generique-n2" style="flex:1; font-size:0.75rem; padding:0.35rem 0.45rem;">Micro-lanceur N2</button>
+          <button class="exp-veh-btn ${opts.vehicleId === 'veh-generique-n2' ? 'primary' : ''}" data-veh="veh-generique-n2" style="flex:1; font-size:0.75rem; padding:0.35rem 0.45rem;">${tr('Micro-lanceur N2', 'Micro-launcher N2')}</button>
         </div>`
-      : `<div class="muted mono" style="font-size:0.74rem; margin-bottom:0.45rem;">Lanceur du cas : <strong>${opts.vehicleId === 'veh-falcon9-b5' ? 'Falcon 9 Block 5' : 'Micro-lanceur générique N2'}</strong></div>`;
+      : `<div class="muted mono" style="font-size:0.74rem; margin-bottom:0.45rem;">${tr('Lanceur du cas', 'Case launcher')} : <strong>${opts.vehicleId === 'veh-falcon9-b5' ? 'Falcon 9 Block 5' : tr('Micro-lanceur générique N2', 'Generic micro-launcher N2')}</strong></div>`;
 
     const renderPhenItem = (ph: CataloguePhenomenon): string => {
       const bindings = PHENOMENON_BINDINGS[ph.id] ?? [];
@@ -310,13 +315,13 @@ export function mountPhysicsExplorer(
       let controlHtml = '';
       if (isConfig && cfg) {
         if (unsupported) {
-          controlHtml = `<span class="badge" style="opacity:0.65; font-size:0.64rem;">NON ÉQUIPÉ</span>`;
+          controlHtml = `<span class="badge" style="opacity:0.65; font-size:0.64rem;">${tr('NON ÉQUIPÉ', 'NOT FITTED')}</span>`;
         } else if (bindings.length === 0) {
-          controlHtml = `<span class="badge ok" title="Modèle du socle toujours actif" style="font-size:0.64rem;">SOCLE</span>`;
+          controlHtml = `<span class="badge ok" title="${tr('Modèle du socle toujours actif', 'Core model, always active')}" style="font-size:0.64rem;">${tr('SOCLE', 'CORE')}</span>`;
         } else {
           const allOn = bindings.every((b) => getBindingValue(cfg, b));
           const someOn = bindings.some((b) => getBindingValue(cfg, b));
-          controlHtml = `<input type="checkbox" class="exp-master-cb" data-ph="${ph.id}" ${allOn ? 'checked' : ''} ${!allOn && someOn ? 'data-indeterminate="1"' : ''} title="Activer / désactiver dans le noyau" />`;
+          controlHtml = `<input type="checkbox" class="exp-master-cb" data-ph="${ph.id}" ${allOn ? 'checked' : ''} ${!allOn && someOn ? 'data-indeterminate="1"' : ''} title="${tr('Activer / désactiver dans le noyau', 'Enable / disable in the kernel')}" />`;
         }
       }
 
@@ -366,11 +371,11 @@ export function mountPhysicsExplorer(
         let badgeHtml = `<span class="badge">${items.length}</span>`;
         if (isConfig && cfg) {
           if (catKey === 'retour' && !supportsReturn) {
-            badgeHtml = `<span class="badge" style="opacity:0.65;">NON ÉQUIPÉ</span>`;
+            badgeHtml = `<span class="badge" style="opacity:0.65;">${tr('NON ÉQUIPÉ', 'NOT FITTED')}</span>`;
           } else {
             const toggleBindings = items.flatMap((p) => PHENOMENON_BINDINGS[p.id] ?? []);
             if (toggleBindings.length === 0) {
-              badgeHtml = `<span class="badge ok">${items.length} SOCLE</span>`;
+              badgeHtml = `<span class="badge ok">${items.length} ${tr('SOCLE', 'CORE')}</span>`;
             } else {
               const onCount = toggleBindings.filter((b) => getBindingValue(cfg, b)).length;
               badgeHtml = `<span class="badge ${onCount === toggleBindings.length ? 'ok' : onCount > 0 ? 'warn' : ''}">${onCount}/${toggleBindings.length}</span>`;
@@ -396,11 +401,11 @@ export function mountPhysicsExplorer(
     const detailStatusBanner =
       isConfig && cfg
         ? currentUnsupported
-          ? `<div style="margin-bottom:0.65rem; padding:0.45rem 0.65rem; border-radius:6px; border:1px solid var(--border); background:var(--surface-2); font-size:0.78rem;" class="muted">Non équipé sur le Micro-lanceur générique (disponible sur Falcon 9 Block 5).</div>`
+          ? `<div style="margin-bottom:0.65rem; padding:0.45rem 0.65rem; border-radius:6px; border:1px solid var(--border); background:var(--surface-2); font-size:0.78rem;" class="muted">${tr('Non équipé sur le Micro-lanceur générique (disponible sur Falcon 9 Block 5).', 'Not fitted on the generic micro-launcher (available on Falcon 9 Block 5).')}</div>`
           : currentBindings.length === 0
-            ? `<div style="margin-bottom:0.65rem; padding:0.45rem 0.65rem; border-radius:6px; border:1px solid rgba(52,211,153,0.35); background:rgba(52,211,153,0.08); font-size:0.78rem; color:#a7f3d0;"><strong>Socle fondamental actif</strong> — toujours exécuté par le noyau.</div>`
+            ? `<div style="margin-bottom:0.65rem; padding:0.45rem 0.65rem; border-radius:6px; border:1px solid rgba(52,211,153,0.35); background:rgba(52,211,153,0.08); font-size:0.78rem; color:#a7f3d0;"><strong>${tr('Socle fondamental actif', 'Core model active')}</strong> — ${tr('toujours exécuté par le noyau.', 'always run by the kernel.')}</div>`
             : `<div style="margin-bottom:0.65rem; display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center; padding:0.45rem 0.65rem; border-radius:6px; border:1px solid rgba(56,189,248,0.35); background:rgba(56,189,248,0.08); font-size:0.78rem;">
-                 <strong>Drapeaux noyau :</strong>
+                 <strong>${tr('Drapeaux noyau', 'Kernel flags')} :</strong>
                  ${currentBindings
                    .map(
                      (b, idx) => `
@@ -425,7 +430,7 @@ export function mountPhysicsExplorer(
       .join('');
 
     const implHtml =
-      '<table class="impl"><thead><tr><th>Auteur</th><th>Fichier : ligne</th><th>Symbole</th><th>Statut</th></tr></thead><tbody>' +
+      `<table class="impl"><thead><tr><th>${tr('Auteur', 'Author')}</th><th>${tr('Fichier : ligne', 'File: line')}</th><th>${tr('Symbole', 'Symbol')}</th><th>${tr('Statut', 'Status')}</th></tr></thead><tbody>` +
       current.implementations
         .map(
           (im) =>
@@ -435,17 +440,17 @@ export function mountPhysicsExplorer(
         .join('') +
       '</tbody></table>' +
       (current.verifications.length > 0
-        ? `<p class="muted" style="margin-top:0.6rem; font-size:0.82rem;"><strong>Vérifications :</strong> ${current.verifications.join(' ')}</p>`
+        ? `<p class="muted" style="margin-top:0.6rem; font-size:0.82rem;"><strong>${tr('Vérifications', 'Checks')} :</strong> ${current.verifications.join(' ')}</p>`
         : '') +
       (current.limites.length > 0
-        ? `<p class="muted" style="font-size:0.82rem;"><strong>Limites :</strong> ${current.limites.join(' ')}</p>`
+        ? `<p class="muted" style="font-size:0.82rem;"><strong>${tr('Limites', 'Limits')} :</strong> ${current.limites.join(' ')}</p>`
         : '');
 
     root.innerHTML = `
       ${topBarHtml}
       <div class="ph-explorer-layout">
         <section class="panel">
-          <h2 style="margin-top:0;">Lanceur interactif (cliquer une zone)</h2>
+          <h2 style="margin-top:0;">${tr('Lanceur interactif (cliquer une zone)', 'Interactive launcher (click a zone)')}</h2>
           ${vehicleSwitchHtml}
           <div id="exp-svg-wrap">
             ${renderRocketSketchSvg({
@@ -456,17 +461,17 @@ export function mountPhysicsExplorer(
             })}
           </div>
           <div style="margin-top:0.65rem; display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
-            <span class="muted" style="font-size:0.78rem;">${activePart ? `Filtre : ${activePart} (${filtered.length})` : `Filtre : tous (${filtered.length})`}</span>
-            <button id="exp-btn-clear" style="font-size:0.76rem;">Tout afficher</button>
+            <span class="muted" style="font-size:0.78rem;">${activePart ? `${tr('Filtre', 'Filter')} : ${activePart} (${filtered.length})` : `${tr('Filtre : tous', 'Filter: all')} (${filtered.length})`}</span>
+            <button id="exp-btn-clear" style="font-size:0.76rem;">${tr('Tout afficher', 'Show all')}</button>
           </div>
         </section>
 
         <section class="panel" style="max-height:76vh; overflow-y:auto;">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem; margin-bottom:0.55rem;">
-            <h2 style="margin:0;">Phénomènes (${filtered.length})</h2>
+            <h2 style="margin:0;">${tr('Phénomènes', 'Phenomena')} (${filtered.length})</h2>
             <div style="display:flex; gap:0.28rem;">
-              <button id="exp-expand-all" style="font-size:0.68rem; padding:0.2rem 0.42rem;">Tout déplier</button>
-              <button id="exp-collapse-all" style="font-size:0.68rem; padding:0.2rem 0.42rem;">Replier</button>
+              <button id="exp-expand-all" style="font-size:0.68rem; padding:0.2rem 0.42rem;">${tr('Tout déplier', 'Expand all')}</button>
+              <button id="exp-collapse-all" style="font-size:0.68rem; padding:0.2rem 0.42rem;">${tr('Replier', 'Collapse')}</button>
             </div>
           </div>
           <div id="exp-ph-list">${listHtml}</div>
@@ -477,15 +482,15 @@ export function mountPhysicsExplorer(
           ${detailStatusBanner}
           <p class="muted" style="margin-top:0;">${current.en_bref}</p>
           <p style="font-size:0.88rem;">${current.explication}</p>
-          <h3>Équations</h3>
+          <h3>${tr('Équations', 'Equations')}</h3>
           ${equationsHtml}
-          <h3>Implémentations vérifiées</h3>
+          <h3>${tr('Implémentations vérifiées', 'Verified implementations')}</h3>
           ${implHtml}
           <div id="exp-verification-mount" data-ph="${current.id}"></div>
-          <h3 style="margin-top:1rem;">Preuve en direct : Graphe d'interfaces</h3>
+          <h3 style="margin-top:1rem;">${tr("Preuve en direct : Graphe d'interfaces", 'Live proof: interface graph')}</h3>
           <div class="mono muted" style="font-size:0.78rem;">
             auditInterfaceGraph(${useN2Graph ? 'KERNEL_N2' : 'KERNEL_N1'}) → <strong>${audit.ok ? 'PASS' : 'FAIL'}</strong>
-            (${audit.subsystemsCount} sous-systèmes, ${audit.signalsCount} signaux typés, ${audit.issues.length} défaut).
+            (${audit.subsystemsCount} ${tr('sous-systèmes', 'subsystems')}, ${audit.signalsCount} ${tr('signaux typés', 'typed signals')}, ${audit.issues.length} ${tr('défaut', 'defects')}).
           </div>
         </section>
       </div>

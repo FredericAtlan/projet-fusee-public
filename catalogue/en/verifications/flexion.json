@@ -1,0 +1,140 @@
+{
+  "schema": "verification/1",
+  "id": "flexion",
+  "titre": "Launch vehicle bending (free-free modes)",
+  "verifie_le": "2026-12-12",
+  "verifie_par": "Claude (Sonnet 5.5) — not a party independent of the project",
+  "statut_global": "The kernel's modal oscillator is exact (free decay within 8×10⁻⁹ m of the analytical solution, below the RK4 bound), the normalization scaling laws (φ ∝ 1/√M, ψ ∝ 1/L) are exact, and the SHAPE of the first mode (free-free beam) is reasonable (nodes within 0.06 L of the measured Saturn SA-1). But the kernel's FREQUENCY SCALING LAW (f₁ ∝ D/L^1.25 anchored at 3.6 Hz for 19 m) overestimates the measured first frequency of the Saturn SA-1 by 53 % (4.45 Hz versus 2.9 Hz): limit observed, not corrected. The modal amplitudes (φ, ψ), the damping ζ and the mass law of the frequency remain unsourced assumptions.",
+  "identite": {
+    "resume": "The kernel represents bending with two free-free modes per plane (pitch, yaw), each a damped oscillator η̈ + 2ζωη̇ + ω²η = Q, excited by nozzle thrust (and by distributed aerodynamics if enabled), whose frequency follows the remaining mass. The inertial sensor sees the true angle plus the modal slope ψ·η. The reference frequencies and shapes (3.6 and 10.2 Hz, φ, ψ) are those of a generic 19 m vehicle and are scaled with mass, length and diameter.",
+    "code": [
+      {
+        "fichier": "packages/kernel/src/kernel.ts",
+        "symboles": [
+          "RocketKernel.reset (constantes modales)",
+          "RocketKernel.evaluateRhs (section 6c, flexion 3D)"
+        ]
+      },
+      {
+        "fichier": "packages/kernel/src/physics/coupled_flex.ts",
+        "symboles": [
+          "CoupledFlexibleRocket",
+          "deriveFlexParamsFromVehicle"
+        ]
+      }
+    ],
+    "drapeaux": [
+      "flexBending3D",
+      "imuModalSlope",
+      "distributedAeroFlex"
+    ]
+  },
+  "hypotheses": [
+    "Two free-free bending modes per plane, at frequencies of 3.6 and 10.2 Hz for a 19 m, 1.6 m, 18.5 t vehicle; scaled by f ∝ D/L^1.25 (unsourced).",
+    "Structural damping ζ₁ = 0.8 %, ζ₂ = 1.2 % (unsourced).",
+    "Modal constants φ (deflection) and ψ (slope) at unit modal mass, set for the reference vehicle then scaled by √(18,500/M) and 19/L.",
+    "The frequency follows the remaining mass through the factor 1/√(0.35 + 0.65·fraction): +69 % between full and dry (unsourced).",
+    "The modes are decoupled from the overall motion (no direct inertial coupling): bending acts on the rigid body through the slope seen by the sensor and through the gimbal slope."
+  ],
+  "equations": [
+    {
+      "latex": "\\cos(\\beta L)\\cosh(\\beta L)=1,\\qquad f_n=\\frac{(\\beta_nL)^2}{2\\pi L^2}\\sqrt{\\frac{EI}{\\mu}}",
+      "lecture": "natural frequencies of a uniform free-free beam (Euler-Bernoulli): β₁L = 4.7300; β₂L = 7.8532; f₂/f₁ = 2.7565",
+      "sources": [
+        "V32"
+      ]
+    },
+    {
+      "latex": "\\ddot\\eta+2\\zeta\\omega\\dot\\eta+\\omega^2\\eta=Q,\\qquad \\eta(t)=\\eta_0e^{-\\zeta\\omega t}\\left(\\cos\\omega_dt+\\frac{\\zeta}{\\sqrt{1-\\zeta^2}}\\sin\\omega_dt\\right)",
+      "lecture": "damped modal oscillator and its exact free decay",
+      "sources": []
+    },
+    {
+      "latex": "\\varphi(x)=\\frac{Y(x)}{\\sqrt M},\\quad \\int_0^1 Y^2d\\xi=1,\\quad Y(0)=Y(1)=\\pm2,\\qquad \\psi=\\frac{d\\varphi}{dx}\\propto\\frac1{L\\sqrt M}",
+      "lecture": "normalization to unit modal mass and exact scaling laws of a homothetic mode shape",
+      "sources": [
+        "V32"
+      ]
+    },
+    {
+      "latex": "f_1=3{,}6\\ \\text{Hz}\\cdot\\frac{D/1{,}6}{(L/19)^{1{,}25}},\\qquad f(m)=f_{\\text{plein}}\\,\\big/\\sqrt{0{,}35+0{,}65\\,\\varphi_m}",
+      "lecture": "Gemini frequency scaling laws: exponent 1.25 and mass dependence, unsourced",
+      "sources": []
+    }
+  ],
+  "sources": [
+    "V31",
+    "V32"
+  ],
+  "calcul_main": "flex-calcul-main",
+  "epreuves": [
+    {
+      "id": "flex-poutre-libre",
+      "runner": "flex-poutre-libre",
+      "titre": "Uniform free-free beam: roots, orthogonality, normalization, and kernel modal constants",
+      "niveau": "A",
+      "niveau_texte": "exact solution (Euler-Bernoulli), recomputed here",
+      "objectif": "Frequencies, orthogonality and end-point mode-shape value recomputed independently; the kernel is compared with the beam: f₂/f₁ within 2.8 %, mode 1 tip φ within 2 %, gimbal constant signs consistent."
+    },
+    {
+      "id": "flex-echelles",
+      "runner": "flex-echelles",
+      "titre": "Scaling laws of the kernel modal constants",
+      "niveau": "A",
+      "niveau_texte": "exact scaling identities",
+      "objectif": "φ ∝ 1/√M and ψ ∝ 1/L exact; the frequency law f₁ ∝ D/L^1.25 is flagged (tube-beam theory gives D/L²)."
+    },
+    {
+      "id": "flex-oscillateur",
+      "runner": "flex-oscillateur",
+      "titre": "Modal oscillator: kernel free decay against the exact solution",
+      "niveau": "A",
+      "niveau_texte": "exact solution of the damped oscillator",
+      "objectif": "Mode 1 released at 1 mm must follow η₀e^{−ζωt}(cos ω_dt + …); the logarithmic decrement recovers 2πζ/√(1 − ζ²)."
+    },
+    {
+      "id": "flex-saturn",
+      "runner": "flex-saturn",
+      "titre": "First frequency and first mode shape against the Saturn SA-1 measurement (NASA TN D-1956) — LIMIT OBSERVED",
+      "niveau": "C",
+      "niveau_texte": "data published by a third party (NASA), full-scale launch vehicle",
+      "objectif": "The kernel's frequency scaling law is compared with the measured first bending frequency of a real launch vehicle (2.9 Hz): it gives 4.45 Hz (+53 %); the mode-shape nodes are within 0.06 L of the uniform beam. The test deliberately fails on frequency (known limit, magnitude frozen by a test)."
+    }
+  ],
+  "interrupteurs": [
+    {
+      "flag": "flexBending3D",
+      "attendu": "Without bending, no mode is excited: η = 0 and the slope seen by the sensor contains only the rigid-body angle.",
+      "epreuve": "flex-oscillateur"
+    }
+  ],
+  "non_verifie": [
+    "The modal amplitudes φ and ψ of the real vehicle: unsourced reference constants; only the order of magnitude (uniform beam) is checked.",
+    "The structural damping ζ (0.8 % and 1.2 %): no measurement; the Saturn SA-1 mock-up provides one for its own scale model, not used.",
+    "The law of frequency variation with remaining mass (+69 % from full to dry): unsourced; decreasing mass at constant stiffness also changes the mode shape.",
+    "The second frequency (10.2 Hz): no measurement; only its ratio to the first (2.83 versus 2.76) is checked.",
+    "Coupling with the flight control (closed loop): other physics (sensor, notch, controller).",
+    "Distributed aerodynamics on the modes (flag distributedAeroFlex) and bending of higher-order modes: not covered.",
+    "The Falcon 9 frequency (1.63 Hz according to the kernel): no measurement; the Saturn SA-1 measurement suggests this value is too high, without saying by how much for another launch vehicle."
+  ],
+  "pieges": [
+    "The sign of mode 2 is a convention: the comparison of the modal constants with the beam is only meaningful through its relative signs and orders of magnitude.",
+    "The full-scale frequency of the Saturn SA-1 is that of the launch vehicle at liftoff weight (292 t): the frequency rises from full to dry, so it applies to the beginning of the flight.",
+    "The Saturn SA-1 is a clustered-tank launch vehicle: the law f ∝ D/L^p does not apply exactly to it; the bracket [D/L², D/L^1.25] contains the measurement.",
+    "An oscillator released without excitation loses 5 % of its amplitude per oscillation with ζ = 0.8 %: the kernel does this correctly (decrement 0.0509 versus 0.0503)."
+  ],
+  "historique": [
+    {
+      "date": "2026-12-12",
+      "texte": "First version. The modal oscillator is exact (8×10⁻⁹ m) and the normalization scaling laws are exact; the kernel's frequency scaling law overestimates the first frequency of the Saturn SA-1 by 53 % (NASA TN D-1956, 4,266,606 bytes, archived). Limit observed, not corrected."
+    },
+    {
+      "date": "2026-12-12",
+      "texte": "My first free-decay threshold (10⁻⁹ m) was arbitrary and tighter than the theoretical RK4 error at the 4 ms step (≈ 2.5×10⁻⁸ m): replaced by this bound, with its calculation displayed (measured 8×10⁻⁹ m). The Saturn frequency criterion (≤ 30 %) was set before the computation; it was not relaxed after the result (+53 %)."
+    },
+    {
+      "date": "2026-12-12",
+      "texte": "The diameter of the Saturn SA-1 (6.52 m) is not in report TN D-1956: it is a public-domain value that I did not read in an open document. Flagged in source V31; with D = 6.0 m the kernel gives 4.1 Hz (+41 %), still outside the criterion."
+    }
+  ]
+}

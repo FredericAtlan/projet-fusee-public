@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Régulateur GNC (17 états) — Projet Fusée</title>
+  <title data-en="GNC controller (17 states) — Rocket Project">Régulateur GNC (17 états) — Projet Fusée</title>
   <link rel="stylesheet" href="../shared/theme.css" />
   <style>
     .layout { display: grid; grid-template-columns: 320px 1fr; gap: 1rem; align-items: start; }
@@ -18,63 +18,63 @@
 <body>
   <header class="topbar">
     <div class="brand">
-      <span>RÉGULATEUR GNC — 17 ÉTATS COUPLÉS</span>
-      <span class="badge" id="status-badge">CALCUL…</span>
+      <span data-en="GNC CONTROLLER — 17 COUPLED STATES">RÉGULATEUR GNC — 17 ÉTATS COUPLÉS</span>
+      <span class="badge" id="status-badge" data-en="COMPUTING…">CALCUL…</span>
     </div>
     <nav class="tabs">
-      <a href="../index.html">1. Bibliothèque</a>
-      <a href="../etude/index.html?new=1">2. Cas d'étude (2a→2d)</a>
-      <a href="../tracabilite/index.html">Traçabilité (Graphe)</a>
-      <a href="../physiques/index.html">Catalogue physiques</a>
-      <a href="../verification/index.html">Vérification</a>
+      <a href="../index.html" data-en="1. Library">1. Bibliothèque</a>
+      <a href="../etude/index.html?new=1" data-en="2. Case study (2a→2d)">2. Cas d'étude (2a→2d)</a>
+      <a href="../tracabilite/index.html" data-en="Traceability (Graph)">Traçabilité (Graphe)</a>
+      <a href="../physiques/index.html" data-en="Physics catalogue">Catalogue physiques</a>
+      <a href="../verification/index.html" data-en="Verification">Vérification</a>
     </nav>
   </header>
 
   <main class="container">
     <div class="layout">
       <aside class="panel">
-        <h2>Paramètres (moteur @projetfusee/analysis)</h2>
+        <h2 data-en="Parameters (@projetfusee/analysis engine)">Paramètres (moteur @projetfusee/analysis)</h2>
 
         <div class="control-group">
-          <label><span>Gain proportionnel k_p</span><strong id="val-kp">0.92</strong></label>
+          <label><span data-en="Proportional gain k_p">Gain proportionnel k_p</span><strong id="val-kp">0.92</strong></label>
           <input type="range" id="in-kp" min="0.40" max="1.80" step="0.02" value="0.92" />
         </div>
 
         <div class="control-group">
-          <label><span>Gain dérivé k_d</span><strong id="val-kd">0.67</strong></label>
+          <label><span data-en="Derivative gain k_d">Gain dérivé k_d</span><strong id="val-kd">0.67</strong></label>
           <input type="range" id="in-kd" min="0.25" max="1.40" step="0.01" value="0.67" />
         </div>
 
         <div class="control-group">
-          <label><span>Fréquence notch f₀ [Hz]</span><strong id="val-f0">3.60</strong></label>
+          <label><span data-en="Notch frequency f₀ [Hz]">Fréquence notch f₀ [Hz]</span><strong id="val-f0">3.60</strong></label>
           <input type="range" id="in-f0" min="2.40" max="4.80" step="0.05" value="3.60" />
         </div>
 
         <div class="control-group">
-          <label><span>Dispersion f₁ réelle [×]</span><strong id="val-f1scale">1.00</strong></label>
+          <label><span data-en="Actual f₁ dispersion [×]">Dispersion f₁ réelle [×]</span><strong id="val-f1scale">1.00</strong></label>
           <input type="range" id="in-f1scale" min="0.80" max="1.20" step="0.02" value="1.00" />
         </div>
 
         <div class="control-group">
-          <label><span>Rafale latérale 1-cos [m/s]</span><strong id="val-gust">15</strong></label>
+          <label><span data-en="Lateral 1-cos gust [m/s]">Rafale latérale 1-cos [m/s]</span><strong id="val-gust">15</strong></label>
           <input type="range" id="in-gust" min="0" max="30" step="1" value="15" />
         </div>
 
         <div style="display: flex; flex-direction: column; gap: 0.45rem; margin: 0.75rem 0;">
           <label style="font-size: 0.84rem; display: flex; gap: 0.5rem; align-items: center;">
-            <input type="checkbox" id="in-notch" checked /> Filtre coupe-bande (notch biquad)
+            <input type="checkbox" id="in-notch" checked /> <span data-en="Notch filter (biquad)">Filtre coupe-bande (notch biquad)</span>
           </label>
           <label style="font-size: 0.84rem; display: flex; gap: 0.5rem; align-items: center;">
-            <input type="checkbox" id="in-d1" checked /> Couplage aéro réparti D1 (6 tronçons)
+            <input type="checkbox" id="in-d1" checked /> <span data-en="Distributed aero coupling D1 (6 sections)">Couplage aéro réparti D1 (6 tronçons)</span>
           </label>
         </div>
 
         <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-          <button id="btn-reset">Nominal N2</button>
-          <button id="btn-sweep" class="primary">Balayage batch (kp × kd)</button>
+          <button id="btn-reset" data-en="Nominal N2">Nominal N2</button>
+          <button id="btn-sweep" class="primary" data-en="Batch sweep (kp × kd)">Balayage batch (kp × kd)</button>
         </div>
 
-        <p class="muted" style="margin-top: 0.9rem; font-size: 0.78rem;">
+        <p class="muted" style="margin-top: 0.9rem; font-size: 0.78rem;" data-en-html="No equations in this page: all computations call <code class=&quot;mono&quot;>evaluateClosedLoopSpectrum17</code>, <code class=&quot;mono&quot;>simulateClosedLoopGust</code> and <code class=&quot;mono&quot;>runGainSweepBatch</code> directly.">
           Zéro équation dans cette page : tous les calculs appellent directement
           <code class="mono">evaluateClosedLoopSpectrum17</code>,
           <code class="mono">simulateClosedLoopGust</code> et
@@ -87,29 +87,29 @@
           <div class="kpi"><div class="label">LFGM (≥ 6 dB)</div><div class="val" id="kpi-lfgm">—</div></div>
           <div class="kpi"><div class="label">HFGM (≥ 6 dB)</div><div class="val" id="kpi-hfgm">—</div></div>
           <div class="kpi"><div class="label">Phase (≥ 30°)</div><div class="val" id="kpi-pm">—</div></div>
-          <div class="kpi"><div class="label">Retard (≥ 100 ms)</div><div class="val" id="kpi-dm">—</div></div>
+          <div class="kpi"><div class="label" data-en="Delay (≥ 100 ms)">Retard (≥ 100 ms)</div><div class="val" id="kpi-dm">—</div></div>
           <div class="kpi"><div class="label">max Re(λ)</div><div class="val" id="kpi-re">—</div></div>
-          <div class="kpi"><div class="label">Pic |θ| rafale</div><div class="val" id="kpi-peak">—</div></div>
+          <div class="kpi"><div class="label" data-en="Gust peak |θ|">Pic |θ| rafale</div><div class="val" id="kpi-peak">—</div></div>
         </div>
 
         <div class="grid-2">
           <div class="panel">
-            <h2>Plan complexe — Valeurs propres boucle fermée</h2>
+            <h2 data-en="Complex plane — Closed-loop eigenvalues">Plan complexe — Valeurs propres boucle fermée</h2>
             <canvas id="canvas-poles" class="plot" width="540" height="240"></canvas>
           </div>
           <div class="panel">
-            <h2>Diagramme de Bode — Boucle ouverte (FRF directe)</h2>
+            <h2 data-en="Bode diagram — Open loop (direct FRF)">Diagramme de Bode — Boucle ouverte (FRF directe)</h2>
             <canvas id="canvas-bode" class="plot" width="540" height="240"></canvas>
           </div>
         </div>
 
         <div class="panel">
-          <h2>Réponse temporelle couplée — Rafale 1-cos à Max-Q (Strang exponentiel sur i_q)</h2>
+          <h2 data-en="Coupled time response — 1-cos gust at Max-Q (exponential Strang on i_q)">Réponse temporelle couplée — Rafale 1-cos à Max-Q (Strang exponentiel sur i_q)</h2>
           <canvas id="canvas-time" class="plot" width="1080" height="240"></canvas>
         </div>
 
         <div class="panel" id="sweep-panel" style="display: none;">
-          <h2>Balayage batch headless (kp × kd) — Conformité 4 marges</h2>
+          <h2 data-en="Headless batch sweep (kp × kd) — 4-margin compliance">Balayage batch headless (kp × kd) — Conformité 4 marges</h2>
           <div id="sweep-summary" class="muted"></div>
           <div id="sweep-output"></div>
         </div>

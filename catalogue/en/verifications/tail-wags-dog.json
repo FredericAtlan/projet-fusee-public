@@ -1,0 +1,203 @@
+{
+  "schema": "verification/1",
+  "id": "tail-wags-dog",
+  "titre": "“The tail wags the dog” (inertial reaction of the gimbaled nozzle)",
+  "verifie_le": "2026-12-13",
+  "verifie_par": "Claude (Sonnet 5.5) — not a party independent of the project",
+  "statut_global": "The kernel's 5-degree-of-freedom model (force T·β + m_e l_e β̈, torque −l_G·F − I_pivot·β̈) is confirmed by an independent second calculation: two rigid bodies via Lagrange's equations with thrust at the pivot. Force to 1.5×10⁻⁶, force zero (7.50 Hz) and moment zero (7.03 Hz) to 2×10⁻⁷ and 5×10⁻⁴, angular acceleration along trajectories to 9.3×10⁻⁴ of the thrust torque: this is exactly the axial term m_e l_e/(M l_G) that the kernel lacks (the axial inertial force of the offset nozzle). The 6-DOF kernel (RocketKernel) had NO tail-wags-dog (flag without effect, flights bit-identical); on Dec 13, 2026 the nozzle reaction was added to it (force m_e l_e β̈, pivot torque, β̈ from the EMA actuator, mid-step prediction): the flag's effect equals −(I_pivot + m_e l_e l_G)β̇/I and ∓m_e l_e β̇/M to 0.12% (1 ms step), 0.49% (2 ms), 1.4% (4 ms), order 2. Without the EMA actuator the flag remains without effect. Remaining: (1) in the margins model, “disabled” (mEngine = 0) keeps 12% of the effect on the moment (I_pivot not zeroed); (2) the nozzle parameters (180 kg, 0.55 m, 96.45 kg·m²) are those of a 19 m micro-launcher and are not suited to the vehicle; (3) the lateral component T·θ of the thrust is missing (z drift wrong). UPDATE Dec 13: the gimbaled assembly is read from the vehicle (propulsion.cardan; Falcon 9: 4,230 kg = 9 × 470 kg [V36, weak secondary source], 1.0 m arm and 7,190 kg·m² inertia hypothetical), shared by the 6-DOF kernel and the margins model; “disabled” also zeroes the pivot inertia. SHEET 69 (additions, Dec 13): with the Falcon 9 parameters from the file (4,230 kg, 1.0 m, 7,190 kg·m²), the 5-DOF model remains consistent with Lagrange (10⁻⁶); the axial term is 6.6·10⁻⁴ of the thrust torque at full mass and 2.8·10⁻³ at 60 t: not added to the kernel (effect of 10⁻³ of the torque, no consequence for control or margins); the T·θ component is absent from the margins model (no effect: drift is not fed back) and present in the 6-DOF kernel (T sin θ / m to 10⁻⁴); nozzle mass ±10% shifts the high gain by only 0.1 dB. No primary source for the Merlin 1D is reachable: Wikipedia (470 kg, V36, citing Quora), a range of 450 to 490 kg in a Spaceflight101 summary (page not opened), the Smithsonian object record (V47: 857.8 kg for the engine WITH its display stand, an upper bound compatible with 470 kg) and an aggregator (V48: hydraulic actuators powered by the turbopump, thrust 854 kN); no isolated length, center of gravity, inertia or gimbal travel. OFFICIAL DOCUMENTS READ (Dec 13 evening, V49 to V51): the SpaceX user's guide (May 2025) gives for the Merlin 1D the thrust (845 kN at sea level), throttling to 57% (190,000 to 108,300 lbf), the launcher height (70 m) and gimbal actuation by HYDRAULIC actuators powered by the turbopump kerosene, but no engine mass, length, center of gravity or inertia: the 470 kg mass remains secondary (V36) and the 4,230 kg, the 1.0 m arm and the 7,190 kg·m² inertia remain hypotheses. The kernel's actuator model (5th-order electro-mechanical, sheet 60) is not the Falcon 9 architecture.",
+  "identite": {
+    "resume": "The gimbaled nozzle has mass m_e and pivots by β about a pivot located l_G aft of the center of gravity; its center of gravity is l_e from the pivot. Its angular acceleration β̈ pushes the vehicle: lateral force m_e l_e β̈ added to T·β, and reaction torque −I_pivot·β̈ (inertia about the pivot). Both cancel at natural frequencies: force zero ω_F = √(T/(m_e l_e)), moment zero ω_M = √(T l_G/(I_pivot + m_e l_e l_G)).",
+    "code": [
+      {
+        "fichier": "packages/kernel/src/physics/coupled_flex.ts",
+        "symboles": [
+          "CoupledFlexibleRocket.accelerations (section 1)",
+          "omegaTwdForce",
+          "omegaTwdMoment"
+        ]
+      },
+      {
+        "fichier": "packages/analysis/src/calibration_scenarios.ts",
+        "symboles": [
+          "buildVehicleFlexParams (drapeau tailWagsDog)"
+        ]
+      }
+    ],
+    "drapeaux": [
+      "tailWagsDog"
+    ]
+  },
+  "hypotheses": [
+    "Rigid nozzle of mass m_e = 180 kg, center of gravity at l_e = 0.55 m from the pivot, inertia about the pivot 96.45 kg·m² (micro-launcher default values, no source), pivot at l_G = 7 m from the CG.",
+    "β is imposed (the actuator supplies the required torque); the thrust T acts at the pivot, along the nozzle axis.",
+    "Small angles: the kernel is the linearization of the model; it does not include the axial term m_e (T/M) l_e β of the moment nor the lateral component T·θ of the force.",
+    "The 5-degree-of-freedom model is used for linear margins; the 6-DOF kernel has no massive nozzle."
+  ],
+  "equations": [
+    {
+      "latex": "M\\ddot z=T(\\theta+\\beta)+m_el_e\\ddot\\beta,\\qquad I_0\\ddot\\theta=-l_GT\\beta-\\left(m_el_el_G+I_p\\right)\\ddot\\beta",
+      "lecture": "nozzle reaction on the vehicle, linearized (Lagrange, thrust at the pivot); the kernel keeps T·β and these two β̈ terms",
+      "sources": [
+        "V35"
+      ]
+    },
+    {
+      "latex": "\\omega_F=\\sqrt{\\frac{T}{m_el_e}},\\qquad \\omega_M=\\sqrt{\\frac{Tl_G}{I_p+m_el_el_G}}",
+      "lecture": "force zero (7.50 Hz) and moment zero (7.03 Hz) for the default values",
+      "sources": [
+        "V35"
+      ]
+    },
+    {
+      "latex": "I_p=I_{CG}+m_el_e^2",
+      "lecture": "Huygens-Steiner: the kernel's inertia is that about the PIVOT",
+      "sources": [
+        "V35"
+      ]
+    },
+    {
+      "latex": "\\delta\\ddot\\theta=-\\frac{m_e(T/M)\\,l_e\\,\\beta}{I_0}",
+      "lecture": "term absent from the kernel: axial inertial force of the laterally offset nozzle (9.3×10⁻⁴ of the thrust torque)",
+      "sources": [
+        "V35"
+      ]
+    }
+  ],
+  "sources": [
+    "V35",
+    "V36",
+    "V46",
+    "V47",
+    "V48",
+    "V49",
+    "V51"
+  ],
+  "calcul_main": "twd-calcul-main",
+  "epreuves": [
+    {
+      "id": "twd-reaction",
+      "runner": "twd-reaction",
+      "titre": "Kernel reaction force and torque against two Lagrange bodies",
+      "niveau": "B",
+      "niveau_texte": "independent second calculation (Lagrange, numerical derivatives)",
+      "objectif": "For 20 pairs (β, β̈), the kernel's z̈ equals Lagrange's to 1.5×10⁻⁶; the θ̈ deviation (up to 1.7×10⁻³) is explained to 10⁻⁶ by the axial term m_e(T/M)l_e β/I₀; adding 50 kg·m² of pivot inertia shifts θ̈ identically in both models (I_pivot is indeed the inertia about the pivot)."
+    },
+    {
+      "id": "twd-zeros",
+      "runner": "twd-zeros",
+      "titre": "Force and moment zeros",
+      "niveau": "B",
+      "niveau_texte": "second calculation (zeros searched in the Lagrange model)",
+      "objectif": "Force zero: 7.503 Hz on both sides to 2×10⁻⁷; moment zero: 7.03 Hz to 5×10⁻⁴ (the axial term shifts it)."
+    },
+    {
+      "id": "twd-temps",
+      "runner": "twd-temps",
+      "titre": "Time response (β = 5 mrad at 1, 7.5 and 12 Hz, 3 s)",
+      "niveau": "B",
+      "niveau_texte": "Lagrange integration against kernel integration",
+      "objectif": "Kernel θ̈ along Lagrange trajectories to 9.3×10⁻⁴ of the thrust torque, independent of β₀ and frequency = axial term; the z drift is wrong (−100%) without the T·θ component and right to 10⁻³ to 6×10⁻³ with it."
+    },
+    {
+      "id": "twd-drapeau",
+      "runner": "twd-drapeau",
+      "titre": "tailWagsDog flag: nozzle reaction in the 6-DOF kernel, margins model, effect on margins",
+      "niveau": "A",
+      "niveau_texte": "exact identity and measurements",
+      "objectif": "Without EMA the flag remains without effect (bit-identical). With EMA, the flag's effect on ω_y, ω_z and on lateral velocity equals the analytical prediction to 0.12% (1 ms), 0.49% (2 ms), 1.4% (4 ms): order 2 thanks to the mid-step prediction of β̈. In the margins model, “disabled” keeps 12% of the reaction torque."
+    },
+    {
+      "id": "twd-calcul-main",
+      "runner": "twd-calcul-main",
+      "titre": "Hand calculation of the two zero frequencies",
+      "niveau": "A",
+      "niveau_texte": "hand calculation",
+      "objectif": "ω_F = 47.14 rad/s (7.503 Hz) and ω_M = 44.17 rad/s (7.03 Hz) recomputed by hand."
+    },
+    {
+      "id": "twd2-axial",
+      "runner": "twd2-axial",
+      "titre": "Axial term and consistency with Lagrange using Falcon 9 parameters",
+      "niveau": "B",
+      "niveau_texte": "independent Lagrange reference",
+      "objectif": "5-DOF model accelerations against Lagrange (10⁻⁶); residual = axial term (2·10⁻⁶); relative size 6.6·10⁻⁴ at full mass, up to 2.8·10⁻³ at 60 t."
+    },
+    {
+      "id": "twd2-theta",
+      "runner": "twd2-theta",
+      "titre": "T·θ component: 5-DOF model and 6-DOF kernel",
+      "niveau": "B",
+      "niveau_texte": "Lagrange + analytical reference",
+      "objectif": "Absent from the margins model (no effect on margins); present in the 6-DOF kernel to 10⁻⁴ (T sin 1°/m)."
+    },
+    {
+      "id": "twd2-merlin",
+      "runner": "twd2-merlin",
+      "titre": "Sources and sensitivity to Merlin 1D mass",
+      "niveau": "B",
+      "niveau_texte": "computed sensitivity",
+      "objectif": "Nozzle mass ±10%: high gain ±0.05 dB; no primary source reached."
+    },
+    {
+      "id": "twd2-calcul-main",
+      "runner": "twd2-calcul-main",
+      "titre": "Hand calculation of the two terms (Falcon 9)",
+      "niveau": "A",
+      "niveau_texte": "identities",
+      "objectif": "m_e l_e /(M l_G) = 6.64·10⁻⁴; T θ/M = 0.0247 m/s²."
+    }
+  ],
+  "interrupteurs": [
+    {
+      "flag": "tailWagsDog",
+      "attendu": "Without the flag, no nozzle reaction either in the margins model (m_e = 0) or in the 6-DOF kernel. With the flag, the 6-DOF kernel adds the force m_e l_e β̈ and the torque −(I_pivot + m_e l_e l_G)β̈; the EMA actuator is required (β̈ defined).",
+      "epreuve": "twd-drapeau"
+    }
+  ],
+  "non_verifie": [
+    "Coupling of the nozzle to the bending modes (φ_gimbal, ψ_gimbal): only the rigid degrees of freedom are compared with Lagrange.",
+    "The actual mass, arm and inertia values of a Falcon 9 nozzle (9 engines): default micro-launcher parameters, no source.",
+    "The moment due to the inertia of thrust applied somewhere other than the pivot (the “at the pivot” choice is mine and the kernel's).",
+    "The deformable nozzle (nozzle bending), the added mass of the fluid in the nozzle.",
+    "The effect on full closed-loop control (6-DOF): the 6-DOF kernel does not model the phenomenon.",
+    "The term is absent from the 6-DOF kernel without the EMA actuator (β̈ undefined under an instantaneous command); the mid-step prediction assumes a constant internal step; the reaction was not compared with Lagrange IN 6-DOF (analytical comparison of the linearization, already confirmed against Lagrange).",
+    "A better Merlin 1D source (mass, height, center of gravity, inertia): Dec 13 web searches with no primary result.",
+    "The axial term in the 6-DOF kernel (not added: 10⁻³ of the torque).",
+    "The distribution of the 9 engines (octaweb): a single equivalent body.",
+    "The actuator architecture: the model is electro-mechanical (5th-order EMA) whereas the Falcon 9 uses kerosene hydraulic actuators (V49)."
+  ],
+  "pieges": [
+    "I_pivot is the inertia about the PIVOT, not about the nozzle's center of gravity: confusing the two changes the torque by 54 kg·m² out of 96 (m_e l_e²).",
+    "My first Lagrange integrator gave a 3×10⁻² to 8×10⁻³ deviation because of the loss of digits in the finite differences (axial kinetic energy of 10⁷ J); fixed by zeroing the axial coordinate and its velocity (ignorable, Galilean invariance), not by relaxing the tolerance. The remaining deviation (9.3×10⁻⁴, constant) is exactly the axial term.",
+    "Near the moment zero (7.03 Hz) the amplitude of θ tends to 0: a RELATIVE deviation on θ is misleading there; accelerations normalized by the thrust torque are compared instead.",
+    "“Disabling” the flag in the margins model does not zero the pivot torque (I_pivot remains).",
+    "Falcon 9 zeros with 4,230 kg: 6.75 Hz (force) and 6.53 Hz (moment), inside the control band; with the default 180 kg: 44 Hz. The result therefore depends strongly on hypothetical parameters.",
+    "The first version of this sheet claimed that the margins model's nozzle parameters were not suited to the Falcon 9: FALSE, buildVehicleFlexParams already overrode these values with 3,600 kg / 1.3 m / 6,500 kg·m² (unsourced values from Gemini). They are now replaced by the reading of the vehicle."
+  ],
+  "historique": [
+    {
+      "date": "2026-12-13",
+      "texte": "First version. The 5-degree-of-freedom kernel is the exact linearization of the Lagrange model minus the axial term (9.3×10⁻⁴) and the T·θ component. The 6-DOF kernel does not implement the phenomenon. The final criterion on θ̈ (≤ 5×10⁻³ of the thrust torque) is the one set a priori; two provisional criteria on integrated θ (3×10⁻³ then 10⁻²) were abandoned because the relative metric is poor near the moment zero and my reference integrator was noisy (see “traps”)."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "At Fred's request: nozzle reaction added to the 6-DOF kernel (kernel.ts, section 6a). First version with β̈ frozen at the start of the step: first-order error of 3.5% at 2 ms (actuator compliance mode at 29 Hz); replaced by the mid-step prediction 1.5·β̈ₙ − 0.5·β̈ₙ₋₁ (order 2). The 1% criterion was not met at 4 ms (1.4%), replaced after the fact by the measured order-2 law."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "At Fred's request: parameters of the gimbaled assembly read from the vehicle (propulsion.cardan), single source for the 6-DOF kernel and the margins model; disabled flag zeroes the pivot inertia. Closed-loop flights change: the primed network no longer saturates the gimbal and the trained network flies at 36–78 km instead of 83–111 km (sheet 56)."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "Sheet 69: additions on T·θ, axial term, sensitivity to Merlin 1D mass; no better source reached."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "Search for Merlin 1D sources (Fred's request): NASM museum record (857.8 kg with stand) and Wevolver aggregator read; no mass, length, inertia or center of gravity for the engine alone."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "Official SpaceX user's guides (2015, 2021, 2025) archived and read: 845 kN, 57%, hydraulic actuation; still no engine mass, length or inertia."
+    }
+  ]
+}

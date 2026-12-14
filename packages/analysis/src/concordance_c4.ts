@@ -1,3 +1,4 @@
+import { tr } from '@projetfusee/specs';
 import {
   CoupledFlexibleRocket,
   DEFAULT_EMA_PARAMS,
@@ -75,7 +76,7 @@ export function runConcordanceC4(
   const ema = new EmaActuator5thOrder(emaParams);
   const margins = evaluateExactMargins17(vehicle, ema, gains, true);
   if (!margins.stable || margins.kCritLow === null || margins.kCritHigh === null) {
-    throw new Error('runConcordanceC4 exige un point nominal stable avec LFGM et HFGM finies');
+    throw new Error(tr('runConcordanceC4 exige un point nominal stable avec LFGM et HFGM finies', 'runConcordanceC4 requires a stable nominal point with finite LFGM and HFGM'));
   }
 
   const dmS = margins.delayMarginMs * 1e-3;

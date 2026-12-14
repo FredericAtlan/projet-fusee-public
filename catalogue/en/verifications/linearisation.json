@@ -1,0 +1,114 @@
+{
+  "schema": "verification/1",
+  "id": "linearisation",
+  "titre": "Poles and stability margins (17-state model)",
+  "verifie_le": "2026-12-13",
+  "verifie_par": "Claude (Sonnet 5.5) — not a party independent of the project",
+  "statut_global": "The margin extraction (central-difference linearization, eigenvalues, direct frequency response, Brent) is checked against a TIME SIMULATION of the closed loop (RK4 0.5 ms, 30 s) that uses neither the linearization nor the margins, on 2 launchers (19 m, modes 3.6/10.2 Hz; low modes 2.15/5.8 Hz). Results: (1) the linearization reproduces the nonlinear open-loop plant to within 4×10⁻¹⁵ (zero Coulomb friction: linear plant); (2) low and high critical gains recovered to ± 5%: the loop decays at 0.95×/1.05× inside and grows outside; (3) delay margin confirmed to ± 10% by a pure delay; (4) the measured decay slope matches a slow eigenvalue to 5%. 3 of 3 mutants of margins.ts detected. NO calculation defect. Two lessons: the micro-launcher's high gain is limited by BENDING MODE 2 (9.8 Hz) and not by mode 1; and the slowest mode of the loop is not necessarily visible on the sensor θ. The margins are margins of the 5-DOF MODEL, not of the 6-DOF core. MARGINS AT SEVERAL FLIGHT POINTS (sheet 84, application default gains kp 1.35; kd 0.75; notch 3.95 Hz): with authority scheduling, post_liftoff, pre_maxq, maxq and after Max-Q (assumption) are compliant; without it, after Max-Q (phase 20.7°, delay 43 ms) and burnout (unstable) fall outside the criteria; at burnout the scheduling's lower stop of 0.25 leaves a delay of 83 ms (< 100); at liftoff the pole criterion (< −0.01 s⁻¹) is not met (−0.0033). A gap of 2 to 4 dB and 30 to 80 ms with the margins of the design file (Python tool) is unexplained.",
+  "identite": {
+    "resume": "At the frozen flight point, the 15-state plant (5 modal/rigid coordinates, 5 velocities, 5th-order actuator) is linearized; with the PD law on the sensor measurement and the notch filter (2 states) we obtain the 17-state loop. Poles = eigenvalues of A − kBC; gain margins = critical k (Brent); phase and delay margin = at the crossover |L| = 1.",
+    "code": [
+      {
+        "fichier": "packages/analysis/src/margins.ts",
+        "symboles": [
+          "linearizePlant15",
+          "assembleOpenLoop17",
+          "evaluateExactMargins17",
+          "evaluateClosedLoopSpectrum17"
+        ]
+      }
+    ],
+    "drapeaux": []
+  },
+  "hypotheses": [
+    "Frozen flight point (constant parameters): margins along the trajectory are not evaluated here.",
+    "Actuator Coulomb friction set to zero for the comparison (the linearization ignores it by construction).",
+    "The 5-degree-of-freedom model, not the 6-DOF core.",
+    "Pure delay added as a buffer with a 0.5 ms step; 30 s test duration to judge growth."
+  ],
+  "equations": [
+    {
+      "latex": "\\dot x=(A-kBC)x,\\quad \\text{poles}=\\operatorname{spec}(A-kBC)",
+      "lecture": "stable if all real parts are negative",
+      "sources": [
+        "V41"
+      ]
+    },
+    {
+      "latex": "\\text{LFGM}=-20\\log_{10}k_{low},\\quad \\text{HFGM}=20\\log_{10}k_{high},\\quad DM=\\dfrac{PM}{\\omega_c}",
+      "lecture": "low and high gain margins, delay margin at crossover",
+      "sources": [
+        "V41"
+      ]
+    }
+  ],
+  "sources": [
+    "V41"
+  ],
+  "calcul_main": "marg-calcul-main",
+  "epreuves": [
+    {
+      "id": "marg-gains",
+      "runner": "marg-gains",
+      "titre": "Low and high critical gains against the time simulation of the closed loop",
+      "niveau": "B",
+      "niveau_texte": "second independent method (RK4 integration)",
+      "objectif": "At 0.95× and 1.05× of each critical gain, the envelope decays inside and grows outside, on 2 launchers; each bending mode is excited separately."
+    },
+    {
+      "id": "marg-retard",
+      "runner": "marg-retard",
+      "titre": "Delay margin against a simulated pure delay",
+      "niveau": "B",
+      "niveau_texte": "second independent method",
+      "objectif": "Stable at 0.9× and unstable at 1.1× of the announced delay margin."
+    },
+    {
+      "id": "marg-lineaire",
+      "runner": "marg-lineaire",
+      "titre": "Linearization against the nonlinear plant; decay slope against eigenvalues",
+      "niveau": "B",
+      "niveau_texte": "second independent method",
+      "objectif": "Relative error ≤ 10⁻⁴ in open loop (measured 10⁻¹⁵); envelope slope within 5% of a slow eigenvalue."
+    },
+    {
+      "id": "marg-points",
+      "runner": "marg-points",
+      "titre": "Margins at six micro-launcher flight points, with and without authority scheduling",
+      "niveau": "B",
+      "niveau_texte": "recomputation at each point + cross-check with the design-file tool",
+      "objectif": "4 of 4 points compliant with authority scheduling; burnout outside the criteria (delay 83 ms); unexplained gap with the file's Python tool."
+    },
+    {
+      "id": "marg-calcul-main",
+      "runner": "marg-calcul-main",
+      "titre": "Hand calculation: decibels, delay = phase / angular frequency",
+      "niveau": "A",
+      "niveau_texte": "identities",
+      "objectif": "Decibels recomputed from the critical gains agree to 10⁻⁹."
+    }
+  ],
+  "interrupteurs": [],
+  "non_verifie": [
+    "Margins along the trajectory (frozen flight point only).",
+    "Margins of the 6-DOF core (5-DOF model).",
+    "Actuator Coulomb friction (ignored by the linearization).",
+    "The effect of controller sampling (discrete delay): only a continuous pure delay.",
+    "The loop gain values, without a source."
+  ],
+  "pieges": [
+    "First slope criterion (“equals the largest real part”) contradicted on the low-mode launcher (46% gap): the slowest mode is barely excited by θ; criterion replaced by “equals a slow eigenvalue to 5%” BEFORE any other correction, declared in the line.",
+    "First attempt at the high gain: the micro-launcher's instability is at 9.8 Hz (mode 2), not excited initially: growth invisible; each mode is now excited separately.",
+    "With only mode 1 excited, the bending metric was dominated by a mode that decays."
+  ],
+  "historique": [
+    {
+      "date": "2026-12-13",
+      "texte": "First version. Gains, delay and linearization confirmed by the time simulation; 3 mutants of margins.ts detected."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "Test marg-points (sheet 84): margins at six flight points; 3 of 3 mutants detected (one equivalent)."
+    }
+  ]
+}

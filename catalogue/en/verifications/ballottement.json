@@ -1,0 +1,158 @@
+{
+  "schema": "verification/1",
+  "id": "ballottement",
+  "titre": "Propellant slosh (equivalent pendulum, cylindrical tank)",
+  "verifie_le": "2026-12-12",
+  "verifie_par": "Claude (Sonnet 5.5) — not a party independent of the project",
+  "statut_global": "The kernel's mass-spring model transcribes the equations of NASA SP-106 exactly (natural frequency, modal mass, height, Miles damping: 10⁻¹²) and the kernel's free slosh follows the exact solution (3×10⁻¹² relative). The verification found ONE DEFECT, fixed: the kernel's 4th root ξ₄ (11.705996) zeroed J₁' to 2×10⁻⁶ instead of 11.706005 (no effect in flight: only mode 1 is used). KNOWN LIMITATION then RECALIBRATED (Fred's decision): the Miles correlation with prefactor 2.83 OVERESTIMATED the damping measured by SP-106 (table 4.1, 81 measurements: median ×0.79, down to ×0.47). The kernel now carries 2.23 (median of the implied prefactors): measured/predicted from ×0.60 to ×1.78. This is a FIT on a single reduced-scale experiment, not an independent validation. The kernel also neglects tank recoil (2% on the natural frequency in flight). Tank geometry, liquid fraction, baffle and effective gravity in microgravity: unsourced assumptions.",
+  "identite": {
+    "resume": "The liquid in the main tank is replaced by a mass-spring oscillator (NASA SP-106 model, linear potential-flow theory in a vertical cylinder): natural frequency ω² = (ξ₁ a/R)·tanh(ξ₁ h/R), modal mass m₁ = m_T·2R·tanh(ξ₁h/R)/[ξ₁(ξ₁²−1)h], damping by a Miles annular baffle. The mass sloshes in both planes (states 14 to 17), its excitation acceleration is the vehicle's lateral acceleration, and its reaction (force and moment about the CG) acts on the body. Radius, liquid height, liquid fraction, baffle and tank position are kernel constants (0.48·D; 0.36·L·fraction; 55% of the propellants; w = 0.08 R, d_s = 0.1 R; bottom at 78% of L).",
+    "code": [
+      {
+        "fichier": "packages/kernel/src/physics/slosh.ts",
+        "symboles": [
+          "computeCylindricalSloshModeOut",
+          "computeCylindricalSloshMode",
+          "SLOSH_XI_MODES"
+        ]
+      },
+      {
+        "fichier": "packages/kernel/src/kernel.ts",
+        "symboles": [
+          "RocketKernel.evaluateRhs (section 6b, ballottement 3D)"
+        ]
+      }
+    ],
+    "drapeaux": [
+      "slosh3D"
+    ]
+  },
+  "hypotheses": [
+    "Linear theory (small amplitudes), rigid vertical cylindrical tank, inviscid and incompressible liquid outside the baffle layer (SP-106, chapter 6 assumptions).",
+    "Only mode 1 is used; radius 0.48·D, liquid height 0.36·L·(propellant fraction), liquid = 55% of the propellants, all in ONE tank: unsourced kernel constants.",
+    "Annular baffle w = 0.08 R, depth d_s = 0.1 R, wave amplitude z̄ = 0.05 R, Miles prefactor 2.23 recalibrated on SP-106 table 4.1 (SP-106 prints 2.83; former dispersion range [2.25; 4.50]): assumptions; without a baffle, ζ = 0.002 (unsourced).",
+    "Effective gravity = thrust/mass with a FLOOR of 0.5 m/s²: in microgravity capillarity dominates and the theory no longer applies.",
+    "Slosh mass position by the “AIAA 2021” formula (not opened); the tank bottom is at 78% of the length from the nose (assumption).",
+    "The slosh equation does not account for tank recoil under the slosh force (natural frequency error ≈ m_s/(2M))."
+  ],
+  "equations": [
+    {
+      "latex": "J_1'(\\xi_n)=0,\\qquad \\omega_n^2=\\frac{\\xi_n\\,g}{R}\\tanh\\!\\left(\\frac{\\xi_n h}{R}\\right)",
+      "lecture": "natural frequencies of the liquid in a cylinder of radius R and height h (SP-106 eq. 6.18); ξ₁ = 1.841; ξ₂ = 5.331; ξ₃ = 8.536; ξ₄ = 11.706",
+      "sources": [
+        "V33"
+      ]
+    },
+    {
+      "latex": "\\frac{m_n}{m_T}=\\frac{2R\\tanh(\\xi_n h/R)}{\\xi_n(\\xi_n^2-1)\\,h},\\qquad \\frac{h_n}{h}=\\frac12-\\frac{2R}{\\xi_n h}\\tanh\\frac{\\xi_n h}{2R}",
+      "lecture": "mass of the spring-mass and its height above the center of the liquid (SP-106 eq. 6.27 and 6.28)",
+      "sources": [
+        "V33"
+      ]
+    },
+    {
+      "latex": "\\gamma=2{,}83\\,e^{-4{,}6\\,d_s/R}\\,C_1^{3/2}\\sqrt{\\bar z/R},\\qquad C_1=\\frac wR\\left(2-\\frac wR\\right),\\quad 2{,}83=\\frac{0{,}473\\times15}{\\sqrt{2\\pi}}",
+      "lecture": "damping (fraction of critical damping) by a flat ring (Miles; SP-106 eq. 4.14 to 4.16)",
+      "sources": [
+        "V33",
+        "V34"
+      ]
+    },
+    {
+      "latex": "\\ddot\\rho=-\\omega^2\\rho-2\\zeta\\omega\\dot\\rho-a_{\\text{lat}},\\qquad \\vec F_{\\text{corps}}=m_s(\\omega^2\\rho+2\\zeta\\omega\\dot\\rho)",
+      "lecture": "dynamics of the slosh mass ρ (displacement relative to the tank) and reaction force on the body",
+      "sources": []
+    },
+    {
+      "latex": "\\sum_{n\\ge1}\\frac{2}{\\xi_n^2-1}=1",
+      "lecture": "Rayleigh identity on the zeros of J₁': at low fill the whole liquid sloshes; it validates the modal mass normalization (verified numerically to 8×10⁻⁸)",
+      "sources": [
+        "V34"
+      ]
+    }
+  ],
+  "sources": [
+    "V33",
+    "V34"
+  ],
+  "calcul_main": "slo-calcul-main",
+  "epreuves": [
+    {
+      "id": "slo-modes",
+      "runner": "slo-modes",
+      "titre": "Roots of J₁', frequency, mass and height of the spring-mass against SP-106; deep and shallow limits; Rayleigh identity",
+      "niveau": "A",
+      "niveau_texte": "formulas printed in SP-106 and exact identities, recomputed here",
+      "objectif": "The zeros of J₁' are recomputed (Bessel integral + bisection) and compared with the values printed in SP-106 and with the kernel table: 9×10⁻⁶ deviation on the 4th root DISCOVERED BY THIS TEST then fixed. The kernel is compared with equations 6.18, 6.27 and 6.28 over 216 cases to 10⁻⁹; deep and shallow limits and the Rayleigh sum verified."
+    },
+    {
+      "id": "slo-miles-algebre",
+      "runner": "slo-miles-algebre",
+      "titre": "Miles damping: prefactor algebra and kernel transcription",
+      "niveau": "A",
+      "niveau_texte": "algebraic identity",
+      "objectif": "The prefactor 2.83 is recomputed by substituting (4.15) into (4.14): 0.473·15/√(2π) = 2.8326; the kernel transcribes equation 4.16 to 10⁻¹² over 48 cases. The kernel's default ζ is verified with the recalibrated prefactor."
+    },
+    {
+      "id": "slo-miles-mesures",
+      "runner": "slo-miles-mesures",
+      "titre": "Measured damping (SP-106 table 4.1, 81 measurements) against Miles: printed value 2.83 then recalibrated prefactor 2.23",
+      "niveau": "C",
+      "niveau_texte": "published measurements from one experiment (water, R = 15.1 cm, flat ring)",
+      "objectif": "With 2.83 (printed value), the driving force fell to ×0.47, below the ×0.5 to ×2 criterion set before the calculation (median ×0.79). The kernel was recalibrated to 2.23, median of the implied prefactors: the 4 methods hold the band (×0.60 to ×1.78). The test is no longer an independent validation: the recalibration uses these same measurements."
+    },
+    {
+      "id": "slo-couplage",
+      "runner": "slo-couplage",
+      "titre": "Coupling to the vehicle: exact two-body dynamics, kernel free slosh, switch, neglected recoil",
+      "niveau": "B",
+      "niveau_texte": "second dynamics (two exact bodies) and analytical solution",
+      "objectif": "A two-body reference is validated (momentum conserved, exact reduced-mass frequency); the kernel in free flight follows the exact oscillator solution to 3×10⁻¹²; the slosh3D switch freezes the state. The error due to neglected recoil stays below 2.1% of frequency along a flight of the repository's launcher."
+    },
+    {
+      "id": "slo-calcul-main",
+      "runner": "slo-calcul-main",
+      "titre": "Hand calculation: ω₁ and m₁ of the repository's launcher",
+      "niveau": "A",
+      "niveau_texte": "hand calculation",
+      "objectif": "ω₁ and m₁ recomputed step by step for the full tank of the repository's launcher and compared with the kernel."
+    }
+  ],
+  "interrupteurs": [
+    {
+      "flag": "slosh3D",
+      "attendu": "Without the flag, the slosh state ρ does not move and no slosh force or moment is applied to the body.",
+      "epreuve": "slo-couplage"
+    }
+  ],
+  "non_verifie": [
+    "The real tank: shape (ellipsoids, common LOX/RP-1 bulkhead), two propellants, radius, height and liquid fraction: kernel constants, not compared with a launcher.",
+    "The real baffle (width, depth) and the wall damping ζ = 0.002 without a baffle: no source.",
+    "The “AIAA 2021” correction of the spring-mass height: paper not opened; it differs from SP-106 by about 1 m.",
+    "Nonlinear slosh (large amplitudes, rotation in yaw, swirl) and microgravity (capillarity): outside the domain of SP-106's linear theory.",
+    "Modes 2 to 4: computed but not used by the kernel.",
+    "Closed-loop coupling with control (slosh stability under a controller): other physics.",
+    "The table 4.1 measurement is ONE reduced-scale experiment with water; no cryogenic propellant or real launcher measurement was opened."
+  ],
+  "pieges": [
+    "SP-106's γ is the ratio to critical damping (like the kernel's ζ): the comparison requires no conversion.",
+    "When the test flagged a 9×10⁻⁶ deviation on a kernel root, I first suspected my own Bessel integral: I replaced it with the trapezoidal rule (geometric convergence for this periodic integrand) WITHOUT changing the result, then cross-checked with scipy (jnp_zeros): the kernel table was indeed wrong, for ξ₄ only (ξ₁ to ξ₃ exact to 10⁻¹⁵).",
+    "The slosh mass represents only 1.3% of the total mass of the repository's launcher at full load (3.2% of the main tank liquid): the recoil error is small for this launcher, not for a stage whose liquid is a large part of the mass.",
+    "The effective gravity floor of 0.5 m/s² sets ω ≈ 0.72 rad/s in ballistic flight: a value with no physical meaning in microgravity.",
+    "Recalibrating the Miles prefactor (2.83 → 2.23) makes the measurement test pass BY CONSTRUCTION (median = 1): do not cite it as a validation. Only the residual spread (×0.60 to ×1.78) informs the uncertainty."
+  ],
+  "historique": [
+    {
+      "date": "2026-12-12",
+      "texte": "First version. The kernel transcribes SP-106 exactly (ω, m, height, Miles: 10⁻¹²); defect found and fixed: ξ₄ = 11.705996 → 11.706005 (no effect in flight, mode 4 unused). Known limitation: the Miles correlation overestimates the measured damping (median ×0.79, minimum ×0.47); criterion ×0.5 to ×2 set before the calculation, not relaxed. NASA SP-106 (40,830,259 bytes) kept locally, outside the repository."
+    },
+    {
+      "date": "2026-12-12",
+      "texte": "Hypothesis ruled out: I believed my Bessel integral (Simpson) was responsible for the ξ₄ deviation; the trapezoidal rule gives the same result to all displayed digits, and scipy confirms ξ₄ = 11.7060049: the defect was in the kernel."
+    },
+    {
+      "date": "2026-12-12",
+      "texte": "At Fred's request: the kernel's Miles prefactor recalibrated from 2.83 to 2.23 (MILES_PREFACTOR_NOMINAL, slosh.ts; used by kernel.ts and coupled_flex.ts). The former known limitation is removed from the test and replaced by an information line that keeps the 2.83 result. Monte Carlo range recalibrated the same way: [1.34; 3.97]."
+    }
+  ]
+}

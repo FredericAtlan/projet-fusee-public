@@ -1,0 +1,143 @@
+{
+  "schema": "verification/1",
+  "id": "vent",
+  "titre": "Wind: gust, mean profile, jet stream and Dryden turbulence",
+  "verifie_le": "2026-12-13",
+  "verifie_par": "Claude (Sonnet 5.5) — not a party independent of the project",
+  "statut_global": "The four wind components of the kernel are exact: 1-cosine gust (deviation 0 to 10⁻¹⁵, integral, slope, direction), 1/7 power-law mean profile and Gaussian jet stream with azimuth rotation (10⁻¹² over 24 altitudes), lateral Dryden turbulence (variance 1.03 σ² and autocorrelation within 0.009 of the MIL-HDBK-1797 theory over 1,000,000 steps; exact discrete-scheme variance by Lyapunov; seed reproducible bit for bit; Gaussian generator correct). Kernel integration: the relative wind is indeed v_ground − wind, null switch. 8 of 8 non-equivalent code mutants detected (a ninth, equivalent, does not change the code). NO computation defect. STUDY: the micro-launcher PID failure under “wind 8 m/s + jet stream 30 m/s” (note 57, angle of attack 166°) does NOT come from the jet stream (alone: normal flight, 21 km) nor from turbulence, but from the MEAN WIND: gravity-turn guidance tracks ground velocity, not air velocity; with a 20 m/s tailwind at 5-10 km the vehicle keeps an angle of attack of a few degrees, the normal force of an unstable body (static margin −6 m) accelerates the tip-over, altitude plateaus at 9.6 km, dynamic pressure climbs to 78 kPa and the launch vehicle tumbles around 80 s (thrust limiting is not at fault: without it it tumbles at 61 s). The same flight with air-velocity guidance reaches 27 km, angle of attack 10°. The kernel is not modified. Decision of Dec 13: the micro-launcher flies only in light wind; measured operating limit: mean surface wind ≈ 4.7 m/s in the worst direction (tailwind), 6.8 m/s toward the north, 8.3 m/s crosswind, over 12 m/s headwind; adopt 4.5 m/s in all directions. AIR-VELOCITY GUIDANCE (note 86): airRelativeGuidance option (vAirNed supplied by the kernel), enabled for the micro-launcher: wind limit from 4.7 to ≈ 19.5 m/s (max angle of attack 16.5° at 16 m/s), windless flights bit-for-bit identical.",
+  "identite": {
+    "resume": "The NED wind field is the sum of: mean wind V₁₀(h/10 m)^0.143 (then decay beyond 15 km), 1-cosine gust, Gaussian jet stream whose azimuth rotates with altitude, and two lateral Dryden filters (North, East) fed by a seeded Gaussian generator. The kernel subtracts the wind from the ground velocity to obtain the air velocity (angle of attack, dynamic pressure).",
+    "code": [
+      {
+        "fichier": "packages/kernel/src/physics/wind.ts",
+        "symboles": [
+          "gust1MinusCos",
+          "DrydenLateralTurbulence.step",
+          "WindField3D.evaluateNed",
+          "WindField3D.stepTurbulence"
+        ]
+      },
+      {
+        "fichier": "packages/kernel/src/kernel.ts",
+        "symboles": [
+          "RocketKernel.step_frame (stepTurbulence)",
+          "RocketKernel.evaluateRhs (windNed, vAirB)"
+        ]
+      },
+      {
+        "fichier": "packages/kernel/src/math/prng.ts",
+        "symboles": [
+          "SeededPrng.nextGaussian"
+        ]
+      }
+    ],
+    "drapeaux": [
+      "windAndDryden"
+    ]
+  },
+  "hypotheses": [
+    "Same lateral Dryden filter for both horizontal axes (no longitudinal filter), no vertical component.",
+    "The turbulence is not rescaled when speed varies: the state follows the current τ.",
+    "The mean wind is constant in time; only the gust and the turbulence vary.",
+    "The jet stream is a parametric Gaussian peak, with no real sounding.",
+    "All parameters (σ, L, V₁₀, jet peak) are scenario choices, unsourced."
+  ],
+  "equations": [
+    {
+      "latex": "w(s)=\\dfrac{w_m}{2}\\left(1-\\cos\\dfrac{2\\pi s}{d}\\right),\\quad 0<s<d",
+      "lecture": "1-cosine discrete gust; d is the total duration",
+      "sources": [
+        "V42"
+      ]
+    },
+    {
+      "latex": "V(h)=V_{10}\\left(\\dfrac{h}{10\\,\\mathrm m}\\right)^{0{,}143}",
+      "lecture": "mean boundary-layer profile (power law, exponent 1/7)",
+      "sources": [
+        "V42"
+      ]
+    },
+    {
+      "latex": "H(s)=\\sigma\\sqrt{\\dfrac{L}{\\pi V}}\\dfrac{1+\\sqrt3\\,\\tau s}{(1+\\tau s)^2},\\ \\tau=\\dfrac{L}{V},\\quad \\rho(t)=\\left(1-\\dfrac{t}{2\\tau}\\right)e^{-t/\\tau}",
+      "lecture": "lateral Dryden filter (MIL-HDBK-1797) and its autocorrelation",
+      "sources": [
+        "V42"
+      ]
+    }
+  ],
+  "sources": [
+    "V42"
+  ],
+  "calcul_main": "vent-calcul-main",
+  "epreuves": [
+    {
+      "id": "vent-rafale",
+      "runner": "vent-rafale",
+      "titre": "1-cosine gust: formula, peak, integral, slope, direction",
+      "niveau": "A",
+      "niveau_texte": "exact formula",
+      "objectif": "Zero deviation to 10⁻¹² over 1041 points; integral w_m d/2 to 10⁻⁸; zero slope at the start, maximum π w_m/d at the quarter point."
+    },
+    {
+      "id": "vent-profil",
+      "runner": "vent-profil",
+      "titre": "Mean profile, jet stream, veer, turbulence cutoff",
+      "niveau": "A",
+      "niveau_texte": "exact formulas",
+      "objectif": "N, E components to 10⁻¹² over 16 altitudes (profile) and 8 altitudes (jet), 1/e width, azimuth rotation, continuity at 15 km."
+    },
+    {
+      "id": "vent-dryden",
+      "runner": "vent-dryden",
+      "titre": "Dryden turbulence: variance, autocorrelation, discrete scheme, seed, generator",
+      "niveau": "B",
+      "niveau_texte": "second method (continuous theory and discrete Lyapunov)",
+      "objectif": "Variance within 8 % of σ² (measured 3 %), autocorrelation within 0.05 (measured 0.009), exact discrete variance, decorrelated axes, bit-for-bit reproducibility, Gaussian generator (mean, variance, kurtosis, correlation)."
+    },
+    {
+      "id": "vent-vol",
+      "runner": "vent-vol",
+      "titre": "Kernel integration and micro-launcher study under wind",
+      "niveau": "B",
+      "niveau_texte": "6-DOF flight experiment",
+      "objectif": "Air velocity = |v_ground − wind|, null switch; the jet stream alone does not make the PID fail; the mean wind alone makes it tip over; air-velocity guidance saves it."
+    },
+    {
+      "id": "vent-calcul-main",
+      "runner": "vent-calcul-main",
+      "titre": "Hand calculation: wind at 10 km, gust at the quarter point, Dryden variance",
+      "niveau": "A",
+      "niveau_texte": "identities",
+      "objectif": "21.484 m/s at 10 km; w_m/2 at the quarter point; identity of the Dryden integrals."
+    }
+  ],
+  "interrupteurs": [
+    {
+      "flag": "windAndDryden",
+      "attendu": "Disabled: wind exactly zero in the kernel.",
+      "epreuve": "vent-vol"
+    }
+  ],
+  "non_verifie": [
+    "The parameter values (σ, L, V₁₀, jet peak): unsourced.",
+    "The absence of a longitudinal filter and of a vertical component.",
+    "A real weather sounding against the parametric jet stream.",
+    "The sources MIL-F-8785C and MIL-HDBK-1797: not opened, formulas recomputed.",
+    "Falcon 9 flight under wind (note 57: the PID flies it)."
+  ],
+  "pieges": [
+    "The diagnosis in note 57 blamed the jet stream; a case-by-case decomposition shows it is the mean wind.",
+    "The criterion “a 4 m/s wind already causes tip-over”: at 4 m/s the altitude at 90 s is 15 km with max α of 8°, full tip-over appears at 6 m/s; the limit depends on the horizon.",
+    "In the air-relative experiment, the wind must be the mean wind without turbulence (the controller does not know Dryden); the experiment wraps the controller without touching the code."
+  ],
+  "historique": [
+    {
+      "date": "2026-12-13",
+      "texte": "First version. No computation defect; cause of the micro-launcher tip-over under wind identified (guidance on ground velocity); 8 mutants detected."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "Air-velocity guidance (note 86): micro-launcher wind limit ≈ 19.5 m/s."
+    }
+  ]
+}

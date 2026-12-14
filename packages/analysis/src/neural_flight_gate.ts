@@ -5,7 +5,7 @@
  *  - incidence maximale ≤ max(12°, 1,2 × celle du PID) ; braquage maximal ≤ max(3°, 1,5 × celui du PID) ; altitude finale ≥ 90 % de celle du PID ; charge q·α maximale ≤ 1,25 × celle du PID + 10⁴ Pa·deg.
  * Horizon : fin du creux de poussée + 40 s (un horizon de 80 s ne voyait pas le réseau entraîné voler 40 % plus bas à 150 s : à 80 s il était à 91 % du PID). Seuils fixés avant les mesures de la fiche 57.
  */
-import { DIAG_INDEX, type AscentRegulatorParams, type NeuralMlpSpec, type PhysicsFlags, type PropulsionTableSpec, type VehicleSpec } from '@projetfusee/specs';
+import { DIAG_INDEX, tr, type AscentRegulatorParams, type NeuralMlpSpec, type PhysicsFlags, type PropulsionTableSpec, type VehicleSpec } from '@projetfusee/specs';
 import { RocketKernel } from '@projetfusee/kernel';
 import { GravityTurnController, NeuralAscentController } from '@projetfusee/gnc';
 
@@ -99,14 +99,14 @@ export function makeFlightGate(
     limits,
     applicable: validIdx.length > 0,
     evaluate(spec: NeuralMlpSpec): FlightGateVerdict {
-      if (validIdx.length === 0) return { pass: true, metrics: { alphaDeg: 0, betaDeg: 0, altKm: 0, qAlphaPaDeg: 0 }, reason: 'garde inapplicable : le PID ne vole aucun des cas de garde' };
+      if (validIdx.length === 0) return { pass: true, metrics: { alphaDeg: 0, betaDeg: 0, altKm: 0, qAlphaPaDeg: 0 }, reason: tr('garde inapplicable : le PID ne vole aucun des cas de garde', 'guard not applicable: the PID flies none of the guard cases') };
       const all = validIdx.map((i) => ({ i, m: fly('nn', spec, FLIGHT_GATE_CASES[i]!) }));
       const reasons: string[] = [];
       for (const { i, m } of all) {
-        if (m.alphaDeg > Math.max(12, 1.2 * refAll[i]!.alphaDeg)) reasons.push(`cas ${i} : incidence ${m.alphaDeg.toFixed(1)}°`);
-        if (m.betaDeg > Math.max(3, 1.5 * refAll[i]!.betaDeg)) reasons.push(`cas ${i} : braquage ${m.betaDeg.toFixed(1)}°`);
-        if (m.qAlphaPaDeg > 1.25 * refAll[i]!.qAlphaPaDeg + 1e4) reasons.push(`cas ${i} : charge q·α ${m.qAlphaPaDeg.toFixed(0)} Pa·deg`);
-        if (m.altKm < 0.9 * refAll[i]!.altKm) reasons.push(`cas ${i} : altitude ${m.altKm.toFixed(1)} km < ${(0.9 * refAll[i]!.altKm).toFixed(1)} km`);
+        if (m.alphaDeg > Math.max(12, 1.2 * refAll[i]!.alphaDeg)) reasons.push(tr(`cas ${i} : incidence ${m.alphaDeg.toFixed(1)}°`, `case ${i}: angle of attack ${m.alphaDeg.toFixed(1)}°`));
+        if (m.betaDeg > Math.max(3, 1.5 * refAll[i]!.betaDeg)) reasons.push(tr(`cas ${i} : braquage ${m.betaDeg.toFixed(1)}°`, `case ${i}: gimbal deflection ${m.betaDeg.toFixed(1)}°`));
+        if (m.qAlphaPaDeg > 1.25 * refAll[i]!.qAlphaPaDeg + 1e4) reasons.push(tr(`cas ${i} : charge q·α ${m.qAlphaPaDeg.toFixed(0)} Pa·deg`, `case ${i}: q·α load ${m.qAlphaPaDeg.toFixed(0)} Pa·deg`));
+        if (m.altKm < 0.9 * refAll[i]!.altKm) reasons.push(tr(`cas ${i} : altitude ${m.altKm.toFixed(1)} km < ${(0.9 * refAll[i]!.altKm).toFixed(1)} km`, `case ${i}: altitude ${m.altKm.toFixed(1)} km < ${(0.9 * refAll[i]!.altKm).toFixed(1)} km`));
       }
       const metrics: FlightMetrics = { alphaDeg: Math.max(...all.map((x) => x.m.alphaDeg)), betaDeg: Math.max(...all.map((x) => x.m.betaDeg)), altKm: Math.min(...all.map((x) => x.m.altKm)), qAlphaPaDeg: Math.max(...all.map((x) => x.m.qAlphaPaDeg)) };
       return { pass: reasons.length === 0, metrics, reason: reasons.join(' ; ') };

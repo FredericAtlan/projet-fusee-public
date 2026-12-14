@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>1. Bibliothèque des cas d'études — Projet Fusée</title>
+  <title data-en="1. Case study library — Rocket Project">1. Bibliothèque des cas d'études — Projet Fusée</title>
   <link rel="stylesheet" href="./shared/theme.css" />
   <style>
     html, body {
@@ -333,54 +333,54 @@
 <body>
   <header class="topbar" style="z-index: 25;">
     <div class="brand">
-      <span>PROJET FUSÉE</span>
-      <span class="badge ok" id="dag-badge">DAG…</span>
-      <span class="badge" id="storage-badge">STOCKAGE…</span>
+      <span data-en="ROCKET PROJECT">PROJET FUSÉE</span>
+      <span class="badge ok" id="dag-badge" data-en="DAG…">DAG…</span>
+      <span class="badge" id="storage-badge" data-en="STORAGE…">STOCKAGE…</span>
     </div>
     <nav class="tabs">
-      <a href="./index.html" class="active">1. Bibliothèque</a>
-      <a href="./etude/index.html?new=1">2. Nouveau cas d'étude</a>
-      <a href="./tracabilite/index.html">Traçabilité (Graphe)</a>
-      <a href="./physiques/index.html">Catalogue physiques</a>
-      <a href="./verification/index.html">Vérification</a>
+      <a href="./index.html" class="active" data-en="1. Library">1. Bibliothèque</a>
+      <a href="./etude/index.html?new=1" data-en="2. New case study">2. Nouveau cas d'étude</a>
+      <a href="./tracabilite/index.html" data-en="Traceability (Graph)">Traçabilité (Graphe)</a>
+      <a href="./physiques/index.html" data-en="Physics catalogue">Catalogue physiques</a>
+      <a href="./verification/index.html" data-en="Verification">Vérification</a>
     </nav>
   </header>
 
   <!-- Scène 3D interactive plein écran en arrière-plan -->
-  <div id="pad-hero-3d" aria-label="Vue 3D interactive du lanceur sur son pas de tir"></div>
+  <div id="pad-hero-3d" aria-label="Vue 3D interactive du lanceur sur son pas de tir" data-en-aria="Interactive 3D view of the launcher on its launch pad"></div>
 
   <!-- Interface Bibliothèque flottante + HUD caméra 3D -->
   <div class="home-overlay">
     <aside class="library-drawer" id="library-drawer">
       <div class="drawer-header">
-        <h1>1. Bibliothèque des cas d'études</h1>
-        <div class="muted" style="font-size: 0.76rem;">
+        <h1 data-en="1. Case study library">1. Bibliothèque des cas d'études</h1>
+        <div class="muted" style="font-size: 0.76rem;" data-en="Click a case to show its launcher in 3D on its launch pad. Expand the accordions to inspect physics, tunings and runs.">
           Cliquez sur un cas pour afficher son lanceur en 3D sur son pas de tir. Dépliez les accordéons pour inspecter physiques, réglages et runs.
         </div>
         <div class="drawer-actions">
-          <a href="./etude/index.html?new=1"><button class="primary">+ Nouveau cas (2a → 2d)</button></a>
-          <a href="./tracabilite/index.html"><button>Graphe DAG</button></a>
-          <button id="btn-export">Exporter</button>
+          <a href="./etude/index.html?new=1"><button class="primary" data-en="+ New case (2a → 2d)">+ Nouveau cas (2a → 2d)</button></a>
+          <a href="./tracabilite/index.html"><button data-en="DAG graph">Graphe DAG</button></a>
+          <button id="btn-export" data-en="Export">Exporter</button>
           <label style="display:inline-flex; align-items:center; gap:0.25rem; background:var(--surface-2); border:1px solid var(--border); border-radius:6px; cursor:pointer;">
-            Importer
+            <span data-en="Import">Importer</span>
             <input type="file" id="in-import" accept=".json" style="display:none;" />
           </label>
-          <button id="btn-reset-seed" title="Revenir aux artefacts de référence initiaux">Réinitialiser</button>
+          <button id="btn-reset-seed" title="Revenir aux artefacts de référence initiaux" data-en-title="Return to the initial reference artifacts" data-en="Reset">Réinitialiser</button>
         </div>
         <div class="mini-stats">
-          <div class="mini-stat"><div class="k">Cas</div><div class="v" id="stat-studies">0</div></div>
-          <div class="mini-stat"><div class="k">Batch</div><div class="v" id="stat-batches">0</div></div>
-          <div class="mini-stat"><div class="k">Réglages</div><div class="v" id="stat-params">0</div></div>
-          <div class="mini-stat"><div class="k">Runs</div><div class="v" id="stat-runs">0</div></div>
+          <div class="mini-stat"><div class="k" data-en="Cases">Cas</div><div class="v" id="stat-studies">0</div></div>
+          <div class="mini-stat"><div class="k" data-en="Batch">Batch</div><div class="v" id="stat-batches">0</div></div>
+          <div class="mini-stat"><div class="k" data-en="Tunings">Réglages</div><div class="v" id="stat-params">0</div></div>
+          <div class="mini-stat"><div class="k" data-en="Runs">Runs</div><div class="v" id="stat-runs">0</div></div>
         </div>
       </div>
 
       <section id="study-list" class="study-stack"></section>
 
       <div class="drawer-footer-links">
-        <a href="./physiques/index.html"><button>Catalogue 22 physiques</button></a>
-        <a href="./regulateur/index.html"><button>Banc 17 états</button></a>
-        <a href="./cockpit-3d/index.html"><button>Cockpit 3D direct</button></a>
+        <a href="./physiques/index.html"><button data-en="22-physics catalogue">Catalogue 22 physiques</button></a>
+        <a href="./regulateur/index.html"><button data-en="17-state bench">Banc 17 états</button></a>
+        <a href="./cockpit-3d/index.html"><button data-en="Live 3D cockpit">Cockpit 3D direct</button></a>
       </div>
     </aside>
 
@@ -388,21 +388,21 @@
     <section class="pad-hud">
       <div class="pad-hud-title">
         <span id="hud-veh-name">Falcon 9 Block 5</span>
-        <span class="badge ok">PAS DE TIR 3D</span>
+        <span class="badge ok" data-en="3D LAUNCH PAD">PAS DE TIR 3D</span>
       </div>
-      <div class="pad-hud-specs" id="hud-veh-specs">70 m · Ø 3,7 m · 549 t · 9× Merlin 1D (7 605 kN)</div>
+      <div class="pad-hud-specs" id="hud-veh-specs" data-en="70 m · Ø 3.7 m · 549 t · 9× Merlin 1D (7,605 kN)">70 m · Ø 3,7 m · 549 t · 9× Merlin 1D (7 605 kN)</div>
       <div class="muted" id="hud-study-name" style="font-size: 0.72rem;"></div>
       <div class="pad-hud-controls">
-        <button id="btn-cam-reset">Recadrer</button>
-        <button id="btn-cam-autorot" class="primary">Rotation auto : ON</button>
-        <button id="btn-toggle-drawer">Masquer liste</button>
+        <button id="btn-cam-reset" data-en="Reframe">Recadrer</button>
+        <button id="btn-cam-autorot" class="primary" data-en="Auto-rotate: ON">Rotation auto : ON</button>
+        <button id="btn-toggle-drawer" data-en="Hide list">Masquer liste</button>
       </div>
       <div class="day-cycle-row">
-        <button id="btn-day-auto" class="primary" title="Basculer entre cycle automatique Jour/Nuit et choix manuel de l'heure">☀ Cycle : AUTO</button>
-        <input type="range" id="in-day-hour" min="0" max="24" step="0.05" value="17.65" aria-label="Heure de la journée" title="Choisir l'heure (00:00 → 24:00)" />
-        <span class="day-cycle-clock" id="val-day-clock">17:39 · Coucher</span>
+        <button id="btn-day-auto" class="primary" title="Basculer entre cycle automatique Jour/Nuit et choix manuel de l'heure" data-en-title="Switch between automatic day/night cycle and manual time selection" data-en="☀ Cycle: AUTO">☀ Cycle : AUTO</button>
+        <input type="range" id="in-day-hour" min="0" max="24" step="0.05" value="17.65" aria-label="Heure de la journée" data-en-aria="Time of day" title="Choisir l'heure (00:00 → 24:00)" data-en-title="Choose the time (00:00 → 24:00)" />
+        <span class="day-cycle-clock" id="val-day-clock" data-en="17:39 · Sunset">17:39 · Coucher</span>
       </div>
-      <div class="pad-hud-hint">Souris : glisser = tourner · molette = zoomer/dézoomer · clic droit = déplacer</div>
+      <div class="pad-hud-hint" data-en="Mouse: drag = rotate · wheel = zoom in/out · right-click = pan">Souris : glisser = tourner · molette = zoomer/dézoomer · clic droit = déplacer</div>
     </section>
   </div>
 

@@ -9,6 +9,7 @@ import {
   parseFirstStageReturnSpec,
   parsePropulsionTableSpec,
   parseVehicleSpec,
+  tr,
   validateArtifactGraph,
   type ArtifactNode,
   type ScenarioSpec,
@@ -120,7 +121,10 @@ function cmdAudit(): number {
     KERNEL_N1_EXTERNAL_OUTPUTS,
   );
   console.log(
-    `Audit graphe d'interfaces N1 : ${report.ok ? 'OK' : 'ECHEC'} (${report.subsystemsCount} sous-systèmes, ${report.signalsCount} signaux)`,
+    tr(
+      `Audit graphe d'interfaces N1 : ${report.ok ? 'OK' : 'ECHEC'} (${report.subsystemsCount} sous-systèmes, ${report.signalsCount} signaux)`,
+      `N1 interface graph audit: ${report.ok ? 'OK' : 'FAILED'} (${report.subsystemsCount} subsystems, ${report.signalsCount} signals)`,
+    ),
   );
   for (const issue of report.issues) {
     console.error(`  [${issue.severity}] ${issue.code} (${issue.signal}): ${issue.message}`);
@@ -138,7 +142,7 @@ function cmdVerify(): number {
     KERNEL_N1_EXTERNAL_INPUTS,
     KERNEL_N1_EXTERNAL_OUTPUTS,
   );
-  console.log(`[Couplage] Graphe d'interfaces : ${audit.ok ? 'PASS' : 'FAIL'} (${audit.subsystemsCount} modules, ${audit.signalsCount} signaux)`);
+  console.log(tr(`[Couplage] Graphe d'interfaces : ${audit.ok ? 'PASS' : 'FAIL'} (${audit.subsystemsCount} modules, ${audit.signalsCount} signaux)`, `[Coupling] Interface graph: ${audit.ok ? 'PASS' : 'FAIL'} (${audit.subsystemsCount} modules, ${audit.signalsCount} signals)`));
   if (!audit.ok) failed += 1;
 
   // 1. NASA Atmos 06 officiel (Cd constant 0.10, sans bosse transsonique)
@@ -176,7 +180,7 @@ function cmdVerify(): number {
   const nasaVeChk = checkSeriesAgainstNasaEnvelope(veSimNasa, nasa06.envelope_series, 'v_ned_e_m_s');
   const nasaOk = nasaAltChk.maxAbsVsMean < 0.5 && nasaVdChk.maxAbsVsMean < 0.1 && nasaVeChk.maxAbsVsMean < 0.005;
   console.log(
-    `[NASA Atmos 06] ${nasaOk ? 'PASS' : 'FAIL'} | alt vs moy: ${nasaAltChk.maxAbsVsMean.toFixed(4)} m (hors env: ${nasaAltChk.maxExcessOutsideEnvelope.toFixed(4)} m) | vD: ${nasaVdChk.maxAbsVsMean.toFixed(4)} m/s | vE Coriolis: ${nasaVeChk.maxAbsVsMean.toFixed(6)} m/s`,
+    `[NASA Atmos 06] ${nasaOk ? 'PASS' : 'FAIL'} | ${tr('alt vs moy', 'alt vs mean')}: ${nasaAltChk.maxAbsVsMean.toFixed(4)} m (${tr('hors env', 'outside env')}: ${nasaAltChk.maxExcessOutsideEnvelope.toFixed(4)} m) | vD: ${nasaVdChk.maxAbsVsMean.toFixed(4)} m/s | vE Coriolis: ${nasaVeChk.maxAbsVsMean.toFixed(6)} m/s`,
   );
   if (!nasaOk) failed += 1;
 
@@ -221,7 +225,7 @@ function cmdVerify(): number {
   const massRel = Math.abs(invS3.burnedMassKg - s3Meta.invariants.burned_mass_kg) / s3Meta.invariants.burned_mass_kg;
   const s3Ok = impRel < 1e-3 && massRel < 1e-3;
   console.log(
-    `[S3 Moteur 0D]  ${s3Ok ? 'PASS' : 'FAIL'} | imp rel: ${(impRel * 100).toFixed(5)} % | masse rel: ${(massRel * 100).toFixed(5)} %`,
+    `[S3 Moteur 0D]  ${s3Ok ? 'PASS' : 'FAIL'} | imp rel: ${(impRel * 100).toFixed(5)} % | ${tr('masse', 'mass')} rel: ${(massRel * 100).toFixed(5)} %`,
   );
   if (!s3Ok) failed += 1;
 
@@ -268,7 +272,7 @@ function cmdVerify(): number {
   const maxQDiff = Math.abs(maxQSim - maxQRef);
   const s2Ok = s2AltErr.maxRelError < 1e-4 && s2MassErr.maxAbsError < 1e-2 && maxQDiff < 50.0;
   console.log(
-    `[S2 Ascent N2]  ${s2Ok ? 'PASS' : 'FAIL'} | alt rel: ${(s2AltErr.maxRelError * 100).toFixed(5)} % (max ${s2AltErr.maxAbsError.toFixed(3)} m @ t=${s2AltErr.worstTimeS}s) | masse: ${s2MassErr.maxAbsError.toExponential(3)} kg @ t=${s2MassErr.worstTimeS}s | Max-Q diff: ${maxQDiff.toFixed(2)} Pa`,
+    `[S2 Ascent N2]  ${s2Ok ? 'PASS' : 'FAIL'} | alt rel: ${(s2AltErr.maxRelError * 100).toFixed(5)} % (max ${s2AltErr.maxAbsError.toFixed(3)} m @ t=${s2AltErr.worstTimeS}s) | ${tr('masse', 'mass')}: ${s2MassErr.maxAbsError.toExponential(3)} kg @ t=${s2MassErr.worstTimeS}s | Max-Q diff: ${maxQDiff.toFixed(2)} Pa`,
   );
   if (!s2Ok) failed += 1;
 
@@ -369,7 +373,7 @@ function cmdVerify(): number {
 
   const c4 = runConcordanceC4(rocketBase, gainsN2, DEFAULT_EMA_PARAMS);
   console.log(
-    `[C4 Marges<->T] ${c4.allAgreed ? 'PASS' : 'FAIL'} (${c4.cases.filter((c) => c.agreed).length}/${c4.cases.length} accords binaires)`,
+    `[C4 Marges<->T] ${c4.allAgreed ? 'PASS' : 'FAIL'} (${c4.cases.filter((c) => c.agreed).length}/${c4.cases.length} ${tr('accords binaires', 'binary agreements')})`,
   );
   if (!c4.allAgreed || process.argv.includes('--verbose')) {
     for (const c of c4.cases) {
@@ -397,7 +401,7 @@ function cmdFalcon9(verbose = true): number {
   const f9 = parseVehicleSpec(f9Raw);
   const retSpec = f9.firstStageReturn;
   if (!retSpec) {
-    console.error('[Falcon 9]     FAIL | section retour_premier_etage absente');
+    console.error(tr('[Falcon 9]     FAIL | section retour_premier_etage absente', '[Falcon 9]     FAIL | section retour_premier_etage missing'));
     return 1;
   }
 
@@ -422,8 +426,8 @@ function cmdFalcon9(verbose = true): number {
   const fullChamp = runFullReturnChampionship(retSpec, laws);
 
   if (verbose) {
-    console.log('\n--- Championnat Hoverslam terminal (10 cas dispersés) ---');
-    console.log('Loi                      | Succès | Ergols moy | max|x|  | max|vz| | max|tilt| | CPU');
+    console.log(tr('\n--- Championnat Hoverslam terminal (10 cas dispersés) ---', '\n--- Terminal hoverslam championship (10 dispersed cases) ---'));
+    console.log(tr('Loi                      | Succès | Ergols moy | max|x|  | max|vz| | max|tilt| | CPU', 'Law                      | Success| Avg propel | max|x|  | max|vz| | max|tilt| | CPU'));
     for (const e of landChamp) {
       console.log(
         `${e.guidanceName.padEnd(24)} | ${String(e.successCount).padStart(2)}/${e.totalCases}  | ${Number.isFinite(e.meanPropellantKg) ? `${e.meanPropellantKg.toFixed(0)} kg`.padStart(10) : '       N/A'} | ${e.maxAbsXContactM.toFixed(1).padStart(6)}m | ${e.maxAbsVContactMS.toFixed(2).padStart(6)} | ${e.maxAbsTiltDeg.toFixed(2).padStart(8)}° | ${e.cpuTimeMs.toFixed(1)} ms`,
@@ -437,8 +441,8 @@ function cmdFalcon9(verbose = true): number {
       }
     }
 
-    console.log(`\n--- Championnat Retour complet MECO -> Barge (barge à ${(fullChamp.sBargeM / 1e3).toFixed(1)} km, 5 cas) ---`);
-    console.log('Loi                      | Succès | Ergols moy | max|x|  | max|vz| | max|tilt| | CPU');
+    console.log(tr(`\n--- Championnat Retour complet MECO -> Barge (barge à ${(fullChamp.sBargeM / 1e3).toFixed(1)} km, 5 cas) ---`, `\n--- Full return championship MECO -> Barge (barge at ${(fullChamp.sBargeM / 1e3).toFixed(1)} km, 5 cases) ---`));
+    console.log(tr('Loi                      | Succès | Ergols moy | max|x|  | max|vz| | max|tilt| | CPU', 'Law                      | Success| Avg propel | max|x|  | max|vz| | max|tilt| | CPU'));
     for (const e of fullChamp.entries) {
       console.log(
         `${e.guidanceName.padEnd(24)} | ${String(e.successCount).padStart(2)}/${e.totalCases}   | ${Number.isFinite(e.meanPropellantKg) ? `${e.meanPropellantKg.toFixed(0)} kg`.padStart(10) : '       N/A'} | ${e.maxAbsXContactM.toFixed(1).padStart(6)}m | ${e.maxAbsVContactMS.toFixed(2).padStart(6)} | ${e.maxAbsTiltDeg.toFixed(2).padStart(8)}° | ${e.cpuTimeMs.toFixed(1)} ms`,
@@ -464,7 +468,7 @@ function cmdFalcon9(verbose = true): number {
     springFull.successCount === springFull.totalCases &&
     convexFull.successCount === convexFull.totalCases;
   console.log(
-    `[F9 Retour]     ${guidOk ? 'PASS' : 'FAIL'} | Barge ${(fullChamp.sBargeM / 1e3).toFixed(1)} km | Hoverslam: spring ${springLand.successCount}/${springLand.totalCases}, convexe ${convexLand.successCount}/${convexLand.totalCases} | Retour complet: spring ${springFull.successCount}/${springFull.totalCases}, convexe ${convexFull.successCount}/${convexFull.totalCases}`,
+    `[F9 Retour]     ${guidOk ? 'PASS' : 'FAIL'} | Barge ${(fullChamp.sBargeM / 1e3).toFixed(1)} km | Hoverslam: spring ${springLand.successCount}/${springLand.totalCases}, ${tr('convexe', 'convex')} ${convexLand.successCount}/${convexLand.totalCases} | ${tr('Retour complet', 'Full return')}: spring ${springFull.successCount}/${springFull.totalCases}, ${tr('convexe', 'convex')} ${convexFull.successCount}/${convexFull.totalCases}`,
   );
 
   return ascentOk && guidOk ? 0 : 1;
@@ -474,7 +478,7 @@ function cmdBatch(campaignArg?: string): number {
   const relPath = campaignArg ?? 'data/campaigns/maxq_gain_sweep.json';
   const fullPath = path.isAbsolute(relPath) ? relPath : path.join(REPO_ROOT, relPath);
   if (!fs.existsSync(fullPath)) {
-    console.error(`[Batch] Campagne introuvable : ${fullPath}`);
+    console.error(tr(`[Batch] Campagne introuvable : ${fullPath}`, `[Batch] Campaign not found: ${fullPath}`));
     return 1;
   }
   const config: BatchCampaignConfig = JSON.parse(fs.readFileSync(fullPath, 'utf-8'));
@@ -502,11 +506,11 @@ function cmdBatch(campaignArg?: string): number {
     if (config.kind === 'gain_sweep') {
       report = runGainSweepBatch(flexMaxQ, config);
       console.log(
-        `[Batch gain_sweep] ${report.name} | ${report.stableCount}/${report.totalPoints} stables | ${report.compliantCount}/${report.totalPoints} conformes`,
+        `[Batch gain_sweep] ${report.name} | ${report.stableCount}/${report.totalPoints} ${tr('stables', 'stable')} | ${report.compliantCount}/${report.totalPoints} ${tr('conformes', 'compliant')}`,
       );
       if (report.bestPoint) {
         console.log(
-          `  Meilleur point : kp=${report.bestPoint.kp} kd=${report.bestPoint.kd} | LFGM ${report.bestPoint.lfgmDb.toFixed(2)} dB | HFGM ${report.bestPoint.hfgmDb.toFixed(2)} dB | PM ${report.bestPoint.phaseMarginDeg.toFixed(1)}° | DM ${report.bestPoint.delayMarginMs.toFixed(1)} ms`,
+          `  ${tr('Meilleur point', 'Best point')} : kp=${report.bestPoint.kp} kd=${report.bestPoint.kd} | LFGM ${report.bestPoint.lfgmDb.toFixed(2)} dB | HFGM ${report.bestPoint.hfgmDb.toFixed(2)} dB | PM ${report.bestPoint.phaseMarginDeg.toFixed(1)}° | DM ${report.bestPoint.delayMarginMs.toFixed(1)} ms`,
         );
       }
     } else {
@@ -519,7 +523,7 @@ function cmdBatch(campaignArg?: string): number {
       };
       report = runLhsFlexBatch(flexMaxQ, gainsN2, config);
       console.log(
-        `[Batch lhs_flex_margins] ${report.name} | ${report.summary.nCompliant}/${report.summary.nSamples} conformes | min LFGM ${report.summary.minLfgmDb.toFixed(2)} dB | min HFGM ${report.summary.minHfgmDb.toFixed(2)} dB`,
+        `[Batch lhs_flex_margins] ${report.name} | ${report.summary.nCompliant}/${report.summary.nSamples} ${tr('conformes', 'compliant')} | min LFGM ${report.summary.minLfgmDb.toFixed(2)} dB | min HFGM ${report.summary.minHfgmDb.toFixed(2)} dB`,
       );
     }
   } else {
@@ -527,14 +531,14 @@ function cmdBatch(campaignArg?: string): number {
       JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'data/vehicles/falcon9.json'), 'utf-8')),
     );
     if (!f9.firstStageReturn) {
-      console.error('[Batch] Section retour_premier_etage absente dans data/vehicles/falcon9.json');
+      console.error(tr('[Batch] Section retour_premier_etage absente dans data/vehicles/falcon9.json', '[Batch] Section retour_premier_etage missing in data/vehicles/falcon9.json'));
       return 1;
     }
     report = runFalcon9LandingGridBatch(f9.firstStageReturn, config);
     console.log(`[Batch falcon9_landing_grid] ${report.name}`);
     for (const s of report.summaryByLaw) {
       console.log(
-        `  ${s.guidanceName.padEnd(24)} : ${s.successCount}/${s.totalCases} (${(s.successRate * 100).toFixed(0)} %) | ergols moy ${Number.isFinite(s.meanPropellantKg) ? `${s.meanPropellantKg.toFixed(0)} kg` : 'N/A'}`,
+        `  ${s.guidanceName.padEnd(24)} : ${s.successCount}/${s.totalCases} (${(s.successRate * 100).toFixed(0)} %) | ${tr('ergols moy', 'avg propellant')} ${Number.isFinite(s.meanPropellantKg) ? `${s.meanPropellantKg.toFixed(0)} kg` : 'N/A'}`,
       );
     }
   }
@@ -548,7 +552,7 @@ function cmdBatch(campaignArg?: string): number {
     const csvPath = path.join(outDir, `${base}.result.csv`);
     fs.writeFileSync(jsonPath, JSON.stringify(report, null, 2) + '\n', 'utf-8');
     fs.writeFileSync(csvPath, batchReportToCsv(report), 'utf-8');
-    console.log(`  Exporté : ${jsonPath}\n  Exporté : ${csvPath}`);
+    console.log(tr(`  Exporté : ${jsonPath}\n  Exporté : ${csvPath}`, `  Exported: ${jsonPath}\n  Exported: ${csvPath}`));
   }
   return 0;
 }
@@ -768,7 +772,7 @@ function cmdSeedArtifacts(): number {
 
   const check = validateArtifactGraph(nodes);
   if (!check.ok) {
-    console.error('[Artifacts] Graphe invalide :', check.issues.join(' ; '));
+    console.error(tr('[Artifacts] Graphe invalide :', '[Artifacts] Invalid graph:'), check.issues.join(' ; '));
     return 1;
   }
 
@@ -776,7 +780,10 @@ function cmdSeedArtifacts(): number {
     fs.writeFileSync(path.join(outDir, `${n.id}.json`), JSON.stringify(n, null, 2) + '\n', 'utf-8');
   }
   console.log(
-    `[Artifacts] ${nodes.length} artefacts générés dans data/artifacts/ (${check.edgeCount} liens, graphe DAG valide)`,
+    tr(
+      `[Artifacts] ${nodes.length} artefacts générés dans data/artifacts/ (${check.edgeCount} liens, graphe DAG valide)`,
+      `[Artifacts] ${nodes.length} artifacts generated in data/artifacts/ (${check.edgeCount} links, valid DAG)`,
+    ),
   );
   return 0;
 }
@@ -809,13 +816,13 @@ function cmdE2eBatch(): number {
     ),
   });
 
-  console.log(`\n=== BATCH COMPLET BOUT-EN-BOUT (1. Bibliothèque → 2a → 2b → 2c → 2d → DAG) ===`);
+  console.log(tr(`\n=== BATCH COMPLET BOUT-EN-BOUT (1. Bibliothèque → 2a → 2b → 2c → 2d → DAG) ===`, `\n=== FULL END-TO-END BATCH (1. Library → 2a → 2b → 2c → 2d → DAG) ===`));
   for (const c of report.checks) {
     console.log(`[${c.passed ? 'PASS' : 'FAIL'}] ${c.id.padEnd(24)} | ${c.title}`);
     console.log(`       ${c.summary}`);
   }
   console.log(
-    `=== RÉSULTAT : ${report.passedCount}/${report.totalCount} PASS (${report.elapsedMs} ms) ===\n`,
+    tr(`=== RÉSULTAT : ${report.passedCount}/${report.totalCount} PASS (${report.elapsedMs} ms) ===\n`, `=== RESULT: ${report.passedCount}/${report.totalCount} PASS (${report.elapsedMs} ms) ===\n`),
   );
   return report.passed ? 0 : 1;
 }

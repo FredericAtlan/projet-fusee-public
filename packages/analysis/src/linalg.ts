@@ -1,3 +1,4 @@
+import { tr } from '@projetfusee/specs';
 /**
  * Algèbre linéaire headless (@projetfusee/analysis) :
  * - Valeurs propres réelles/complexes par QR à double décalage de Francis (équilibrage + Hessenberg).
@@ -174,7 +175,7 @@ export function eigenvaluesQR(aIn: readonly (readonly number[])[]): Complex[] {
           nn -= 2;
         } else {
           if (its === 80) {
-            throw new Error('eigenvaluesQR : absence de convergence');
+            throw new Error(tr('eigenvaluesQR : absence de convergence', 'eigenvaluesQR: no convergence'));
           }
           if (its === 10 || its === 20 || its === 40) {
             t += x;
@@ -302,7 +303,7 @@ export function solveResolventComplex(
       }
     }
     if (maxMag < 1e-18) {
-      throw new Error(`solveResolventComplex : matrice singulière à w=${omegaRadS}`);
+      throw new Error(tr(`solveResolventComplex : matrice singulière à w=${omegaRadS}`, `solveResolventComplex: singular matrix at w=${omegaRadS}`));
     }
     if (pivotRow !== col) {
       for (let c = col; c < n; c += 1) {
@@ -384,7 +385,7 @@ export function brentRoot(fn: (x: number) => number, aIn: number, bIn: number, t
   if (Math.abs(fa) < 1e-15) return a;
   if (Math.abs(fb) < 1e-15) return b;
   if (fa * fb > 0.0) {
-    throw new Error(`brentRoot : pas de changement de signe sur [${a}, ${b}] (fa=${fa}, fb=${fb})`);
+    throw new Error(tr(`brentRoot : pas de changement de signe sur [${a}, ${b}] (fa=${fa}, fb=${fb})`, `brentRoot: no sign change on [${a}, ${b}] (fa=${fa}, fb=${fb})`));
   }
 
   let c = a;

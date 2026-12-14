@@ -94,7 +94,7 @@
      "version": "TS headless",
      "fichier": "packages/kernel/src/kernel.ts",
      "symbole": "RocketKernel.evaluateRhs",
-     "ligne": 477,
+     "ligne": 478,
      "extrait": "private evaluateRhs(",
      "statut": "verifie",
      "note": "6-DOF WGS-84 sur Float64Array(44), Δr_ECI relatif, NASA Atmos 06 à 0,0000 m hors enveloppe et S2 à 0,6 mm. Vérifié le 12/12/2026 (fiche 46) : équations d'Euler, quaternion, angles d'Euler, chaîne de repères et translation sous poussée contre des solutions exactes, des invariants et une seconde formulation indépendante ; aucun défaut trouvé"
@@ -753,7 +753,7 @@
      "version": "TS headless",
      "fichier": "packages/kernel/src/kernel.ts",
      "symbole": "RocketKernel (amortissement de jet)",
-     "ligne": 879,
+     "ligne": 880,
      "extrait": "if (flags.jetDamping",
      "statut": "verifie",
      "note": "Couple −(İ + ṁ(l² + R²/4))·ω en tangage et lacet. Vérifié le 12/12/2026 (fiche 47) par quadrature du moment cinétique du gaz éjecté et par mesure d'accélération angulaire (10⁻⁸ rad/s²) ; roulis nul ; articles cités non ouverts"
@@ -858,7 +858,7 @@
      "version": "TS headless 6-DOF temps réel",
      "fichier": "packages/kernel/src/kernel.ts",
      "symbole": "RocketKernel (flexion 3D 2 modes × 2 plans + IMU + Notch)",
-     "ligne": 790,
+     "ligne": 791,
      "extrait": "if (flags.flexBending3D)",
      "statut": "verifie",
      "note": "Vérifié le 12/12/2026 (fiche 50) : oscillateur modal exact (8×10⁻⁹ m de la solution analytique), lois d'échelle de normalisation exactes, forme du mode 1 proche d'une poutre libre-libre ; LOI D'ÉCHELLE DES FRÉQUENCES trop haute (4,45 Hz contre 2,9 Hz mesuré pour le Saturn SA-1, +53 %), non corrigée ; amplitudes, ζ et loi de masse sans source"
@@ -1037,7 +1037,7 @@
      "version": "TS headless",
      "fichier": "packages/kernel/src/physics/slosh.ts",
      "symbole": "computeCylindricalSloshMode",
-     "ligne": 95,
+     "ligne": 96,
      "extrait": "export function computeCylindricalSloshMode(",
      "statut": "verifie",
      "note": "Vérifié le 12/12/2026 (fiche 51) : ω, m, hauteur et amortissement de Miles transcrivent exactement NASA SP-106 (10⁻¹²) ; défaut corrigé : ξ₄ = 11,705996 → 11,706005 (sans effet en vol) ; préfacteur de Miles RECALÉ de 2,83 à 2,23 sur les mesures de SP-106 tableau 4.1 (médiane ×0,79 avant recalage)"
@@ -1047,7 +1047,7 @@
      "version": "TS headless 6-DOF temps réel",
      "fichier": "packages/kernel/src/kernel.ts",
      "symbole": "RocketKernel (ballottement 3D 2 axes couplé)",
-     "ligne": 445,
+     "ligne": 446,
      "extrait": "if (flags.slosh3D)",
      "statut": "verifie",
      "note": "Vérifié le 12/12/2026 (fiche 51) : ballottement libre à 3×10⁻¹² de la solution exacte, interrupteur slosh3D conforme ; le recul du réservoir est négligé (≈ 2 % sur la pulsation en vol) ; géométrie du réservoir, fraction de liquide et cloison : hypothèses sans source"
@@ -1666,7 +1666,7 @@
      "version": "TS headless",
      "fichier": "packages/kernel/src/kernel.ts",
      "symbole": "RocketKernel.step_frame (multi-cadence RK4 + Strang)",
-     "ligne": 338,
+     "ligne": 339,
      "extrait": "step_frame(dtFrame: number)",
      "statut": "verifie",
      "note": "RK4 + Strang exponentiel exact sur i_q, zéro allocation interne, convergence ordre > 1,85"
@@ -2312,7 +2312,7 @@
      "version": "TS headless",
      "fichier": "packages/gnc/src/neural_controller.ts",
      "symbole": "NeuralMlpModel, NeuralAscentController & NeuralLandingGuidance",
-     "ligne": 36,
+     "ligne": 37,
      "extrait": "export class NeuralMlpModel",
      "statut": "verifie",
      "note": "Zéro allocation en boucle RK4, entraîné par trainAscentNeuralBatch / trainLandingNeuralBatch"
@@ -2353,7 +2353,7 @@
      "version": "TS headless",
      "fichier": "packages/kernel/src/kernel.ts",
      "symbole": "RocketKernel.step_frame",
-     "ligne": 338,
+     "ligne": 339,
      "extrait": "step_frame(dtFrame: number)",
      "statut": "verifie"
     }

@@ -1,0 +1,103 @@
+{
+  "schema": "verification/1",
+  "id": "tuyere-decollement",
+  "titre": "Nozzle: flow separation and side loads",
+  "verifie_le": "2026-12-12",
+  "verifie_par": "Claude (Sonnet 5.5) — not a party independent of the project",
+  "statut_global": "Partial. Verified: the Schmucker (eq. 11) and Kalt-Bendall (eq. 10) criteria against the formulas printed in NASA TM-77396, the separation position against an independent algorithm, the nozzle contour. Discrepancy noted: Summerfield constant 0.35 in the model against 0.4 in the report (no effect by default). NOT verified: the Stark criterion, the side loads (unsourced coefficients) and any comparison with a real nozzle.",
+  "identite": {
+    "resume": "The model computes the 1D isentropic flow in a bell nozzle (order-2 Bézier contour of Rao type, 80 stations), locates the first station where the ideal wall pressure falls below the critical separation pressure (average of the Schmucker and Stark criteria by default), corrects the thrust accordingly and adds empirical side loads (FSS and RSS modes).",
+    "code": [
+      {
+        "fichier": "prototypes/launchsim-vv-n2/src/launchsim/physics/propulsion_0d.py",
+        "symboles": [
+          "separation_pressure_ratio",
+          "evaluate_nozzle_1d",
+          "solve_supersonic_mach",
+          "NozzleGeometry"
+        ]
+      }
+    ],
+    "drapeaux": []
+  },
+  "hypotheses": [
+    "1D isentropic flow without boundary layer; separation appears at the first station whose ideal wall pressure falls below the criterion.",
+    "The default criterion is the average of Schmucker and Stark; Stark (π/(3M), bounded at 0.95) is not verified.",
+    "Beyond the separation point, the wall pressure rises exponentially toward 0.96 p_a (empirical recompression law).",
+    "The side loads are empirical formulas with fixed coefficients (0.08; 0.14; 0.72/0.28; 0.032; 14.5 Hz) without open source.",
+    "Divergence factor λ = ½(1 + cos θ_mean) applied to the momentum."
+  ],
+  "equations": [
+    {
+      "latex": "\\frac{p_s}{p_a}=(1.88\\,M_s-1)^{-0.64}",
+      "lecture": "Schmucker empirical criterion (eq. 11 of NASA TM-77396): p_s wall pressure at separation, M_s local Mach",
+      "sources": [
+        "V26"
+      ]
+    },
+    {
+      "latex": "\\frac{p_s}{p_a}=0.667\\left(\\frac{p_c}{p_a}\\right)^{-0.2}",
+      "lecture": "Kalt-Bendall criterion (eq. 10)",
+      "sources": [
+        "V26"
+      ]
+    },
+    {
+      "latex": "\\frac{p_s}{p_a}\\approx0.4\\quad(p_c/p_a\\approx15\\text{ to }20)",
+      "lecture": "Summerfield criterion (eq. 7): the report specifies that the value decreases at higher pressure",
+      "sources": [
+        "V26"
+      ]
+    },
+    {
+      "latex": "p_w(x)=p_c\\left(1+\\tfrac{\\gamma-1}2M(x)^2\\right)^{-\\frac\\gamma{\\gamma-1}}",
+      "lecture": "ideal (attached) wall pressure along the divergent section",
+      "sources": [
+        "V27"
+      ]
+    }
+  ],
+  "sources": [
+    "V26",
+    "V27"
+  ],
+  "calcul_main": "mot-calcul-main",
+  "epreuves": [
+    {
+      "id": "mot-tuyere-ideale",
+      "runner": "mot-tuyere-ideale",
+      "titre": "Ideal nozzle recomputed here against the exported table",
+      "niveau": "B",
+      "niveau_texte": "second formulation (area-Mach bisection)",
+      "objectif": "Exit Mach, exhaust velocity and thrusts recomputed independently against the table read by the core; no separation at sea level at full power, consistent with the Schmucker criterion."
+    },
+    {
+      "id": "mot-decollement",
+      "runner": "mot-decollement",
+      "titre": "Separation criteria against the printed formulas, separation position and contour",
+      "niveau": "C",
+      "niveau_texte": "printed formulas from a primary source (NASA TM-77396) and independent algorithm",
+      "objectif": "Schmucker and Kalt-Bendall against the report, separation position against an independent algorithm (5 pressures), nozzle contour; Summerfield and Stark flagged."
+    }
+  ],
+  "interrupteurs": [],
+  "non_verifie": [
+    "The Stark criterion (half of the default criterion): paper not opened.",
+    "The recompression law beyond separation (0.96 p_a) and the thrust of the separated zone: empirical, not compared.",
+    "The FSS/RSS side loads: unsourced coefficients (Östlund and Dumnov not opened).",
+    "Any comparison with real nozzle measurements (observed separation, measured wall pressure).",
+    "The agreement of the criteria themselves with measurements: Schmucker gives an AVERAGE correlation over chemical-propellant engines, not the separation position of a given nozzle (the report says so itself).",
+    "Absolute separation values outside 1D isentropic flow (boundary layer, real contour)."
+  ],
+  "pieges": [
+    "A nozzle can separate without the model's thrust showing it strongly: the separated zone is only a first-order pressure correction.",
+    "The model's Summerfield constant 0.35 is not the report's value 0.4 but is used only if that criterion is selected.",
+    "PDF OCR degrades eq. 11 (“0064” for −0.64): the reading relies on context and exact agreement with the model."
+  ],
+  "historique": [
+    {
+      "date": "2026-12-12",
+      "texte": "First version. Schmucker and Kalt-Bendall criteria found in NASA TM-77396 (archived, 3.28 MB); separation position identical to that of an independent algorithm. Discrepancy noted: Summerfield 0.35 in the model, 0.4 in the report."
+    }
+  ]
+}

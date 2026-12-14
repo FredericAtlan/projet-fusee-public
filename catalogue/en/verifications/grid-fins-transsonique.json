@@ -1,0 +1,80 @@
+{
+  "schema": "verification/1",
+  "verifie_le": "2026-12-13",
+  "verifie_par": "Claude (Sonnet 5.5) — not a party independent of the project",
+  "sources": [
+    "V44"
+  ],
+  "calcul_main": "ret-calcul-main",
+  "id": "grid-fins-transsonique",
+  "titre": "Return drag and grid fins (transonic loss)",
+  "statut_global": "The formulas are exact: Cd(Mach) at the reference points (1.0; 1.3; 1.6; 1.35; 1.30), continuity at the junctions (10⁻⁹), bounds 1.0 to 1.6; grid-fin effectiveness 1 − losses·exp(−((M − Mc)/width)²) exact over Mach 0 to 6, value at the center (0.55), at one width (0.834), symmetry, floor 0.20. 2 of 2 mutants detected (Cd and effectiveness). MAJOR CAVEAT: all the values (Cd, losses 0.45, center Mach 1.0, width 0.2) are ASSUMPTIONS of the vehicle file, with no wind tunnel or flight measurement: only the shape of the formula is verified. The grid-fin torque in the attitude controller is not covered.",
+  "identite": {
+    "resume": "The axial drag coefficient with engines forward is a piecewise-linear function of Mach (transonic bump). Grid-fin effectiveness drops in the transonic regime through cell choking (Gaussian), with a floor.",
+    "code": [
+      {
+        "fichier": "packages/kernel/src/physics/first_stage_return.ts",
+        "symboles": [
+          "boosterRetroCd",
+          "gridFinEffectiveness"
+        ]
+      }
+    ],
+    "drapeaux": [
+      "enableGridFinTransonicLoss"
+    ]
+  },
+  "hypotheses": [
+    "Piecewise Cd(Mach): 1.0 below Mach 0.8; 1.6 at Mach 1.2; 1.35 at Mach 3; 1.30 beyond.",
+    "Effectiveness = 1 − 0.45·exp(−((M − 1)/0.2)²), floor 0.2.",
+    "No source: “HYPOTHÈSE” in data/vehicles/falcon9.json."
+  ],
+  "equations": [
+    {
+      "latex": "\\eta(M)=\\max\\!\\left(0.2,\\ 1-\\Lambda\\,e^{-((M-M_c)/w)^2}\\right)",
+      "lecture": "grid-fin effectiveness versus Mach",
+      "sources": [
+        "V44"
+      ]
+    }
+  ],
+  "epreuves": [
+    {
+      "id": "ret-aero",
+      "runner": "ret-aero",
+      "titre": "Cd(Mach) and grid-fin effectiveness against their definitions",
+      "niveau": "A",
+      "niveau_texte": "exact formulas",
+      "objectif": "Gap 0 to 10⁻¹² at the reference points; continuity; symmetry; floor."
+    },
+    {
+      "id": "ret-calcul-main",
+      "runner": "ret-calcul-main",
+      "titre": "Hand calculation (shared with the full return)",
+      "niveau": "A",
+      "niveau_texte": "identities",
+      "objectif": "See the full-return page."
+    }
+  ],
+  "interrupteurs": [
+    {
+      "flag": "enableGridFinTransonicLoss",
+      "attendu": "Disabled: effectiveness equal to 1 everywhere.",
+      "epreuve": "ret-aero"
+    }
+  ],
+  "non_verifie": [
+    "All the numerical values (wind tunnel or flight).",
+    "The grid-fin torque and lift in flight (cTorque × q, cLift × q × A): not covered.",
+    "The effect of angle of attack."
+  ],
+  "pieges": [
+    "The values read as “exact” because the formula is simple; this says nothing about their realism."
+  ],
+  "historique": [
+    {
+      "date": "2026-12-13",
+      "texte": "First version (sheet 67). No major calculation defect; caveats on the assumptions and on the −15 m/s wind case."
+    }
+  ]
+}

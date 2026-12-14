@@ -1,0 +1,142 @@
+{
+  "schema": "verification/1",
+  "id": "monte-carlo-3d-disperse",
+  "titre": "Monte Carlo campaigns: Latin hypercube, dispersed margins, ascent bundle, barge landing dispersion",
+  "verifie_le": "2026-12-13",
+  "verifie_par": "Claude (Sonnet 5.5) — not a party independent of the project",
+  "statut_global": "The Latin hypercube is exact (one value per stratum for 6 sizes, Kolmogorov-Smirnov ≤ 1/n, mean and variance of the uniform distribution to 10⁻⁶, correlation between columns 0.09 for an expected noise of 0.03, bit-reproducible, permutation fixed points consistent with a uniform permutation). The three campaigns recomputed by an independent rewrite coincide to 10⁻⁹ with the kernel: dispersed margins (24 draws, no difference on minima, worst poles and number of compliant draws), Falcon 9 ascent bundle (ranges ±2% thrust, ±1.2% mass, jet stream 12 to 42 m/s, pitchover ±0.45°, aggregates recomputed, physical sense thrust +, mass −), barge dispersion. 20 code mutants out of 22 detected; 2 survive: the pole criterion (−0.01 s⁻¹) is never decisive in front of the margin criteria (even when replaced by < 0.5), and the surface wind range is not exposed by the report. The delay-margin threshold is distinguishable only in a narrow window (60 ms detected, 80 ms not). NO aggregate calculation defect. FIXED ON Dec 13 (after the first version of this page): (1) the “mass estimator” flag of the barge campaign is now passed to the landing and the mass dispersion no longer depends on the flag (it only disabled the dispersion); (2) the “3σ” uses the sample standard deviation (÷ n − 1) instead of the population one (÷ n, 6.7% too small at 8 runs); (3) the comment “16 runs in less than 80 ms” (wrong) is replaced by the measured duration (≈ 0.03 s per 100 s run). REMAINING RESERVATIONS: (4) the surface wind (4 to 10 m/s) and the jet-stream peak share the same variable, the jet azimuth and altitude too: the runs cover a diagonal; (5) on the micro-launcher, the campaign disperses a mean wind beyond its operating limit (4.7 m/s, sheet 65): the envelopes describe flights that tip over; with the ascent network at a 50 ms step the comparison is invalid (sheet 66); (6) dispersion of the Miles prefactor changes the margins almost not at all (0.07 dB); (7) the `stable` field of the margins report is always true; (8) the compliance of 24 draws (≈ 42%) says only what this frozen setting is worth for f₁ ± 20%, not a certification. ADAPTIVE NOTCH FILTER (sheet 80): when f₁ is tracked by the notch filter (perfect estimate), the 8 corners of the domain are stable (worst real part −0.080 s⁻¹, high gain ≥ 6.02 dB, phase ≥ 39°); only the delay criterion (≥ 100 ms, minimum 66 ms) remains violated at 4 corners; the estimate of f₁ must be better than ±5% (at ±3% the high gain falls to 2.9 dB, at ±10% one corner is unstable). DELAY CRITERION (decision B of Dec 13): the flight gains (kp 1.261; kd 0.6728) with the notch filter tracking f₁ give 8 corners out of 8 compliant (min delay 186 ms); the illustrative gains (1.2; 0.9) of this campaign were not the flown gains. f₁ ESTIMATOR (sheet 81): not needed — the flight design notch filter (4.0551 Hz, ζ_d 1.1644, fixed, 12.6% above nominal f₁) gives 8/8 corners and 81/81 compliant draws, with f₁ covered from ×0.75 to ×2.5; making it track f₁ degrades the phase (29.6°). The illustrative gains of this campaign (1.2; 0.9; 3.6 Hz) do not describe the flights. CAMPAIGN REDONE WITH THE FLIGHT GAINS (sheet 82): 300 draws over two seeds and 81 with distributed flexure, all compliant (min phase 35.8°, min high gain 8.26 dB, min delay 158 ms); the 42% rate above came from the illustrative gains; ψ_imu dominates the dispersion (f₁ and Miles almost nothing). CORRECTION (sheet 84): the “actually flown” gains of sheets 81 and 82 (kp 1.261; kd 0.6728; 4.0551 Hz) are those of the design file; the application uses kp 1.35; kd 0.75; notch filter 3.95 Hz, ζ_d 1.05: 8/8 corners and 300/300 draws compliant too, but with only 0.3 dB of high-gain reserve at the worst corner (6.32 dB).",
+  "identite": {
+    "resume": "Deterministic Latin hypercube sampling (permutation per column + draw within the stratum), applied to three campaigns: stability margins dispersed over f₁, modal slopes and the Miles prefactor; 6-DOF ascent bundle dispersed over thrust, mass, jet stream and pitchover; barge landing dispersed over position, wind and mass.",
+    "code": [
+      {
+        "fichier": "packages/analysis/src/monte_carlo.ts",
+        "symboles": [
+          "latinHypercubeSample",
+          "runMonteCarloFlexMargins",
+          "runAscentMonteCarlo3D",
+          "runLandingMonteCarloBarge"
+        ]
+      }
+    ],
+    "drapeaux": [
+      "enableMassEstimator (campagne barge)"
+    ]
+  },
+  "hypotheses": [
+    "Dispersion ranges set by the code: f₁ ±20%, ψ ±25%, Miles prefactor 1.34 to 3.97; thrust ±2%, mass ±1.2%, jet stream 12 to 42 m/s, pitchover ±0.45°; x₀ ±85 m, wind ±12 m/s, mass ±2.5%: no source, engineering choices.",
+    "Uniform (not Gaussian) distributions over each range; parameters independent except surface wind and jet stream (same variable).",
+    "Population standard deviation for the “3σ”.",
+    "Ascent campaign without flexure, slosh or 5th-order actuator, 50 ms step."
+  ],
+  "equations": [
+    {
+      "latex": "u_{ij}=\\dfrac{\\pi_j(i)+\\xi_{ij}}{n},\\quad \\xi_{ij}\\sim U[0,1)",
+      "lecture": "Latin hypercube: one value per stratum and per dimension",
+      "sources": [
+        "V45"
+      ]
+    },
+    {
+      "latex": "3\\sigma=3\\sqrt{\\dfrac1n\\sum_i(x_i-\\bar x)^2}",
+      "lecture": "population standard deviation used in the reports",
+      "sources": [
+        "V45"
+      ]
+    }
+  ],
+  "sources": [
+    "V45"
+  ],
+  "calcul_main": "mc-calcul-main",
+  "epreuves": [
+    {
+      "id": "mc-lhs",
+      "runner": "mc-lhs",
+      "titre": "Latin hypercube: stratification, bounds, uniformity, correlation, reproducibility",
+      "niveau": "A",
+      "niveau_texte": "exact properties",
+      "objectif": "One value per stratum (n = 1 to 257); Kolmogorov-Smirnov ≤ 1/n; variance 1/12; correlation ≤ 0.13; permutation fixed points."
+    },
+    {
+      "id": "mc-marges",
+      "runner": "mc-marges",
+      "titre": "Dispersed margins campaign against an independent rewrite",
+      "niveau": "B",
+      "niveau_texte": "second implementation",
+      "objectif": "24 draws identical to 10⁻⁹; compliance criteria against limits; sensitivity of each parameter."
+    },
+    {
+      "id": "mc-ascension",
+      "runner": "mc-ascension",
+      "titre": "Falcon 9 ascent bundle: ranges, strata, aggregates, reproducibility, physical sense",
+      "niveau": "B",
+      "niveau_texte": "aggregate recomputation + properties",
+      "objectif": "Parameters within ranges; one value per stratum; means and 3σ recomputed; thrust positively correlated, mass negatively."
+    },
+    {
+      "id": "mc-barge",
+      "runner": "mc-barge",
+      "titre": "Barge dispersion against an independent rewrite and the estimator flag defect",
+      "niveau": "B",
+      "niveau_texte": "second implementation",
+      "objectif": "20 runs identical to 10⁻⁹; flag disabled = campaign without mass dispersion with estimator active."
+    },
+    {
+      "id": "mc-calcul-main",
+      "runner": "mc-calcul-main",
+      "titre": "Hand calculation: strata, variance 1/12, Miles range, nominal criteria",
+      "niveau": "A",
+      "niveau_texte": "identities",
+      "objectif": "Hand values against the code."
+    }
+  ],
+  "interrupteurs": [
+    {
+      "flag": "enableMassEstimator (campagne barge)",
+      "attendu": "Disabled: the landing runs without a mass estimator, with the same ±2.5% mass dispersion.",
+      "epreuve": "mc-barge"
+    }
+  ],
+  "non_verifie": [
+    "The choice of dispersion ranges and uniform distributions: no source.",
+    "The dispersions of surface wind, jet azimuth and altitude: not exposed by the report.",
+    "The pole criterion (−0.01 s⁻¹): never decisive; surviving mutant.",
+    "The 3σ envelopes of the micro-launcher and of the ascent network (outside the operating limit)."
+  ],
+  "pieges": [
+    "My Kolmogorov-Smirnov criterion required a zero deviation from 1: the deviation is below 1 (0.99985): signed verdict.",
+    "A mutant with margin thresholds survived only with draws falling between the two thresholds: gain-scale sweep added to bring the margins on both sides of each threshold.",
+    "The shuffle with j < i (Sattolo) is still a permutation: detected only by counting fixed points.",
+    "The estimator flag defect (disabled = neither mass dispersion nor estimator cut) was fixed on Dec 13; the tests were inverted to require the corrected behavior and 3 mutants (flag not passed, population σ, dispersion tied to the flag) are detected."
+  ],
+  "historique": [
+    {
+      "date": "2026-12-13",
+      "texte": "First version (sheet 68). No aggregate calculation defect; estimator flag defect on the barge; several reservations."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "Corrections: estimator flag passed, sample 3σ, duration comment. Barge and ascent tests updated; 3 mutants of the corrections detected."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "notchTracking option (notch filter tracking f₁) and associated tests; sheet 80."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "Delay criterion options measured; option B retained; flight gains verified (8/8)."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "Study of the f₁ estimator (sheet 81): fixed design notch filter compliant; Cramér-Rao bound verified by simulation (1.5 times at A/σ = 1)."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "Margins campaign redone with the design gains (sheet 82): 300/300 compliant; 3 range mutants detected."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "Campaign with the application's default gains (sheet 84): compliant, high-gain reserve of 0.3 dB."
+    }
+  ]
+}

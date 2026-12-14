@@ -9,6 +9,7 @@
  * Références citées par l'oracle et NON ouvertes par ce projet : Seymour et al. (NASA MSFC 2003), Gordon & McBride (NASA RP-1311, 1994),
  * Schmucker (NASA TM-77396, ouvert), Stark (DLR), Summerfield, Kalt-Bendall, Östlund, Dumnov.
  */
+import { tr } from '@projetfusee/specs';
 import { Radau5 } from '../math/radau.js';
 
 export const R_UNIVERSAL = 8314.462618; // J/(kmol·K), CODATA 2018
@@ -51,7 +52,7 @@ export class NotAKnotSpline {
 
   constructor(x: readonly number[], y: readonly number[]) {
     const n = x.length;
-    if (n < 4) throw new Error('NotAKnotSpline : au moins 4 points');
+    if (n < 4) throw new Error(tr('NotAKnotSpline : au moins 4 points', 'NotAKnotSpline: at least 4 points required'));
     this.x = [...x];
     const h = Array.from({ length: n - 1 }, (_, i) => x[i + 1]! - x[i]!);
     // inconnues : dérivées secondes M_0..M_{n−1}

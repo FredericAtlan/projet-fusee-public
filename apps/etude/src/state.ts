@@ -1,6 +1,7 @@
 import {
   parsePropulsionTableSpec,
   parseVehicleSpec,
+  tr,
   type ArtifactNode,
   type AscentRegulatorParams,
   type LandingRegulatorParams,
@@ -28,6 +29,14 @@ import f9Raw from '@data/vehicles/falcon9.json';
 import genRaw from '@data/vehicles/generique.json';
 import propGenRaw from '@data/tables/propulsion_0d_generique.json';
 import gainsGenRaw from '@data/gnc/tvc_gains_generique.json';
+
+/** Libellé affiché d'une issue de simulation (valeurs internes françaises conservées dans le code). */
+export function outcomeLabel(outcome: string): string {
+  const up = outcome.toUpperCase();
+  if (outcome === 'pose') return tr('POSE', 'LANDED');
+  if (outcome === 'bascule') return tr('BASCULE', 'TIPPED OVER');
+  return up;
+}
 
 export type VehicleArtifactId = 'veh-falcon9-b5' | 'veh-generique-n2';
 export type WizardStepId = '2a' | '2b' | '2c' | '2d';
@@ -63,17 +72,17 @@ export const VEHICLE_CATALOG: Record<VehicleArtifactId, VehicleCatalogEntry> = {
     id: 'veh-falcon9-b5',
     spec: falcon9Spec,
     shortName: 'Falcon 9 Block 5',
-    tagline: '70 m · Ø 3,7 m · 549 t · 9× Merlin 1D (7 605 kN) · Retour 1er étage sur barge',
-    provenanceSummary: 'Officiel spacex.com (masses/dimensions/poussée) + estimations publiques / hypothèses internes tracées',
+    tagline: tr('70 m · Ø 3,7 m · 549 t · 9× Merlin 1D (7 605 kN) · Retour 1er étage sur barge', '70 m · Ø 3.7 m · 549 t · 9× Merlin 1D (7,605 kN) · First-stage return to drone ship'),
+    provenanceSummary: tr('Officiel spacex.com (masses/dimensions/poussée) + estimations publiques / hypothèses internes tracées', 'Official spacex.com (masses/dimensions/thrust) + public estimates / traced internal assumptions'),
     supportsReturn: true,
     defaultAscentParams: { ...DEFAULT_FALCON9_ASCENT_PARAMS },
   },
   'veh-generique-n2': {
     id: 'veh-generique-n2',
     spec: generiqueSpec,
-    shortName: 'Micro-lanceur générique N2',
-    tagline: '19 m · Ø 1,6 m · 18,5 t · Moteur 0D LOX/CH₄ (245,8 kN) · Référence V&V N1–N3',
-    provenanceSummary: 'Véhicule d’étude V&V aligné sur l’oracle Python S1–S5 et les marges 17 états D1/C4',
+    shortName: tr('Micro-lanceur générique N2', 'Generic micro-launcher N2'),
+    tagline: tr('19 m · Ø 1,6 m · 18,5 t · Moteur 0D LOX/CH₄ (245,8 kN) · Référence V&V N1–N3', '19 m · Ø 1.6 m · 18.5 t · 0D LOX/CH₄ engine (245.8 kN) · V&V reference N1–N3'),
+    provenanceSummary: tr('Véhicule d’étude V&V aligné sur l’oracle Python S1–S5 et les marges 17 états D1/C4', 'V&V study vehicle aligned with the Python oracle S1–S5 and the 17-state D1/C4 margins'),
     supportsReturn: false,
     defaultAscentParams: { ...DEFAULT_GENERIQUE_ASCENT_PARAMS },
   },
@@ -106,8 +115,8 @@ export function createInitialStudyState(): StudyWorkbenchState {
     studyId: null,
     parentStudyId: null,
     isReplay: false,
-    label: 'Nouveau cas d’étude — Falcon 9 Block 5',
-    description: 'Étude paramétrée via le parcours guidé 2a → 2b → 2c → 2d.',
+    label: tr('Nouveau cas d’étude — Falcon 9 Block 5', 'New case study — Falcon 9 Block 5'),
+    description: tr('Étude paramétrée via le parcours guidé 2a → 2b → 2c → 2d.', 'Study configured through the guided workflow 2a → 2b → 2c → 2d.'),
     vehicleId: 'veh-falcon9-b5',
     physicsFlags: { ...PRESET_PHYSICS_N3 },
     returnPhysicsFlags: { ...DEFAULT_RETURN_PHYSICS_FLAGS },
@@ -191,7 +200,7 @@ export function transposeStudyToVehicle(st: StudyWorkbenchState, targetVehicleId
   st.studyId = null;
   st.isReplay = false;
   st.vehicleId = targetVehicleId;
-  st.label = `${originLabel} — transposé ${target.shortName}`;
+  st.label = tr(`${originLabel} — transposé ${target.shortName}`, `${originLabel} — transposed to ${target.shortName}`);
 
   if (!target.supportsReturn) {
     st.returnPhysicsFlags = {
@@ -223,7 +232,10 @@ export function transposeStudyToVehicle(st: StudyWorkbenchState, targetVehicleId
 
   st.ascentDirty = false;
   st.landingDirty = false;
-  st.transposedNotice = `Cas transposé depuis ${originStudyId ?? 'brouillon'} vers ${target.shortName} : les physiques compatibles ont été conservées et les régulateurs réinitialisés sur la référence de ce lanceur (vérifiez ou précalculez en 2c avant de sauvegarder).`;
+  st.transposedNotice = tr(
+    `Cas transposé depuis ${originStudyId ?? 'brouillon'} vers ${target.shortName} : les physiques compatibles ont été conservées et les régulateurs réinitialisés sur la référence de ce lanceur (vérifiez ou précalculez en 2c avant de sauvegarder).`,
+    `Case transposed from ${originStudyId ?? 'draft'} to ${target.shortName}: compatible physics were kept and the regulators reset to this launcher's reference (check or precompute in 2c before saving).`,
+  );
 }
 
 export async function persistStudyCase(
@@ -232,7 +244,7 @@ export async function persistStudyCase(
 ): Promise<ArtifactNode> {
   const studyNode = createStudyCaseArtifact({
     id: !asNewRevision && st.studyId ? st.studyId : undefined,
-    label: st.label.trim() || `Cas d’étude ${VEHICLE_CATALOG[st.vehicleId].shortName}`,
+    label: st.label.trim() || tr(`Cas d’étude ${VEHICLE_CATALOG[st.vehicleId].shortName}`, `Case study ${VEHICLE_CATALOG[st.vehicleId].shortName}`),
     parentStudyId: asNewRevision && st.studyId ? st.studyId : st.parentStudyId ?? undefined,
     createdBy: 'ui_live_edit',
     status: 'verified',

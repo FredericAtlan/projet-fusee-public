@@ -1,0 +1,172 @@
+{
+  "schema": "verification/1",
+  "id": "atmosphere",
+  "titre": "Atmosphere and dynamic pressure (US Standard Atmosphere 1976)",
+  "verifie_le": "2026-12-12",
+  "verifie_par": "Claude (Sonnet 5.5) — not a party independent of the project",
+  "statut_global": "Verified from 0 to 86 km against the primary document (table I to 7×10⁻⁵, printing precision) and against three to six NASA tools. Above 86 km: the kernel had a WRONG exponential extension (+29% at 100 km, −89% at 150 km on ρ); it was FIXED on Dec 12, 2026 with tabulated lines of table I (86 to 200 km), interpolated; the interpolation error measured on the unused lines is below 0.6%. Beyond 200 km: unsourced extrapolation. The document's laws above 86 km (diffusion) are not reproduced.",
+  "identite": {
+    "resume": "The kernel computes temperature, pressure, density and speed of sound from geometric altitude: from 0 to 86 km, conversion to geopotential altitude and seven layers with constant temperature gradient; from 86 to 200 km, lines of the document's table I, interpolated (T linear, ln P and ln ρ linear); beyond, unsourced log-linear extrapolation. The dynamic pressure q = ½ρV² follows.",
+    "code": [
+      {
+        "fichier": "packages/kernel/src/physics/atmosphere.ts",
+        "symboles": [
+          "us76Atmosphere"
+        ]
+      },
+      {
+        "fichier": "packages/specs/src/constants.ts",
+        "symboles": [
+          "G0",
+          "R_AIR",
+          "GAMMA_AIR",
+          "R_EARTH_STD"
+        ]
+      },
+      {
+        "fichier": "packages/kernel/src/kernel.ts",
+        "symboles": [
+          "RocketKernel.evaluateRhs (drapeau atmosphere)"
+        ]
+      }
+    ],
+    "drapeaux": [
+      "atmosphere"
+    ]
+  },
+  "hypotheses": [
+    "Dry air of constant composition, in hydrostatic equilibrium, without wind or turbulence in this test (Dryden wind is another flag, out of scope).",
+    "Geopotential altitude H = r₀·Z/(r₀+Z) with r₀ = 6,356,766 m: the same radius as the document, not the WGS-84 ellipsoid radius; the altitude Z passed to the calculation is the geodetic altitude above the ellipsoid (assumption: the document assumes it above mean sea level; this difference (geoid undulation, up to ±100 m, i.e. about 1% density near the ground) does not matter in these tests, which compare two models at the same Z, but it exists in a simulation).",
+    "The base pressures of the seven layers are hard-coded in the kernel; they are recomputed here from P₀ (see the constants test).",
+    "Above 86 km, the kernel takes 42 lines of table I (every 2 km from 86 to 150 km, 5 km from 155 to 190 km, then 200 km) read from the images of the scanned PDF, and interpolates; the speed of sound there is √(γP/ρ). Beyond 200 km: log-linear extrapolation of the last slope, unsourced (no project vehicle climbs there).",
+    "Dynamic viscosity (Sutherland, S = 110.4 K) is computed but neither its value nor its use is verified here."
+  ],
+  "equations": [
+    {
+      "latex": "H=\\frac{r_0\\,Z}{r_0+Z},\\qquad r_0=6\\,356\\,766\\ \\text{m}",
+      "lecture": "geopotential altitude H [m'] from geometric altitude Z",
+      "sources": [
+        "V20"
+      ]
+    },
+    {
+      "latex": "T=T_b+L_b\\,(H-H_b)",
+      "lecture": "temperature varies linearly within each layer (gradient L_b from table 4)",
+      "sources": [
+        "V20"
+      ]
+    },
+    {
+      "latex": "P=P_b\\left(\\frac{T}{T_b}\\right)^{-g_0/(R\\,L_b)}\\ (L_b\\neq0),\\qquad P=P_b\\,e^{-g_0 (H-H_b)/(R\\,T_b)}\\ (L_b=0)",
+      "lecture": "hydrostatic equation integrated with the ideal gas law",
+      "sources": [
+        "V20"
+      ]
+    },
+    {
+      "latex": "\\rho=\\frac{P}{R\\,T},\\qquad R=\\frac{R^*}{M_0},\\qquad a=\\sqrt{\\gamma R T}",
+      "lecture": "density and speed of sound of dry air",
+      "sources": [
+        "V20"
+      ]
+    },
+    {
+      "latex": "q=\\tfrac12\\,\\rho\\,V_{\\text{air}}^{2}",
+      "lecture": "dynamic pressure: the force of the relative wind, proportional to ρ",
+      "sources": []
+    }
+  ],
+  "sources": [
+    "V20",
+    "V21",
+    "V19"
+  ],
+  "calcul_main": "atm-calcul-main",
+  "epreuves": [
+    {
+      "id": "atm-constantes",
+      "runner": "atm-constantes",
+      "titre": "Kernel constants against table 2 of the document, and base pressures against the recomputed chain",
+      "niveau": "C",
+      "niveau_texte": "data published by the primary source (US76)",
+      "objectif": "Rule out a typo in g₀, γ, r₀, R and the seven hard-coded base pressures. Also reveals a minor internal inconsistency (runtime R ≠ R of the layer constants)."
+    },
+    {
+      "id": "atm-tableau-i",
+      "runner": "atm-tableau-i",
+      "titre": "Kernel against printed table I, 0 to 85 km (temperature, pressure, density)",
+      "niveau": "B + C",
+      "niveau_texte": "independent second formulation (equations of the document) + published values",
+      "objectif": "Each line of table I (21 altitudes) must be recovered to printing precision. The independent reference, computed from the equations, checks my reading of the pages."
+    },
+    {
+      "id": "atm-nasa-bas",
+      "runner": "atm-nasa-bas",
+      "titre": "Kernel against the atmosphere of six NASA tools (cases 6, 9, 10; 0 to 9 km)",
+      "niveau": "C",
+      "niveau_texte": "data published by a primary third party (NASA, six tools)",
+      "objectif": "The kernel must not deviate from the tool mean by more than the tools deviate from each other."
+    },
+    {
+      "id": "atm-nasa-fusee",
+      "runner": "atm-nasa-fusee",
+      "titre": "Kernel against three NASA tools along an orbital trajectory (case 17; 0 to 84.8 km)",
+      "niveau": "C",
+      "niveau_texte": "data published by a primary third party (NASA, three tools)",
+      "objectif": "Same criterion as above over the whole lower slice of a complete ascent; also shows where each tool stops providing an atmosphere."
+    },
+    {
+      "id": "atm-haute-altitude",
+      "runner": "atm-haute-altitude",
+      "titre": "Above 86 km: table I lines not used as nodes (interpolation error)",
+      "niveau": "C",
+      "niveau_texte": "published values (US76), lines set aside",
+      "objectif": "The 39 printed lines that the kernel does not use as nodes measure the interpolation error (≤ 1%). The nodes themselves are copied: no information. NASA tool no. 6 of case 17 is shown for information only (it does not follow the document)."
+    },
+    {
+      "id": "atm-interrupteur",
+      "runner": "atm-interrupteur",
+      "titre": "“atmosphere” switch: sphere dropped from 10 km, with and without air",
+      "niveau": "B",
+      "niveau_texte": "second formulation (drag integral with the independent reference)",
+      "objectif": "Without air, no dynamic pressure; with air, the velocity deficit must equal the integral of ½ρC_D S v²/m."
+    }
+  ],
+  "interrupteurs": [
+    {
+      "flag": "atmosphere",
+      "attendu": "Without atmosphere: q = 0, no more drag or Mach number, the sphere falls as in a vacuum.",
+      "epreuve": "atm-interrupteur"
+    }
+  ],
+  "non_verifie": [
+    "Above 86 km: the table I lines (86 to 200 km) were read by eye (check: P/(ρT) varies smoothly) and the temperature above 150 km is verified only by these lines; the document's laws (diffusion, variable composition) are not reproduced; beyond 200 km, unsourced extrapolation; the speed of sound √(γP/ρ) assumes a constant γ, an approximation.",
+    "Dynamic viscosity (Sutherland): formula and value not compared with the document; its use in the kernel was not established (it appears unused).",
+    "Wind, turbulence and wind profiles (windAndDryden flag): other physics.",
+    "The difference between geodetic altitude (above the ellipsoid) and the altitude above mean sea level assumed by the document: up to ±100 m depending on the region, i.e. about 1% density near the ground (density varies by 1.2% per 100 m at low altitude); not handled here.",
+    "The accuracy of the table I figures read by eye: checked by agreement with the equations (5×10⁻⁵), but only 30 lines of table I were read."
+  ],
+  "pieges": [
+    "Table 2 of the document prints R* with “×10⁻³” and r₀ in “km”: these are typos (erratum attached to the PDF). Taking these values literally gives absurd results.",
+    "The temperature at 86 km is 186.87 K in table I (kinetic temperature) and 186.946 K at the top of layer 7 (molecular-scale temperature): this is not an error, but two definitions.",
+    "NASA tools no. 4 and 5 of case 17 return zero values above 84 to 86 km, and tool no. 6 does not follow the US76 document above ~90 km: none serves as a reference in this zone."
+  ],
+  "historique": [
+    {
+      "date": "2026-12-12",
+      "texte": "First version of this page. The table I values were read by eye from the scanned PDF (the OCR text is unusable); they are checked against the document's equations to 5×10⁻⁵."
+    },
+    {
+      "date": "2026-12-12",
+      "texte": "My first threshold on the base pressures (1×10⁻⁵) was too tight: the actual 3.8×10⁻⁵ deviation comes from a slightly different R (287.05307 for the layer constants against 287.05287 for the kernel's runtime R). This is not an error in my calculation but an internal inconsistency of the kernel, with no visible effect; it is displayed in the constants test instead of being hidden by a wide threshold."
+    },
+    {
+      "date": "2026-12-12",
+      "texte": "Finding: the exponential extension above 84.852 km' was wrong (+29% at 100 km, −89% at 150 km on ρ). The catalog sheet said “validated against NASA Atmos 06”: that case only reaches 9 km."
+    },
+    {
+      "date": "2026-12-12",
+      "texte": "Correction applied to the kernel on Fred's decision: 42 lines of table I (86 to 200 km) and interpolation. Interpolation error measured on 39 lines set aside: ρ 0.45%, P 0.33%, T 0.57% at worst. I called NASA tool no. 6 an “independent confirmation” of the defect: that was wrong, this tool does not follow the document above ~90 km (removed)."
+    }
+  ]
+}

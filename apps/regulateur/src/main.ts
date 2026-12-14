@@ -1,6 +1,7 @@
 import {
   parsePropulsionTableSpec,
   parseVehicleSpec,
+  tr,
 } from '@projetfusee/specs';
 import { mountHeaderMusicPlayer } from '../../shared/music_player.js';
 
@@ -235,7 +236,7 @@ function update(): void {
   const compliant = m.stable && m.lfgmDb >= 6 && m.hfgmDb >= 6 && m.phaseMarginDeg >= 30 && m.delayMarginMs >= 100;
   const badge = el('status-badge');
   badge.className = `badge ${!m.stable ? 'err' : compliant ? 'ok' : 'warn'}`;
-  badge.textContent = !m.stable ? 'INSTABLE' : compliant ? 'CONFORME (4 MARGES)' : 'STABLE HORS GABARIT';
+  badge.textContent = !m.stable ? tr('INSTABLE', 'UNSTABLE') : compliant ? tr('CONFORME (4 MARGES)', 'COMPLIANT (4 MARGINS)') : tr('STABLE HORS GABARIT', 'STABLE, OUT OF TEMPLATE');
 
   el('kpi-lfgm').textContent = `${m.lfgmDb.toFixed(2)} dB`;
   el('kpi-hfgm').textContent = `${m.hfgmDb.toFixed(2)} dB`;
@@ -270,7 +271,7 @@ el('btn-sweep').addEventListener('click', () => {
   const kdValues = [0.5, 0.67, 0.85, 1.0];
   const report = runGainSweepBatch(baseFlex, {
     kind: 'gain_sweep',
-    name: 'Balayage interactif Max-Q',
+    name: tr('Balayage interactif Max-Q', 'Interactive Max-Q sweep'),
     kpValues,
     kdValues,
     notchF0Hz: Number(inF0.value),
@@ -281,8 +282,8 @@ el('btn-sweep').addEventListener('click', () => {
   });
   el('sweep-panel').style.display = 'block';
   el('sweep-summary').textContent =
-    `${report.stableCount}/${report.totalPoints} stables | ${report.compliantCount}/${report.totalPoints} conformes` +
-    (report.bestPoint ? ` | Meilleur : kp=${report.bestPoint.kp}, kd=${report.bestPoint.kd} (LFGM ${report.bestPoint.lfgmDb.toFixed(2)} dB, HFGM ${report.bestPoint.hfgmDb.toFixed(2)} dB)` : '');
+    tr(`${report.stableCount}/${report.totalPoints} stables | ${report.compliantCount}/${report.totalPoints} conformes`, `${report.stableCount}/${report.totalPoints} stable | ${report.compliantCount}/${report.totalPoints} compliant`) +
+    (report.bestPoint ? tr(` | Meilleur : kp=${report.bestPoint.kp}, kd=${report.bestPoint.kd} (LFGM ${report.bestPoint.lfgmDb.toFixed(2)} dB, HFGM ${report.bestPoint.hfgmDb.toFixed(2)} dB)`, ` | Best: kp=${report.bestPoint.kp}, kd=${report.bestPoint.kd} (LFGM ${report.bestPoint.lfgmDb.toFixed(2)} dB, HFGM ${report.bestPoint.hfgmDb.toFixed(2)} dB)`) : '');
 
   let html = '<table class="sweep-table"><thead><tr><th>kp \\ kd</th>';
   for (const kd of kdValues) html += `<th>kd=${kd}</th>`;
@@ -292,7 +293,7 @@ el('btn-sweep').addEventListener('click', () => {
     for (const kd of kdValues) {
       const pt = report.points.find((p) => p.kp === kp && p.kd === kd)!;
       const cls = !pt.stable ? 'cell-err' : pt.compliant ? 'cell-ok' : 'cell-warn';
-      html += `<td class="${cls}">${pt.stable ? `LF ${pt.lfgmDb.toFixed(1)} / HF ${pt.hfgmDb.toFixed(1)} dB` : 'INSTABLE'}</td>`;
+      html += `<td class="${cls}">${pt.stable ? `LF ${pt.lfgmDb.toFixed(1)} / HF ${pt.hfgmDb.toFixed(1)} dB` : tr('INSTABLE', 'UNSTABLE')}</td>`;
     }
     html += '</tr>';
   }

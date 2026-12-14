@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2. Cas d'étude (2a → 2b → 2c → 2d) — Projet Fusée</title>
+  <title data-en="2. Case study (2a → 2b → 2c → 2d) — Rocket Project">2. Cas d'étude (2a → 2b → 2c → 2d) — Projet Fusée</title>
   <link rel="stylesheet" href="../shared/theme.css" />
   <style>
     .stepper-bar {
@@ -102,16 +102,16 @@
 <body>
   <header class="topbar">
     <div class="brand">
-      <span id="study-title-bar">CAS D'ÉTUDE</span>
+      <span id="study-title-bar" data-en="CASE STUDY">CAS D'ÉTUDE</span>
       <span class="badge" id="study-meta-badge">…</span>
-      <span class="badge ok" id="storage-badge">STOCKAGE…</span>
+      <span class="badge ok" id="storage-badge" data-en="STORAGE…">STOCKAGE…</span>
     </div>
     <nav class="tabs">
-      <a href="../index.html">1. Bibliothèque</a>
-      <a href="./index.html" class="active">2. Cas d'étude (2a→2d)</a>
-      <a href="../tracabilite/index.html">Traçabilité (Graphe)</a>
-      <a href="../physiques/index.html">Catalogue physiques</a>
-      <a href="../verification/index.html">Vérification</a>
+      <a href="../index.html" data-en="1. Library">1. Bibliothèque</a>
+      <a href="./index.html" class="active" data-en="2. Case study (2a→2d)">2. Cas d'étude (2a→2d)</a>
+      <a href="../tracabilite/index.html" data-en="Traceability (Graph)">Traçabilité (Graphe)</a>
+      <a href="../physiques/index.html" data-en="Physics catalogue">Catalogue physiques</a>
+      <a href="../verification/index.html" data-en="Verification">Vérification</a>
     </nav>
   </header>
 
@@ -119,9 +119,9 @@
     <div class="stepper-bar">
       <div class="stepper" id="wizard-stepper"></div>
       <div style="display:flex; gap:0.45rem; flex-wrap:wrap; align-items:center;">
-        <a id="btn-study-trace" class="trace-mini" href="../tracabilite/index.html" style="display:none; padding:0.35rem 0.6rem; font-size:0.74rem;">Graphe de traçabilité ↗</a>
-        <button id="btn-save-study" class="primary">Sauvegarder le cas</button>
-        <button id="btn-fork-study">Sauver en nouvelle révision</button>
+        <a id="btn-study-trace" class="trace-mini" href="../tracabilite/index.html" style="display:none; padding:0.35rem 0.6rem; font-size:0.74rem;" data-en="Traceability graph ↗">Graphe de traçabilité ↗</a>
+        <button id="btn-save-study" class="primary" data-en="Save case">Sauvegarder le cas</button>
+        <button id="btn-fork-study" data-en="Save as new revision">Sauver en nouvelle révision</button>
       </div>
     </div>
 
@@ -130,10 +130,10 @@
     <div id="wizard-body"></div>
 
     <div class="footer-nav">
-      <a href="../index.html"><button>← Retour Bibliothèque</button></a>
+      <a href="../index.html"><button data-en="← Back to Library">← Retour Bibliothèque</button></a>
       <div style="display:flex; gap:0.5rem;">
-        <button id="btn-prev-step">← Étape précédente</button>
-        <button id="btn-next-step" class="primary">Étape suivante →</button>
+        <button id="btn-prev-step" data-en="← Previous step">← Étape précédente</button>
+        <button id="btn-next-step" class="primary" data-en="Next step →">Étape suivante →</button>
       </div>
     </div>
   </main>

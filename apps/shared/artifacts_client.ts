@@ -1,4 +1,5 @@
-import { validateArtifactGraph, type ArtifactNode } from '@projetfusee/specs';
+import { tr, validateArtifactGraph, type ArtifactNode } from '@projetfusee/specs';
+import { localizeArtifact } from './artifacts_i18n.js';
 
 const LS_KEY = 'projetfusee_artifacts_v1';
 
@@ -9,7 +10,7 @@ const seedModules = import.meta.glob('@data/artifacts/*.json', { eager: true, im
 >;
 
 function getSeedArtifacts(): ArtifactNode[] {
-  return Object.values(seedModules).filter((n) => n && typeof n.id === 'string');
+  return Object.values(seedModules).filter((n) => n && typeof n.id === 'string').map(localizeArtifact);
 }
 
 const SEED_IDS = new Set<string>(getSeedArtifacts().map((n) => n.id));
@@ -163,7 +164,7 @@ export async function importArtifactsFromText(rawText: string): Promise<{ count:
       : [parsed];
   const valid = list.filter((n) => n && typeof n.id === 'string' && typeof n.kind === 'string');
   if (valid.length === 0) {
-    throw new Error('Aucun artefact valide trouvé dans le JSON.');
+    throw new Error(tr('Aucun artefact valide trouvé dans le JSON.', 'No valid artifact found in the JSON.'));
   }
   const res = await saveArtifacts(valid);
   return { count: valid.length, storage: res.storage };

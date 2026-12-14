@@ -1,6 +1,7 @@
 import {
   DEG_TO_RAD,
   G0,
+  tr,
   type FlightStateflowId,
   type GncCommand,
   type GncController,
@@ -42,7 +43,7 @@ export class NeuralMlpModel {
   constructor(spec: NeuralMlpSpec) {
     const expected = countMlpWeights(spec.inputSize, spec.hiddenSizes, spec.outputSize);
     if (spec.weights.length !== expected) {
-      throw new Error(`NeuralMlpModel: attendu ${expected} poids, reçu ${spec.weights.length}`);
+      throw new Error(tr(`NeuralMlpModel: attendu ${expected} poids, reçu ${spec.weights.length}`, `NeuralMlpModel: expected ${expected} weights, got ${spec.weights.length}`));
     }
     this.spec = spec;
     this.weights = Float64Array.from(spec.weights);

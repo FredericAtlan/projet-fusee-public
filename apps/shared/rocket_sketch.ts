@@ -4,6 +4,8 @@
  * 100 % présentationnel : zéro calcul physique ici.
  */
 
+import { tr } from '@projetfusee/specs';
+
 export type SketchVehicleId = 'veh-falcon9-b5' | 'veh-generique-n2';
 
 export interface RocketSketchOptions {
@@ -52,7 +54,7 @@ function renderPhysicsOverlay(phenId: string | null | undefined, vehicleId: Sket
           <circle cx="${cx + 13}" cy="${yBot}" r="3.5" fill="#34d399" />
           <text x="${cx + 22}" y="${yBot - 2}" fill="#6ee7b7" font-size="9" font-family="monospace">φ_g (cardan)</text>
           ${stations.join('')}
-          <text x="${cx - 64}" y="${yTop + 8}" fill="#fbbf24" font-size="8.5" font-family="monospace">D1 (6 tronçons)</text>
+          <text x="${cx - 64}" y="${yTop + 8}" fill="#fbbf24" font-size="8.5" font-family="monospace">${tr('D1 (6 tronçons)', 'D1 (6 segments)')}</text>
         </g>`;
     }
 
@@ -66,7 +68,7 @@ function renderPhysicsOverlay(phenId: string | null | undefined, vehicleId: Sket
           <circle cx="${cx + 12}" cy="${ySurf + 2}" r="4.5" fill="#fbbf24" stroke="#0b101b" stroke-width="1" />
           <path d="M ${cx - 10} ${ySurf + 14} Q ${cx} ${ySurf + 22} ${cx + 14} ${ySurf + 12}" fill="none" stroke="#fbbf24" stroke-width="1.3" marker-end="url(#arr-warn)" />
           <rect x="${cx + 24}" y="${ySurf - 18}" width="84" height="32" rx="4" fill="rgba(7,13,24,0.84)" stroke="rgba(56,189,248,0.35)" />
-          <text x="${cx + 30}" y="${ySurf - 5}" fill="#7dd3fc" font-size="8.5" font-family="monospace">Surface libre</text>
+          <text x="${cx + 30}" y="${ySurf - 5}" fill="#7dd3fc" font-size="8.5" font-family="monospace">${tr('Surface libre', 'Free surface')}</text>
           <text x="${cx + 30}" y="${ySurf + 8}" fill="#fde68a" font-size="8.5" font-family="monospace">m_s, f_slosh</text>
         </g>`;
     }
@@ -82,7 +84,7 @@ function renderPhysicsOverlay(phenId: string | null | undefined, vehicleId: Sket
             )
             .join('')}
           <rect x="8" y="84" width="102" height="16" rx="3" fill="rgba(7,13,24,0.82)" />
-          <text x="12" y="95" fill="#7dd3fc" font-size="8.2" font-family="monospace">Rafale 1-cos+Dryden</text>
+          <text x="12" y="95" fill="#7dd3fc" font-size="8.2" font-family="monospace">${tr('Rafale 1-cos+Dryden', '1-cos + Dryden gust')}</text>
           <path d="M ${cx} 74 L ${cx + 24} 38" stroke="#fbbf24" stroke-width="1.8" marker-end="url(#arr-warn)" />
           <line x1="${cx}" y1="74" x2="${cx}" y2="34" stroke="#94a3b8" stroke-width="1.1" stroke-dasharray="3 2" />
           <text x="${cx + 28}" y="44" fill="#fde68a" font-size="8.5" font-family="monospace">α (v_air)</text>
@@ -95,14 +97,14 @@ function renderPhysicsOverlay(phenId: string | null | undefined, vehicleId: Sket
       return `
         <g class="phys-overlay">
           <path d="M ${cx - 42} 84 Q ${cx} 12 ${cx + 42} 84" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 3" />
-          <text x="${cx + 26}" y="42" fill="#fde68a" font-size="8.5" font-family="monospace">Onde M≈1</text>
+          <text x="${cx + 26}" y="42" fill="#fde68a" font-size="8.5" font-family="monospace">${tr('Onde M≈1', 'M≈1 shock wave')}</text>
           <circle cx="${cx}" cy="${yCp}" r="5" fill="#f87171" stroke="#fff" stroke-width="1.2" />
-          <text x="${cx + 28}" y="${yCp + 3}" fill="#fca5a5" font-size="9" font-family="monospace">CP (poussée aéro)</text>
+          <text x="${cx + 28}" y="${yCp + 3}" fill="#fca5a5" font-size="9" font-family="monospace">${tr('CP (poussée aéro)', 'CP (aero thrust)')}</text>
           <line x1="${cx - 46}" y1="${yCp}" x2="${cx - 10}" y2="${yCp}" stroke="#f87171" stroke-width="2.2" marker-end="url(#arr-err)" />
           <circle cx="${cx}" cy="${yCg}" r="5" fill="#34d399" stroke="#fff" stroke-width="1.2" />
-          <text x="${cx + 28}" y="${yCg + 3}" fill="#6ee7b7" font-size="9" font-family="monospace">CG (masse)</text>
+          <text x="${cx + 28}" y="${yCg + 3}" fill="#6ee7b7" font-size="9" font-family="monospace">${tr('CG (masse)', 'CG (mass)')}</text>
           <line x1="${cx + 18}" y1="${yCp}" x2="${cx + 18}" y2="${yCg}" stroke="#e2e8f0" stroke-width="1.2" stroke-dasharray="2 2" />
-          <text x="${cx + 28}" y="${(yCp + yCg) * 0.5 + 3}" fill="#e2e8f0" font-size="8.5" font-family="monospace">q·α (instable)</text>
+          <text x="${cx + 28}" y="${(yCp + yCg) * 0.5 + 3}" fill="#e2e8f0" font-size="8.5" font-family="monospace">${tr('q·α (instable)', 'q·α (unstable)')}</text>
         </g>`;
     }
 
@@ -162,7 +164,7 @@ function renderPhysicsOverlay(phenId: string | null | undefined, vehicleId: Sket
               ? `<line x1="68" y1="120" x2="${cx - 20}" y2="120" stroke="#34d399" stroke-width="2" marker-end="url(#arr-ok)" />
                  <text x="72" y="112" fill="#6ee7b7" font-size="8.5" font-family="monospace">d_tour</text>`
               : `<line x1="${cx - 65}" y1="130" x2="${cx - 22}" y2="130" stroke="#34d399" stroke-width="2" marker-end="url(#arr-ok)" />
-                 <text x="${cx - 72}" y="122" fill="#6ee7b7" font-size="8.5" font-family="monospace">Dégagement</text>`
+                 <text x="${cx - 72}" y="122" fill="#6ee7b7" font-size="8.5" font-family="monospace">${tr('Dégagement', 'Clearance')}</text>`
           }
         </g>`;
     }
@@ -176,7 +178,7 @@ function renderPhysicsOverlay(phenId: string | null | undefined, vehicleId: Sket
           <line x1="${cx - 26}" y1="${yNoz + 52}" x2="${cx - 26}" y2="${yNoz + 22}" stroke="#f87171" stroke-width="1.8" marker-end="url(#arr-err)" />
           <line x1="${cx + 26}" y1="${yNoz + 52}" x2="${cx + 26}" y2="${yNoz + 22}" stroke="#f87171" stroke-width="1.8" marker-end="url(#arr-err)" />
           <rect x="${cx - 86}" y="${yNoz + 1}" width="172" height="16" rx="4" fill="rgba(7,13,24,0.88)" stroke="rgba(249,115,22,0.45)" />
-          <text x="${cx}" y="${yNoz + 12}" text-anchor="middle" fill="#fdba74" font-size="8.4" font-family="monospace">Écrantage C_D ×0,35 + Flux q̇</text>
+          <text x="${cx}" y="${yNoz + 12}" text-anchor="middle" fill="#fdba74" font-size="8.4" font-family="monospace">${tr('Écrantage C_D ×0,35 + Flux q̇', 'C_D shielding ×0.35 + q̇ flux')}</text>
           ${
             isF9
               ? `<polygon points="${cx - 20},140 ${cx - 48},133 ${cx - 48},147" fill="rgba(186,230,253,0.45)" stroke="#7dd3fc" stroke-width="1" />
@@ -195,7 +197,7 @@ function renderPhysicsOverlay(phenId: string | null | undefined, vehicleId: Sket
           <line x1="${cx - 44}" y1="${yGf + 4}" x2="${cx - 64}" y2="${yGf + 4}" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr-cyan)" />
           <line x1="${cx + 44}" y1="${yGf + 4}" x2="${cx + 64}" y2="${yGf + 4}" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr-cyan)" />
           <rect x="${cx + 26}" y="${yGf - 26}" width="102" height="16" rx="4" fill="rgba(7,13,24,0.88)" stroke="rgba(248,113,113,0.45)" />
-          <text x="${cx + 77}" y="${yGf - 15}" text-anchor="middle" fill="#fca5a5" font-size="8" font-family="monospace">Étouff. M≈1 (-45%)</text>
+          <text x="${cx + 77}" y="${yGf - 15}" text-anchor="middle" fill="#fca5a5" font-size="8" font-family="monospace">${tr('Étouff. M≈1 (-45%)', 'Choking M≈1 (-45%)')}</text>
         </g>`;
     }
 
@@ -204,7 +206,7 @@ function renderPhysicsOverlay(phenId: string | null | undefined, vehicleId: Sket
         <g class="phys-overlay">
           <path d="M 32 76 Q 74 230 ${cx} 418" fill="none" stroke="#34d399" stroke-width="2.2" stroke-dasharray="5 3" marker-end="url(#arr-ok)" />
           <circle cx="${cx}" cy="422" r="8" fill="none" stroke="#34d399" stroke-width="1.8" />
-          <text x="20" y="68" fill="#6ee7b7" font-size="9" font-family="monospace">Trajectoire convexe t_f*</text>
+          <text x="20" y="68" fill="#6ee7b7" font-size="9" font-family="monospace">${tr('Trajectoire convexe t_f*', 'Convex trajectory t_f*')}</text>
           <text x="16" y="405" fill="#7dd3fc" font-size="8.5" font-family="monospace">v_z→0 · x→0</text>
           <text x="${cx + 36}" y="405" fill="#fde68a" font-size="8.5" font-family="monospace">k_mass (est.)</text>
         </g>`;
@@ -229,9 +231,9 @@ function renderPhysicsOverlay(phenId: string | null | undefined, vehicleId: Sket
           <rect x="8" y="30" width="244" height="110" fill="rgba(56,189,248,0.05)" stroke="rgba(56,189,248,0.22)" stroke-dasharray="3 3" />
           <rect x="8" y="140" width="244" height="135" fill="rgba(56,189,248,0.09)" stroke="rgba(56,189,248,0.25)" stroke-dasharray="3 3" />
           <rect x="8" y="275" width="244" height="145" fill="rgba(56,189,248,0.14)" stroke="rgba(56,189,248,0.28)" stroke-dasharray="3 3" />
-          <text x="14" y="46" fill="#7dd3fc" font-size="8.5" font-family="monospace">Mésosphère (50–86 km)</text>
-          <text x="14" y="156" fill="#7dd3fc" font-size="8.5" font-family="monospace">Stratosphère (11–50 km)</text>
-          <text x="14" y="292" fill="#7dd3fc" font-size="8.5" font-family="monospace">Troposphère · ρ(h), P(h), a(h)</text>
+          <text x="14" y="46" fill="#7dd3fc" font-size="8.5" font-family="monospace">${tr('Mésosphère (50–86 km)', 'Mesosphere (50–86 km)')}</text>
+          <text x="14" y="156" fill="#7dd3fc" font-size="8.5" font-family="monospace">${tr('Stratosphère (11–50 km)', 'Stratosphere (11–50 km)')}</text>
+          <text x="14" y="292" fill="#7dd3fc" font-size="8.5" font-family="monospace">${tr('Troposphère · ρ(h), P(h), a(h)', 'Troposphere · ρ(h), P(h), a(h)')}</text>
         </g>`;
     }
 
@@ -259,7 +261,7 @@ function renderPhysicsOverlay(phenId: string | null | undefined, vehicleId: Sket
         <g class="phys-overlay">
           <rect x="14" y="26" width="96" height="48" rx="6" fill="rgba(7,13,24,0.88)" stroke="#38bdf8" stroke-width="1.3" />
           <text x="62" y="44" text-anchor="middle" fill="#7dd3fc" font-size="8.5" font-family="monospace">${
-            phenId === 'integration' ? 'RK4 + Strang exp' : '17 états / QR'
+            phenId === 'integration' ? 'RK4 + Strang exp' : tr('17 états / QR', '17 states / QR')
           }</text>
           <text x="62" y="60" text-anchor="middle" fill="#6ee7b7" font-size="8" font-family="monospace">${
             phenId === 'integration' ? 'Float64Array(44)' : 'LFGM · HFGM · PM'
@@ -287,7 +289,7 @@ function renderFalcon9Silhouette(opts: RocketSketchOptions): string {
     <!-- Inter-étage noir + IMU / GNC / RCS -->
     <rect class="${partClass('centrale_inertielle', hl, dis)}" data-part="centrale_inertielle"
       x="${cx - 18}" y="128" width="36" height="28" fill="#0f172a" stroke="#647ea8" stroke-width="1.5" />
-    <text x="${cx}" y="145" text-anchor="middle" fill="#94a3b8" font-size="7.5" font-family="monospace">INTER / IMU</text>
+    <text x="${cx}" y="145" text-anchor="middle" fill="#94a3b8" font-size="7.5" font-family="monospace">${tr('INTER / IMU', 'INTER / IMU')}</text>
     <!-- Grid fins titane (4, 2 visibles de profil) -->
     <rect class="${partClass('grid_fins', hl, dis)}" data-part="grid_fins"
       x="${cx - 42}" y="154" width="22" height="12" rx="2" fill="#233554" stroke="#7dd3fc" stroke-width="1.4" />
@@ -323,7 +325,7 @@ function renderFalcon9Silhouette(opts: RocketSketchOptions): string {
     <!-- Barge OCISLY / Table -->
     <rect class="${partClass('barge', hl, dis)}" data-part="barge"
       x="42" y="428" width="176" height="14" rx="3" fill="#182338" stroke="#647ea8" stroke-width="1.5" />
-    <text x="${cx}" y="438" text-anchor="middle" fill="#8ea1be" font-size="8" font-family="monospace">Pas de tir / Barge OCISLY</text>
+    <text x="${cx}" y="438" text-anchor="middle" fill="#8ea1be" font-size="8" font-family="monospace">${tr('Pas de tir / Barge OCISLY', 'Launch pad / OCISLY barge')}</text>
   `;
 }
 
@@ -338,7 +340,7 @@ function renderGeneriqueSilhouette(opts: RocketSketchOptions): string {
       <path d="M 34 116 L 62 156 M 62 116 L 34 156 M 34 196 L 62 236 M 62 196 L 34 236 M 34 276 L 62 316 M 62 276 L 34 316 M 34 356 L 62 396 M 62 356 L 34 396"
         stroke="#364a6b" stroke-width="1" />
       <line x1="62" y1="146" x2="${cx - 22}" y2="146" stroke="#647ea8" stroke-width="2" stroke-dasharray="4 2" />
-      <text x="48" y="68" text-anchor="middle" fill="#8ea1be" font-size="8" font-family="monospace">TOUR</text>
+      <text x="48" y="68" text-anchor="middle" fill="#8ea1be" font-size="8" font-family="monospace">${tr('TOUR', 'TOWER')}</text>
     </g>
 
     <!-- Coiffe ogivale fine -->
@@ -370,7 +372,7 @@ function renderGeneriqueSilhouette(opts: RocketSketchOptions): string {
     <!-- Table de lancement + pinces de retenue -->
     <rect class="${partClass('barge', hl, dis)}" data-part="barge"
       x="22" y="416" width="214" height="16" rx="3" fill="#182338" stroke="#647ea8" stroke-width="1.5" />
-    <text x="129" y="427" text-anchor="middle" fill="#8ea1be" font-size="8" font-family="monospace">Table de tir + 4 pinces</text>
+    <text x="129" y="427" text-anchor="middle" fill="#8ea1be" font-size="8" font-family="monospace">${tr('Table de tir + 4 pinces', 'Launch table + 4 clamps')}</text>
   `;
 }
 
@@ -381,7 +383,7 @@ export function renderRocketSketchSvg(opts: RocketSketchOptions): string {
       ? renderFalcon9Silhouette(opts)
       : renderGeneriqueSilhouette(opts);
   const overlay = opts.compact ? '' : renderPhysicsOverlay(opts.selectedPhenomenonId, opts.vehicleId);
-  const label = opts.vehicleId === 'veh-falcon9-b5' ? 'Falcon 9 Block 5 · 70 m' : 'Micro-lanceur N2 · 19 m';
+  const label = opts.vehicleId === 'veh-falcon9-b5' ? 'Falcon 9 Block 5 · 70 m' : tr('Micro-lanceur N2 · 19 m', 'N2 micro-launcher · 19 m');
 
   return `
     <svg class="rocket-sketch-svg" viewBox="0 0 260 462" style="width:100%; max-height:${maxH}; display:block; margin:0 auto;">

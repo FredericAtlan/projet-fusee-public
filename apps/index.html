@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Projet Fusée — Studio d'ingénierie spatiale</title>
+  <title data-en="Rocket Project — Space engineering studio">Projet Fusée — Studio d'ingénierie spatiale</title>
   <link rel="stylesheet" href="./shared/theme.css" />
   <style>
     html, body {
@@ -31,20 +31,20 @@
 <body>
   <header class="topbar">
     <div class="brand">
-      <span>PROJET FUSÉE</span>
+      <span data-en="ROCKET PROJECT">PROJET FUSÉE</span>
       <span class="badge ok" id="shell-status-badge">STUDIO</span>
     </div>
     <nav class="tabs" id="shell-nav">
-      <a href="./bibliotheque.html" data-nav="bibliotheque" class="active">1. Bibliothèque</a>
-      <a href="./etude/index.html?new=1" data-nav="etude">2. Cas d'étude (2a→2d)</a>
-      <a href="./tracabilite/index.html" data-nav="tracabilite">Traçabilité (Graphe)</a>
-      <a href="./physiques/index.html" data-nav="physiques">Catalogue physiques</a>
-      <a href="./verification/index.html" data-nav="verification">Vérification</a>
-      <a href="./reglage/index.html" data-nav="reglage">Banc de réglage</a>
+      <a href="./bibliotheque.html" data-nav="bibliotheque" class="active" data-en="1. Library">1. Bibliothèque</a>
+      <a href="./etude/index.html?new=1" data-nav="etude" data-en="2. Case study (2a→2d)">2. Cas d'étude (2a→2d)</a>
+      <a href="./tracabilite/index.html" data-nav="tracabilite" data-en="Traceability (Graph)">Traçabilité (Graphe)</a>
+      <a href="./physiques/index.html" data-nav="physiques" data-en="Physics catalogue">Catalogue physiques</a>
+      <a href="./verification/index.html" data-nav="verification" data-en="Verification">Vérification</a>
+      <a href="./reglage/index.html" data-nav="reglage" data-en="Tuning bench">Banc de réglage</a>
     </nav>
   </header>
 
-  <iframe id="app-frame" src="./bibliotheque.html" title="Espace de travail Projet Fusée" allowfullscreen allow="fullscreen"></iframe>
+  <iframe id="app-frame" src="./bibliotheque.html" title="Espace de travail Projet Fusée" data-en-title="Rocket Project workspace" allowfullscreen allow="fullscreen"></iframe>
 
   <script type="module" src="./shell.ts"></script>
 </body>

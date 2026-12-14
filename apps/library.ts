@@ -1,4 +1,4 @@
-import { validateArtifactGraph, type ArtifactNode } from '@projetfusee/specs';
+import { tr, validateArtifactGraph, type ArtifactNode } from '@projetfusee/specs';
 import { createStudyCaseArtifact } from '@projetfusee/analysis';
 import {
   deleteArtifactById,
@@ -39,13 +39,13 @@ const VEHICLE_META: Record<
 > = {
   'veh-falcon9-b5': {
     name: 'Falcon 9 Block 5',
-    short: 'Falcon 9 Block 5 (549 t · 70 m · Retour 1er étage)',
-    specs: '70 m · Ø 3,7 m · 549 t · 9× Merlin 1D (7 605 kN) · LC-39A',
+    short: tr('Falcon 9 Block 5 (549 t · 70 m · Retour 1er étage)', 'Falcon 9 Block 5 (549 t · 70 m · First-stage return)'),
+    specs: tr('70 m · Ø 3,7 m · 549 t · 9× Merlin 1D (7 605 kN) · LC-39A', '70 m · Ø 3.7 m · 549 t · 9× Merlin 1D (7,605 kN) · LC-39A'),
   },
   'veh-generique-n2': {
-    name: 'Micro-lanceur générique N2',
-    short: 'Micro-lanceur générique N2 (18,5 t · 19 m)',
-    specs: '19 m · Ø 1,6 m · 18,5 t · LOX/CH₄ (245,8 kN) · Tour 22 m',
+    name: tr('Micro-lanceur générique N2', 'Generic N2 micro-launcher'),
+    short: tr('Micro-lanceur générique N2 (18,5 t · 19 m)', 'Generic N2 micro-launcher (18.5 t · 19 m)'),
+    specs: tr('19 m · Ø 1,6 m · 18,5 t · LOX/CH₄ (245,8 kN) · Tour 22 m', '19 m · Ø 1.6 m · 18.5 t · LOX/CH₄ (245.8 kN) · 22 m tower'),
   },
 };
 
@@ -72,18 +72,18 @@ function summarizePhysicsPills(node: ArtifactNode): string[] {
   if (f.earthRotation) pills.push('Coriolis');
   if (f.atmosphere) pills.push('US76');
   if (f.aeroModel === 'jorgensen') pills.push('Jorgensen 3D');
-  if (f.transonicDragBump) pills.push('Transsonique');
+  if (f.transonicDragBump) pills.push(tr('Transsonique', 'Transonic'));
   if (f.jetDamping) pills.push('Jet Damp.');
-  if (f.windAndDryden) pills.push('Vent+Dryden');
+  if (f.windAndDryden) pills.push(tr('Vent+Dryden', 'Wind+Dryden'));
   if (f.slosh3D) pills.push('Slosh AIAA');
-  if (f.flexBending3D) pills.push('Flex 2 modes');
-  if (f.distributedAeroFlex) pills.push('Aéro D1 (6st)');
+  if (f.flexBending3D) pills.push(tr('Flex 2 modes', 'Flex 2 modes'));
+  if (f.distributedAeroFlex) pills.push(tr('Aéro D1 (6st)', 'Aero D1 (6st)'));
   if (f.tailWagsDog) pills.push('TWD');
   if (f.emaActuator5thOrder) pills.push('EMA5 Strang');
   if (s.vehicleId === 'veh-falcon9-b5') {
-    if (r.enableRetroScreening) pills.push('Rétroprop.');
-    if (r.enableGridFinTransonicLoss) pills.push('GridFins Trans.');
-    if (r.enableMassEstimator) pills.push('Est. Masse');
+    if (r.enableRetroScreening) pills.push(tr('Rétroprop.', 'Retropropulsion'));
+    if (r.enableGridFinTransonicLoss) pills.push(tr('GridFins Trans.', 'GridFins Trans.'));
+    if (r.enableMassEstimator) pills.push(tr('Est. Masse', 'Mass Est.'));
   }
   return pills;
 }
@@ -108,10 +108,10 @@ function formatDayClock(hours: number): string {
   const mm = Math.floor((hNorm - hh) * 60);
   const hhStr = String(hh).padStart(2, '0');
   const mmStr = String(mm).padStart(2, '0');
-  let phase = 'Nuit ★';
-  if (hNorm >= 5.4 && hNorm < 7.5) phase = 'Aube';
-  else if (hNorm >= 7.5 && hNorm < 17.0) phase = 'Jour';
-  else if (hNorm >= 17.0 && hNorm < 19.4) phase = 'Coucher';
+  let phase = tr('Nuit ★', 'Night ★');
+  if (hNorm >= 5.4 && hNorm < 7.5) phase = tr('Aube', 'Dawn');
+  else if (hNorm >= 7.5 && hNorm < 17.0) phase = tr('Jour', 'Day');
+  else if (hNorm >= 17.0 && hNorm < 19.4) phase = tr('Coucher', 'Sunset');
   return `${hhStr}:${mmStr} · ${phase}`;
 }
 
@@ -123,7 +123,7 @@ function syncDayCycleUi(hours: number, isAuto: boolean): void {
     inHour.value = hours.toFixed(2);
   }
   valClock.textContent = formatDayClock(hours);
-  btnAuto.textContent = isAuto ? '☀ Cycle : AUTO' : '☀ Cycle : MANUEL';
+  btnAuto.textContent = isAuto ? tr('☀ Cycle : AUTO', '☀ Cycle: AUTO') : tr('☀ Cycle : MANUEL', '☀ Cycle: MANUAL');
   btnAuto.classList.toggle('primary', isAuto);
 }
 
@@ -132,7 +132,7 @@ function updateHeroForStudy(study: ArtifactNode | undefined): void {
   const meta = VEHICLE_META[vId];
   el('hud-veh-name').textContent = meta.name;
   el('hud-veh-specs').textContent = meta.specs;
-  el('hud-study-name').textContent = study ? `Cas sélectionné : ${study.label}` : 'Aucun cas sélectionné';
+  el('hud-study-name').textContent = study ? tr(`Cas sélectionné : ${study.label}`, `Selected case: ${study.label}`) : tr('Aucun cas sélectionné', 'No case selected');
 
   if (!padHero) {
     padHero = mountPadHero3D(el('pad-hero-3d'), vId, {
@@ -153,8 +153,8 @@ function render(): void {
   const dagBadge = el('dag-badge');
   dagBadge.className = `badge ${check.ok ? 'ok' : 'err'}`;
   dagBadge.textContent = check.ok
-    ? `DAG VALIDE (${check.nodeCount} nœuds · ${check.edgeCount} liens)`
-    : `DAG ERREUR (${check.issues.length})`;
+    ? tr(`DAG VALIDE (${check.nodeCount} nœuds · ${check.edgeCount} liens)`, `DAG VALID (${check.nodeCount} nodes · ${check.edgeCount} links)`)
+    : tr(`DAG ERREUR (${check.issues.length})`, `DAG ERROR (${check.issues.length})`);
   if (window.self !== window.top) {
     window.parent.postMessage(
       {
@@ -187,7 +187,7 @@ function render(): void {
 
   if (studies.length === 0) {
     container.innerHTML =
-      '<div class="panel muted">Aucun cas d’étude enregistré. Cliquez sur <strong>+ Nouveau cas</strong> pour démarrer.</div>';
+      tr('<div class="panel muted">Aucun cas d’étude enregistré. Cliquez sur <strong>+ Nouveau cas</strong> pour démarrer.</div>', '<div class="panel muted">No case study saved. Click <strong>+ New case</strong> to get started.</div>');
     return;
   }
 
@@ -209,16 +209,16 @@ function render(): void {
     card.innerHTML = `
       <div class="study-head">
         <div style="display:flex; gap:0.35rem; align-items:center; margin-bottom:0.26rem; flex-wrap:wrap;">
-          ${isSelected ? '<span class="badge ok">EN VUE 3D</span>' : `<span class="badge">${st.status.toUpperCase()}</span>`}
+          ${isSelected ? `<span class="badge ok">${tr('EN VUE 3D', 'IN 3D VIEW')}</span>` : `<span class="badge">${st.status.toUpperCase()}</span>`}
           <span class="mono muted" style="font-size:0.68rem;">${st.id}</span>
-          <a class="trace-mini" href="./tracabilite/index.html?focus=${encodeURIComponent(st.id)}&lineageOnly=1">Traçabilité ↗</a>
+          <a class="trace-mini" href="./tracabilite/index.html?focus=${encodeURIComponent(st.id)}&lineageOnly=1">${tr('Traçabilité ↗', 'Traceability ↗')}</a>
         </div>
         <h2>${st.label}</h2>
       </div>
 
       <div class="muted" style="font-size:0.77rem;">
-        <strong>Fusée :</strong> ${meta.short}
-        <a class="trace-mini" style="margin-left:0.28rem;" href="./tracabilite/index.html?focus=${encodeURIComponent(vId)}&lineageOnly=1">artefact fusée</a>
+        <strong>${tr('Fusée :', 'Rocket:')}</strong> ${meta.short}
+        <a class="trace-mini" style="margin-left:0.28rem;" href="./tracabilite/index.html?focus=${encodeURIComponent(vId)}&lineageOnly=1">${tr('artefact fusée', 'rocket artifact')}</a>
       </div>
 
       <p class="muted" style="margin:0; font-size:0.76rem; line-height:1.35;">${st.study?.description ?? st.provenance.originNote}</p>
@@ -226,7 +226,7 @@ function render(): void {
       <!-- Accordéon 1 : Physiques actives -->
       <details class="card-acc" data-acc="${kPhys}" ${openAccordions.has(kPhys) ? 'open' : ''}>
         <summary>
-          <span><span class="chev">▶</span>Physiques actives</span>
+          <span><span class="chev">▶</span>${tr('Physiques actives', 'Active physics')}</span>
           <span class="badge ok">${pills.length}</span>
         </summary>
         <div class="acc-body">
@@ -239,21 +239,21 @@ function render(): void {
       <!-- Accordéon 2 : Réglages régulateur disponibles -->
       <details class="card-acc" data-acc="${kParams}" ${openAccordions.has(kParams) ? 'open' : ''}>
         <summary>
-          <span><span class="chev">▶</span>Réglages régulateur disponibles</span>
+          <span><span class="chev">▶</span>${tr('Réglages régulateur disponibles', 'Available controller tunings')}</span>
           <span class="badge">${paramSets.length}</span>
         </summary>
         <div class="acc-body">
           <div class="param-list">
             ${
               paramSets.length === 0
-                ? '<div class="muted" style="font-size:0.74rem;">Aucun réglage calibré — à paramétrer en 2c.</div>'
+                ? tr('<div class="muted" style="font-size:0.74rem;">Aucun réglage calibré — à paramétrer en 2c.</div>', '<div class="muted" style="font-size:0.74rem;">No calibrated tuning — to be set up in 2c.</div>')
                 : paramSets
                     .slice(0, 6)
                     .map(
                       (p) => `
                   <div class="param-row">
                     <span>
-                      <span class="badge" style="margin-right:0.3rem; font-size:0.62rem;">${p.params?.domain === 'landing' ? 'RETOUR' : 'DÉCOLLAGE'}</span>
+                      <span class="badge" style="margin-right:0.3rem; font-size:0.62rem;">${p.params?.domain === 'landing' ? tr('RETOUR', 'RETURN') : tr('DÉCOLLAGE', 'LIFTOFF')}</span>
                       ${p.label}
                     </span>
                     <a class="trace-mini" href="./tracabilite/index.html?focus=${encodeURIComponent(p.id)}&lineageOnly=1">DAG ↗</a>
@@ -268,14 +268,14 @@ function render(): void {
       <!-- Accordéon 3 : Runs tracés -->
       <details class="card-acc" data-acc="${kRuns}" ${openAccordions.has(kRuns) ? 'open' : ''}>
         <summary>
-          <span><span class="chev">▶</span>Runs tracés</span>
+          <span><span class="chev">▶</span>${tr('Runs tracés', 'Traced runs')}</span>
           <span class="badge">${relRuns.length}</span>
         </summary>
         <div class="acc-body">
           <div class="pill-wrap">
             ${
               relRuns.length === 0
-                ? '<span class="muted" style="font-size:0.74rem;">Aucun run enregistré</span>'
+                ? tr('<span class="muted" style="font-size:0.74rem;">Aucun run enregistré</span>', '<span class="muted" style="font-size:0.74rem;">No run recorded</span>')
                 : relRuns
                     .slice(-6)
                     .map(
@@ -289,10 +289,10 @@ function render(): void {
       </details>
 
       <div class="card-actions">
-        <a href="./etude/index.html?study=${encodeURIComponent(st.id)}"><button class="primary">Rejouer / Ouvrir (2a → 2d)</button></a>
-        <button data-fork="${st.id}">Dupliquer (Fork)</button>
-        <a href="./tracabilite/index.html?focus=${encodeURIComponent(st.id)}&lineageOnly=1"><button>Graphe DAG</button></a>
-        ${!isSeedArtifact(st.id) ? `<button data-delete="${st.id}" style="border-color:rgba(248,113,113,0.45); color:#fca5a5;">Supprimer</button>` : ''}
+        <a href="./etude/index.html?study=${encodeURIComponent(st.id)}"><button class="primary">${tr('Rejouer / Ouvrir (2a → 2d)', 'Replay / Open (2a → 2d)')}</button></a>
+        <button data-fork="${st.id}">${tr('Dupliquer (Fork)', 'Duplicate (Fork)')}</button>
+        <a href="./tracabilite/index.html?focus=${encodeURIComponent(st.id)}&lineageOnly=1"><button>${tr('Graphe DAG', 'DAG graph')}</button></a>
+        ${!isSeedArtifact(st.id) ? `<button data-delete="${st.id}" style="border-color:rgba(248,113,113,0.45); color:#fca5a5;">${tr('Supprimer', 'Delete')}</button>` : ''}
       </div>
     `;
 
@@ -334,7 +334,7 @@ function render(): void {
       ev.stopPropagation();
       if (!st.study) return;
       const forked = createStudyCaseArtifact({
-        label: `${st.label} (variante)`,
+        label: `${st.label} ${tr('(variante)', '(variant)')}`,
         parentStudyId: st.id,
         study: {
           ...st.study,
@@ -351,7 +351,7 @@ function render(): void {
     const delBtn = card.querySelector<HTMLButtonElement>(`button[data-delete="${st.id}"]`);
     delBtn?.addEventListener('click', async (ev) => {
       ev.stopPropagation();
-      if (!window.confirm(`Supprimer le cas d'étude « ${st.label} » ?`)) return;
+      if (!window.confirm(tr(`Supprimer le cas d'étude « ${st.label} » ?`, `Delete case study “${st.label}”?`))) return;
       await deleteArtifactById(st.id);
       if (selectedStudyId === st.id) selectedStudyId = null;
       await boot();
@@ -370,7 +370,7 @@ el('btn-cam-autorot').addEventListener('click', () => {
   const next = !padHero.isAutoRotate();
   padHero.setAutoRotate(next);
   const btn = el('btn-cam-autorot');
-  btn.textContent = `Rotation auto : ${next ? 'ON' : 'OFF'}`;
+  btn.textContent = tr(`Rotation auto : ${next ? 'ON' : 'OFF'}`, `Auto-rotate: ${next ? 'ON' : 'OFF'}`);
   btn.classList.toggle('primary', next);
 });
 
@@ -378,7 +378,7 @@ el('btn-toggle-drawer').addEventListener('click', () => {
   drawerCollapsed = !drawerCollapsed;
   const drawer = el('library-drawer');
   drawer.classList.toggle('collapsed', drawerCollapsed);
-  el('btn-toggle-drawer').textContent = drawerCollapsed ? 'Afficher liste' : 'Masquer liste';
+  el('btn-toggle-drawer').textContent = drawerCollapsed ? tr('Afficher liste', 'Show list') : tr('Masquer liste', 'Hide list');
   padHero?.setLeftOverlayWidthPx(drawerCollapsed ? 0 : drawer.offsetWidth + 24);
 });
 
@@ -400,13 +400,13 @@ el<HTMLInputElement>('in-day-hour').addEventListener('input', (ev) => {
 async function boot(): Promise<void> {
   const loaded = await loadArtifacts();
   allNodes = loaded.artifacts;
-  el('storage-badge').textContent = loaded.storage === 'disk' ? 'DISQUE data/artifacts/' : 'LOCALSTORAGE';
+  el('storage-badge').textContent = loaded.storage === 'disk' ? tr('DISQUE data/artifacts/', 'DISK data/artifacts/') : 'LOCALSTORAGE';
   render();
 }
 
 el('btn-export').addEventListener('click', () => downloadArtifactsJson(allNodes));
 el('btn-reset-seed')?.addEventListener('click', async () => {
-  if (!window.confirm('Réinitialiser la bibliothèque aux cas de référence initiaux ? (Les cas personnalisés non exportés seront effacés.)')) return;
+  if (!window.confirm(tr('Réinitialiser la bibliothèque aux cas de référence initiaux ? (Les cas personnalisés non exportés seront effacés.)', 'Reset the library to the initial reference cases? (Custom cases that have not been exported will be erased.)'))) return;
   await resetArtifactsToSeed();
   selectedStudyId = null;
   await boot();

@@ -4,6 +4,7 @@ import {
   DIAG_INDEX,
   RAD_TO_DEG,
   STATE_INDEX,
+  tr,
   type ArtifactNode,
   type LandingRegulatorParams,
   type ScenarioSpec,
@@ -46,6 +47,7 @@ import {
   getParamSetsForStudy,
   getVehicleEntry,
   nominalF9ReturnRef,
+  outcomeLabel,
   persistStudyCase,
   propF9Spec,
   propGenSpec,
@@ -83,8 +85,8 @@ export function mountStepSim(
                 <div class="hud-row"><span class="hud-k">α / Q·α</span><span class="hud-v" id="sh-qalpha">0.0°</span></div>
                 <div class="hud-row"><span class="hud-k" id="sh-ex1-k">P_AMB</span><span class="hud-v" id="sh-ex1-v">101.3 kPa</span></div>
                 <div class="hud-row"><span class="hud-k" id="sh-ex2-k">POS GEO</span><span class="hud-v" id="sh-ex2-v">—</span></div>
-                <div class="hud-row" id="sh-row-dv"><span class="hud-k">ΔV IDÉAL / PERTES</span><span class="hud-v" id="sh-dv">—</span></div>
-                <div class="hud-row" id="sh-row-orb"><span class="hud-k">APOGÉE / PÉRIGÉE</span><span class="hud-v" id="sh-orb">—</span></div>
+                <div class="hud-row" id="sh-row-dv"><span class="hud-k">${tr('ΔV IDÉAL / PERTES', 'IDEAL ΔV / LOSSES')}</span><span class="hud-v" id="sh-dv">—</span></div>
+                <div class="hud-row" id="sh-row-orb"><span class="hud-k">${tr('APOGÉE / PÉRIGÉE', 'APOGEE / PERIGEE')}</span><span class="hud-v" id="sh-orb">—</span></div>
               </div>
 
               <div class="phase-ribbon" id="sh-phases"></div>
@@ -100,8 +102,8 @@ export function mountStepSim(
                 <div class="hud-row"><span class="hud-k">TVC β</span><span class="hud-v" id="sh-tvc">0.00°</span></div>
                 <div class="gimbal-track"><div class="gimbal-center"></div><div class="gimbal-dot" id="sh-tvc-dot" style="left:50%"></div></div>
                 <div class="hud-row"><span class="hud-k" id="sh-gnc-k">PD / LAW</span><span class="hud-v" id="sh-gnc-v">—</span></div>
-                <div class="hud-row" id="sh-row-cgcp"><span class="hud-k">MARGE STAT · μ_c</span><span class="hud-v" id="sh-cgcp">—</span></div>
-                <div class="hud-row" id="sh-row-flex"><span class="hud-k">FLEX · SLOSH · VENT</span><span class="hud-v" id="sh-flex">—</span></div>
+                <div class="hud-row" id="sh-row-cgcp"><span class="hud-k">${tr('MARGE STAT · μ_c', 'STAT MARGIN · μ_c')}</span><span class="hud-v" id="sh-cgcp">—</span></div>
+                <div class="hud-row" id="sh-row-flex"><span class="hud-k">${tr('FLEX · SLOSH · VENT', 'FLEX · SLOSH · WIND')}</span><span class="hud-v" id="sh-flex">—</span></div>
                 <div class="gate-grid" id="sh-gates" style="display:none;">
                   <div class="gate-led" id="sg-x">|X|≤25m</div>
                   <div class="gate-led" id="sg-vz">|VZ|≤3</div>
@@ -112,7 +114,7 @@ export function mountStepSim(
             </div>
 
             <div class="hud-bottom">
-              <svg class="attitude-dial" viewBox="-50 -50 100 100" aria-label="Assiette">
+              <svg class="attitude-dial" viewBox="-50 -50 100 100" aria-label="${tr('Assiette', 'Attitude')}">
                 <circle cx="0" cy="0" r="46" fill="none" stroke="rgba(56,189,248,0.35)" stroke-width="1" />
                 <line x1="-42" y1="0" x2="42" y2="0" stroke="rgba(148,163,184,0.35)" stroke-width="1" stroke-dasharray="3 3" />
                 <g id="sh-att-needle">
@@ -124,7 +126,7 @@ export function mountStepSim(
               </svg>
 
               <div class="transport-bar">
-                <button id="sh-play" class="primary">▶ Play</button>
+                <button id="sh-play" class="primary">▶ ${tr('Play', 'Play')}</button>
                 <button id="sh-stop">■ Stop</button>
                 <input type="range" id="sh-timeline" min="0" max="162" step="1" value="0" />
                 <span class="mono" id="sh-time-txt" style="font-size:0.72rem; color:#93c5fd; min-width:52px; text-align:right;">0.0 s</span>
@@ -143,36 +145,36 @@ export function mountStepSim(
 
       <aside class="reg-panel">
         <div class="panel">
-          <h3><span>2d. Use-case &amp; Verdict</span><span class="badge" id="sh-verdict">PRÊT</span></h3>
+          <h3><span>${tr('2d. Use-case &amp; Verdict', '2d. Use case &amp; Verdict')}</span><span class="badge" id="sh-verdict">${tr('PRÊT', 'READY')}</span></h3>
           <div class="control-group">
-            <label><span>Use-case (${veh.shortName})</span></label>
+            <label><span>${tr(`Use-case (${veh.shortName})`, `Use case (${veh.shortName})`)}</span></label>
             <select id="sh-usecase">
-              <option value="ascent">1. Lancement 6-DOF (${veh.shortName})</option>
-              ${veh.supportsReturn ? '<option value="full_return">2. Retour complet 180° (MECO → Barge)</option>' : ''}
-              ${veh.supportsReturn ? '<option value="hoverslam">3. Hoverslam terminal (4 km → Barge)</option>' : ''}
-              <option value="free_pad">4. Vol libre 3D — Pas de tir (${veh.shortName})</option>
-              <option value="free_approach">5. Vol libre 3D — Approche barge 2,5 km</option>
+              <option value="ascent">${tr(`1. Lancement 6-DOF (${veh.shortName})`, `1. 6-DOF Launch (${veh.shortName})`)}</option>
+              ${veh.supportsReturn ? `<option value="full_return">${tr('2. Retour complet 180° (MECO → Barge)', '2. Full 180° return (MECO → Drone ship)')}</option>` : ''}
+              ${veh.supportsReturn ? `<option value="hoverslam">${tr('3. Hoverslam terminal (4 km → Barge)', '3. Terminal hoverslam (4 km → Drone ship)')}</option>` : ''}
+              <option value="free_pad">${tr(`4. Vol libre 3D — Pas de tir (${veh.shortName})`, `4. Free 3D flight — Launch pad (${veh.shortName})`)}</option>
+              <option value="free_approach">${tr('5. Vol libre 3D — Approche barge 2,5 km', '5. Free 3D flight — Drone-ship approach 2.5 km')}</option>
             </select>
           </div>
           <div class="muted" style="font-size:0.74rem; margin-bottom:0.5rem;">
-            Physiques actives (2b) : J₂=${st.physicsFlags.earthJ2 ? 'ON' : 'OFF'} · US76=${st.physicsFlags.atmosphere ? 'ON' : 'OFF'} · CG/CP=${st.physicsFlags.cgCpMigration ? 'ON' : 'OFF'} · Flex=${st.physicsFlags.flexBending3D ? 'ON' : 'OFF'} · Slosh=${st.physicsFlags.slosh3D ? 'ON' : 'OFF'} · Notch=${st.ascentParams.useNotch ? 'ON' : 'OFF'}${veh.supportsReturn ? ` · Rétro=${st.returnPhysicsFlags.enableRetroScreening ? 'ON' : 'OFF'}` : ''}
+            ${tr('Physiques actives (2b) :', 'Active physics (2b):')} J₂=${st.physicsFlags.earthJ2 ? 'ON' : 'OFF'} · US76=${st.physicsFlags.atmosphere ? 'ON' : 'OFF'} · CG/CP=${st.physicsFlags.cgCpMigration ? 'ON' : 'OFF'} · Flex=${st.physicsFlags.flexBending3D ? 'ON' : 'OFF'} · Slosh=${st.physicsFlags.slosh3D ? 'ON' : 'OFF'} · Notch=${st.ascentParams.useNotch ? 'ON' : 'OFF'}${veh.supportsReturn ? ` · ${tr('Rétro', 'Retro')}=${st.returnPhysicsFlags.enableRetroScreening ? 'ON' : 'OFF'}` : ''}
           </div>
           <div id="sh-ret-scen" style="display:none;">
-            <div class="control-group" id="sh-grp-x0"><label><span>Décalage x₀ [m]</span><strong id="sh-v-x0">150</strong></label>
+            <div class="control-group" id="sh-grp-x0"><label><span>${tr('Décalage x₀ [m]', 'Offset x₀ [m]')}</span><strong id="sh-v-x0">150</strong></label>
               <input id="sh-x0" type="range" min="-225" max="225" step="15" value="150" /></div>
-            <div class="control-group"><label><span>Vent horizontal [m/s]</span><strong id="sh-v-wind">0</strong></label>
+            <div class="control-group"><label><span>${tr('Vent horizontal [m/s]', 'Horizontal wind [m/s]')}</span><strong id="sh-v-wind">0</strong></label>
               <input id="sh-wind" type="range" min="-20" max="20" step="1" value="0" /></div>
-            <div class="control-group" id="sh-grp-merr"><label><span>Erreur masse [%]</span><strong id="sh-v-merr">0</strong></label>
+            <div class="control-group" id="sh-grp-merr"><label><span>${tr('Erreur masse [%]', 'Mass error [%]')}</span><strong id="sh-v-merr">0</strong></label>
               <input id="sh-merr" type="range" min="-10" max="10" step="1" value="0" /></div>
           </div>
         </div>
 
         <div class="panel">
-          <h3><span id="sh-panel-title">Pilotage &amp; Réglage actif</span><span class="badge" id="sh-dirty">CHARGÉ</span></h3>
+          <h3><span id="sh-panel-title">${tr('Pilotage &amp; Réglage actif', 'Control &amp; Active setting')}</span><span class="badge" id="sh-dirty">${tr('CHARGÉ', 'LOADED')}</span></h3>
           <div id="sh-ff-root"></div>
           <div id="sh-auto-reg-box">
           <div class="control-group">
-            <label><span>Jeu de paramètres sauvegardé</span></label>
+            <label><span>${tr('Jeu de paramètres sauvegardé', 'Saved parameter set')}</span></label>
             <select id="sh-param-sel"></select>
           </div>
           <div id="sh-param-trace" class="muted" style="font-size:0.74rem; margin-bottom:0.55rem;"></div>
@@ -180,51 +182,51 @@ export function mountStepSim(
           <div id="sh-live-ascent">
             <div style="display:flex; gap:0.35rem; margin-bottom:0.45rem;">
               <button id="sh-arch-pid" class="${st.ascentParams.controlArchitecture !== 'neural_mlp' ? 'primary' : ''}" style="flex:1; font-size:0.72rem; padding:0.26rem 0.4rem;">⚙️ PID Stateflow</button>
-              <button id="sh-arch-mlp" class="${st.ascentParams.controlArchitecture === 'neural_mlp' ? 'primary' : ''}" style="flex:1; font-size:0.72rem; padding:0.26rem 0.4rem;">🧠 Réseau MLP</button>
+              <button id="sh-arch-mlp" class="${st.ascentParams.controlArchitecture === 'neural_mlp' ? 'primary' : ''}" style="flex:1; font-size:0.72rem; padding:0.26rem 0.4rem;">🧠 ${tr('Réseau MLP', 'MLP network')}</button>
             </div>
             <div id="sh-nn-mon" style="display:${st.ascentParams.controlArchitecture === 'neural_mlp' ? 'block' : 'none'}; margin-bottom:0.45rem; padding:0.38rem 0.5rem; border-radius:6px; border:1px solid rgba(192,132,252,0.4); background:rgba(192,132,252,0.1); font-size:0.69rem;">
               <div style="display:flex; justify-content:space-between; color:#e9d5ff; margin-bottom:0.22rem;">
-                <strong>🧠 Activations MLP (couche 8)</strong>
+                <strong>🧠 ${tr('Activations MLP (couche 8)', 'MLP activations (layer 8)')}</strong>
                 <span id="sh-nn-eq" class="mono">—</span>
               </div>
               <div id="sh-nn-bars" style="display:grid; grid-template-columns:repeat(8,1fr); gap:3px; height:18px; align-items:end;"></div>
             </div>
-            <div class="control-group"><label><span>k_p (live vol)</span><strong id="sh-v-kp">${st.ascentParams.kp.toFixed(2)}</strong></label>
+            <div class="control-group"><label><span>${tr('k_p (live vol)', 'k_p (live flight)')}</span><strong id="sh-v-kp">${st.ascentParams.kp.toFixed(2)}</strong></label>
               <input id="sh-kp" type="range" min="${st.vehicleId === 'veh-falcon9-b5' ? 1.5 : 0.5}" max="${st.vehicleId === 'veh-falcon9-b5' ? 8.0 : 2.0}" step="0.05" value="${st.ascentParams.kp}" /></div>
-            <div class="control-group"><label><span>k_d (live vol)</span><strong id="sh-v-kd">${st.ascentParams.kd.toFixed(2)}</strong></label>
+            <div class="control-group"><label><span>${tr('k_d (live vol)', 'k_d (live flight)')}</span><strong id="sh-v-kd">${st.ascentParams.kd.toFixed(2)}</strong></label>
               <input id="sh-kd" type="range" min="${st.vehicleId === 'veh-falcon9-b5' ? 1.0 : 0.3}" max="${st.vehicleId === 'veh-falcon9-b5' ? 6.5 : 1.5}" step="0.05" value="${st.ascentParams.kd}" /></div>
-            <div class="control-group"><label><span>Pitchover [°]</span><strong id="sh-v-kick">${st.ascentParams.kickDeg.toFixed(1)}</strong></label>
+            <div class="control-group"><label><span>${tr('Pitchover [°]', 'Pitchover [°]')}</span><strong id="sh-v-kick">${st.ascentParams.kickDeg.toFixed(1)}</strong></label>
               <input id="sh-kick" type="range" min="1.5" max="10" step="0.5" value="${st.ascentParams.kickDeg}" /></div>
-            <div class="control-group"><label><span>Creux Max-Q [%]</span><strong id="sh-v-thr">${Math.round(st.ascentParams.throttleMin * 100)}</strong></label>
+            <div class="control-group"><label><span>${tr('Creux Max-Q [%]', 'Max-Q bucket [%]')}</span><strong id="sh-v-thr">${Math.round(st.ascentParams.throttleMin * 100)}</strong></label>
               <input id="sh-thr" type="range" min="55" max="100" step="1" value="${Math.round(st.ascentParams.throttleMin * 100)}" /></div>
           </div>
 
           <div id="sh-live-landing" style="display:none;">
-            <div class="control-group"><label><span>Loi de guidage</span></label>
+            <div class="control-group"><label><span>${tr('Loi de guidage', 'Guidance law')}</span></label>
               <select id="sh-law">
-                <option value="convex-free-tf">Convexe temps final libre t_f*</option>
-                <option value="closed-form-spring">Forme fermée (ZEM/ZEV + ressort)</option>
-                <option value="hoverslam-1d-vertical">Hoverslam 1D vertical</option>
-                <option value="neural-mlp">🧠 Réseau de Neurones (MLP)</option>
+                <option value="convex-free-tf">${tr('Convexe temps final libre t_f*', 'Convex, free final time t_f*')}</option>
+                <option value="closed-form-spring">${tr('Forme fermée (ZEM/ZEV + ressort)', 'Closed form (ZEM/ZEV + spring)')}</option>
+                <option value="hoverslam-1d-vertical">${tr('Hoverslam 1D vertical', 'Vertical 1D hoverslam')}</option>
+                <option value="neural-mlp">🧠 ${tr('Réseau de Neurones (MLP)', 'Neural Network (MLP)')}</option>
               </select></div>
-            <div class="control-group"><label><span>Couloir allumage</span><strong id="sh-v-corr">${st.landingParams.corridorFrac.toFixed(2)}</strong></label>
+            <div class="control-group"><label><span>${tr('Couloir allumage', 'Ignition corridor')}</span><strong id="sh-v-corr">${st.landingParams.corridorFrac.toFixed(2)}</strong></label>
               <input id="sh-corr" type="range" min="0.2" max="0.8" step="0.02" value="${st.landingParams.corridorFrac}" /></div>
-            <div class="control-group"><label><span>Inclinaison max [°]</span><strong id="sh-v-tilt">${st.landingParams.maxTiltDeg}</strong></label>
+            <div class="control-group"><label><span>${tr('Inclinaison max [°]', 'Max tilt [°]')}</span><strong id="sh-v-tilt">${st.landingParams.maxTiltDeg}</strong></label>
               <input id="sh-tilt" type="range" min="6" max="36" step="1" value="${st.landingParams.maxTiltDeg}" /></div>
-            <div class="control-group"><label><span>Porte verticale [m]</span><strong id="sh-v-gate">${st.landingParams.gateAltM}</strong></label>
+            <div class="control-group"><label><span>${tr('Porte verticale [m]', 'Vertical gate [m]')}</span><strong id="sh-v-gate">${st.landingParams.gateAltM}</strong></label>
               <input id="sh-gate" type="range" min="20" max="140" step="5" value="${st.landingParams.gateAltM}" /></div>
-            <div class="control-group"><label><span>Avance latérale [s]</span><strong id="sh-v-lead">${st.landingParams.lateralLeadS.toFixed(1)}</strong></label>
+            <div class="control-group"><label><span>${tr('Avance latérale [s]', 'Lateral lead [s]')}</span><strong id="sh-v-lead">${st.landingParams.lateralLeadS.toFixed(1)}</strong></label>
               <input id="sh-lead" type="range" min="0.5" max="4.5" step="0.1" value="${st.landingParams.lateralLeadS}" /></div>
           </div>
 
           <div style="display:flex; gap:0.4rem; flex-wrap:wrap; margin-top:0.45rem;">
-            <button id="sh-save-rev" class="primary">Sauver révision live</button>
+            <button id="sh-save-rev" class="primary">${tr('Sauver révision live', 'Save live revision')}</button>
           </div>
           </div>
           <div style="display:flex; gap:0.4rem; flex-wrap:wrap; margin-top:0.45rem;">
-            <button id="sh-save-run">Enregistrer ce run</button>
-            <button id="sh-replay">Rejouer T+0</button>
-            <button id="sh-mc-run" title="Lance un faisceau Monte Carlo 3D LHS dispersé (poussée, masse, Jet-Stream, bascule)">🎲 Monte Carlo 3D</button>
+            <button id="sh-save-run">${tr('Enregistrer ce run', 'Save this run')}</button>
+            <button id="sh-replay">${tr('Rejouer T+0', 'Replay T+0')}</button>
+            <button id="sh-mc-run" title="${tr('Lance un faisceau Monte Carlo 3D LHS dispersé (poussée, masse, Jet-Stream, bascule)', 'Runs a dispersed 3D LHS Monte Carlo bundle (thrust, mass, jet stream, pitchover)')}">🎲 Monte Carlo 3D</button>
           </div>
           <div id="sh-mc-box" style="display:none; margin-top:0.5rem; padding:0.48rem 0.6rem; border-radius:6px; border:1px solid rgba(245,158,11,0.45); background:rgba(245,158,11,0.1); color:#fde68a; font-size:0.73rem; line-height:1.4;"></div>
           <div id="sh-toast" style="display:none; margin-top:0.5rem; padding:0.42rem 0.55rem; border-radius:6px; border:1px solid rgba(52,211,153,0.45); background:rgba(52,211,153,0.12); color:#a7f3d0; font-size:0.75rem;"></div>
@@ -669,11 +671,11 @@ export function mountStepSim(
       pilotMode = m;
       mixerCtrl.setMode(m);
       q('sh-auto-reg-box').style.display = m === 'auto' ? 'block' : 'none';
-      q('sh-panel-title').textContent = m === 'auto' ? 'Réglage actif (depuis 2c)' : 'Vol libre · Actionneurs';
+      q('sh-panel-title').textContent = m === 'auto' ? tr('Réglage actif (depuis 2c)', 'Active setting (from 2c)') : tr('Vol libre · Actionneurs', 'Free flight · Actuators');
       const db = q('sh-dirty');
       if (m !== 'auto') {
         db.className = m === 'sas' ? 'badge ok' : 'badge warn';
-        db.textContent = m === 'sas' ? 'SAS AMORTI' : 'MANUEL PUR';
+        db.textContent = m === 'sas' ? tr('SAS AMORTI', 'SAS DAMPED') : tr('MANUEL PUR', 'PURE MANUAL');
         // Si on était sur un replay 2D précalculé, bascule immédiatement en vol libre 3D approche barge (prêt à jouer)
         if (!isKernelUseCase()) {
           useCase = 'free_approach';
@@ -682,7 +684,7 @@ export function mountStepSim(
         } else {
           gridFins.visible = Boolean(retSpec) && mixerCtrl.getGroups().gridFins;
           q('sh-verdict').className = 'badge';
-          q('sh-verdict').textContent = m === 'sas' ? 'VOL LIBRE (SAS)' : 'VOL LIBRE (MANUEL)';
+          q('sh-verdict').textContent = m === 'sas' ? tr('VOL LIBRE (SAS)', 'FREE FLIGHT (SAS)') : tr('VOL LIBRE (MANUEL)', 'FREE FLIGHT (MANUAL)');
         }
       } else {
         syncParamDropdown();
@@ -748,12 +750,12 @@ export function mountStepSim(
     if (curId && sets.some((s) => s.id === curId)) sel.value = curId;
     const active = sets.find((s) => s.id === sel.value);
     q('sh-param-trace').innerHTML = active
-      ? `ID : <code class="mono">${active.id}</code> · <a class="trace-mini" href="../tracabilite/index.html?focus=${encodeURIComponent(active.id)}&lineageOnly=1">Traçabilité ↗</a>`
-      : 'Réglage courant non encore sauvegardé.';
+      ? tr(`ID : <code class="mono">${active.id}</code> · <a class="trace-mini" href="../tracabilite/index.html?focus=${encodeURIComponent(active.id)}&lineageOnly=1">Traçabilité ↗</a>`, `ID: <code class="mono">${active.id}</code> · <a class="trace-mini" href="../tracabilite/index.html?focus=${encodeURIComponent(active.id)}&lineageOnly=1">Traceability ↗</a>`)
+      : tr('Réglage courant non encore sauvegardé.', 'Current setting not yet saved.');
     const dirty = dom === 'ascent' ? st.ascentDirty : st.landingDirty;
     const db = q('sh-dirty');
     db.className = `badge ${dirty ? 'warn' : 'ok'}`;
-    db.textContent = dirty ? 'MODIFIÉ LIVE' : 'CHARGÉ';
+    db.textContent = dirty ? tr('MODIFIÉ LIVE', 'MODIFIED LIVE') : tr('CHARGÉ', 'LOADED');
   };
 
   const syncLiveSliders = () => {
@@ -937,7 +939,7 @@ export function mountStepSim(
     q('sh-qalpha').textContent = `${alphaDispDeg.toFixed(2)}° · ${qAlphaDisp.toFixed(1)} kPa·°`;
     q('sh-ex1-k').textContent = 'P_AMB';
     q('sh-ex1-v').textContent = `${(v.diag[DIAG_INDEX.P_AMB_PA]! / 1000).toFixed(2)} kPa`;
-    q('sh-ex2-k').textContent = pilotMode === 'auto' ? 'POS GEO' : 'ROLL / YAW';
+    q('sh-ex2-k').textContent = pilotMode === 'auto' ? tr('POS GEO', 'GEO POS') : 'ROLL / YAW';
     q('sh-ex2-v').textContent =
       pilotMode === 'auto'
         ? `${v.diag[DIAG_INDEX.LAT_DEG]!.toFixed(2)}°N ${Math.abs(v.diag[DIAG_INDEX.LON_DEG]!).toFixed(2)}°W`
@@ -954,7 +956,7 @@ export function mountStepSim(
     const isNnActive = st.ascentParams.controlArchitecture === 'neural_mlp' && Boolean(neuralAscCtrl);
     q('sh-gnc-k').textContent =
       pilotMode !== 'auto'
-        ? `MIXEUR · ${sfShort}`
+        ? `${tr('MIXEUR', 'MIXER')} · ${sfShort}`
         : isNnActive
           ? `🧠 MLP · ${sfShort}`
           : st.ascentParams.stateflowEnabled !== false
@@ -1008,9 +1010,9 @@ export function mountStepSim(
   };
 
   const renderFull = (idx: number) => {
-    const tr = fullRes?.fullTrace;
-    if (!tr || tr.length === 0) return;
-    const pt = tr[Math.max(0, Math.min(idx, tr.length - 1))]!;
+    const trc = fullRes?.fullTrace;
+    if (!trc || trc.length === 0) return;
+    const pt = trc[Math.max(0, Math.min(idx, trc.length - 1))]!;
     const zoom = pt.zM <= 3500;
     const vx = zoom ? pt.xRelM * 0.15 : pt.xRelM * 0.004;
     const vy = zoom ? (pt.zM / 3500) * 500 + 20.2 : 500 + (pt.zM - 3500) * 0.015 + 20.2;
@@ -1076,7 +1078,7 @@ export function mountStepSim(
     const fmtV = (x: number) => (Math.abs(x) >= 100 ? x.toFixed(0) : x.toFixed(1));
     q('sh-vzvx').textContent = `${fmtV(pt.vrMS)} / ${fmtV(pt.vdMS)} m/s`;
     q('sh-machq').textContent = `M ${pt.mach.toFixed(2)} · ${(pt.qDynPa / 1000).toFixed(1)} kPa`;
-    q('sh-qalpha').textContent = `FLUX ${pt.heatFluxKWm2.toFixed(0)} kW/m²`;
+    q('sh-qalpha').textContent = `${tr('FLUX', 'FLUX')} ${pt.heatFluxKWm2.toFixed(0)} kW/m²`;
     q('sh-ex1-k').textContent = 'GRID FINS';
     q('sh-ex1-v').textContent = `${(pt.gridFinEff * 100).toFixed(0)}% · RCS ${pt.rcsSign !== 0 ? 'ON' : 'OFF'}`;
     q('sh-ex2-k').textContent = 'T-GO / K_MASS';
@@ -1090,7 +1092,7 @@ export function mountStepSim(
     q('sh-pitch').textContent = `${thDeg.toFixed(1)}° · ${(pt.omegaRadS * RAD_TO_DEG).toFixed(1)}°/s`;
     q('sh-tvc').textContent = `${bDeg.toFixed(2)}°`;
     q('sh-tvc-dot').style.left = `${50 + (bDeg / 5) * 45}%`;
-    q('sh-gnc-k').textContent = 'GUIDAGE';
+    q('sh-gnc-k').textContent = tr('GUIDAGE', 'GUIDANCE');
     q('sh-gnc-v').textContent = st.landingParams.guidanceLaw;
     q('sh-row-dv').style.display = 'none';
     q('sh-row-orb').style.display = 'none';
@@ -1103,9 +1105,9 @@ export function mountStepSim(
   };
 
   const renderHover = (idx: number) => {
-    const tr = hoverRes?.trace;
-    if (!tr || tr.length === 0) return;
-    const pt = tr[Math.max(0, Math.min(idx, tr.length - 1))]!;
+    const trc = hoverRes?.trace;
+    if (!trc || trc.length === 0) return;
+    const pt = trc[Math.max(0, Math.min(idx, trc.length - 1))]!;
     rocketGroup.position.set(pt.xM, pt.zM + 20.2, 0);
     rocketGroup.rotation.set(0, 0, -pt.thetaRad);
     nozzlePivot.rotation.set(0, 0, -pt.gimbalRad);
@@ -1169,9 +1171,9 @@ export function mountStepSim(
     q('sh-qalpha').textContent = `T-GO ${pt.tGoEstS.toFixed(1)} s`;
     q('sh-ex1-k').textContent = 'K_MASS EST';
     q('sh-ex1-v').textContent = `×${pt.kMass.toFixed(3)}`;
-    q('sh-ex2-k').textContent = 'JAMBES';
-    q('sh-ex2-v').textContent = pt.zM < 250 ? 'DÉPLOYÉES' : 'REPLIÉES';
-    q('sh-eng').textContent = pt.throttle > 0.01 ? '1× MERLIN ON' : 'MOTEUR OFF';
+    q('sh-ex2-k').textContent = tr('JAMBES', 'LEGS');
+    q('sh-ex2-v').textContent = pt.zM < 250 ? tr('DÉPLOYÉES', 'DEPLOYED') : tr('REPLIÉES', 'STOWED');
+    q('sh-eng').textContent = pt.throttle > 0.01 ? '1× MERLIN ON' : tr('MOTEUR OFF', 'ENGINE OFF');
     q('sh-thrust').textContent = `${(pt.thrustN / 1000).toFixed(0)} kN · ${pt.twr.toFixed(2)}`;
     q('sh-thr-bar').style.width = `${Math.min(100, pt.throttle * 100).toFixed(0)}%`;
     q('sh-ng').textContent = `${pt.loadFactorG.toFixed(2)} g`;
@@ -1180,7 +1182,7 @@ export function mountStepSim(
     q('sh-pitch').textContent = `${thDeg.toFixed(1)}° · ${(pt.omegaRadS * RAD_TO_DEG).toFixed(1)}°/s`;
     q('sh-tvc').textContent = `${bDeg.toFixed(2)}°`;
     q('sh-tvc-dot').style.left = `${50 + (bDeg / 5) * 45}%`;
-    q('sh-gnc-k').textContent = 'GUIDAGE';
+    q('sh-gnc-k').textContent = tr('GUIDAGE', 'GUIDANCE');
     q('sh-gnc-v').textContent = st.landingParams.guidanceLaw;
     q('sh-row-dv').style.display = 'none';
     q('sh-row-orb').style.display = 'none';
@@ -1215,17 +1217,17 @@ export function mountStepSim(
           mixerCtrl.setMode('sas');
         }
         q('sh-auto-reg-box').style.display = 'none';
-        q('sh-panel-title').textContent = 'Vol libre · Actionneurs';
+        q('sh-panel-title').textContent = tr('Vol libre · Actionneurs', 'Free flight · Actuators');
         const db = q('sh-dirty');
         db.className = pilotMode === 'sas' ? 'badge ok' : 'badge warn';
-        db.textContent = pilotMode === 'sas' ? 'SAS AMORTI' : 'MANUEL PUR';
+        db.textContent = pilotMode === 'sas' ? tr('SAS AMORTI', 'SAS DAMPED') : tr('MANUEL PUR', 'PURE MANUAL');
       } else {
         if (pilotMode !== 'auto') {
           pilotMode = 'auto';
           ffPanel.setMode('auto', false);
           mixerCtrl.setMode('auto');
           q('sh-auto-reg-box').style.display = 'block';
-          q('sh-panel-title').textContent = 'Réglage actif (depuis 2c)';
+          q('sh-panel-title').textContent = tr('Réglage actif (depuis 2c)', 'Active setting (from 2c)');
         }
       }
 
@@ -1378,12 +1380,12 @@ export function mountStepSim(
       q<HTMLInputElement>('sh-timeline').max = String(tAscentEnd);
       q('sh-verdict').className = 'badge';
       q('sh-verdict').textContent = isApproach
-        ? 'APPROCHE BARGE VOL LIBRE'
+        ? tr('APPROCHE BARGE VOL LIBRE', 'FREE-FLIGHT DRONE-SHIP APPROACH')
         : isFreePad
-          ? 'VOL LIBRE PAS DE TIR'
+          ? tr('VOL LIBRE PAS DE TIR', 'FREE FLIGHT FROM PAD')
           : autoPlay
-            ? 'EN VOL 6-DOF'
-            : 'PRÊT (T+0)';
+            ? tr('EN VOL 6-DOF', '6-DOF IN FLIGHT')
+            : tr('PRÊT (T+0)', 'READY (T+0)');
       viewCtrl.resetOrbitForDistance(isMicroN2 ? 85 : 165);
       renderAscent(lastView);
     } else if (useCase === 'full_return' && retSpec) {
@@ -1391,7 +1393,7 @@ export function mountStepSim(
         pilotMode = 'auto';
         ffPanel.setMode('auto', false);
         q('sh-auto-reg-box').style.display = 'block';
-        q('sh-panel-title').textContent = 'Réglage actif (depuis 2c)';
+        q('sh-panel-title').textContent = tr('Réglage actif (depuis 2c)', 'Active setting (from 2c)');
       }
       upperStack.visible = false;
       gridFins.visible = true;
@@ -1415,7 +1417,7 @@ export function mountStepSim(
       fullIdx = 0;
       q<HTMLInputElement>('sh-timeline').max = String(Math.max((fullRes.fullTrace?.length ?? 1) - 1, 1));
       q('sh-verdict').className = `badge ${fullRes.outcome === 'pose' ? 'ok' : 'err'}`;
-      q('sh-verdict').textContent = `${fullRes.outcome.toUpperCase()} | x=${fullRes.xContactM.toFixed(1)}m`;
+      q('sh-verdict').textContent = `${outcomeLabel(fullRes.outcome)} | x=${fullRes.xContactM.toFixed(1)}m`;
       const sBargeM = fullRes.sBargeM;
       fullEarthPts = (fullRes.fullTrace ?? []).map(
         (p) => new THREE.Vector3(sBargeM + p.xRelM, Math.max(0, p.zM), 0),
@@ -1436,7 +1438,7 @@ export function mountStepSim(
         pilotMode = 'auto';
         ffPanel.setMode('auto', false);
         q('sh-auto-reg-box').style.display = 'block';
-        q('sh-panel-title').textContent = 'Réglage actif (depuis 2c)';
+        q('sh-panel-title').textContent = tr('Réglage actif (depuis 2c)', 'Active setting (from 2c)');
       }
       upperStack.visible = false;
       gridFins.visible = true;
@@ -1459,7 +1461,7 @@ export function mountStepSim(
       hoverIdx = 0;
       q<HTMLInputElement>('sh-timeline').max = String(Math.max((hoverRes.trace?.length ?? 1) - 1, 1));
       q('sh-verdict').className = `badge ${hoverRes.outcome === 'pose' ? 'ok' : 'err'}`;
-      q('sh-verdict').textContent = `${hoverRes.outcome.toUpperCase()} | x=${hoverRes.xContactM.toFixed(1)}m`;
+      q('sh-verdict').textContent = `${outcomeLabel(hoverRes.outcome)} | x=${hoverRes.xContactM.toFixed(1)}m`;
       hoverEarthPts = (hoverRes.trace ?? []).map(
         (p) => new THREE.Vector3(582_000 + p.xM, Math.max(0, p.zM), 0),
       );
@@ -1486,7 +1488,7 @@ export function mountStepSim(
         playing = true;
         if (isKernelUseCase() && !ascDone) {
           q('sh-verdict').className = 'badge';
-          q('sh-verdict').textContent = pilotMode === 'auto' ? 'EN VOL 6-DOF' : `VOL LIBRE (${pilotMode.toUpperCase()})`;
+          q('sh-verdict').textContent = pilotMode === 'auto' ? tr('EN VOL 6-DOF', '6-DOF IN FLIGHT') : tr(`VOL LIBRE (${pilotMode.toUpperCase()})`, `FREE FLIGHT (${pilotMode.toUpperCase()})`);
         }
       }
     } else {
@@ -1539,12 +1541,12 @@ export function mountStepSim(
       viewCtrl.setMode('earth');
       mcBox.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem;">
-          <strong>🎲 Monte Carlo 3D (${rep.nRuns} tirs LHS · graine ${rep.seed})</strong>
-          <button id="sh-mc-clear" style="font-size:0.68rem; padding:0.12rem 0.4rem;">Effacer</button>
+          <strong>${tr(`🎲 Monte Carlo 3D (${rep.nRuns} tirs LHS · graine ${rep.seed})`, `🎲 3D Monte Carlo (${rep.nRuns} LHS runs · seed ${rep.seed})`)}</strong>
+          <button id="sh-mc-clear" style="font-size:0.68rem; padding:0.12rem 0.4rem;">${tr('Effacer', 'Clear')}</button>
         </div>
-        <div>Apogée : <strong>${rep.meanApogeeKm.toFixed(1)} ± ${rep.threeSigmaApogeeKm.toFixed(1)} km</strong> (3σ)</div>
-        <div>Altitude MECO : <strong>${rep.meanFinalAltKm.toFixed(1)} ± ${rep.threeSigmaFinalAltKm.toFixed(1)} km</strong> · Portée : <strong>${rep.meanDownrangeKm.toFixed(1)} ± ${rep.threeSigmaDownrangeKm.toFixed(1)} km</strong></div>
-        <div>Pire q·α : <strong>${(rep.worstMaxQAlphaPaDeg / 1000).toFixed(1)} kPa·°</strong> · Faisceau affiché sur 🌍 Terre.</div>
+        <div>${tr('Apogée :', 'Apogee:')} <strong>${rep.meanApogeeKm.toFixed(1)} ± ${rep.threeSigmaApogeeKm.toFixed(1)} km</strong> (3σ)</div>
+        <div>${tr('Altitude MECO :', 'MECO altitude:')} <strong>${rep.meanFinalAltKm.toFixed(1)} ± ${rep.threeSigmaFinalAltKm.toFixed(1)} km</strong> · ${tr('Portée :', 'Range:')} <strong>${rep.meanDownrangeKm.toFixed(1)} ± ${rep.threeSigmaDownrangeKm.toFixed(1)} km</strong></div>
+        <div>${tr('Pire q·α :', 'Worst q·α:')} <strong>${(rep.worstMaxQAlphaPaDeg / 1000).toFixed(1)} kPa·°</strong> · ${tr('Faisceau affiché sur 🌍 Terre.', 'Bundle shown on 🌍 Earth.')}</div>
       `;
       root.querySelector('#sh-mc-clear')?.addEventListener('click', () => {
         earthView.setMonteCarloTrajectories(null);
@@ -1557,11 +1559,11 @@ export function mountStepSim(
       });
       mcBox.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem;">
-          <strong>🎲 Monte Carlo Barge ASDS (${rep.nRuns} tirs LHS)</strong>
-          <button id="sh-mc-clear" style="font-size:0.68rem; padding:0.12rem 0.4rem;">Fermer</button>
+          <strong>${tr(`🎲 Monte Carlo Barge ASDS (${rep.nRuns} tirs LHS)`, `🎲 ASDS Drone-ship Monte Carlo (${rep.nRuns} LHS runs)`)}</strong>
+          <button id="sh-mc-clear" style="font-size:0.68rem; padding:0.12rem 0.4rem;">${tr('Fermer', 'Close')}</button>
         </div>
-        <div>Posés réussis : <strong>${rep.successCount}/${rep.nRuns} (${Math.round(rep.successRate * 100)} %)</strong> · Barge ±${rep.bargeHalfWidthM} m</div>
-        <div>Dispersion latérale : <strong>x̄ = ${rep.meanXM.toFixed(2)} m · 3σ = ±${rep.threeSigmaXM.toFixed(2)} m</strong></div>
+        <div>${tr('Posés réussis :', 'Successful landings:')} <strong>${rep.successCount}/${rep.nRuns} (${Math.round(rep.successRate * 100)}${tr(' %', '%')})</strong> · ${tr('Barge', 'Drone ship')} ±${rep.bargeHalfWidthM} m</div>
+        <div>${tr('Dispersion latérale :', 'Lateral dispersion:')} <strong>x̄ = ${rep.meanXM.toFixed(2)} m · 3σ = ±${rep.threeSigmaXM.toFixed(2)} m</strong></div>
       `;
       root.querySelector('#sh-mc-clear')?.addEventListener('click', () => {
         mcBox.style.display = 'none';
@@ -1715,7 +1717,7 @@ export function mountStepSim(
       node = createLiveParamSetArtifact(
         parentId,
         st.vehicleId,
-        `Ascension live (kp=${st.ascentParams.kp.toFixed(2)}, kd=${st.ascentParams.kd.toFixed(2)})`,
+        tr(`Ascension live (kp=${st.ascentParams.kp.toFixed(2)}, kd=${st.ascentParams.kd.toFixed(2)})`, `Live ascent (kp=${st.ascentParams.kp.toFixed(2)}, kd=${st.ascentParams.kd.toFixed(2)})`),
         { ...st.ascentParams },
         { kp: st.ascentParams.kp, kd: st.ascentParams.kd, kickDeg: st.ascentParams.kickDeg },
         'pass',
@@ -1727,7 +1729,7 @@ export function mountStepSim(
       node = createLiveParamSetArtifact(
         parentId,
         st.vehicleId,
-        `Retour live (${st.landingParams.guidanceLaw}, gate=${st.landingParams.gateAltM}m)`,
+        tr(`Retour live (${st.landingParams.guidanceLaw}, gate=${st.landingParams.gateAltM}m)`, `Live return (${st.landingParams.guidanceLaw}, gate=${st.landingParams.gateAltM}m)`),
         { ...st.landingParams },
         { guidanceLaw: st.landingParams.guidanceLaw, gateAltM: st.landingParams.gateAltM, maxTiltDeg: st.landingParams.maxTiltDeg },
         'pass',
@@ -1739,7 +1741,7 @@ export function mountStepSim(
     await reloadArtifactsIntoState(st);
     syncParamDropdown();
     onMetaUpdated();
-    showToast(`Révision sauvegardée : <strong>${node.id}</strong> · <a href="../tracabilite/index.html?focus=${encodeURIComponent(node.id)}&lineageOnly=1">DAG ↗</a>`);
+    showToast(tr(`Révision sauvegardée : <strong>${node.id}</strong> · <a href="../tracabilite/index.html?focus=${encodeURIComponent(node.id)}&lineageOnly=1">DAG ↗</a>`, `Revision saved: <strong>${node.id}</strong> · <a href="../tracabilite/index.html?focus=${encodeURIComponent(node.id)}&lineageOnly=1">DAG ↗</a>`));
   });
 
   q('sh-save-run').addEventListener('click', async () => {
@@ -1750,7 +1752,7 @@ export function mountStepSim(
       runNode = createSimRunArtifact(
         st.activeAscentParamId ?? st.studyId ?? st.vehicleId,
         st.vehicleId,
-        `Run ${useCase === 'ascent' ? 'Ascension' : 'Vol Libre'} ${veh.shortName} (t=${lastView.t.toFixed(0)}s, h=${altKm}km)`,
+        tr(`Run ${useCase === 'ascent' ? 'Ascension' : 'Vol Libre'} ${veh.shortName} (t=${lastView.t.toFixed(0)}s, h=${altKm}km)`, `Run ${useCase === 'ascent' ? 'Ascent' : 'Free Flight'} ${veh.shortName} (t=${lastView.t.toFixed(0)}s, h=${altKm}km)`),
         { useCase, pilotMode, tS: Number(lastView.t.toFixed(1)), d1: st.physicsFlags.distributedAeroFlex },
         { altKm, maxQkPa: Number((ascMaxQ / 1000).toFixed(1)), mach: Number(lastView.diag[DIAG_INDEX.MACH]!.toFixed(2)) },
         altKm > 5 || useCase === 'free_approach' ? 'pass' : 'warn',
@@ -1760,7 +1762,7 @@ export function mountStepSim(
       runNode = createSimRunArtifact(
         st.activeLandingParamId ?? st.studyId ?? st.vehicleId,
         st.vehicleId,
-        `Run Retour 180° (${fullRes.outcome}, x=${fullRes.xContactM.toFixed(1)}m)`,
+        tr(`Run Retour 180° (${fullRes.outcome}, x=${fullRes.xContactM.toFixed(1)}m)`, `Run 180° Return (${fullRes.outcome}, x=${fullRes.xContactM.toFixed(1)}m)`),
         { useCase, windMS: Number(q<HTMLInputElement>('sh-wind').value), retro: st.returnPhysicsFlags.enableRetroScreening },
         { outcome: fullRes.outcome, xContactM: Number(fullRes.xContactM.toFixed(2)), vContactMS: Number(fullRes.vContactMS.toFixed(2)) },
         fullRes.outcome === 'pose' ? 'pass' : 'fail',
@@ -1782,7 +1784,7 @@ export function mountStepSim(
     await saveArtifacts([runNode]);
     await reloadArtifactsIntoState(st);
     onMetaUpdated();
-    showToast(`Run tracé enregistré : <strong>${runNode.id}</strong> · <a href="../tracabilite/index.html?focus=${encodeURIComponent(runNode.id)}&lineageOnly=1">DAG ↗</a>`);
+    showToast(tr(`Run tracé enregistré : <strong>${runNode.id}</strong> · <a href="../tracabilite/index.html?focus=${encodeURIComponent(runNode.id)}&lineageOnly=1">DAG ↗</a>`, `Traced run saved: <strong>${runNode.id}</strong> · <a href="../tracabilite/index.html?focus=${encodeURIComponent(runNode.id)}&lineageOnly=1">DAG ↗</a>`));
   });
 
   const onResize = () => {
@@ -1825,12 +1827,12 @@ export function mountStepSim(
           const posed = vDown <= 4.0 && vLat <= 2.5 && tiltDeg <= 8.0 && (useCase !== 'free_approach' || distBarge <= 25.0);
           q('sh-verdict').className = `badge ${posed ? 'ok' : 'err'}`;
           q('sh-verdict').textContent = posed
-            ? `POSÉ ! (vz=${vDown.toFixed(1)} m/s, d=${distBarge.toFixed(1)} m)`
+            ? tr(`POSÉ ! (vz=${vDown.toFixed(1)} m/s, d=${distBarge.toFixed(1)} m)`, `LANDED! (vz=${vDown.toFixed(1)} m/s, d=${distBarge.toFixed(1)} m)`)
             : vDown > 4.0
-              ? `IMPACT (vz=${vDown.toFixed(1)} m/s)`
+              ? tr(`IMPACT (vz=${vDown.toFixed(1)} m/s)`, `IMPACT (vz=${vDown.toFixed(1)} m/s)`)
               : distBarge > 25.0 && useCase === 'free_approach'
-                ? `HORS BARGE (d=${distBarge.toFixed(0)} m)`
-                : `BASCULÉ (${tiltDeg.toFixed(1)}°)`;
+                ? tr(`HORS BARGE (d=${distBarge.toFixed(0)} m)`, `OFF DRONE SHIP (d=${distBarge.toFixed(0)} m)`)
+                : tr(`BASCULÉ (${tiltDeg.toFixed(1)}°)`, `TIPPED OVER (${tiltDeg.toFixed(1)}°)`);
         } else if (useCase === 'ascent' && lastView.t >= tAscentEnd) {
           ascDone = true;
           playing = false;

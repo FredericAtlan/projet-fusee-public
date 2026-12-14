@@ -1,4 +1,4 @@
-import type { InterfacePort, SubsystemManifest } from '@projetfusee/specs';
+import { tr, type InterfacePort, type SubsystemManifest } from '@projetfusee/specs';
 
 /**
  * Manifeste explicite des échanges entre sous-systèmes du noyau N1.
@@ -31,7 +31,7 @@ export const KERNEL_N1_EXTERNAL_OUTPUTS: readonly string[] = [
 export const KERNEL_N1_SUBSYSTEM_MANIFESTS: readonly SubsystemManifest[] = [
   {
     id: 'geodesy_frames',
-    description: 'Recomposition r_eci = r_eci_0 + dr_eci, conversions WGS-84 ECI/ECEF/NED et DCM corps',
+    description: tr('Recomposition r_eci = r_eci_0 + dr_eci, conversions WGS-84 ECI/ECEF/NED et DCM corps', 'Recomposition r_eci = r_eci_0 + dr_eci, WGS-84 ECI/ECEF/NED conversions and body DCM'),
     inputs: [
       { signal: 't', unit: 's', frame: 'scalar' },
       { signal: 'dr_eci', unit: 'm', frame: 'ECI' },
@@ -50,13 +50,13 @@ export const KERNEL_N1_SUBSYSTEM_MANIFESTS: readonly SubsystemManifest[] = [
   },
   {
     id: 'gravity_wgs84',
-    description: 'Gravité terrestre ECI avec harmonique zonale J2 (ou sphérique)',
+    description: tr('Gravité terrestre ECI avec harmonique zonale J2 (ou sphérique)', 'ECI Earth gravity with J2 zonal harmonic (or spherical)'),
     inputs: [{ signal: 'r_eci', unit: 'm', frame: 'ECI' }],
     outputs: [{ signal: 'g_eci', unit: 'm/s^2', frame: 'ECI' }],
   },
   {
     id: 'atmosphere_us76',
-    description: 'Atmosphère standard US 1976 (densité, pression, vitesse du son)',
+    description: tr('Atmosphère standard US 1976 (densité, pression, vitesse du son)', 'US Standard Atmosphere 1976 (density, pressure, speed of sound)'),
     inputs: [{ signal: 'alt_m', unit: 'm', frame: 'WGS84' }],
     outputs: [
       { signal: 'rho_air', unit: 'kg/m^3', frame: 'scalar' },
@@ -66,7 +66,7 @@ export const KERNEL_N1_SUBSYSTEM_MANIFESTS: readonly SubsystemManifest[] = [
   },
   {
     id: 'aerodynamics_3d',
-    description: 'Efforts et moments aérodynamiques 3D (Jorgensen 0–180°, linéaire ou Cd constant)',
+    description: tr('Efforts et moments aérodynamiques 3D (Jorgensen 0–180°, linéaire ou Cd constant)', '3D aerodynamic forces and moments (Jorgensen 0–180°, linear or constant Cd)'),
     inputs: [
       { signal: 'v_ned', unit: 'm/s', frame: 'NED' },
       { signal: 'c_b_ned', unit: '1', frame: 'NED->BODY' },
@@ -84,7 +84,7 @@ export const KERNEL_N1_SUBSYSTEM_MANIFESTS: readonly SubsystemManifest[] = [
   },
   {
     id: 'gnc_controller',
-    description: 'Loi de guidage et pilotage interchangeable (braquages TVC + modulation poussée)',
+    description: tr('Loi de guidage et pilotage interchangeable (braquages TVC + modulation poussée)', 'Interchangeable guidance and control law (TVC deflections + thrust modulation)'),
     inputs: [
       { signal: 't', unit: 's', frame: 'scalar' },
       { signal: 'alt_m', unit: 'm', frame: 'WGS84' },
@@ -101,7 +101,7 @@ export const KERNEL_N1_SUBSYSTEM_MANIFESTS: readonly SubsystemManifest[] = [
   },
   {
     id: 'propulsion_tvc',
-    description: 'Table moteur 0D/1D, poussée orientée par cardan et moment TVC',
+    description: tr('Table moteur 0D/1D, poussée orientée par cardan et moment TVC', '0D/1D engine table, gimbal-oriented thrust and TVC moment'),
     inputs: [
       { signal: 't', unit: 's', frame: 'scalar' },
       { signal: 'p_amb', unit: 'Pa', frame: 'scalar' },
@@ -119,7 +119,7 @@ export const KERNEL_N1_SUBSYSTEM_MANIFESTS: readonly SubsystemManifest[] = [
   },
   {
     id: 'rigid_6dof_eom',
-    description: 'Équations Newton-Euler 6-DOF à masse variable, Jet Damping d’Eke et cinématique quaternion',
+    description: tr('Équations Newton-Euler 6-DOF à masse variable, Jet Damping d’Eke et cinématique quaternion', 'Variable-mass 6-DOF Newton-Euler equations, Eke jet damping and quaternion kinematics'),
     inputs: [
       { signal: 'v_eci', unit: 'm/s', frame: 'ECI' },
       { signal: 'q_b_eci', unit: '1', frame: 'ECI->BODY' },
@@ -170,7 +170,7 @@ export const KERNEL_N2_SUBSYSTEM_MANIFESTS: readonly SubsystemManifest[] = [
   ),
   {
     id: 'wind_dryden_3d',
-    description: 'Profil de vent moyen + rafale 1-cosinus + turbulence de Dryden normalisée Madden',
+    description: tr('Profil de vent moyen + rafale 1-cosinus + turbulence de Dryden normalisée Madden', 'Mean wind profile + 1-cosine gust + Madden-normalized Dryden turbulence'),
     inputs: [
       { signal: 't', unit: 's', frame: 'scalar' },
       { signal: 'alt_m', unit: 'm', frame: 'WGS84' },
@@ -179,7 +179,7 @@ export const KERNEL_N2_SUBSYSTEM_MANIFESTS: readonly SubsystemManifest[] = [
   },
   {
     id: 'aerodynamics_3d_distributed',
-    description: 'Jorgensen 0–180° + charges aéro réparties (D1 >= 5 tronçons) excitant les modes souples',
+    description: tr('Jorgensen 0–180° + charges aéro réparties (D1 >= 5 tronçons) excitant les modes souples', 'Jorgensen 0–180° + distributed aero loads (D1 >= 5 sections) exciting the flexible modes'),
     inputs: [
       { signal: 'v_ned', unit: 'm/s', frame: 'NED' },
       { signal: 'wind_ned', unit: 'm/s', frame: 'NED' },
@@ -200,7 +200,7 @@ export const KERNEL_N2_SUBSYSTEM_MANIFESTS: readonly SubsystemManifest[] = [
   },
   {
     id: 'pad_holddown_twang',
-    description: '4 pinces unilatérales/bilatérales, précharges DGS, ombilical et dégagement tour en Δr_ECI',
+    description: tr('4 pinces unilatérales/bilatérales, précharges DGS, ombilical et dégagement tour en Δr_ECI', '4 unilateral/bilateral hold-down clamps, DGS preloads, umbilical and tower clearance in Δr_ECI'),
     inputs: [
       { signal: 't', unit: 's', frame: 'scalar' },
       { signal: 'dr_eci', unit: 'm', frame: 'ECI' },
@@ -216,7 +216,7 @@ export const KERNEL_N2_SUBSYSTEM_MANIFESTS: readonly SubsystemManifest[] = [
   },
   {
     id: 'imu_sensor',
-    description: 'Mesure IMU contaminée par les pentes modales de flexion (Ganet-Schoeller 2017)',
+    description: tr('Mesure IMU contaminée par les pentes modales de flexion (Ganet-Schoeller 2017)', 'IMU measurement contaminated by bending mode slopes (Ganet-Schoeller 2017)'),
     inputs: [
       { signal: 'c_b_ned', unit: '1', frame: 'NED->BODY' },
       { signal: 'omega_b', unit: 'rad/s', frame: 'BODY' },
@@ -226,7 +226,7 @@ export const KERNEL_N2_SUBSYSTEM_MANIFESTS: readonly SubsystemManifest[] = [
   },
   {
     id: 'gnc_scheduled_notch',
-    description: 'Gains programmés C² (pas de tir -> vol) + filtre coupe-bande biquad',
+    description: tr('Gains programmés C² (pas de tir -> vol) + filtre coupe-bande biquad', 'C² scheduled gains (pad -> flight) + biquad notch filter'),
     inputs: [
       { signal: 't', unit: 's', frame: 'scalar' },
       { signal: 'alt_m', unit: 'm', frame: 'WGS84' },
@@ -243,7 +243,7 @@ export const KERNEL_N2_SUBSYSTEM_MANIFESTS: readonly SubsystemManifest[] = [
   },
   {
     id: 'ema_actuator_5th',
-    description: 'Actionneur électromécanique ordre 5 (Farì 2023) avec courant i_q exponentiel exact',
+    description: tr('Actionneur électromécanique ordre 5 (Farì 2023) avec courant i_q exponentiel exact', '5th-order electromechanical actuator (Farì 2023) with exact exponential i_q current'),
     inputs: [
       { signal: 'beta_cmd', unit: 'rad', frame: 'BODY' },
       { signal: 'ema_state', unit: 'rad,rad/s,A', frame: 'ACTUATOR' },
@@ -256,7 +256,7 @@ export const KERNEL_N2_SUBSYSTEM_MANIFESTS: readonly SubsystemManifest[] = [
   },
   {
     id: 'propulsion_tvc_twd',
-    description: 'Table moteur 0D/1D, poussée orientée, follower force et couplage inertiel Tail-Wags-Dog',
+    description: tr('Table moteur 0D/1D, poussée orientée, follower force et couplage inertiel Tail-Wags-Dog', '0D/1D engine table, oriented thrust, follower force and Tail-Wags-Dog inertial coupling'),
     inputs: [
       { signal: 't', unit: 's', frame: 'scalar' },
       { signal: 'p_amb', unit: 'Pa', frame: 'scalar' },
@@ -276,7 +276,7 @@ export const KERNEL_N2_SUBSYSTEM_MANIFESTS: readonly SubsystemManifest[] = [
   },
   {
     id: 'coupled_6dof_orr_eom',
-    description: 'Équations 6-DOF + Orr couplé (ballottement AIAA 2021/Miles + flexion 3D + Jet Damping)',
+    description: tr('Équations 6-DOF + Orr couplé (ballottement AIAA 2021/Miles + flexion 3D + Jet Damping)', '6-DOF equations + coupled Orr (AIAA 2021/Miles slosh + 3D bending + jet damping)'),
     inputs: [
       { signal: 'v_eci', unit: 'm/s', frame: 'ECI' },
       { signal: 'q_b_eci', unit: '1', frame: 'ECI->BODY' },

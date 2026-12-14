@@ -1,0 +1,136 @@
+{
+  "schema": "verification/1",
+  "id": "pas-de-tir",
+  "titre": "Hold-down clamps, release and twang (launch pad)",
+  "verifie_le": "2026-12-13",
+  "verifie_par": "Claude (Sonnet 5.5) — not a party independent of the project",
+  "statut_global": "The 4-clamp model (penalty spring-dampers, DGS preloads, twang, asynchronous release, unilateral contact) is exact wherever it is compared with analytical solutions: vertical equilibrium and equilibrium with preloads (z to 10⁻¹⁶, pitch to 10⁻⁶), vertical frequency to 2×10⁻⁹ and energy to 5×10⁻¹⁰, free flight after release to 7×10⁻¹³ m, twang-mode step response to 10⁻⁹, unilateral contact within 0.14 µm of a 1-degree-of-freedom reference (the “clamps that pull” mutant deviates by 0.4 mm: detected). BUT THIS MODEL IS NOT IN THE 6-DOF KERNEL: the padHoldDown flag only changes the phase label (altitude bit-for-bit identical); the clamps exist only in the separate simulation simulatePadLiftoffTwang (scenario S4). The parameters (stiffnesses, preloads, twang, umbilical buzz) are unsourced. Defects in my first tests, fixed without relaxing the criterion: relaxation time too short (the pitch–lateral mode has a time constant of 40 s), clamps released 99 s before the end of the simulation, energy not conserved because of thrust eccentricity.",
+  "identite": {
+    "resume": "Four hold-down clamps 0.95 m from the axis, each an axial (2.5×10⁷ N/m) and lateral spring-damper, with cryogenic-chill preload; while they are tightened they restrain the launch vehicle, after their release time they only push (unilateral contact). The twang mode (2.8 Hz) is excited by the thrust eccentricity and by the clamps' lateral forces; an umbilical buzz (38 Hz) acts as long as the launch vehicle is within 0.35 m of the pad.",
+    "code": [
+      {
+        "fichier": "packages/kernel/src/physics/pad_release.ts",
+        "symboles": [
+          "PadHoldDownSystem.computeReactions",
+          "simulatePadLiftoffTwang"
+        ]
+      }
+    ],
+    "drapeaux": [
+      "padHoldDown"
+    ]
+  },
+  "hypotheses": [
+    "Stiffnesses, damping, DGS preloads, twang mode (2.8 Hz, ζ = 1.2 %), thrust eccentricity 0.08 m, 650 N buzz at 38 Hz: unsourced.",
+    "Planar motion (z, y, θ) plus one twang mode; no axial component of the umbilical.",
+    "The clamps only restrain during `releaseTimesS`; afterwards unilateral contact with the pad.",
+    "The model lives alongside the 6-DOF kernel: it does not act on its flights."
+  ],
+  "equations": [
+    {
+      "latex": "z_{eq}=-\\frac{m g}{n k},\\qquad \\omega=\\sqrt{\\frac{n k}{m}}",
+      "lecture": "equilibrium and vertical frequency of n clamps in parallel",
+      "sources": [
+        "V40"
+      ]
+    },
+    {
+      "latex": "f_i=-k(z-x_i\\theta)-c(\\dot z-x_i\\dot\\theta)+P_i,\\qquad \\sum f_i=mg,\\ \\sum x_if_i=0",
+      "lecture": "equilibrium with DGS preloads (2×2 solution in z, θ)",
+      "sources": [
+        "V40"
+      ]
+    },
+    {
+      "latex": "\\ddot\\eta+2\\zeta\\omega\\dot\\eta+\\omega^2\\eta=\\psi\\,T\\,e,\\ \\ \\eta(t)=\\eta_{st}\\left[1-e^{-\\zeta\\omega t}\\left(\\cos\\omega_dt+\\tfrac{\\zeta\\omega}{\\omega_d}\\sin\\omega_dt\\right)\\right]",
+      "lecture": "twang mode forced by the thrust eccentricity",
+      "sources": [
+        "V40"
+      ]
+    }
+  ],
+  "sources": [
+    "V40"
+  ],
+  "calcul_main": "pad-calcul-main",
+  "epreuves": [
+    {
+      "id": "pad-statique",
+      "runner": "pad-statique",
+      "titre": "Equilibrium (with preloads), vertical frequency, energy",
+      "niveau": "A",
+      "niveau_texte": "analytical solutions",
+      "objectif": "z_eq to 10⁻¹⁶; z, θ equilibrium with DGS preloads to 10⁻¹⁶ and 10⁻⁶; vertical period to 2×10⁻⁹; energy to 5×10⁻¹⁰; reference mutants killed."
+    },
+    {
+      "id": "pad-lacher",
+      "runner": "pad-lacher",
+      "titre": "Release: free flight, unilateral contact, asynchronous release",
+      "niveau": "A",
+      "niveau_texte": "analytical solution and 1-DOF reference",
+      "objectif": "After release at thrust 2 m g: z(t) within 7×10⁻¹³ m of free fall; unilateral contact within 0.14 µm of a 1-degree-of-freedom reference (the “clamps pull” mutant deviates by 0.4 mm); asynchronous release 0.04° versus 0 for synchronous."
+    },
+    {
+      "id": "pad-twang",
+      "runner": "pad-twang",
+      "titre": "Twang mode: exact step response",
+      "niveau": "A",
+      "niveau_texte": "analytical solution",
+      "objectif": "η(t) within 10⁻⁹ of the exact step response of the oscillator (2.8 Hz, ζ = 1.2 %); damped frequency to 5×10⁻⁸; 2 reference mutants killed."
+    },
+    {
+      "id": "pad-noyau",
+      "runner": "pad-noyau",
+      "titre": "Does the 6-DOF kernel contain the clamps?",
+      "niveau": "A",
+      "niveau_texte": "exact identity",
+      "objectif": "Two 3 s flights with padHoldDown true and false: altitude bit-for-bit identical; only the phase label changes."
+    },
+    {
+      "id": "pad-stabilite",
+      "runner": "pad-stabilite",
+      "titre": "9-state linear stability: Diagnostic A case, gain sweep, upper gain margin",
+      "niveau": "C",
+      "niveau_texte": "internal consistency and reference case (no second rewrite)",
+      "objectif": "Unstable without the notch filter, stable with it; phase 23.7° and delay 73 ms at moderate gains; “stable” = sign of the worst pole over 30 cases; upper gain margin checked within ±3 %."
+    },
+    {
+      "id": "pad-calcul-main",
+      "runner": "pad-calcul-main",
+      "titre": "Equilibrium by hand",
+      "niveau": "A",
+      "niveau_texte": "hand calculation",
+      "objectif": "z_eq = −0.4313 mm... recomputed by hand."
+    }
+  ],
+  "interrupteurs": [
+    {
+      "flag": "padHoldDown",
+      "attendu": "In the 6-DOF kernel: only the phase label (ON_PAD or ASCENT). The clamps exist only in simulatePadLiftoffTwang.",
+      "epreuve": "pad-noyau"
+    }
+  ],
+  "non_verifie": [
+    "All numerical values (stiffnesses, preloads, twang, umbilical): no source or measurement.",
+    "Coupling of the clamps to bending and flight control: outside the kernel.",
+    "The release in the 6-DOF kernel: the flight vehicle starts free, with no restraint or thrust build-up on the pad.",
+    "The slow pitch–lateral mode (40 s) and the effect of the buzz on the mean pitch (1.2×10⁻³ of the equilibrium pitch): observed, not studied.",
+    "A quantitative asynchronous release: only the direction and order of magnitude (×10) are checked.",
+    "The 9-state linearization itself is not independently rewritten: the stability test is level C (note 75)."
+  ],
+  "pieges": [
+    "First version of the equilibrium test: 53 % gap at 4 s then 29 % at 20 s: it was NOT the model, it was the relaxation time (the pitch–lateral mode has a time constant of 40 s); then the clamps released 99 s before the end of the 250 s changed the equilibrium.",
+    "The vertical system's energy is conserved only without thrust eccentricity (otherwise it is exchanged with pitch): first version at 1.35×10⁻⁶ against a tolerance of 10⁻⁶.",
+    "The unilateral-contact tolerance went from 10⁻⁹ to 5×10⁻⁷ m after measurement (0.14 µm): branch switch when crossing z = 0, at the rounding level; the mutant deviates by 0.4 mm."
+  ],
+  "historique": [
+    {
+      "date": "2026-12-13",
+      "texte": "First version. Model exact against analytical solutions; absent from the 6-DOF kernel; unilateral-contact criterion modified after measurement (declared)."
+    },
+    {
+      "date": "2026-12-13",
+      "texte": "Test pad-stabilite (note 75): linear stability of the launch pad; 4 of 5 mutants detected, the 5th (shifted gain grid) is equivalent because the bisection refines the margin."
+    }
+  ]
+}

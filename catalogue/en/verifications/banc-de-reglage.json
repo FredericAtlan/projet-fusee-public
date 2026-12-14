@@ -1,0 +1,131 @@
+{
+  "schema": "verification/1",
+  "id": "banc-de-reglage",
+  "titre": "Tuning bench: teaching path, robustness, assumptions",
+  "verifie_le": "2026-12-13",
+  "verifie_par": "Claude (Sonnet 5.5) — not a party independent of the project",
+  "statut_global": "The eight experiments of the teaching path show what their text announces (tuned liftoff, kd too low: tumble, kp 3 / kd 2: flies but margins outside the criteria, 12 m/s wind, 100 ms sensor, engine failure, landed return, upwind return off target). The robustness test replays the tuning with deviations: micro-launcher 10/13 at liftoff and 9/9 on return; Falcon 9 9/13 at liftoff (margins at six points of the simulated trajectory) and 8/9 on return (drag −5%: tumble, lateral velocity 2.0 m/s). The registry holds 16 complete assumptions. 5 of 7 mutants of the bench logic detected; two cannot be isolated: the angle-of-attack threshold (an angle of attack > 20° always comes with full deflection to the stop) and the lateral velocity at touchdown (already contained in the “landing” outcome). CAVEATS: criteria chosen by the project; assumptions without sources; no validation against real flight. MAPS (sheet 92): the kp × kd map replays liftoff for 49 pairs (micro-launcher: 4 compliant cells out of 49, 40 fragile, 5 tumble; Falcon 9: 14 compliant, 28 fragile, 7 tumble); the landing-law map replays the return (nominal, wind ±2 m/s) for 25 tilt × anticipation pairs; a share link encodes the tuning in the address (values validated on read). 6 of 6 mutants of these functions detected. SHEET 93: “ground-speed guidance” option (9th experiment: 8 m/s wind, tumble), Nichols warning column in the margins table (Falcon 9: 5 warnings out of 6 points, depth 0.49; micro-launcher at default: 1 warning of zero depth; kd × 0.7: warnings everywhere), heavy computations in a Web Worker with progress, state kept from one session to the next, tuning overlay, mobile layout; 4 of 4 mutants detected. SHEET 94: ranking of assumptions by measured effect (micro-launcher: 60 ms sensor delay, 4 Hz servo bandwidth and f₁ × 1.2 change the verdict; Falcon 9: f₁ ± 20% changes both verdicts, no notch filter tested covers this range; ψ_imu, Isp and gimbal matter little); six challenges (three solvable with a tested solution, three open); margins accounting for sensor delay and servo bandwidth (micro-launcher robustness goes from 10/13 to 6/13); 6 of 6 mutants detected.",
+  "identite": {
+    "resume": "Tuning bench logic (packages/analysis): 100 s ascent flight, full return, criteria, margins at flight points, robustness, experiments, assumptions registry.",
+    "code": [
+      {
+        "fichier": "packages/analysis/src/tuning_bench.ts",
+        "symboles": [
+          "runAscentBench",
+          "runReturnBench",
+          "runAscentRobustness",
+          "runReturnRobustness"
+        ]
+      },
+      {
+        "fichier": "packages/analysis/src/bench_experiences.ts",
+        "symboles": [
+          "EXPERIENCES",
+          "runExperience"
+        ]
+      },
+      {
+        "fichier": "packages/analysis/src/hypotheses_registry.ts",
+        "symboles": [
+          "HYPOTHESES"
+        ]
+      }
+    ],
+    "drapeaux": []
+  },
+  "hypotheses": [
+    "Compliance criteria chosen by the project (V60).",
+    "Falcon 9 flight points taken on the simulated trajectory (liquid mass proportional to remaining propellant)."
+  ],
+  "equations": [],
+  "sources": [
+    "V60"
+  ],
+  "calcul_main": "banc-experiences",
+  "epreuves": [
+    {
+      "id": "banc-experiences",
+      "runner": "banc-experiences",
+      "titre": "The eight experiments show what they announce",
+      "niveau": "B",
+      "niveau_texte": "comparison with criteria written into each experiment",
+      "objectif": "Each experiment meets its verifiable criterion."
+    },
+    {
+      "id": "banc-robustesse",
+      "runner": "banc-robustesse",
+      "titre": "Robustness of the default tunings (two vehicles)",
+      "niveau": "C",
+      "niveau_texte": "sensitivity sweep",
+      "objectif": "Nominal case compliant; number of compliant cases published."
+    },
+    {
+      "id": "banc-registre",
+      "runner": "banc-registre",
+      "titre": "Assumptions registry complete and consistent",
+      "niveau": "B",
+      "niveau_texte": "structure check",
+      "objectif": "16 complete entries, unique identifiers."
+    },
+    {
+      "id": "banc-cartes",
+      "runner": "banc-cartes",
+      "titre": "Gain and landing-law maps, share link",
+      "niveau": "B",
+      "niveau_texte": "cells recomputed by the bench; range check on the link",
+      "objectif": "Central cell compliant (liftoff of both vehicles, micro-launcher return 3/3); link: exact round trip, out-of-range values rejected."
+    },
+    {
+      "id": "banc-options",
+      "runner": "banc-options",
+      "titre": "Ground or air guidance, Nichols warning at flight points",
+      "niveau": "B",
+      "niveau_texte": "comparison of flights and margins",
+      "objectif": "8 m/s wind: tumble with ground guidance, compliant flight with air guidance; Nichols warnings informative only."
+    },
+    {
+      "id": "banc-sensibilite",
+      "runner": "banc-sensibilite",
+      "titre": "Which assumptions matter most? (measured ranking)",
+      "niveau": "C",
+      "niveau_texte": "sensitivity sweep with two values per assumption",
+      "objectif": "Micro-launcher: sensor, servo and f₁ at the top; Falcon 9: f₁ ± 20% changes both verdicts."
+    },
+    {
+      "id": "banc-defis",
+      "runner": "banc-defis",
+      "titre": "Teaching challenges: default fails, known solution succeeds",
+      "niveau": "B",
+      "niveau_texte": "six challenges replayed",
+      "objectif": "Three solvable challenges (tested solution), three open (no known solution)."
+    }
+  ],
+  "interrupteurs": [],
+  "non_verifie": [
+    "The interface itself (sliders, curves, animation): checked by hand in the browser, with no automated test.",
+    "The representativeness of the criteria: chosen by the project.",
+    "The 3D return and the cockpit: the bench does not replace them."
+  ],
+  "pieges": [
+    "A liftoff can fly and still be outside the criteria (margins): this is intended.",
+    "The angle-of-attack criterion cannot be isolated from the other criteria (equivalent mutant)."
+  ],
+  "historique": [
+    {
+      "date": "2026-12-13",
+      "texte": "First version (sheet 91)."
+    },
+    {
+      "date": "2026-12-14",
+      "texte": "Gain and return maps, share link (sheet 92)."
+    },
+    {
+      "date": "2026-12-14",
+      "texte": "Ground/air guidance, Nichols warning, Worker, persistence, overlay, mobile (sheet 93)."
+    },
+    {
+      "date": "2026-12-14",
+      "texte": "Sensitivity to assumptions, challenges, margins with delay and servo (sheet 94)."
+    }
+  ]
+}

@@ -1,0 +1,2404 @@
+{
+ "schema": "catalogue-physiques/1",
+ "mis_a_jour": "2026-12-12",
+ "description": "Catalog of the physical phenomena and computation techniques built into the project. Single source for the educational page, the knowledge base and the articles (see knowledge/21 and 22).",
+ "statuts": {
+  "verifie": "verified by Claude (execution, reproduction or independent calculation)",
+  "teste_gemini": "covered by a passing Gemini test, without independent verification",
+  "plausible": "reviewed, consistent with the literature, not verified in detail",
+  "hypothese": "assumed value or model, with no measured source",
+  "saisi_main": "hand-entered values, not computed",
+  "absent": "not yet implemented"
+ },
+ "niveaux": {
+  "N1": "verified rigid 6-DOF",
+  "N2": "realistic liftoff",
+  "N3": "full flexible couplings",
+  "calcul": "numerical technique"
+ },
+ "categories": {
+  "mouvement": "Motion",
+  "propulsion": "Propulsion",
+  "environnement": "Environment",
+  "structure": "Structure",
+  "pilotage": "Guidance and control",
+  "sol": "Launch pad",
+  "calcul": "Computation",
+  "retour": "First-stage return"
+ },
+ "pieces": {
+  "coiffe": "Fairing (nose)",
+  "etage2": "Second stage",
+  "reservoir_lox": "Liquid oxygen tank",
+  "reservoir_ch4": "Liquid methane tank",
+  "cloisons": "Anti-slosh baffles",
+  "structure": "Launch vehicle structure (beam)",
+  "centrale_inertielle": "Inertial measurement unit (IMU)",
+  "ordinateur": "Flight computer",
+  "actionneurs_tvc": "Nozzle actuators (EMA)",
+  "cardan": "Nozzle gimbal",
+  "chambre": "Combustion chamber",
+  "turbopompe": "Turbopump",
+  "tuyere": "Nozzle (diverging section)",
+  "jet": "Gas jet",
+  "centre_gravite": "Center of gravity",
+  "centre_poussee_aero": "Aerodynamic center of pressure",
+  "grid_fins": "Grid fins",
+  "jambes": "Landing legs",
+  "rcs_gaz_froid": "Cold-gas thrusters (RCS)"
+ },
+ "exterieurs": {
+  "terre": "Earth (rotating ellipsoid)",
+  "atmosphere": "Atmosphere",
+  "vent": "Wind, gust, turbulence",
+  "table": "Launch table",
+  "pinces": "Hold-down clamps",
+  "tour": "Umbilical tower",
+  "barge": "Autonomous drone ship at sea (ASDS)"
+ },
+ "phenomenes": [
+  {
+   "id": "mouvement-6dof",
+   "titre": "Rocket motion (6 degrees of freedom)",
+   "categorie": "mouvement",
+   "niveau": "N1",
+   "en_bref": "Newton applied to a body that loses mass: 3 translations and 3 rotations.",
+   "explication": "Forces (thrust, weight, air) change the velocity; moments make the vehicle rotate. Mass decreases as the propellants burn, which gives the Tsiolkovsky equation. Orientation is stored as a quaternion to avoid the gimbal lock of Euler angles at 90° pitch, and the position is exact at liftoff.",
+   "pieces": [
+    "centre_gravite",
+    "structure"
+   ],
+   "exterieurs": [],
+   "equations": [
+    {
+     "latex": "m\\,\\dot{\\vec v} = \\vec F_{\\text{thrust}} + m\\vec g + \\vec F_{\\text{aero}}",
+     "lecture": "mass × acceleration = sum of forces"
+    },
+    {
+     "latex": "I\\,\\dot{\\vec\\omega} + \\vec\\omega \\times I\\vec\\omega = \\vec M",
+     "lecture": "inertia × angular acceleration = sum of moments"
+    },
+    {
+     "latex": "\\Delta v = I_{sp}\\, g_0 \\ln\\frac{m_0}{m_f}",
+     "lecture": "Tsiolkovsky: velocity gain with no air and no gravity"
+    },
+    {
+     "latex": "\\dot q = \\tfrac12\\, q \\otimes (0, \\vec\\omega)",
+     "lecture": "orientation (quaternion) evolves with the angular rate"
+    }
+   ],
+   "parametres": [],
+   "implementations": [
+    {
+     "auteur": "noyau_ts",
+     "version": "TS headless",
+     "fichier": "packages/kernel/src/kernel.ts",
+     "symbole": "RocketKernel.evaluateRhs",
+     "ligne": 478,
+     "extrait": "private evaluateRhs(",
+     "statut": "verifie",
+     "note": "6-DOF WGS-84 on Float64Array(44), relative Δr_ECI, NASA Atmos 06 at 0.0000 m outside the envelope and S2 at 0.6 mm. Verified on 12/12/2026 (note 46): Euler equations, quaternion, Euler angles, frame chain and translation under thrust against exact solutions, invariants and a second independent formulation; no defect found"
+    },
+    {
+     "auteur": "gemini",
+     "version": "v5",
+     "fichier": "Essais Gemini/launchsim-vv v5/src/launchsim/core/solver.py",
+     "symbole": "SixDOFPropagator.rhs",
+     "ligne": 129,
+     "extrait": "def rhs(",
+     "statut": "teste_gemini",
+     "note": "exact Tsiolkovsky and quaternion norm tested"
+    },
+    {
+     "auteur": "gemini",
+     "version": "v5",
+     "fichier": "Essais Gemini/launchsim-vv v5/src/launchsim/core/wgs84.py",
+     "symbole": "quat_derivative",
+     "ligne": 152,
+     "extrait": "def quat_derivative(",
+     "statut": "teste_gemini"
+    },
+    {
+     "auteur": "claude",
+     "version": "prototype v1",
+     "fichier": "prototypes/fenetre-regulateur/modele.js",
+     "symbole": "simuler (θ, ω)",
+     "ligne": 202,
+     "extrait": "re.muA * (s[0] + alphaW)",
+     "statut": "verifie",
+     "note": "pitch only, no 6-DOF"
+    }
+   ],
+   "verifications": [
+    "True and verified v3 tests (note 13); exact Tsiolkovsky in vacuum.",
+    "Free body of revolution: the kernel's ω(t) equals the exact Euler solution to 3×10⁻¹¹ rad/s over 60 s.",
+    "Tumbling triaxial body (40 s): inertial angular momentum constant to 5×10⁻¹³ (norm) and 2×10⁻¹¹ (direction), energy to 9×10⁻¹³; orientation within 2×10⁻¹⁰ of an independent direction-cosine-matrix integration.",
+    "Uniform rotation of 2.5 turns: convergence order 3.8 then 4.0 (RK4).",
+    "14,580 orientations: 3-2-1 Euler angles, quaternion and matrix to 10⁻¹⁵; initial attitude against the ellipsoid geometry to 5×10⁻¹¹.",
+    "60 s burn from 200 km: position to 1×10⁻⁶ m and velocity to 4×10⁻⁸ m/s of an independent point mass; Tsiolkovsky to 2×10⁻¹⁴.",
+    "Detail, sources, curves and replayable calculations: verification page (catalogue/verifications/mouvement-6dof.json)."
+   ],
+   "limites": [
+    "Gemini's building blocks each have their own vehicle; the 6-DOF is not linked to the engine or to bending.",
+    "Rigid body with diagonal inertia; inertia linearly interpolated on the remaining mass; İ·ω term absent in roll; no gravity-gradient torque.",
+    "Earth rotation on the attitude seen in the NED frame, and durations of several hours: not compared against an independent reference."
+   ],
+   "fiches": [
+    "01-corpus-physique.md",
+    "13-audit-code-launchsim-vv-v3.md",
+    "31-noyau-ts-n1-verifie.md",
+    "32-couplage-n2-et-preuves-c4-d1.md",
+    "46-verification-physique-mouvement-6dof.md"
+   ]
+  },
+  {
+   "id": "terre",
+   "titre": "Rotating oblate Earth (WGS-84, J₂, Coriolis)",
+   "categorie": "mouvement",
+   "niveau": "N1",
+   "en_bref": "Gravity depends on latitude and the Earth rotates beneath the rocket.",
+   "explication": "The Earth is an ellipsoid (WGS-84); its flattening adds the J₂ term to gravity, which is stronger at the poles. Seen from the rotating ground, a falling object deviates eastward: this is the Coriolis effect. NASA case 6 (sphere on a rotating ellipsoidal Earth) serves as the reference.",
+   "pieces": [],
+   "exterieurs": [
+    "terre"
+   ],
+   "equations": [
+    {
+     "latex": "\\vec g = -\\frac{\\mu}{r^3}\\vec r\\left[1 + \\tfrac32 J_2 \\left(\\tfrac{R_e}{r}\\right)^2 (1 - 5\\sin^2\\phi)\\right] + \\dots",
+     "lecture": "gravity with J₂ oblateness correction"
+    },
+    {
+     "latex": "\\vec a_{\\text{Coriolis}} = -2\\,\\vec\\Omega_\\oplus \\times \\vec v",
+     "lecture": "deviation seen from the rotating Earth"
+    }
+   ],
+   "parametres": [
+    {
+     "nom": "J₂",
+     "valeur": 0.00108263,
+     "unite": "-",
+     "statut": "verifie",
+     "source": "GRS 80 (108263×10⁻⁸); geometric WGS-84 J₂ = 1.0826298213×10⁻³ (NGA TR8350.2, table 3.3; difference 1.65×10⁻⁷, no visible effect) — note 44"
+    },
+    {
+     "nom": "Ω⊕",
+     "valeur": 0.00007292115,
+     "unite": "rad/s",
+     "statut": "verifie",
+     "source": "NGA TR8350.2, table 3.1 (7292115.0×10⁻¹¹ rad/s) — note 44"
+    }
+   ],
+   "implementations": [
+    {
+     "auteur": "noyau_ts",
+     "version": "TS headless",
+     "fichier": "packages/kernel/src/physics/wgs84.ts",
+     "symbole": "gravityJ2Eci",
+     "ligne": 23,
+     "extrait": "export function gravityJ2Eci(",
+     "statut": "verifie",
+     "note": "WGS-84, J2, Earth rotation Ω_E. Verified on 12/12/2026 (notes 43 and 44): constants against NGA TR8350.2, J₂ gravity against the potential gradient, node precession, Coriolis against a rotating-frame calculation, North-East-Down frame, and kernel against six NASA tools (cases 1, 6, 9, 10)"
+    },
+    {
+     "auteur": "gemini",
+     "version": "v5",
+     "fichier": "Essais Gemini/launchsim-vv v5/src/launchsim/core/wgs84.py",
+     "symbole": "gravity_j2_eci",
+     "ligne": 18,
+     "extrait": "def gravity_j2_eci(",
+     "statut": "teste_gemini"
+    },
+    {
+     "auteur": "gemini",
+     "version": "v5",
+     "fichier": "Essais Gemini/launchsim-vv v5/src/launchsim/core/solver.py",
+     "symbole": "run_falling_sphere_wgs84_coriolis",
+     "ligne": 321,
+     "extrait": "def run_falling_sphere_wgs84_coriolis(",
+     "statut": "teste_gemini",
+     "note": "close to NASA case 6, not compared to the CSVs"
+    }
+   ],
+   "verifications": [
+    "Geodetic round trip to 1.9×10⁻⁸ m over 20,000 points, poles included.",
+    "Constants checked against NIMA TR8350.2 (tables 3.1, 3.3, 3.4): identical.",
+    "J₂ gravity against the numerical gradient of the potential (1.3×10⁻⁸); node precession within 0.22 % of theory; Coriolis identical to a rotating-frame calculation; North-East-Down frame against the ellipsoid geometry (1×10⁻¹⁰).",
+    "Kernel against six NASA tools (NASA/TM-2015-218675): inside the envelope for case 1; within one inter-tool spread of their mean for cases 9 and 10; case 6: 0 m outside the envelope (cli verify).",
+    "Detail, sources, curves and replayable calculations: verification page (catalogue/verifications/terre.json)."
+   ],
+   "limites": [
+    "NASA case 17 (two-stage) is not implemented.",
+    "Only J₂ is modeled: J₃, J₄ and non-zonal terms are ignored (deviation from normal gravity up to 1.2×10⁻⁴ m/s² at the pole).",
+    "No spherical Earth (NASA cases 4 and 5 not reproduced), no tides, no polar motion; uniform rotation.",
+    "Non-rotating Earth: no more centrifugal force, so the fall drifts northward (0.24 m/s in 14 s at 45°): this is not a bug.",
+    "Primary WGS-84 document read in its 3rd edition amended in 2000; the NGA.STND.0036 edition (2014) has not been read."
+   ],
+   "fiches": [
+    "13-audit-code-launchsim-vv-v3.md",
+    "18-reponse-gemini-consigne-14.md",
+    "31-noyau-ts-n1-verifie.md",
+    "32-couplage-n2-et-preuves-c4-d1.md",
+    "43-verification-physique-integration-et-terre.md",
+    "44-pages-de-verification-prototype.md"
+   ]
+  },
+  {
+   "id": "moteur-chambre",
+   "titre": "Engine: startup and thrust",
+   "categorie": "propulsion",
+   "niveau": "N2",
+   "en_bref": "Pressure builds in the chamber; the nozzle converts it into gas velocity.",
+   "explication": "Startup is modeled with 5+1 coupled equations (oxygen and methane flow rates, pressure, energy, turbopump, mixture): the chamber is a point with no geometry (0D model). Thrust comes from the ejected mass flow and a pressure term: an engine pushes less at sea level than in vacuum.",
+   "pieces": [
+    "chambre",
+    "turbopompe",
+    "tuyere",
+    "reservoir_lox",
+    "reservoir_ch4"
+   ],
+   "exterieurs": [
+    "atmosphere"
+   ],
+   "equations": [
+    {
+     "latex": "F = \\dot m\\, v_e + (p_e - p_a)\\, A_e",
+     "lecture": "thrust = mass flow × exhaust velocity + exit pressure effect"
+    },
+    {
+     "latex": "\\dot m_{\\text{throat}} = \\frac{p_c A_t}{c^*}",
+     "lecture": "throat mass flow set by chamber pressure"
+    },
+    {
+     "latex": "I_{sp} = \\frac{F}{\\dot m\\, g_0}",
+     "lecture": "engine efficiency, in seconds"
+    }
+   ],
+   "parametres": [
+    {
+     "nom": "c*",
+     "valeur": 1800,
+     "unite": "m/s",
+     "statut": "plausible",
+     "source": "computed by the 0D model"
+    },
+    {
+     "nom": "sea-level Isp",
+     "valeur": 289,
+     "unite": "s",
+     "statut": "plausible"
+    },
+    {
+     "nom": "thermochemical table",
+     "valeur": "5×4 grid",
+     "unite": "-",
+     "statut": "saisi_main",
+     "source": "data/manual/engine_tables.json"
+    }
+   ],
+   "implementations": [
+    {
+     "auteur": "noyau_ts",
+     "version": "TS port of 12/12/2026",
+     "fichier": "packages/kernel/src/physics/engine_0d.ts",
+     "symbole": "LiquidEngine0DModel",
+     "ligne": 1,
+     "extrait": "/**",
+     "statut": "verifie",
+     "note": "C^1 0D engine table generated from the Python oracle (S3 at 0.00000 %). Verified on 12/12/2026 (note 48): INTERNAL consistency of the model (balances, choked flow, isentropic nozzle recomputed to 3×10⁻⁹, mass conservation, cross-checked integration); NO comparison with a real engine (hand-entered thermochemical grid, turbopump constants with no source)"
+    },
+    {
+     "auteur": "noyau_ts",
+     "version": "TS headless",
+     "fichier": "packages/kernel/src/physics/propulsion.ts",
+     "symbole": "PropulsionTableModel.evaluate",
+     "ligne": 40,
+     "extrait": "evaluate(tS: number, pAmbPa: number",
+     "statut": "verifie",
+     "note": "C^1 0D engine table generated from the Python oracle (S3 at 0.00000 %). Verified on 12/12/2026 (note 48): INTERNAL consistency of the model (balances, choked flow, isentropic nozzle recomputed to 3×10⁻⁹, mass conservation, cross-checked integration); NO comparison with a real engine (hand-entered thermochemical grid, turbopump constants with no source)"
+    },
+    {
+     "auteur": "gemini",
+     "version": "v5",
+     "fichier": "Essais Gemini/launchsim-vv v5/src/launchsim/physics/propulsion_0d.py",
+     "symbole": "LiquidEngine0DModel.rhs",
+     "ligne": 369,
+     "extrait": "def rhs(",
+     "statut": "plausible",
+     "note": "Seymour et al. 2003; C² smoothing for Radau"
+    },
+    {
+     "auteur": "gemini",
+     "version": "v5",
+     "fichier": "Essais Gemini/launchsim-vv v5/src/launchsim/physics/propulsion_0d.py",
+     "symbole": "compute_throat_mdot",
+     "ligne": 148,
+     "extrait": "def compute_throat_mdot(",
+     "statut": "plausible"
+    },
+    {
+     "auteur": "claude",
+     "version": "prototype v1",
+     "fichier": "prototypes/fenetre-regulateur/modele.js",
+     "symbole": "pointDeVol (μc tabulé)",
+     "ligne": 92,
+     "extrait": "const muCn = interp(pr.t, pr.muC, t);",
+     "statut": "hypothese",
+     "note": "tabulated nozzle efficiency, no engine model"
+    }
+   ],
+   "verifications": [
+    "Isentropic nozzle recomputed in TypeScript (area-Mach bisection): vacuum and sea-level thrusts within 3×10⁻⁹ of the exported table; choked flow p_c·A_t/c* within 3×10⁻⁹.",
+    "Steady state at 8 s: mass balance 3×10⁻⁷, shaft (1×10⁻⁴) and hydraulic (10⁻⁶) equilibria, fixed point within 10⁻⁴; mass conservation over the whole startup within 1×10⁻⁵.",
+    "Integration: the model's Radau within 4×10⁻⁷ of a tight reference; BDF and LSODA within 10⁻⁹; exported table up to date (3×10⁻⁷).",
+    "Nozzle gimbaling: angular acceleration = (r × F)/I within 2×10⁻⁶ on five gimbal angles; correct sign.",
+    "FINDING: sea-level Isp deduced from F_sl/(ṁ·g₀) = 287.5 s, not the 282 s quoted by the Falcon 9 file.",
+    "AGAINST PUBLISHED MEASUREMENTS (note 48 § 11; RL10A-3-3A and SSME, read by eye, LOX/LH₂ engines of other cycles): plausible total duration (80 % of pressure at 2.7 s versus 2.0 s and 3.2 s) but a rise 1.8 times slower than the SSME and 8 times slower than the RL10, turbopump 30 to 75 % slower: the smooth model has no start-up sequence or plateaus (limit observed, not corrected).",
+    "Detail, sources, curves and replayable calculations: verification page (catalogue/verifications/moteur-chambre.json); Python measurements precomputed by prototypes/audit-independant-12-12/audit_moteur_0d.py."
+   ],
+   "limites": [
+    "No real engine measurement: the thermochemical grid (T_c, γ, M, c*) is hand-entered; the startup durations (90 % of p_c at 3.26 s) follow from constants with no source (shaft inertia, starter, valves).",
+    "The model's references (Seymour et al., Gordon & McBride, Sutton & Biblarz) have not been opened.",
+    "No startup measurement of a pump-fed LOX/CH₄ engine is public to our knowledge: plausibility is checked only against two LOX/LH₂ engines (RL10, SSME).",
+    "The model's effective c* is 3 % below the grid (3 % thermal losses and a grid 1.5 % above the isentropic c* of its own T_c, γ, M).",
+    "Falcon 9 figures (spacex.com) not reopened."
+   ],
+   "fiches": [
+    "10-audit-code-launchsim-vv.md",
+    "11-audit-code-launchsim-vv-v2.md",
+    "19-audit-code-launchsim-vv-v5.md",
+    "31-noyau-ts-n1-verifie.md",
+    "32-couplage-n2-et-preuves-c4-d1.md",
+    "47-verification-physique-forces-et-moments.md",
+    "48-verification-physique-moteur-0d.md"
+   ]
+  },
+  {
+   "id": "tuyere-decollement",
+   "titre": "Over-expanded nozzle: separation and side loads",
+   "categorie": "propulsion",
+   "niveau": "N3",
+   "en_bref": "At sea level, the flow separates from the nozzle wall and pushes sideways.",
+   "explication": "At sea level, the exit gas pressure is lower than the ambient air pressure: the flow detaches from the wall irregularly (FSS and RSS regimes). This produces side loads that can break the actuators. The Schmucker and Stark criteria bound where separation occurs.",
+   "pieces": [
+    "tuyere",
+    "actionneurs_tvc",
+    "jet"
+   ],
+   "exterieurs": [
+    "atmosphere"
+   ],
+   "equations": [
+    {
+     "latex": "\\frac{p_{\\text{sep}}}{p_a} = f(M_{\\text{sep}})",
+     "lecture": "separation occurs when the wall pressure falls below a fraction of the ambient pressure (Schmucker, Stark criteria)"
+    }
+   ],
+   "parametres": [
+    {
+     "nom": "peak side load",
+     "valeur": 3.2,
+     "unite": "kN",
+     "statut": "plausible",
+     "source": "Monte Carlo v5, P95"
+    }
+   ],
+   "implementations": [
+    {
+     "auteur": "noyau_ts",
+     "version": "TS headless",
+     "fichier": "packages/kernel/src/physics/propulsion.ts",
+     "symbole": "PropulsionTableModel (xSep, sideLoad)",
+     "ligne": 45,
+     "extrait": "out.sideLoadN =",
+     "statut": "verifie",
+     "note": "1D isentropic flow and separation criteria. Verified on 12/12/2026 (note 48): Schmucker and Kalt-Bendall against the printed formulas of NASA TM-77396, separation position against an independent algorithm; Summerfield 0.35 versus 0.4 in the report; Stark and side loads NOT verified"
+    },
+    {
+     "auteur": "gemini",
+     "version": "v5",
+     "fichier": "Essais Gemini/launchsim-vv v5/src/launchsim/physics/propulsion_0d.py",
+     "symbole": "separation_pressure_ratio",
+     "ligne": 201,
+     "extrait": "def separation_pressure_ratio(",
+     "statut": "teste_gemini"
+    },
+    {
+     "auteur": "gemini",
+     "version": "v5",
+     "fichier": "Essais Gemini/launchsim-vv v5/src/launchsim/physics/propulsion_0d.py",
+     "symbole": "evaluate_nozzle_1d",
+     "ligne": 246,
+     "extrait": "def evaluate_nozzle_1d(",
+     "statut": "plausible",
+     "note": "1D Rao nozzle"
+    }
+   ],
+   "verifications": [
+    "Schmucker criterion (1.88·M − 1)^−0.64: identical to eq. 11 of TM-77396 (10⁻¹⁶); Kalt-Bendall 2/3·(p_c/p_a)^−0.2 against 0.667 (5×10⁻⁴).",
+    "Separation position: identical to an independent algorithm (Mach at each station by bisection) for 5 pressures from 4 to 60 bar.",
+    "Nozzle contour: area ratio and exit radius exact, angles 29.57° and 8.04° versus the 30° and 8° requested.",
+    "FINDING: Summerfield constant 0.35 in the model versus 0.4 in the report (no effect by default).",
+    "Detail, sources, curves and replayable calculations: verification page (catalogue/verifications/tuyere-decollement.json)."
+   ],
+   "limites": [
+    "Stark criterion (half the default criterion) not verified: article not opened.",
+    "FSS/RSS side loads: empirical coefficients without sources (Östlund and Dumnov not opened).",
+    "No comparison with a real nozzle; Schmucker is an average correlation over chemical engines."
+   ],
+   "fiches": [
+    "01-corpus-physique.md",
+    "15-audit-code-launchsim-vv-v4.md",
+    "31-noyau-ts-n1-verifie.md",
+    "32-couplage-n2-et-preuves-c4-d1.md",
+    "48-verification-physique-moteur-0d.md"
+   ]
+  },
+  {
+   "id": "atmosphere",
+   "titre": "Atmosphere and dynamic pressure",
+   "categorie": "environnement",
+   "niveau": "N1",
+   "en_bref": "Air thins out with altitude; the force of the air peaks around 1 minute (Max-Q).",
+   "explication": "Density follows the US76 standard atmosphere. Dynamic pressure q measures the force of the headwind: zero at liftoff, maximum around 1 minute (~30 kPa), then it drops as the air becomes too thin. All aerodynamic loads are proportional to it.",
+   "pieces": [],
+   "exterieurs": [
+    "atmosphere"
+   ],
+   "equations": [
+    {
+     "latex": "q = \\tfrac12 \\rho V^2",
+     "lecture": "dynamic pressure: the force of the headwind"
+    }
+   ],
+   "parametres": [
+    {
+     "nom": "q max (Max-Q)",
+     "valeur": 31,
+     "unite": "kPa",
+     "statut": "hypothese",
+     "source": "prototype profile"
+    }
+   ],
+   "implementations": [
+    {
+     "auteur": "noyau_ts",
+     "version": "TS headless",
+     "fichier": "packages/kernel/src/physics/atmosphere.ts",
+     "symbole": "us76Atmosphere",
+     "ligne": 105,
+     "extrait": "export function us76Atmosphere(",
+     "statut": "verifie",
+     "note": "US Standard Atmosphere 1976: VERIFIED from 0 to 86 km (12/12/2026, note 45) against table I of the primary document (7×10⁻⁵) and three to six NASA tools (cases 6, 9, 10, 17). From 86 to 200 km: table I rows interpolated (interpolation error ≤ 0.6 % measured on 39 held-out rows), CORRECTION on 12/12/2026 of an exponential extension that was wrong (ρ +29 % at 100 km, −89 % at 150 km). Beyond 200 km: unsourced extrapolation."
+    },
+    {
+     "auteur": "gemini",
+     "version": "v5",
+     "fichier": "Essais Gemini/launchsim-vv v5/src/launchsim/core/atmosphere.py",
+     "symbole": "us76_atmosphere",
+     "ligne": 47,
+     "extrait": "def us76_atmosphere(",
+     "statut": "teste_gemini"
+    },
+    {
+     "auteur": "claude",
+     "version": "prototype v1",
+     "fichier": "prototypes/fenetre-regulateur/modele.js",
+     "symbole": "pointDeVol (profil q)",
+     "ligne": 89,
+     "extrait": "const q = interp(pr.t, pr.q, t);",
+     "statut": "hypothese",
+     "note": "tabulated q(t) profile, no computed atmosphere"
+    }
+   ],
+   "verifications": [
+    "Constants (g₀, γ, r₀, R) and seven base pressures against the US76 primary document (tables 2 to 4): identical; internal inconsistency in R (287.05287 at runtime versus 287.05307 in the layer constants), no visible effect.",
+    "Kernel against 21 rows of table I (0 to 85 km): T to 2×10⁻⁶, P to 7×10⁻⁵, ρ to 5×10⁻⁵ (printing precision); my reading cross-checked with the equations of the document.",
+    "Kernel against the atmosphere of six NASA tools (cases 6, 9, 10; 0 to 9 km) and of three tools (case 17; 0 to 84.8 km): deviation below the spread between tools.",
+    "“Atmosphere” switch: with no air, q = 0; with air, the velocity deficit equals the independent integral of drag (6×10⁻⁵).",
+    "Detail, sources, curves and replayable calculations: verification page (catalogue/verifications/atmosphere.json)."
+   ],
+   "limites": [
+    "Above 86 km: table I values read by eye (86 to 200 km), interpolated; laws of the document (diffusion, variable composition) not carried over; beyond 200 km, unsourced extrapolation. The project's vehicles reach 121 km (N3 ascent) and 151.9 km (return apogee). Former defect fixed on 12/12/2026: ρ +29 % at 100 km, −89 % at 150 km.",
+    "Geodetic altitude used instead of altitude above mean sea level: geoid undulation up to ±100 m, i.e. about 1 % of density near the ground; not handled.",
+    "Dynamic viscosity (Sutherland, S = 110.4 K) not verified and its use not established; wind and turbulence: other physics."
+   ],
+   "fiches": [
+    "01-corpus-physique.md",
+    "31-noyau-ts-n1-verifie.md",
+    "32-couplage-n2-et-preuves-c4-d1.md",
+    "45-verification-physique-atmosphere.md"
+   ]
+  },
+  {
+   "id": "vent",
+   "titre": "Wind: gust and turbulence",
+   "categorie": "environnement",
+   "niveau": "N2",
+   "en_bref": "A normalized wind bump and small random jolts.",
+   "explication": "The “1 − cosine” gust rises and falls smoothly: it is the normalized shape for tests. Dryden turbulence adds disordered jolts. Wind changes the angle at which the air hits the rocket.",
+   "pieces": [],
+   "exterieurs": [
+    "vent"
+   ],
+   "equations": [
+    {
+     "latex": "w(t) = \\tfrac{w_{\\max}}{2}\\left(1 - \\cos\\frac{2\\pi (t - t_0)}{T}\\right)",
+     "lecture": "1 − cosine gust"
+    },
+    {
+     "latex": "\\alpha_w = \\arctan\\frac{w}{V}",
+     "lecture": "angle added by the wind"
+    }
+   ],
+   "parametres": [
+    {
+     "nom": "gust",
+     "valeur": 15,
+     "unite": "m/s",
+     "statut": "hypothese",
+     "source": "prototype default scenario"
+    },
+    {
+     "nom": "Max-Q gust (Monte Carlo)",
+     "valeur": "5 to 22",
+     "unite": "m/s",
+     "statut": "hypothese"
+    }
+   ],
+   "implementations": [
+    {
+     "auteur": "noyau_ts",
+     "version": "TS headless",
+     "fichier": "packages/kernel/src/physics/wind.ts",
+     "symbole": "WindField3D.evaluate",
+     "ligne": 106,
+     "extrait": "export class WindField3D",
+     "statut": "verifie",
+     "note": "Wind profile + 1-cos gust + Dryden MIL-F-8785C turbulence on a deterministic seeded PRNG"
+    },
+    {
+     "auteur": "gemini",
+     "version": "v5",
+     "fichier": "Essais Gemini/launchsim-vv v5/src/launchsim/core/atmosphere.py",
+     "symbole": "gust_1_minus_cos",
+     "ligne": 95,
+     "extrait": "def gust_1_minus_cos(",
+     "statut": "teste_gemini"
+    },
+    {
+     "auteur": "gemini",
+     "version": "v5",
+     "fichier": "Essais Gemini/launchsim-vv v5/src/launchsim/core/atmosphere.py",
+     "symbole": "DrydenLateralTurbulence",
+     "ligne": 102,
+     "extrait": "class DrydenLateralTurbulence",
+     "statut": "teste_gemini",
+     "note": "Madden normalization"
+    },
+    {
+     "auteur": "claude",
+     "version": "prototype v1",
+     "fichier": "prototypes/fenetre-regulateur/modele.js",
+     "symbole": "rafale",
+     "ligne": 128,
+     "extrait": "function rafale(P, t) {",
+     "statut": "verifie"
+    },
+    {
+     "auteur": "claude",
+     "version": "prototype v1",
+     "fichier": "prototypes/fenetre-regulateur/modele.js",
+     "symbole": "simuler (turbulence Gauss-Markov)",
+     "ligne": 161,
+     "extrait": "wTurb = a * wTurb",
+     "statut": "verifie",
+     "note": "fixed seed, reproducible"
+    }
+   ],
+   "verifications": [
+    "Dryden variance and gust shape tested by Gemini.",
+    "Note 65: gust, profile, jet stream and Dryden exact against theory (variance 1.03 σ², autocorrelation to 0.009); page catalogue/verifications/vent.json; 8 mutants detected."
+   ],
+   "limites": [
+    "Same filter for both horizontal axes, no vertical component; parameters without source; no measured wind profile."
+   ],
+   "fiches": [
+    "01-corpus-physique.md",
+    "31-noyau-ts-n1-verifie.md",
+    "32-couplage-n2-et-preuves-c4-d1.md",
+    "65-verification-vent.md"
+   ]
+  },
+  {
+   "id": "aero-basculement",
+   "titre": "Aerodynamics: the rocket wants to tumble",
+   "categorie": "environnement",
+   "niveau": "N2",
+   "en_bref": "The air pushes ahead of the center of gravity: the rocket is unstable, like a broom balanced on a finger.",
+   "explication": "As soon as the rocket's axis is not aligned with the relative wind (angle of attack α), the air pushes it sideways. This force acts ahead of the center of gravity and rotates the rocket in the direction that increases α. At liftoff, with a crosswind, α can approach 90°: Gemini uses the Jorgensen method, valid from 0 to 180°.",
+   "pieces": [
+    "centre_poussee_aero",
+    "centre_gravite",
+    "coiffe"
+   ],
+   "exterieurs": [
+    "atmosphere",
+    "vent"
+   ],
+   "equations": [
+    {
+     "latex": "\\ddot\\theta = \\mu_\\alpha (\\theta + \\alpha_w) + \\mu_c \\beta",
+     "lecture": "pitch: the air makes it tumble (μα), the nozzle rights it (μc)"
+    },
+    {
+     "latex": "\\mu_\\alpha = k_\\alpha\\, q",
+     "lecture": "the unstable term grows with dynamic pressure"
+    },
+    {
+     "latex": "N \\approx q\\, S\\, C_{N\\alpha}\\, \\alpha",
+     "lecture": "lateral force from the air"
+    }
+   ],
+   "parametres": [
+    {
+     "nom": "kα",
+     "valeur": 0.06,
+     "unite": "1/(s²·kPa)",
+     "statut": "hypothese",
+     "source": "prototype"
+    }
+   ],
+   "implementations": [
+    {
+     "auteur": "noyau_ts",
+     "version": "TS headless",
+     "fichier": "packages/kernel/src/physics/aerodynamics.ts",
+     "symbole": "jorgensenNormalAndMoment",
+     "ligne": 42,
+     "extrait": "export function jorgensenNormalAndMoment(",
+     "statut": "verifie",
+     "note": "Jorgensen (NASA TR R-474) from 0 to 180°. Verified on 12/12/2026 (note 47): matches the printed formula (10⁻¹⁴), pure statics (transport of a moment) and a measurement from the report; defect for 90° < α ≤ 180° (eq. 2.14) found then FIXED"
+    },
+    {
+     "auteur": "gemini",
+     "version": "v5",
+     "fichier": "Essais Gemini/launchsim-vv v5/src/launchsim/physics/aero_pad.py",
+     "symbole": "jorgensen_normal_and_moment",
+     "ligne": 7,
+     "extrait": "def jorgensen_normal_and_moment(",
+     "statut": "teste_gemini",
+     "note": "Jorgensen NASA TR R-474; not wired in (only a test uses it)"
+    },
+    {
+     "auteur": "gemini",
+     "version": "v5",
+     "fichier": "Essais Gemini/launchsim-vv v5/src/launchsim/physics/coupled_flex.py",
+     "symbole": "CoupledFlexibleRocket.aero_forces",
+     "ligne": 221,
+     "extrait": "def aero_forces(",
+     "statut": "plausible"
+    },
+    {
+     "auteur": "claude",
+     "version": "prototype v1",
+     "fichier": "prototypes/fenetre-regulateur/modele.js",
+     "symbole": "simuler (équation de tangage)",
+     "ligne": 202,
+     "extrait": "re.muA * (s[0] + alphaW) + re.muC * (s[4] + dOff)",
+     "statut": "verifie"
+    }
+   ],
+   "verifications": [
+    "Normal force, axial force (C_d·cos²α) and direction against equations 2.12 and 2.18-2.19 of the report: deviation 10⁻¹⁴; moment 0°–90° against eq. 2.13: 3×10⁻¹⁴.",
+    "Slope of C_N at the origin equal to 2 (Munk); destabilizing moment at small incidence (expected for a bare body); damping q·S·X·(X/2V)·C_mq·ω exact.",
+    "DEFECT fixed on 12/12/2026: for 90° < α ≤ 180° the kernel kept the potential coefficient (V − A_b(ℓ − x_m)) of eq. 2.13 instead of (V − A_b·x_m) of eq. 2.14 (C_m deviation up to 4.5 near 137°; center of pressure depending on the moment center, up to 108 % of ℓ). After the fix: pure statics (transport of a moment) 6×10⁻¹⁴ over 840 comparisons, report measurement (figure 17(a)) within 0.034 ℓ, printed formula 4×10⁻¹⁴; verified flights unchanged.",
+    "Detail, sources, curves and replayable calculations: verification page (catalogue/verifications/aero-basculement.json)."
+   ],
+   "limites": [
+    "Agreement of the method with experiment not rechecked; vehicle coefficients (C_d0, η, C_dn, C_mq) = assumptions from the file.",
+    "Center-of-pressure arm bounded to [5 %, 95 %] of the length (non-physical, effect only at α > 172°).",
+    "Bare body with no fins or jet effect; transonic C_d (Gaussian bump) unsourced."
+   ],
+   "fiches": [
+    "01-corpus-physique.md",
+    "17-fenetre-regulateur.md",
+    "25-aero-ce-qui-est-calcule.md",
+    "31-noyau-ts-n1-verifie.md",
+    "32-couplage-n2-et-preuves-c4-d1.md",
+    "47-verification-physique-forces-et-moments.md"
+   ]
+  },
+  {
+   "id": "jet-damping",
+   "titre": "Jet damping",
+   "categorie": "propulsion",
+   "niveau": "N1",
+   "en_bref": "The gases leaving the nozzle brake the rocket's rotation.",
+   "explication": "When the rocket rotates, the ejected gases carry away some rotational momentum: this brakes rotation in pitch and yaw. The inertia, which decreases with mass, also plays a role.",
+   "pieces": [
+    "tuyere",
+    "jet"
+   ],
+   "exterieurs": [],
+   "equations": [
+    {
+     "latex": "M_{\\text{jet}} = -\\left(\\dot I + \\dot m\\,(l_e^2 + \\tfrac14 r_e^2)\\right)\\omega",
+     "lecture": "braking torque proportional to the rotation rate"
+    }
+   ],
+   "parametres": [],
+   "implementations": [
+    {
+     "auteur": "noyau_ts",
+     "version": "TS headless",
+     "fichier": "packages/kernel/src/kernel.ts",
+     "symbole": "RocketKernel (amortissement de jet)",
+     "ligne": 880,
+     "extrait": "if (flags.jetDamping",
+     "statut": "verifie",
+     "note": "Torque −(İ + ṁ(l² + R²/4))·ω in pitch and yaw. Verified on 12/12/2026 (note 47) by quadrature of the angular momentum of the ejected gas and by angular acceleration measurement (10⁻⁸ rad/s²); roll zero; cited papers not opened"
+    },
+    {
+     "auteur": "gemini",
+     "version": "v5",
+     "fichier": "Essais Gemini/launchsim-vv v5/src/launchsim/core/wgs84.py",
+     "symbole": "jet_damping_torque_pitch_yaw",
+     "ligne": 189,
+     "extrait": "def jet_damping_torque_pitch_yaw(",
+     "statut": "teste_gemini",
+     "note": "Eke, NASA/CR-208246"
+    }
+   ],
+   "verifications": [
+    "Mean of z² over the exit disk = R²/4 (quadrature to 2×10⁻⁷ m²).",
+    "Angular acceleration due to jet damping equals −(İ + ṁ·C)·ω/I to 10⁻⁸ rad/s²; roll undamped; switch OFF: only the Euler gyroscopic coupling remains (−9.8×10⁻³ rad/s² on the test bench).",
+    "Detail, sources, curves and replayable calculations: verification page (catalogue/verifications/jet-damping.json)."
+   ],
+   "limites": [
+    "Eke and van der Ha & Janssens (cited by the code) not opened: formula re-derived, not read.",
+    "İ·ω absent in roll; center-of-gravity shift not included; the same switch also removes the variable-inertia term."
+   ],
+   "fiches": [
+    "01-corpus-physique.md",
+    "31-noyau-ts-n1-verifie.md",
+    "32-couplage-n2-et-preuves-c4-d1.md",
+    "47-verification-physique-forces-et-moments.md"
+   ]
+  },
+  {
+   "id": "flexion",
+   "titre": "Structural bending (the fishing rod)",
+   "categorie": "structure",
+   "niveau": "N2",
+   "en_bref": "The rocket vibrates about 3.6 times per second, and the sensor mistakes this vibration for a rotation.",
+   "explication": "Long and slender, the rocket bends like a beam. Each bending mode is a very lightly damped spring, excited mainly by the gimbaling nozzle. The sensor sees the true angle plus a piece of the bending (modal slope σ): this is how the vibration loops back into the control system and can run away.",
+   "pieces": [
+    "structure",
+    "centrale_inertielle",
+    "cardan"
+   ],
+   "exterieurs": [],
+   "equations": [
+    {
+     "latex": "\\ddot\\eta + 2\\zeta\\omega_f\\dot\\eta + \\omega_f^2(\\eta - g_f\\beta) = 0",
+     "lecture": "damped bending spring, excited by the gimbal angle β"
+    },
+    {
+     "latex": "\\theta_m = \\theta + \\sigma\\,\\eta",
+     "lecture": "measured angle = true angle + bending seen at the sensor"
+    }
+   ],
+   "parametres": [
+    {
+     "nom": "f₁ (Gemini)",
+     "valeur": 3.6,
+     "unite": "Hz",
+     "statut": "hypothese"
+    },
+    {
+     "nom": "f₁ (prototype)",
+     "valeur": "2.4 to 3.7",
+     "unite": "Hz",
+     "statut": "hypothese"
+    },
+    {
+     "nom": "ζ",
+     "valeur": 0.01,
+     "unite": "-",
+     "statut": "hypothese"
+    },
+    {
+     "nom": "σ",
+     "valeur": 0.5,
+     "unite": "-",
+     "statut": "hypothese",
+     "source": "prototype"
+    },
+    {
+     "nom": "uncertainty on f₁",
+     "valeur": "±20 %",
+     "unite": "-",
+     "statut": "hypothese",
+     "source": "range of the v5 Monte Carlo"
+    }
+   ],
+   "implementations": [
+    {
+     "auteur": "noyau_ts",
+     "version": "TS headless",
+     "fichier": "packages/kernel/src/physics/coupled_flex.ts",
+     "symbole": "CoupledFlexibleRocket.accelerations (+ D1 6 tronçons)",
+     "ligne": 234,
+     "extrait": "export class CoupledFlexibleRocket",
+     "statut": "verifie",
+     "note": "2 bending modes + D1 coupling, aerodynamic loads distributed over 6 sections (S5 at 1.0e-6 deg)"
+    },
+    {
+     "auteur": "noyau_ts",
+     "version": "TS headless real-time 6-DOF",
+     "fichier": "packages/kernel/src/kernel.ts",
+     "symbole": "RocketKernel (flexion 3D 2 modes × 2 plans + IMU + Notch)",
+     "ligne": 791,
+     "extrait": "if (flags.flexBending3D)",
+     "statut": "verifie",
+     "note": "Verified on 12/12/2026 (note 50): exact modal oscillator (8×10⁻⁹ m from the analytical solution), exact normalization scaling laws, mode 1 shape close to a free-free beam; FREQUENCY SCALING LAW too high (4.45 Hz versus 2.9 Hz measured for Saturn SA-1, +53 %), not corrected; amplitudes, ζ and mass law unsourced"
+    },
+    {
+     "auteur": "gemini",
+     "version": "v5",
+     "fichier": "Essais Gemini/launchsim-vv v5/src/launchsim/physics/coupled_flex.py",
+     "symbole": "CoupledFlexibleRocket",
+     "ligne": 112,
+     "extrait": "class CoupledFlexibleRocket",
+     "statut": "verifie",
+     "note": "5 coupled degrees of freedom (Orr 2011); linearization reproduced by Claude"
+    },
+    {
+     "auteur": "gemini",
+     "version": "v5",
+     "fichier": "Essais Gemini/launchsim-vv v5/src/launchsim/physics/coupled_flex.py",
+     "symbole": "CoupledFlexibleRocket.imu_measurement",
+     "ligne": 189,
+     "extrait": "def imu_measurement(",
+     "statut": "verifie"
+    },
+    {
+     "auteur": "claude",
+     "version": "prototype v1",
+     "fichier": "prototypes/fenetre-regulateur/modele.js",
+     "symbole": "simuler (flexion)",
+     "ligne": 204,
+     "extrait": "-2 * zf * re.wf * s[3]",
+     "statut": "verifie"
+    },
+    {
+     "auteur": "claude",
+     "version": "prototype v1",
+     "fichier": "prototypes/fenetre-regulateur/modele.js",
+     "symbole": "simuler (mesure IMU)",
+     "ligne": 168,
+     "extrait": "const thetaM = x[0] + P.flex.sigma * x[2]",
+     "statut": "verifie"
+    }
+   ],
+   "verifications": [
+    "Uniform free-free beam recomputed here: β₁L = 4.7300, f₂/f₁ = 2.7565; the kernel has f₂/f₁ = 2.833 (+2.8 %) and mode 1 φ_tip within 2 % of the beam value.",
+    "Modal oscillator: free decay of mode 1 within 8×10⁻⁹ m of the exact solution (RK4 bound: 2.5×10⁻⁸ m); logarithmic decrement 0.0509 versus 0.0503.",
+    "Normalization scaling laws φ ∝ 1/√M and ψ ∝ 1/L exact.",
+    "AGAINST A MEASUREMENT (NASA TN D-1956, full-scale Saturn SA-1): first bending frequency 2.9 Hz measured versus 4.45 Hz from the kernel's law (+53 %); nodes of the first mode shape within 0.06 L of the uniform beam.",
+    "Detail, sources, curves and replayable calculations: verification page (catalogue/verifications/flexion.json)."
+   ],
+   "limites": [
+    "Frequency scaling law f₁ ∝ D/L^1.25 (anchored at 3.6 Hz for 19 m) too high by about half for the Saturn SA-1 class; the measurement lies between D/L² (2.17 Hz) and D/L^1.25 (4.45 Hz).",
+    "Modal amplitudes φ and ψ, damping ζ (0.8 % and 1.2 %) and frequency mass law (+69 % from full to dry): unsourced.",
+    "A single measurement (Saturn SA-1, 1963, clustered-tank launch vehicle); the 6.52 m diameter is not read in the report.",
+    "Coupling with the control system, distributed aerodynamics and higher-order modes not verified; tail-wags-dog and slosh: next steps."
+   ],
+   "fiches": [
+    "11-audit-code-launchsim-vv-v2.md",
+    "17-fenetre-regulateur.md",
+    "19-audit-code-launchsim-vv-v5.md",
+    "25-aero-ce-qui-est-calcule.md",
+    "31-noyau-ts-n1-verifie.md",
+    "32-couplage-n2-et-preuves-c4-d1.md",
+    "50-verification-physique-flexion.md"
+   ]
+  },
+  {
+   "id": "tail-wags-dog",
+   "titre": "“The tail wags the dog” (Tail-Wags-Dog)",
+   "categorie": "structure",
+   "niveau": "N3",
+   "en_bref": "Swinging a heavy nozzle quickly pushes the rocket body the other way.",
+   "explication": "The nozzle weighs several hundred kilograms. When it is swung abruptly, its own inertia creates a force opposing the intended lateral thrust. At a certain frequency (TWD zero, ≈ 7 Hz here), the two cancel: the nozzle gimbals with no effect.",
+   "pieces": [
+    "tuyere",
+    "cardan",
+    "actionneurs_tvc"
+   ],
+   "exterieurs": [],
+   "equations": [
+    {
+     "latex": "F_{\\text{lat}} = T\\,\\beta + m_e\\, l_e\\, \\ddot\\beta",
+     "lecture": "lateral thrust + nozzle inertial reaction"
+    },
+    {
+     "latex": "\\omega_{\\text{TWD}} = \\sqrt{\\frac{T}{m_e l_e}}",
+     "lecture": "frequency at which the two cancel"
+    }
+   ],
+   "parametres": [
+    {
+     "nom": "TWD zero",
+     "valeur": 7,
+     "unite": "Hz",
+     "statut": "plausible"
+    }
+   ],
+   "implementations": [
+    {
+     "auteur": "noyau_ts",
+     "version": "TS headless",
+     "fichier": "packages/kernel/src/physics/coupled_flex.ts",
+     "symbole": "CoupledFlexibleRocket (terme inertiel m_e l_e β̈)",
+     "ligne": 355,
+     "extrait": "const fLatGimbal =",
+     "statut": "verifie",
+     "note": "Verified on 13/12/2026 (note 55): reaction force and torque confirmed by two Lagrange bodies (z̈ to 1.5×10⁻⁶; θ̈ to 9.3×10⁻⁴ = axial term absent); the 6-DOF kernel does NOT have this phenomenon (flag with no effect)"
+    },
+    {
+     "auteur": "gemini",
+     "version": "v5",
+     "fichier": "Essais Gemini/launchsim-vv v5/src/launchsim/physics/coupled_flex.py",
+     "symbole": "CoupledFlexibleRocket.tvc_and_twd_forces",
+     "ligne": 201,
+     "extrait": "def tvc_and_twd_forces(",
+     "statut": "teste_gemini"
+    }
+   ],
+   "verifications": [
+    "Two rigid bodies by Lagrange (thrust at the pivot): force T·β + m_e l_e β̈ to 1.5×10⁻⁶; torque −l_G·F − I_pivot·β̈ confirmed, I_pivot = inertia about the pivot.",
+    "Zeros: force 7.503 Hz (2×10⁻⁷), moment 7.03 Hz (5×10⁻⁴; the axial term shifts it).",
+    "Time response (β = 5 mrad at 1, 7.5 and 12 Hz): θ̈ to 9.3×10⁻⁴ of the thrust torque = axial term m_e l_e/(M l_G) exact; z wrong without the T·θ component.",
+    "tailWagsDog flag: no effect in the 6-DOF kernel (flights bit-for-bit identical); “disabled” keeps 12 % of the torque in the margins model.",
+    "Detail, sources, curves and replayable calculations: verification page (catalogue/verifications/tail-wags-dog.json).",
+    "Note 69: axial term (6.6·10⁻⁴ of the torque, Falcon 9) and T·θ quantified; T·θ present in the 6-DOF kernel, absent without consequence from the margins model; sensitivity to the Merlin 1D mass 0.1 dB."
+   ],
+   "limites": [
+    "The 6-DOF kernel has no massive nozzle: the phenomenon exists only in the 5-degree-of-freedom margins model.",
+    "Steerable assembly read from the vehicle (propulsion.cardan): Falcon 9 = 4,230 kg (9 × 470 kg, weak secondary source), 1.0 m arm and 7,190 kg·m² inertia assumed; zeros 6.75 Hz (force) and 6.53 Hz (moment); micro-launcher: actuator default values (180 kg).",
+    "Axial term m_e (T/M) l_e β of the torque and lateral component T·θ of the force absent (9.3×10⁻⁴ of the thrust torque; the z drift is wrong without T·θ).",
+    "Coupling of the nozzle to the bending modes not compared with an independent model."
+   ],
+   "fiches": [
+    "01-corpus-physique.md",
+    "11-audit-code-launchsim-vv-v2.md",
+    "31-noyau-ts-n1-verifie.md",
+    "32-couplage-n2-et-preuves-c4-d1.md",
+    "55-verification-physique-tail-wags-dog.md",
+    "69-complements-tail-wags-dog.md"
+   ]
+  },
+  {
+   "id": "ballottement",
+   "titre": "Propellant slosh",
+   "categorie": "structure",
+   "niveau": "N2",
+   "en_bref": "Tons of liquid slosh around in the tanks, like a pendulum.",
+   "explication": "The moving liquid pushes on the walls and disturbs the rocket. It is represented by an equivalent pendulum whose frequency depends on fill level and acceleration. Annular baffles damp the sloshing; the Miles formula gives this damping, with an experimental coefficient: 2.83 in NASA SP-106, recalibrated to 2.23 in the kernel from 81 SP-106 measurements (a single small-scale experiment).",
+   "pieces": [
+    "reservoir_lox",
+    "reservoir_ch4",
+    "cloisons"
+   ],
+   "exterieurs": [],
+   "equations": [
+    {
+     "latex": "\\omega_s^2 = \\frac{a\\,\\xi_1}{R}\\tanh\\!\\left(\\xi_1 \\frac{h}{R}\\right)",
+     "lecture": "sloshing frequency (ξ₁ = 1.841, cylindrical tank)"
+    },
+    {
+     "latex": "\\zeta_{\\text{Miles}} = C\\, e^{-4.6\\, d/R} \\left(\\frac{w}{R}\\right)^{3/2} \\sqrt{\\frac{\\cdots}{\\cdots}}",
+     "lecture": "damping by the baffles (Miles form, C = 2.23 recalibrated; SP-106: 2.83; detail in the code)"
+    }
+   ],
+   "parametres": [
+    {
+     "nom": "Miles prefactor",
+     "valeur": "2.23 (SP-106 prints 2.83)",
+     "unite": "-",
+     "statut": "plausible",
+     "source": "recalibrated on 12/12/2026 on the median of the 81 SP-106 table 4.1 measurements; a fit on a single experiment, not a validation"
+    }
+   ],
+   "implementations": [
+    {
+     "auteur": "noyau_ts",
+     "version": "TS headless",
+     "fichier": "packages/kernel/src/physics/slosh.ts",
+     "symbole": "computeCylindricalSloshMode",
+     "ligne": 96,
+     "extrait": "export function computeCylindricalSloshMode(",
+     "statut": "verifie",
+     "note": "Verified on 12/12/2026 (note 51): ω, m, height and Miles damping transcribe NASA SP-106 exactly (10⁻¹²); defect fixed: ξ₄ = 11.705996 → 11.706005 (no effect in flight); Miles prefactor RECALIBRATED from 2.83 to 2.23 on SP-106 table 4.1 measurements (median ×0.79 before recalibration)"
+    },
+    {
+     "auteur": "noyau_ts",
+     "version": "TS headless real-time 6-DOF",
+     "fichier": "packages/kernel/src/kernel.ts",
+     "symbole": "RocketKernel (ballottement 3D 2 axes couplé)",
+     "ligne": 446,
+     "extrait": "if (flags.slosh3D)",
+     "statut": "verifie",
+     "note": "Verified on 12/12/2026 (note 51): free slosh within 3×10⁻¹² of the exact solution, slosh3D switch conforming; tank recoil is neglected (≈ 2 % on the in-flight natural frequency); tank geometry, liquid fraction and baffle: assumptions without source"
+    },
+    {
+     "auteur": "gemini",
+     "version": "v5",
+     "fichier": "Essais Gemini/launchsim-vv v5/src/launchsim/physics/slosh.py",
+     "symbole": "compute_cylindrical_slosh_mode",
+     "ligne": 21,
+     "extrait": "def compute_cylindrical_slosh_mode(",
+     "statut": "teste_gemini",
+     "note": "AIAA JSR 2021 (SP-106 correction) + Miles"
+    },
+    {
+     "auteur": "gemini",
+     "version": "v5",
+     "fichier": "Essais Gemini/launchsim-vv v5/src/launchsim/physics/coupled_flex.py",
+     "symbole": "CoupledFlexibleRocket (pendule couplé)",
+     "ligne": 127,
+     "extrait": "Paramètres du mode 1 de ballottement",
+     "statut": "plausible"
+    }
+   ],
+   "verifications": [
+    "Mass-spring model against NASA SP-106 (eq. 6.18, 6.27, 6.28): ω, m_n, spring height to 10⁻⁹ over 216 cases (R from 0.5 to 3 m, h/R from 0.05 to 14, modes 1 to 4); deep and shallow limits; Rayleigh identity Σ 2/(ξ_n²−1) = 1 checked numerically to 8×10⁻⁸.",
+    "DEFECT FOUND AND FIXED: the kernel's 4th root of J₁' was 11.705996 instead of 11.706005 (9×10⁻⁶); no effect in flight (only mode 1 is used).",
+    "Miles damping: the kernel transcribes eq. 4.16 of SP-106 (10⁻¹²); the prefactor 2.83 is recovered as 0.473·15/√(2π).",
+    "AGAINST MEASUREMENTS (SP-106 table 4.1, 81 measurements, water, flat ring): with 2.83 the correlation overestimated damping (median ×0.79; from ×0.47 to ×1.40); prefactor recalibrated to 2.23 (median of the 81 implied prefactors): measured/predicted from ×0.60 to ×1.78, median 1 by construction.",
+    "Kernel free slosh against the exact solution of the damped oscillator: 3×10⁻¹² relative; slosh3D switch conforming; two-body reference validated.",
+    "Detail, sources, curves and replayable calculations: verification page (catalogue/verifications/ballottement.json)."
+   ],
+   "limites": [
+    "Miles prefactor recalibrated (2.23) on ONE small-scale experiment (water, one flat ring): residual uncertainty of a factor ~1.7; the Monte Carlo range is recalibrated accordingly: [1.34; 3.97] (= 2.23 × [0.60; 1.78]).",
+    "Tank recoil under the slosh force is neglected: natural-frequency error ≈ m_s/(2M), at most 2.1 % along a flight of the repository's launch vehicle; more for a stage whose liquid weighs more.",
+    "Radius (0.48·D), liquid height, liquid fraction (55 %), a single tank, baffle (w = 0.08 R, d_s = 0.1 R), ζ without baffle (0.002) and effective-gravity floor of 0.5 m/s²: assumptions without source; microgravity outside the domain of the theory.",
+    "Height of the “AIAA 2021” mass-spring (article not opened): differs from SP-106 by about 1 m; no notable effect compared with the CG uncertainty.",
+    "Nonlinear slosh, modes 2 to 4 and closed loop with the control system not verified."
+   ],
+   "fiches": [
+    "01-corpus-physique.md",
+    "15-audit-code-launchsim-vv-v4.md",
+    "31-noyau-ts-n1-verifie.md",
+    "32-couplage-n2-et-preuves-c4-d1.md",
+    "51-verification-physique-ballottement.md"
+   ]
+  },
+  {
+   "id": "actionneur",
+   "titre": "Nozzle actuator: the gimbaling arm",
+   "categorie": "pilotage",
+   "niveau": "N2",
+   "en_bref": "An electric motor swings the nozzle, with a response time, a stop and a delay.",
+   "explication": "The controller commands an angle, but it takes time to swing a heavy nozzle. The actuator chases the command like a damped spring, limited by the stop (±6°), the maximum rate (20°/s) and a pure delay (30 ms). When the command exceeds the stop, the nozzle stays pinned at the end and the controller loses authority: this is the limit cycle seen in FlightLab.",
+   "pieces": [
+    "actionneurs_tvc",
+    "cardan",
+    "tuyere",
+    "ordinateur"
+   ],
+   "exterieurs": [],
+   "equations": [
+    {
+     "latex": "\\ddot\\beta = \\omega_a^2 (u - \\beta) - 2\\zeta_a\\omega_a\\dot\\beta",
+     "lecture": "the nozzle follows the command u with a response time"
+    },
+    {
+     "latex": "|\\beta| \\le \\beta_{\\max},\\quad |\\dot\\beta| \\le \\dot\\beta_{\\max},\\quad u(t) = c(t - \\tau)",
+     "lecture": "stop, maximum rate, pure delay"
+    }
+   ],
+   "parametres": [
+    {
+     "nom": "bandwidth",
+     "valeur": 6,
+     "unite": "Hz",
+     "statut": "hypothese"
+    },
+    {
+     "nom": "stop",
+     "valeur": 6,
+     "unite": "°",
+     "statut": "hypothese"
+    },
+    {
+     "nom": "max rate",
+     "valeur": 20,
+     "unite": "°/s",
+     "statut": "hypothese"
+    },
+    {
+     "nom": "delay",
+     "valeur": 30,
+     "unite": "ms",
+     "statut": "hypothese"
+    }
+   ],
+   "implementations": [
+    {
+     "auteur": "noyau_ts",
+     "version": "TS headless",
+     "fichier": "packages/kernel/src/physics/ema_tvc.ts",
+     "symbole": "EmaActuator5thOrder (Strang exponentiel sur i_q)",
+     "ligne": 79,
+     "extrait": "export class EmaActuator5thOrder",
+     "statut": "verifie",
+     "note": "Verified on 13/12/2026 (note 60): static gain 0.99663 by closed formula; second-order Strang, maximum step reduced from 2 ms to 0.5 ms (2.3 % → 0.19 %); mid-step command (8.8° → 0.2° of phase at 12 Hz); parameters with NO measurement"
+    },
+    {
+     "auteur": "gemini",
+     "version": "v5",
+     "fichier": "Essais Gemini/launchsim-vv v5/src/launchsim/physics/ema_tvc.py",
+     "symbole": "EMAActuator5thOrder",
+     "ligne": 72,
+     "extrait": "class EMAActuator5thOrder",
+     "statut": "teste_gemini",
+     "note": "fifth order (Farì et al., EUCASS 2023), current and voltage"
+    },
+    {
+     "auteur": "claude",
+     "version": "prototype v1",
+     "fichier": "prototypes/fenetre-regulateur/modele.js",
+     "symbole": "simuler (actionneur)",
+     "ligne": 206,
+     "extrait": "wa * wa * (cmdRl - s[4])",
+     "statut": "verifie"
+    },
+    {
+     "auteur": "claude",
+     "version": "prototype v1",
+     "fichier": "prototypes/fenetre-regulateur/modele.js",
+     "symbole": "simuler (retard, butée, vitesse)",
+     "ligne": 177,
+     "extrait": "const uSat = P.act.butee ? clamp(ud, -dMax, dMax) : ud;",
+     "statut": "verifie"
+    }
+   ],
+   "verifications": [
+    "Static gain β/β_cmd = 0.99663 recovered by a closed formula derived by hand (2×10⁻¹⁶ from the matrix solution) and by the kernel (4×10⁻¹⁶).",
+    "Linear step response: kernel (Strang) against exact matrix exponential, 2.26 % at 2 ms, 0.71 % at 1 ms, 0.19 % at 0.5 ms (second order); maximum step reduced to 0.5 ms (1 % criterion not met at 2 ms).",
+    "Full dynamics (friction, saturations) against RK4 at 5 µs: 1.7×10⁻³ (20 mrad) and 3.4×10⁻⁴ (200 mrad, saturating); current saturated at 95 A.",
+    "In RocketKernel: frequency response within 1.3×10⁻³ of gain and 0.2° of phase (4 ms); before the mid-step command fix: 8.8° at 12 Hz.",
+    "Poles: current −2,094 s⁻¹, tracking 8.8 Hz (ζ = 0.62), mechanical 52 Hz (ζ = 0.25); −3 dB at 10.1 Hz, 50° of lag at 5 Hz.",
+    "Detail, curves and replayable calculations: verification page (catalogue/verifications/actionneur.json)."
+   ],
+   "limites": [
+    "NO real actuator measurement: all parameters (k_S, η, gains, J_A…) are assumptions; the test checks internal consistency and numerical resolution.",
+    "Equations of the Farì et al. article (EUCASS 2023) not opened.",
+    "The code comments announced a pole at −2,321 s⁻¹ and a compliance of 28.9 Hz: corrected (−2,094 coupled; mechanical mode at 52 Hz).",
+    "No gimbal rate limit or screw force saturation modeled beyond the current and voltage saturations.",
+    "A single parameter set for both vehicles."
+   ],
+   "fiches": [
+    "04-prototype-gemini.md",
+    "17-fenetre-regulateur.md",
+    "31-noyau-ts-n1-verifie.md",
+    "32-couplage-n2-et-preuves-c4-d1.md",
+    "60-verification-actionneur.md"
+   ]
+  },
+  {
+   "id": "regulateur",
+   "titre": "Controller (gain-scheduled PID)",
+   "categorie": "pilotage",
+   "niveau": "N2",
+   "en_bref": "The brain: it looks at the angle and the rotation rate, and decides the gimbal command.",
+   "explication": "P corrects by how much the rocket is leaning, D brakes if it is already coming back, I erases small permanent errors (off-center thrust). The gains change during flight, because the air pushes much harder at Max-Q than at liftoff. In the prototype, they are computed by pole placement on the rigid body; in Gemini's v5, they are chosen by hand and then verified.",
+   "pieces": [
+    "ordinateur",
+    "centrale_inertielle"
+   ],
+   "exterieurs": [],
+   "equations": [
+    {
+     "latex": "c = K_p\\, e + K_i \\int e\\,dt - K_d\\,\\omega_m",
+     "lecture": "command = proportional + integral − derivative"
+    },
+    {
+     "latex": "K_p = \\frac{\\omega_n^2 + \\mu_\\alpha}{\\mu_c},\\quad K_d = \\frac{2\\zeta\\omega_n}{\\mu_c}",
+     "lecture": "gains by pole placement (prototype)"
+    }
+   ],
+   "parametres": [
+    {
+     "nom": "Kp, Kd (Gemini v5)",
+     "valeur": "1.2; 0.80",
+     "unite": "-",
+     "statut": "hypothese",
+     "source": "chosen by hand, verified"
+    },
+    {
+     "nom": "ωn, ζ (prototype)",
+     "valeur": "2 rad/s; 0.7",
+     "unite": "-",
+     "statut": "hypothese"
+    }
+   ],
+   "implementations": [
+    {
+     "auteur": "noyau_ts",
+     "version": "TS headless",
+     "fichier": "packages/gnc/src/controllers.ts",
+     "symbole": "GravityTurnController (régulateur qui vole)",
+     "ligne": 112,
+     "extrait": "export class GravityTurnController",
+     "statut": "verifie",
+     "note": "Verified on 13/12/2026 (note 61): PD+I law, physical signs, integral, anti-windup, thrust dip, mapping and authority-based scheduling, Tustin notch; no defect; 4 code mutants detected"
+    },
+    {
+     "auteur": "claude",
+     "version": "prototype v1",
+     "fichier": "prototypes/fenetre-regulateur/modele.js",
+     "symbole": "simuler (loi PID)",
+     "ligne": 171,
+     "extrait": "const c = g.kp * err + g.ki * x[6] - g.kd * omegaM;",
+     "statut": "verifie"
+    },
+    {
+     "auteur": "claude",
+     "version": "prototype v1",
+     "fichier": "prototypes/fenetre-regulateur/modele.js",
+     "symbole": "concevoirGains",
+     "ligne": 102,
+     "extrait": "function concevoirGains(P) {",
+     "statut": "verifie"
+    },
+    {
+     "auteur": "claude",
+     "version": "prototype v1",
+     "fichier": "prototypes/fenetre-regulateur/modele.js",
+     "symbole": "gainsA (gains programmés)",
+     "ligne": 114,
+     "extrait": "function gainsA(P, t) {",
+     "statut": "verifie"
+    },
+    {
+     "auteur": "gemini",
+     "version": "v5",
+     "fichier": "Essais Gemini/launchsim-vv v5/scripts/stage1_design_gnc.py",
+     "symbole": "KP, KD",
+     "ligne": 33,
+     "extrait": "KP = 1.2",
+     "statut": "verifie",
+     "note": "constants verified, not synthesized"
+    }
+   ],
+   "verifications": [
+    "v5 margins reproduced at nominal; HFGM 3.5 dB off nominal (note 19).",
+    "PD+I law, physical signs, saturation, integral and anti-windup, thrust dip, gain mapping and authority-based scheduling checked against formulas written here: 10⁻¹⁷ to 10⁻⁷; discrete and continuous notch against the exact formula (2×10⁻⁴, 7×10⁻⁷); 4 code mutants out of 4 detected (note 61).",
+    "Detail and replayable tests: verification page (catalogue/verifications/regulateur.json)."
+   ],
+   "limites": [
+    "Simple integral anti-windup (freeze at saturation).",
+    "Closed-loop performance (margins, disturbances) is not verified by note 61 (see 64); settings without source; the notch uses the predicted states of the RK4 stages (not tested in closed loop)."
+   ],
+   "fiches": [
+    "17-fenetre-regulateur.md",
+    "19-audit-code-launchsim-vv-v5.md",
+    "31-noyau-ts-n1-verifie.md",
+    "32-couplage-n2-et-preuves-c4-d1.md",
+    "61-verification-regulateur-notch.md"
+   ]
+  },
+  {
+   "id": "notch",
+   "titre": "Notch filter (the earplug)",
+   "categorie": "pilotage",
+   "niveau": "N2",
+   "en_bref": "Removes the single bending frequency from the measurement.",
+   "explication": "The notch lets everything through except a narrow band around the bending frequency: the controller no longer hears the vibration. The risk is that the true frequency differs from the expected one: the plug is then misplaced. The v4 notch failed at +10 %; the wider v5 notch holds over ±20 %.",
+   "pieces": [
+    "ordinateur"
+   ],
+   "exterieurs": [],
+   "equations": [
+    {
+     "latex": "N(s) = \\frac{s^2 + 2\\zeta_n\\omega_0 s + \\omega_0^2}{s^2 + 2\\zeta_d\\omega_0 s + \\omega_0^2}",
+     "lecture": "band-stop: small ζn digs the notch, ζd sets the width"
+    }
+   ],
+   "parametres": [
+    {
+     "nom": "f₀ (Gemini v5)",
+     "valeur": 3.85,
+     "unite": "Hz",
+     "statut": "hypothese"
+    },
+    {
+     "nom": "ζn ; ζd (Gemini v5)",
+     "valeur": "0.02; 1.0",
+     "unite": "-",
+     "statut": "hypothese"
+    },
+    {
+     "nom": "ζd (prototype)",
+     "valeur": 0.5,
+     "unite": "-",
+     "statut": "hypothese"
+    }
+   ],
+   "implementations": [
+    {
+     "auteur": "noyau_ts",
+     "version": "TS headless",
+     "fichier": "packages/kernel/src/physics/coupled_flex.ts",
+     "symbole": "BiquadNotchFilter",
+     "ligne": 157,
+     "extrait": "export class BiquadNotchFilter",
+     "statut": "verifie",
+     "note": "Second-order biquad band-stop filter coupled to the 17-state model and verified by C4 (6/6)"
+    },
+    {
+     "auteur": "gemini",
+     "version": "v5",
+     "fichier": "Essais Gemini/launchsim-vv v5/src/launchsim/physics/coupled_flex.py",
+     "symbole": "BiquadNotchFilter",
+     "ligne": 91,
+     "extrait": "class BiquadNotchFilter",
+     "statut": "verifie"
+    },
+    {
+     "auteur": "claude",
+     "version": "prototype v1",
+     "fichier": "prototypes/fenetre-regulateur/modele.js",
+     "symbole": "simuler (notch)",
+     "ligne": 172,
+     "extrait": "const un = P.notch.on ?",
+     "statut": "verifie"
+    },
+    {
+     "auteur": "claude",
+     "version": "prototype v1",
+     "fichier": "prototypes/fenetre-regulateur/modele.js",
+     "symbole": "simuler (états du notch)",
+     "ligne": 209,
+     "extrait": "-w0 * w0 * s[7]",
+     "statut": "verifie"
+    }
+   ],
+   "verifications": [
+    "v4 unstable at f₁ +10 % (note 15); v5 stable over ±20 % (note 19).",
+    "Note 61 and “notch” page: exact depth on the four RK4 calls (cross-reference to the controller tests)."
+   ],
+   "limites": [],
+   "fiches": [
+    "15-audit-code-launchsim-vv-v4.md",
+    "19-audit-code-launchsim-vv-v5.md",
+    "31-noyau-ts-n1-verifie.md",
+    "32-couplage-n2-et-preuves-c4-d1.md",
+    "61-verification-regulateur-notch.md"
+   ]
+  },
+  {
+   "id": "capteur",
+   "titre": "Inertial measurement unit (sensor)",
+   "categorie": "pilotage",
+   "niveau": "N2",
+   "en_bref": "Measures angle and rotation rate, with noise and bending as a bonus.",
+   "explication": "The gyros give the rotation rate, integrated into an angle. The measurement is noisy, and the sensor's location on the structure decides how much bending it sees (modal slope σ).",
+   "pieces": [
+    "centrale_inertielle"
+   ],
+   "exterieurs": [],
+   "equations": [
+    {
+     "latex": "\\theta_m = \\theta + \\sigma\\eta + b,\\quad \\omega_m = \\omega + \\sigma\\dot\\eta",
+     "lecture": "measurement = true + bending + noise"
+    }
+   ],
+   "parametres": [
+    {
+     "nom": "modal slope ψ_IMU (Gemini)",
+     "valeur": "0.0020; 0.0010",
+     "unite": "-",
+     "statut": "hypothese",
+     "source": "±25 % spread"
+    }
+   ],
+   "implementations": [
+    {
+     "auteur": "noyau_ts",
+     "version": "TS headless",
+     "fichier": "packages/kernel/src/physics/coupled_flex.ts",
+     "symbole": "CoupledFlexibleRocket.imuMeasurement",
+     "ligne": 321,
+     "extrait": "imuMeasurement(",
+     "statut": "verifie",
+     "note": "IMU measurement including the modal slopes ψ₁, ψ₂ of the bending modes"
+    },
+    {
+     "auteur": "gemini",
+     "version": "v5",
+     "fichier": "Essais Gemini/launchsim-vv v5/src/launchsim/physics/coupled_flex.py",
+     "symbole": "CoupledFlexibleRocket.imu_measurement",
+     "ligne": 189,
+     "extrait": "def imu_measurement(",
+     "statut": "verifie"
+    },
+    {
+     "auteur": "claude",
+     "version": "prototype v1",
+     "fichier": "prototypes/fenetre-regulateur/modele.js",
+     "symbole": "simuler (mesure IMU)",
+     "ligne": 168,
+     "extrait": "const thetaM = x[0] + P.flex.sigma * x[2]",
+     "statut": "verifie"
+    }
+   ],
+   "verifications": [
+    "Contamination by the modal slope verified (note 62): formula and scaling laws with 0 deviation on 3 vehicles, exact switches, sign of the controller correction, free-free beam symmetries; 4 kernel mutants detected; sensor page.",
+    "The “modal slope and noise” flag implements NO noise."
+   ],
+   "limites": [
+    "No gyro bias or drift.",
+    "No sensor noise, bias, delay, bandwidth or quantization; ψ without source; sensor position unknown."
+   ],
+   "fiches": [
+    "01-corpus-physique.md",
+    "31-noyau-ts-n1-verifie.md",
+    "32-couplage-n2-et-preuves-c4-d1.md",
+    "62-verification-capteur.md"
+   ]
+  },
+  {
+   "id": "pas-de-tir",
+   "titre": "Hold-down clamps and twang",
+   "categorie": "sol",
+   "niveau": "N2",
+   "en_bref": "Held by clamps, the rocket twists; on release, it whips.",
+   "explication": "Before liftoff, clamps hold the rocket while thrust builds. Modeled as very stiff springs, they let the structure twist a little; on release, this energy is freed: that is the twang. If the clamps do not release at the same time, the rocket receives a small rotation.",
+   "pieces": [
+    "structure"
+   ],
+   "exterieurs": [
+    "table",
+    "pinces"
+   ],
+   "equations": [
+    {
+     "latex": "F_i = -k\\,\\delta_i - c\\,\\dot\\delta_i \\;\\; (t < t_i),\\qquad F_i = 0 \\;\\; (t \\ge t_i)",
+     "lecture": "clamp = stiff spring until its release time"
+    },
+    {
+     "latex": "\\ddot\\eta + 2\\zeta\\omega\\dot\\eta + \\omega^2\\eta = \\psi\\, M_{\\text{exc}}",
+     "lecture": "twang mode excited by the thrust offset"
+    }
+   ],
+   "parametres": [
+    {
+     "nom": "twang frequency",
+     "valeur": 2.8,
+     "unite": "Hz",
+     "statut": "hypothese"
+    },
+    {
+     "nom": "release spread",
+     "valeur": "0 to 35",
+     "unite": "ms",
+     "statut": "hypothese"
+    }
+   ],
+   "implementations": [
+    {
+     "auteur": "noyau_ts",
+     "version": "TS headless",
+     "fichier": "packages/kernel/src/physics/pad_release.ts",
+     "symbole": "simulatePadLiftoffTwang",
+     "ligne": 167,
+     "extrait": "export function simulatePadLiftoffTwang(",
+     "statut": "verifie",
+     "note": "4 asynchronous unilateral clamps + twang (S4 verified to 1.3e-7 m / 1.6e-7 deg vs Radau)"
+    },
+    {
+     "auteur": "gemini",
+     "version": "v5",
+     "fichier": "Essais Gemini/launchsim-vv v5/src/launchsim/physics/pad_release.py",
+     "symbole": "simulate_pad_liftoff_twang",
+     "ligne": 137,
+     "extrait": "def simulate_pad_liftoff_twang(",
+     "statut": "teste_gemini",
+     "note": "N2 simplification, not Henkel–Mar"
+    },
+    {
+     "auteur": "gemini",
+     "version": "v5",
+     "fichier": "Essais Gemini/launchsim-vv v5/src/launchsim/physics/pad_release.py",
+     "symbole": "PadHoldDownSystem.compute_pad_reactions",
+     "ligne": 64,
+     "extrait": "def compute_pad_reactions(",
+     "statut": "teste_gemini"
+    }
+   ],
+   "verifications": [
+    "Static equilibrium, twang and asynchronous release tested by Gemini.",
+    "Equilibrium, vertical frequency, energy, free flight after release, unilateral contact, twang mode checked against analytical solutions or a 1-DOF reference (note 63); mutants detected.",
+    "The 6-DOF kernel does NOT contain the clamps: padHoldDown only changes the phase label (bit-for-bit identical)."
+   ],
+   "limites": [
+    "Release at a fixed time, not on a pull-out threshold.",
+    "Model separate from the kernel (simulatePadLiftoffTwang); all numerical values unsourced."
+   ],
+   "fiches": [
+    "13-audit-code-launchsim-vv-v3.md",
+    "19-audit-code-launchsim-vv-v5.md",
+    "31-noyau-ts-n1-verifie.md",
+    "32-couplage-n2-et-preuves-c4-d1.md",
+    "63-verification-pas-de-tir.md"
+   ]
+  },
+  {
+   "id": "degagement-tour",
+   "titre": "Tower clearance",
+   "categorie": "sol",
+   "niveau": "N2",
+   "en_bref": "The rocket must not touch the tower in its first 22 meters.",
+   "explication": "Wind, twang, thrust offset and clamps make the rocket drift sideways as it climbs along the tower. The smallest distance between the rocket's skin and the tower is measured. In the v5 Monte Carlo, it is mainly the thrust offset that reduces the margin.",
+   "pieces": [
+    "coiffe",
+    "structure"
+   ],
+   "exterieurs": [
+    "tour",
+    "vent",
+    "table"
+   ],
+   "equations": [
+    {
+     "latex": "\\text{margin} = d_0 - \\max(y_{\\text{fairing}}, y_{\\text{base}})",
+     "lecture": "remaining distance between the skin and the tower"
+    }
+   ],
+   "parametres": [
+    {
+     "nom": "nominal distance",
+     "valeur": 3.5,
+     "unite": "m",
+     "statut": "hypothese"
+    },
+    {
+     "nom": "tower height",
+     "valeur": 22,
+     "unite": "m",
+     "statut": "hypothese"
+    },
+    {
+     "nom": "required margin",
+     "valeur": 1,
+     "unite": "m",
+     "statut": "hypothese"
+    }
+   ],
+   "implementations": [
+    {
+     "auteur": "noyau_ts",
+     "version": "TS headless",
+     "fichier": "packages/analysis/src/margins.ts",
+     "symbole": "evaluatePadLinearStability (FRF directe 9 états)",
+     "ligne": 333,
+     "extrait": "export function evaluatePadLinearStability(",
+     "statut": "verifie",
+     "note": "9-state launch-pad analysis without Jordan singularity (direct FRF + 2.8 Hz twang notch)"
+    },
+    {
+     "auteur": "gemini",
+     "version": "v5",
+     "fichier": "Essais Gemini/launchsim-vv v5/src/launchsim/analysis/monte_carlo.py",
+     "symbole": "_eval_pad_tower_clearance",
+     "ligne": 250,
+     "extrait": "def _eval_pad_tower_clearance(",
+     "statut": "verifie",
+     "note": "planar mini-model, hypothetical constants; results reproduced"
+    }
+   ],
+   "verifications": [
+    "v5 Monte Carlo reproduced: minimum margin 0.94 m, 3 draws out of 60 under 1 m (note 19).",
+    "Clearance under wind: Euler 10 ms against RK4 1 ms within 2.3 mm; decreasing with wind (note 63)."
+   ],
+   "limites": [
+    "Separate planar model, not linked to the 6-DOF.",
+    "Unsourced constants; simplified simulation not wired to the 6-DOF kernel."
+   ],
+   "fiches": [
+    "15-audit-code-launchsim-vv-v4.md",
+    "19-audit-code-launchsim-vv-v5.md",
+    "31-noyau-ts-n1-verifie.md",
+    "32-couplage-n2-et-preuves-c4-d1.md",
+    "63-verification-pas-de-tir.md"
+   ]
+  },
+  {
+   "id": "integration",
+   "titre": "Stepping through time (numerical integration)",
+   "categorie": "calcul",
+   "niveau": "calcul",
+   "en_bref": "The computer advances in small 2 ms steps, recomputing all the forces.",
+   "explication": "Each equation says how a quantity changes. We start from the state at liftoff and advance step by step. RK4 samples the slope four times during each step so as not to drift. When very fast and very slow dynamics coexist (stiff system), an implicit solver such as Radau or BDF is needed.",
+   "pieces": [],
+   "exterieurs": [],
+   "equations": [
+    {
+     "latex": "x_{n+1} = x_n + \\tfrac{\\Delta t}{6}(k_1 + 2k_2 + 2k_3 + k_4)",
+     "lecture": "one fourth-order Runge-Kutta step"
+    }
+   ],
+   "parametres": [
+    {
+     "nom": "prototype step",
+     "valeur": 2,
+     "unite": "ms",
+     "statut": "verifie"
+    }
+   ],
+   "implementations": [
+    {
+     "auteur": "noyau_ts",
+     "version": "TS headless",
+     "fichier": "packages/kernel/src/kernel.ts",
+     "symbole": "RocketKernel.step_frame (multi-cadence RK4 + Strang)",
+     "ligne": 339,
+     "extrait": "step_frame(dtFrame: number)",
+     "statut": "verifie",
+     "note": "RK4 + exact exponential Strang on i_q, zero internal allocation, convergence order > 1.85"
+    },
+    {
+     "auteur": "claude",
+     "version": "prototype v1",
+     "fichier": "prototypes/fenetre-regulateur/modele.js",
+     "symbole": "simuler (pas RK4)",
+     "ligne": 216,
+     "extrait": "x = x.map((v, i) => v + dt / 6",
+     "statut": "verifie"
+    },
+    {
+     "auteur": "gemini",
+     "version": "v5",
+     "fichier": "Essais Gemini/launchsim-vv v5/src/launchsim/physics/propulsion_0d.py",
+     "symbole": "LiquidEngine0DModel.simulate_startup",
+     "ligne": 438,
+     "extrait": "def simulate_startup(",
+     "statut": "teste_gemini",
+     "note": "Radau (scipy)"
+    }
+   ],
+   "verifications": [],
+   "limites": [],
+   "fiches": [
+    "02-verification-et-solveurs.md",
+    "31-noyau-ts-n1-verifie.md",
+    "32-couplage-n2-et-preuves-c4-d1.md"
+   ]
+  },
+  {
+   "id": "linearisation",
+   "titre": "Poles and margins (linearization)",
+   "categorie": "calcul",
+   "niveau": "calcul",
+   "en_bref": "We approximate everything with straight lines to know whether it is stable and with how much reserve.",
+   "explication": "Around a flight point, the equations are replaced by their linear version: a matrix. Its eigenvalues are the poles (negative real part = stable; imaginary part = oscillation). By cutting the loop, we obtain the frequency response (Bode, Nyquist) and the margins: gain (low and high), phase, delay. Fast and accurate for small motions, blind to nonlinearities such as the stop.",
+   "pieces": [],
+   "exterieurs": [],
+   "equations": [
+    {
+     "latex": "\\dot x = A x \\;\\Rightarrow\\; \\det(\\lambda I - A) = 0",
+     "lecture": "the poles are the eigenvalues of A"
+    },
+    {
+     "latex": "L(j\\omega) = C (j\\omega I - A)^{-1} B",
+     "lecture": "open-loop frequency response"
+    }
+   ],
+   "parametres": [],
+   "implementations": [
+    {
+     "auteur": "noyau_ts",
+     "version": "TS headless",
+     "fichier": "packages/analysis/src/margins.ts",
+     "symbole": "evaluateExactMargins17 & evaluateClosedLoopSpectrum17",
+     "ligne": 204,
+     "extrait": "export function evaluateExactMargins17(",
+     "statut": "verifie",
+     "note": "Francis QR + direct complex resolvent + Brent; C4 6/6 agreement with the time domain"
+    },
+    {
+     "auteur": "claude",
+     "version": "prototype v1",
+     "fichier": "prototypes/fenetre-regulateur/modele.js",
+     "symbole": "matriceBoucleFermee",
+     "ligne": 237,
+     "extrait": "function matriceBoucleFermee(P, t) {",
+     "statut": "verifie"
+    },
+    {
+     "auteur": "claude",
+     "version": "prototype v1",
+     "fichier": "prototypes/fenetre-regulateur/modele.js",
+     "symbole": "valeursPropres (QR de Francis)",
+     "ligne": 281,
+     "extrait": "function valeursPropres(Ain) {",
+     "statut": "verifie",
+     "note": "validated against NumPy to 2.8·10⁻¹⁵"
+    },
+    {
+     "auteur": "claude",
+     "version": "prototype v1",
+     "fichier": "prototypes/fenetre-regulateur/modele.js",
+     "symbole": "bode",
+     "ligne": 504,
+     "extrait": "function bode(P, t",
+     "statut": "verifie"
+    },
+    {
+     "auteur": "gemini",
+     "version": "v5",
+     "fichier": "Essais Gemini/launchsim-vv v5/scripts/stage1_design_gnc.py",
+     "symbole": "linearize_open_loop",
+     "ligne": 46,
+     "extrait": "def linearize_open_loop(",
+     "statut": "verifie"
+    }
+   ],
+   "verifications": [
+    "v5 margins recomputed independently (prototypes/verifications/marges_v5.py).",
+    "Note 64: critical gains, delay margin and linearization checked against a time-domain simulation of the closed loop (RK4), 2 launch vehicles; 3 mutants detected."
+   ],
+   "limites": [
+    "Frozen flight point, 5-DOF model (not the 6-DOF kernel), Coulomb friction ignored, continuous pure delay only."
+   ],
+   "fiches": [
+    "17-fenetre-regulateur.md",
+    "19-audit-code-launchsim-vv-v5.md",
+    "31-noyau-ts-n1-verifie.md",
+    "32-couplage-n2-et-preuves-c4-d1.md",
+    "64-marges-lineaires.md"
+   ]
+  },
+  {
+   "id": "retour-retropropulsion",
+   "titre": "Powered reentry and retropropulsive shielding",
+   "categorie": "retour",
+   "niveau": "N2",
+   "en_bref": "Relighting 3 engines against the supersonic flow reduces heat flux and shields base drag.",
+   "explication": "During the first-stage return (Falcon 9), after the cold-gas (RCS) flip, the entry burn (3 engines) slows the stage before the dense layers. The jet directed against the supersonic flow pushes the shock wave away and reduces aerodynamic drag on the base (supersonic shielding factor, documented assumption).",
+   "pieces": [
+    "tuyere",
+    "jet",
+    "rcs_gaz_froid"
+   ],
+   "exterieurs": [
+    "atmosphere"
+   ],
+   "equations": [
+    {
+     "latex": "\\vec D_{\\text{retro}} = -\\tfrac12\\,\\rho\\,v_{\\text{air}}\\,C_D(M)\\,k_{\\text{shield}}\\,S\\,\\vec v_{\\text{air}}",
+     "lecture": "aerodynamic drag modulated by the retropropulsive shielding factor k_shield < 1 in supersonic flight"
+    },
+    {
+     "latex": "\\dot q_{\\text{SG}} = 1{,}7415\\times 10^{-4}\\sqrt{\\frac{\\rho}{R_n}}\\,v_{\\text{air}}^3",
+     "lecture": "indicative Sutton–Graves convective heat flux"
+    }
+   ],
+   "parametres": [
+    {
+     "nom": "k_shield (supersonic entry burn)",
+     "valeur": "0.35",
+     "unite": "—",
+     "statut": "hypothese",
+     "source": "not published by SpaceX (data/vehicles/falcon9.json)"
+    }
+   ],
+   "implementations": [
+    {
+     "auteur": "noyau_ts",
+     "version": "TS headless",
+     "fichier": "packages/kernel/src/physics/first_stage_return.ts",
+     "symbole": "simulateFullReturn (écrantage rétropropulsif)",
+     "ligne": 724,
+     "extrait": "enableRetroScreening && inEntryBurn && mach > 1.2",
+     "statut": "verifie",
+     "note": "Active coupling proven by a cause→effect test (> 50 kg propellant difference without shielding)"
+    }
+   ],
+   "verifications": [
+    "Full sequence MECO_SEP -> FLIP -> COAST -> ENTRY_BURN -> AERO_DESCENT -> LANDING_BURN verified by falcon9_return.test.ts (note 33).",
+    "Note 67: full return exact against Keplerian orbit, thrust, mass flow, Sutton-Graves, US 1976 atmosphere; retropropulsion shield isolated; 19 mutants out of 21 detected (page catalogue/verifications/retour-retropropulsion.json)."
+   ],
+   "limites": [
+    "Constant shielding factor 0.35 (assumption, no retropropulsive CFD).",
+    "Maximum dynamic pressure of 146 kPa not compared with a source; −15 m/s wind case tips over; one engine's mass flow differs by 1.9 % between two modules; no guard on the full return for the ES."
+   ],
+   "fiches": [
+    "27-retour-premier-etage.md",
+    "33-falcon9-ascension-et-retour.md",
+    "67-verification-retour.md"
+   ]
+  },
+  {
+   "id": "grid-fins-transsonique",
+   "titre": "Grid fins and transonic loss",
+   "categorie": "retour",
+   "niveau": "N2",
+   "en_bref": "Titanium grids steer the stage during aerodynamic descent, but lose effectiveness around Mach 1.",
+   "explication": "During engine-off descent, the grid fins provide attitude control and correct the lateral deviation from the nominal trajectory toward the drone ship. Around Mach 1, aerodynamic choking of the cells causes an effectiveness dip modeled by a Gaussian centered on Mach 1.",
+   "pieces": [
+    "grid_fins"
+   ],
+   "exterieurs": [
+    "atmosphere",
+    "vent"
+   ],
+   "equations": [
+    {
+     "latex": "\\eta_{\\text{gf}}(M) = \\max\\!\\left(0{,}2,\\; 1 - \\Delta_{\\text{trans}}\\,e^{-((M-1)/\\sigma_M)^2}\\right)",
+     "lecture": "grid-fin effectiveness with transonic choking dip around Mach 1"
+    }
+   ],
+   "parametres": [
+    {
+     "nom": "transonic loss Δ_trans",
+     "valeur": "0.45",
+     "unite": "—",
+     "statut": "hypothese",
+     "source": "data/vehicles/falcon9.json (knowledge/27)"
+    }
+   ],
+   "implementations": [
+    {
+     "auteur": "noyau_ts",
+     "version": "TS headless",
+     "fichier": "packages/kernel/src/physics/first_stage_return.ts",
+     "symbole": "gridFinEffectiveness",
+     "ligne": 91,
+     "extrait": "export function gridFinEffectiveness(",
+     "statut": "verifie",
+     "note": "Effectiveness 0.55 at Mach 1.0 versus > 0.99 in subsonic/supersonic flight"
+    }
+   ],
+   "verifications": [
+    "Dedicated unit test in packages/analysis/tests/falcon9_return.test.ts.",
+    "Note 67: exact formulas (Cd(Mach), grid-fin effectiveness); values unsourced (page catalogue/verifications/grid-fins-transsonique.json)."
+   ],
+   "limites": [
+    "Global aerodynamic effect with no cell-level flow modeling."
+   ],
+   "fiches": [
+    "27-retour-premier-etage.md",
+    "33-falcon9-ascension-et-retour.md",
+    "67-verification-retour.md"
+   ]
+  },
+  {
+   "id": "guidage-hoverslam-convexe",
+   "titre": "Hoverslam and convex guidance with free final time",
+   "categorie": "retour",
+   "niveau": "N2",
+   "en_bref": "Landing a stage that cannot hover (T_min/W > 1) thanks to the free final time t_f*.",
+   "explication": "A nearly empty first stage cannot hold a hover: even at minimum throttle (57 %), a single Merlin pushes more than the weight of the stage (T_min/W ≈ 1.68). Braking must cancel velocity and altitude simultaneously at the ground. Three interchangeable laws are compared: vertical 1D, closed form (ZEM/ZEV + spring) and convex guidance with free final time t_f* with 2.5 s of lateral lead.",
+   "pieces": [
+    "ordinateur",
+    "cardan",
+    "jambes"
+   ],
+   "exterieurs": [
+    "barge",
+    "vent"
+   ],
+   "equations": [
+    {
+     "latex": "\\min_{t_f,\\,\\vec u(\\cdot)} \\int_0^{t_f} \\|\\vec u(t)\\|\\,dt \\quad \\text{s.c. } a_{\\min} \\le \\|\\vec u(t_k)\\| \\le a_{\\max},\\; |\\phi(t_k)| \\le \\phi_{\\max}",
+     "lecture": "trajectory optimization with free final time t_f* strictly respecting minimum throttle (zero null slice)"
+    }
+   ],
+   "parametres": [
+    {
+     "nom": "Merlin 1D minimum throttle",
+     "valeur": "0.57",
+     "unite": "—",
+     "statut": "hypothese",
+     "source": "public range 40–57 % (data/vehicles/falcon9.json)"
+    }
+   ],
+   "implementations": [
+    {
+     "auteur": "noyau_ts",
+     "version": "TS headless",
+     "fichier": "packages/gnc/src/landing_guidance.ts",
+     "symbole": "solveFreeTfConvexGuidance & ConvexFreeTfGuidance",
+     "ligne": 246,
+     "extrait": "export function solveFreeTfConvexGuidance(",
+     "statut": "verifie",
+     "note": "5/5 full returns (582 km) and 9/10 dispersed hoverslams (touchdown +225 m in < 1 ms/recomputation)"
+    },
+    {
+     "auteur": "noyau_ts",
+     "version": "TS headless",
+     "fichier": "packages/gnc/src/landing_guidance.ts",
+     "symbole": "SpringClosedFormGuidance",
+     "ligne": 82,
+     "extrait": "export class SpringClosedFormGuidance",
+     "statut": "verifie",
+     "note": "5/5 full returns and 9/10 dispersed hoverslams (closed-form ZEM/ZEV + spring)"
+    }
+   ],
+   "verifications": [
+    "Championship of 3 laws over 10 hoverslam cases + 5 full returns + 18 batch grid cases (note 33).",
+    "Note 67: final braking dynamics exact against analytical solutions, mass estimator confirmed, 9 mutants detected (page catalogue/verifications/guidage-hoverslam-convexe.json)."
+   ],
+   "limites": [
+    "Full return in 2D plane, non-rotating round Earth; scalar accelerometric mass estimator."
+   ],
+   "fiches": [
+    "27-retour-premier-etage.md",
+    "28-demo-hoverslam.md",
+    "33-falcon9-ascension-et-retour.md",
+    "67-verification-retour.md"
+   ]
+  },
+  {
+   "id": "bilan-dv-kepler",
+   "titre": "Exact ΔV budget (Tsiolkovsky + losses) and Keplerian osculating orbit",
+   "categorie": "mouvement",
+   "niveau": "N3",
+   "en_bref": "Breaks down the ideal ΔV at every instant into gravity, drag and steering losses, and computes the instantaneous Keplerian orbit.",
+   "explication": "The RK4 integral of the ΔV rates verifies the exact identity ||v(t)|| − ||v(0)|| = ΔV_ideal − ΔV_grav − ΔV_drag − ΔV_steering. In parallel, the inertial state (r_ECI, v_ECI) gives at each step the specific mechanical energy ε, the angular momentum h = r × v, the eccentricity e, the inclination i and the osculating apogee and perigee altitudes.",
+   "pieces": [
+    "centre_gravite",
+    "ordinateur"
+   ],
+   "exterieurs": [
+    "terre"
+   ],
+   "equations": [
+    {
+     "latex": "\\Delta V_{\\text{net}} = \\underbrace{\\int \\frac{T}{m}\\,dt}_{\\Delta V_{\\text{ideal}}} - \\underbrace{\\int (-\\vec g \\cdot \\hat v)\\,dt}_{\\Delta V_{\\text{grav}}} - \\underbrace{\\int \\frac{D}{m}\\,dt}_{\\Delta V_{\\text{drag}}} - \\underbrace{\\int \\frac{T}{m}(1 - \\cos\\delta)\\,dt}_{\\Delta V_{\\text{ctrl}}}",
+     "lecture": "exact velocity budget accumulated in RK4"
+    },
+    {
+     "latex": "\\varepsilon = \\frac{v^2}{2} - \\frac{\\mu}{r},\\quad \\vec e = \\frac{\\vec v \\times \\vec h}{\\mu} - \\frac{\\vec r}{r},\\quad h_{a,p} = a(1 \\pm e) - R_\\oplus",
+     "lecture": "Keplerian osculating orbital elements (apogee, perigee, eccentricity)"
+    }
+   ],
+   "parametres": [],
+   "implementations": [
+    {
+     "auteur": "noyau_ts",
+     "version": "TS headless",
+     "fichier": "packages/kernel/src/physics/orbital_mechanics.ts",
+     "symbole": "computeOsculatingOrbit & tsiolkovskyDeltaV",
+     "ligne": 33,
+     "extrait": "export function computeOsculatingOrbit(",
+     "statut": "verifie",
+     "note": "Zero allocation in the hot loop; ΔV identity and Keplerian invariants verified by Vitest"
+    }
+   ],
+   "verifications": [
+    "Tsiolkovsky identity in vacuum and exact ΔV budget verified in advanced_physics_n3.test.ts.",
+    "Note 71: osculating elements recovered to 2·10⁻¹⁴ over 360 orbits, free flight conserved to 4·10⁻¹⁵, velocity budget exact to 10⁻¹⁰; 10 mutants detected (page catalogue/verifications/bilan-dv-kepler.json)."
+   ],
+   "limites": [
+    "Instantaneous two-body osculating orbit (J2 perturbation integrated in the dynamics, not averaged in a, e).",
+    "Apogee and perigee altitudes counted from the equatorial radius (deviation up to 21 km in polar orbit); budget identity verified without Earth rotation."
+   ],
+   "fiches": [
+    "41-physique-avancee-niveau3-et-couplages.md",
+    "71-verification-orbite-dv.md"
+   ]
+  },
+  {
+   "id": "migration-cg-cp-transsonique",
+   "titre": "Continuous CG migration x_CG(m) and transonic CP jump x_CP(M)",
+   "categorie": "environnement",
+   "niveau": "N3",
+   "en_bref": "As propellants burn, the CG moves toward the nose while at Mach 1 the center of pressure jumps forward.",
+   "explication": "Draining the first-stage tanks continuously shifts x_CG(m) toward the nose, which lengthens the TVC lever arm l_g(m) and changes the static margin x_CP − x_CG. Simultaneously, through the transonic regime (Mach 0.85–1.30), fairing shock waves advance the center of pressure x_CP(M), briefly worsening aerodynamic instability around Max-Q.",
+   "pieces": [
+    "centre_gravite",
+    "centre_poussee_aero",
+    "coiffe"
+   ],
+   "exterieurs": [
+    "atmosphere"
+   ],
+   "equations": [
+    {
+     "latex": "x_{\\text{CG}}(m) = x_{\\text{CG,dry}} + f_m\\,(x_{\\text{CG,0}} - x_{\\text{CG,dry}}),\\quad l_g(m) = x_{\\text{nozzle}} - x_{\\text{CG}}(m)",
+     "lecture": "continuous migration of the center of gravity and of the TVC lever arm"
+    },
+    {
+     "latex": "\\Delta x_{\\text{CP,fwd}}(M) = 0{,}055\\,L\\,e^{-((M-1{,}05)/0{,}22)^2} - 0{,}025\\,L\\,\\tanh_+\\!\\left(\\frac{M-1{,}55}{0{,}75}\\right)",
+     "lecture": "transonic forward shift of the center of pressure then supersonic return aft"
+    }
+   ],
+   "parametres": [],
+   "implementations": [
+    {
+     "auteur": "noyau_ts",
+     "version": "TS headless",
+     "fichier": "packages/kernel/src/physics/aerodynamics.ts",
+     "symbole": "computeDynamicCgM & transonicCpShiftM",
+     "ligne": 16,
+     "extrait": "export function computeDynamicCgM(",
+     "statut": "verifie",
+     "note": "Verified on 12/12/2026 (note 49): matches its formulas (10⁻¹⁴); the formulas (0.14·L, 0.055·L at Mach 1.05) have NO source; against a wind-tunnel measurement (winged Saturn IB): same order of magnitude (×2.5) but subsonic dip not reproduced"
+    }
+   ],
+   "verifications": [
+    "Code equals its formulas to 10⁻¹⁴ over 271 Mach numbers; CG endpoints exact; CP continuity at Mach 1.35.",
+    "CG against a settling propellant column (same masses and endpoints, hypothetical layout): deviation of the order of 10 m and non-monotonic: the affine law cannot be verified without the real tank distribution.",
+    "CP against NASA TN D-2829 (Saturn IB-Apollo, wind tunnel, read by eye): forward shift of 1.0 d versus ≈ 0.4 d (factor 2.5); opposite sign at Mach 0.9 (the measurement shows an aft shift of the CP).",
+    "Detail, sources, curves and replayable calculations: verification page (catalogue/verifications/migration-cg-cp-transsonique.json)."
+   ],
+   "limites": [
+    "Unsourced formulas: 0.14·L coefficient of the dry CG, 0.055·L amplitude, 1.05 center and 0.22 width of the Gaussian, supersonic return −0.025·L.",
+    "Affine law in mass (no tank geometry); the real CG can be non-monotonic when the liquid settles.",
+    "The compared measurement is for a winged launch vehicle (50 % of the normal force on the fins); the modeled Falcon 9 has none.",
+    "Inertia not recomputed about the moving CG."
+   ],
+   "fiches": [
+    "41-physique-avancee-niveau3-et-couplages.md",
+    "49-verification-physique-migration-cg-cp.md"
+   ]
+  },
+  {
+   "id": "jet-stream-3d",
+   "titre": "Rotating 3D stratospheric jet stream (12 km)",
+   "categorie": "environnement",
+   "niveau": "N3",
+   "en_bref": "Fast wind layer around 12 km (tropopause / Max-Q) whose direction rotates with altitude.",
+   "explication": "Above the surface boundary layer, the upper troposphere presents a Gaussian jet stream centered near 12 km (typ. 20–45 m/s above Cape Canaveral) whose azimuth rotates progressively with altitude (veer). It loads the pitch and yaw axes simultaneously exactly at Max-Q.",
+   "pieces": [
+    "coiffe",
+    "structure"
+   ],
+   "exterieurs": [
+    "vent",
+    "atmosphere"
+   ],
+   "equations": [
+    {
+     "latex": "w_{\\text{jet}}(h) = w_{\\text{peak}}\\,e^{-((h - h_{\\text{jet}})/\\sigma_h)^2},\\quad \\psi_{\\text{jet}}(h) = \\psi_0 + k_{\\text{veer}}\\,(h - h_{\\text{jet}})",
+     "lecture": "Gaussian altitude profile with azimuth rotation (3D shear)"
+    }
+   ],
+   "parametres": [
+    {
+     "nom": "jet stream core altitude",
+     "valeur": 12,
+     "unite": "km",
+     "statut": "plausible",
+     "source": "Cape Canaveral climatological profiles (NASA MSFC)"
+    }
+   ],
+   "implementations": [
+    {
+     "auteur": "noyau_ts",
+     "version": "TS headless",
+     "fichier": "packages/kernel/src/physics/wind.ts",
+     "symbole": "WindField3D (Jet-Stream 3D + veer)",
+     "ligne": 91,
+     "extrait": "jetStreamPeakMS",
+     "statut": "verifie",
+     "note": "Superimposed on the surface wind, 1-cos gust and Dryden turbulence in WindField3D"
+    }
+   ],
+   "verifications": [
+    "Gaussian peak at 12 km and 3D azimuth rotation verified in advanced_physics_n3.test.ts.",
+    "Note 65: Gaussian jet stream and azimuth rotation exact to 10⁻¹² (“wind” page); the 30 m/s jet stream alone does not prevent the micro-launcher from flying.",
+    "“jet-stream-3d” page (cross-reference to the wind tests, note 65)."
+   ],
+   "limites": [
+    "Parametric climatological profile (no real-time weather balloon sounding)."
+   ],
+   "fiches": [
+    "41-physique-avancee-niveau3-et-couplages.md",
+    "65-verification-vent.md"
+   ]
+  },
+  {
+   "id": "gain-scheduling-autorite-nichols",
+   "titre": "Authority-based gain scheduling μ_c(t) and Nichols template",
+   "categorie": "pilotage",
+   "niveau": "N3",
+   "en_bref": "Continuously adapts the PID gains to the real effectiveness T·l_g/I_yy and validates the margin in the Nichols plane (±6 dB / ±30°).",
+   "explication": "Between liftoff (550 t) and MECO (138 t) — and during the thrust dip at Max-Q — the control authority μ_c(t) = T(t)·l_g(m)/I_yy(m) varies by a factor of 3 to 4. Normalizing the gains in proportion to μ_{c,0}/μ_c(t) keeps the natural frequency ω_n and the damping ζ invariant. In the frequency domain, the Black-Nichols locus verifies that the open loop L(jω) avoids the launch-vehicle exclusion template (±6 dB / ±30°) around (−180°, 0 dB).",
+   "pieces": [
+    "ordinateur",
+    "actionneurs_tvc",
+    "cardan"
+   ],
+   "exterieurs": [],
+   "equations": [
+    {
+     "latex": "\\mu_c(t) = \\frac{T(t)\\,l_g(m)}{I_{yy}(m)},\\quad K_{p,d}(t) = K_{p,d,0}\\,\\frac{\\mu_{c,0}}{\\mu_c(t)}",
+     "lecture": "dynamic invariance ω_n² = K_p·μ_c and 2ζω_n = K_d·μ_c throughout the flight"
+    }
+   ],
+   "parametres": [
+    {
+     "nom": "launch-vehicle Nichols template",
+     "valeur": "±6 dB / ±30°",
+     "unite": "dB / °",
+     "statut": "verifie",
+     "source": "NASA/ESA standard (around −180°, 0 dB)"
+    }
+   ],
+   "implementations": [
+    {
+     "auteur": "noyau_ts",
+     "version": "TS headless",
+     "fichier": "packages/gnc/src/controllers.ts",
+     "symbole": "GravityTurnController (normalisation μ_c(t))",
+     "ligne": 79,
+     "extrait": "authorityGainScheduling",
+     "statut": "verifie",
+     "note": "Real-time C¹ adaptation by instantaneous authority μ_c(t) + scheduled notch tracking"
+    },
+    {
+     "auteur": "noyau_ts",
+     "version": "TS headless",
+     "fichier": "packages/analysis/src/margins.ts",
+     "symbole": "computeNicholsExclusionTemplate & evaluateClosedLoopSpectrum17",
+     "ligne": 507,
+     "extrait": "export function computeNicholsExclusionTemplate(",
+     "statut": "verifie",
+     "note": "Nichols curve with unwrapped phase + ±6 dB / ±30° exclusion polygon displayed in 2c"
+    }
+   ],
+   "verifications": [
+    "Reduces the Falcon 9 peak deflection in coupled N3 from 909 mm (fixed gains) to 4.0 mm (with μ_c(t)).",
+    "Note 72: template exact in geometry; the nominal curve penetrates it at 10 Hz (more severe than the scalar margins); quintic transition exact but unused; authority scheduling: deflection ÷ 2.2; 6 mutants detected (page catalogue/verifications/gain-scheduling-autorite-nichols.json)."
+   ],
+   "limites": [
+    "Scale factor bound [0.25; 2.2] for safety.",
+    "Template shape unsourced; Nichols curve plotted from 0.08 Hz (low gain invisible); ScheduledFlightController unused; the “909 mm → 4.0 mm” figure from note 41 is not reproduced at nominal gains (4.2 → 1.9 mm)."
+   ],
+   "fiches": [
+    "40-guide-didactique-pilotage-et-tuning.md",
+    "41-physique-avancee-niveau3-et-couplages.md",
+    "72-verification-nichols-gain.md"
+   ]
+  },
+  {
+   "id": "monte-carlo-3d-disperse",
+   "titre": "3D LHS Monte Carlo ensemble and 3σ drone-ship dispersion",
+   "categorie": "calcul",
+   "niveau": "N3",
+   "en_bref": "Runs a deterministic ensemble of dispersed 3D trajectories (thrust, mass, jet stream, pitchover) and computes the 3σ envelopes.",
+   "explication": "Latin hypercube sampling (LHS) on a deterministic PRNG simultaneously explores the uncertainties in thrust (±2 %), mass (±1.2 %), jet stream (12–42 m/s, azimuth 55–125°) and tilt angle (±0.45°). The 3D ensemble is projected directly onto the 3D Earth globe in 2d, and a dedicated ensemble measures the 3σ landing dispersion on the ASDS drone ship.",
+   "pieces": [
+    "ordinateur"
+   ],
+   "exterieurs": [
+    "terre",
+    "vent",
+    "barge"
+   ],
+   "equations": [
+    {
+     "latex": "\\sigma_X = \\sqrt{\\frac{1}{N}\\sum_{k=1}^{N}(X_k - \\bar X)^2},\\quad \\text{envelope } 3\\sigma = \\bar X \\pm 3\\sigma_X",
+     "lecture": "3σ statistical dispersion on apogee, range and drone-ship touchdown"
+    }
+   ],
+   "parametres": [],
+   "implementations": [
+    {
+     "auteur": "noyau_ts",
+     "version": "TS headless",
+     "fichier": "packages/analysis/src/monte_carlo.ts",
+     "symbole": "runAscentMonteCarlo3D & runLandingMonteCarloBarge",
+     "ligne": 219,
+     "extrait": "export function runAscentMonteCarlo3D(",
+     "statut": "verifie",
+     "note": "100 % deterministic on SeededPrng; displayed as a 3D ensemble on the 2d Earth view"
+    }
+   ],
+   "verifications": [
+    "Bit-for-bit reproducibility by seed and finite 3σ bounds verified in advanced_physics_n3.test.ts.",
+    "Note 68: exact Latin hypercube, three campaigns recomputed to 10⁻⁹ by independent rewrite; 20 mutants out of 22 detected (page catalogue/verifications/monte-carlo-3d-disperse.json).",
+    "Fixes of 13/12: drone-ship “mass estimator” flag passed on to landing, sample 3σ (÷ n − 1); 3 fix mutants detected."
+   ],
+   "limites": [
+    "The macroscopic 3D envelope disables the 4 ms modal substep to run in < 100 ms in the browser.",
+    "(fixed on 13/12: estimator flag, sample 3σ, surface wind and jet stream decorrelated — note 74) lower bound of the margins: the 8 corners are more severe than the hypercube (25 % conforming versus 42 %); micro-launcher envelopes outside the wind limit; unsourced ranges."
+   ],
+   "fiches": [
+    "41-physique-avancee-niveau3-et-couplages.md",
+    "68-verification-monte-carlo.md"
+   ]
+  },
+  {
+   "id": "stateflow-physique",
+   "titre": "Stateflow physical state machine (flight states without a clock t)",
+   "categorie": "pilotage",
+   "niveau": "N3",
+   "en_bref": "Switches the guidance strategy according to the real physical state (altitude, q_dyn, Mach, thrust, v_z) and not the elapsed time.",
+   "explication": "In free flight or under Monte Carlo dispersion, a gain table indexed on time t loses all relevance. The Stateflow machine continuously evaluates the measured physical quantities with hysteresis (ON_PAD, TOWER_CLEAR, SUBSONIC_ASCENT, MAX_Q_TRANSONIC, SUPERSONIC_ASCENT, EXOATM_COAST, ENTRY_DESCENT, TERMINAL_LANDING, TOUCHDOWN) to drive both the classic PID and the neural network.",
+   "pieces": [
+    "ordinateur",
+    "centrale_inertielle"
+   ],
+   "exterieurs": [],
+   "equations": [
+    {
+     "latex": "S_{k+1} = \\delta(S_k,\\; h,\\; v_z,\\; q_{\\text{dyn}},\\; M,\\; T/W)",
+     "lecture": "finite-state machine with hysteresis strictly independent of time t"
+    }
+   ],
+   "parametres": [],
+   "implementations": [
+    {
+     "auteur": "noyau_ts",
+     "version": "TS headless",
+     "fichier": "packages/gnc/src/flight_stateflow.ts",
+     "symbole": "FlightStateflowMachine & evaluateFlightStateflow",
+     "ligne": 133,
+     "extrait": "export function evaluateFlightStateflow(",
+     "statut": "verifie",
+     "note": "Coupled to GravityTurnController, NeuralAscentController and ManualActuatorController (Auto Flight and Free Flight)"
+    }
+   ],
+   "verifications": [
+    "Physical transitions, hysteresis and robustness in free flight verified in stateflow_and_neural.test.ts.",
+    "Note 66: classification conforming to its guards over 5.4 million combinations, exact hysteresis, flights without back-and-forth between RK4 stages; 13 mutants detected (page catalogue/verifications/stateflow-physique.json).",
+    "Fix of 13/12: maximum internal step of 4 ms imposed by the ascent network, rate measured in flight at 4 ms.",
+    "Fix of 13/12: the controllers pass on the real kernel thrust (obs.thrustN); ON_PAD reachable during thrust build-up; guard texts aligned with the code; flights bit-for-bit identical.",
+    "Fix of 13/12: powered descent above 3.5 km classified ENTRY_DESCENT (was in ascent)."
+   ],
+   "limites": [
+    "Parametric transition thresholds (q_dyn = 15 kPa, M = 0.85–1.35, h_landing = 3.5 km).",
+    "(fixed on 13/12: real thrust passed on, guard texts aligned); (powered descent classified ENTRY_DESCENT since 13/12); (fixed on 13/12) the ascent network now imposes an internal step ≤ 4 ms on the kernel."
+   ],
+   "fiches": [
+    "41-physique-avancee-niveau3-et-couplages.md",
+    "66-verification-stateflow.md"
+   ]
+  },
+  {
+   "id": "regulateur-reseau-neurones",
+   "titre": "Neural-network (MLP) controller calibrated by batch",
+   "categorie": "pilotage",
+   "niveau": "N3",
+   "en_bref": "Multilayer perceptron (tanh) trained on the same batch scenarios as the PID, with exact Jacobian linearization for Nichols.",
+   "explication": "Alternative to the classic PID available on the Falcon 9 and Micro-launcher N2 (ascent and drone-ship landing). The MLP takes the normalized physical quantities and the Stateflow state as input (no time t). Deterministic evolutionary optimization (ES 1+λ) trains it on the same scenarios ticked in 2c; its analytical Jacobian at trim provides exactly the same 17-state margins (LFGM, HFGM, PM, DM) and Black-Nichols diagram as the PID.",
+   "pieces": [
+    "ordinateur",
+    "actionneurs_tvc"
+   ],
+   "exterieurs": [],
+   "equations": [
+    {
+     "latex": "\\beta_{\\text{NN}} = \\beta_{\\max}\\,\\tanh\\!\\left(W_3\\,\\tanh(W_2\\,\\tanh(W_1\\,\\mathbf{x} + b_1) + b_2) + b_3\\right)",
+     "lecture": "MLP inference 7→8→6→1 (ascent) or 6→8→6→2 (drone-ship return), 100 % float64"
+    },
+    {
+     "latex": "K_{p,\\text{eq}} = -\\frac{\\partial \\beta_{\\text{NN}}}{\\partial e}\\Big|_{\\text{trim}},\\quad K_{d,\\text{eq}} = +\\frac{\\partial \\beta_{\\text{NN}}}{\\partial \\omega}\\Big|_{\\text{trim}}",
+     "lecture": "exact Jacobian linearization enabling the 17-state margins and Nichols"
+    }
+   ],
+   "parametres": [],
+   "implementations": [
+    {
+     "auteur": "noyau_ts",
+     "version": "TS headless",
+     "fichier": "packages/gnc/src/neural_controller.ts",
+     "symbole": "NeuralMlpModel, NeuralAscentController & NeuralLandingGuidance",
+     "ligne": 37,
+     "extrait": "export class NeuralMlpModel",
+     "statut": "verifie",
+     "note": "Zero allocation in the RK4 loop, trained by trainAscentNeuralBatch / trainLandingNeuralBatch"
+    }
+   ],
+   "verifications": [
+    "6-DOF N3 flight on Falcon 9 and Micro-launcher N2, deterministic training and drone-ship landing verified in stateflow_and_neural.test.ts.",
+    "Note 73: exact forward propagation, reproducible training, seeded network within 5 % of the classic filter, exact linearization, exact landing inputs; 9 mutants detected (page catalogue/verifications/regulateur-reseau-neurones.json)."
+   ],
+   "limites": [
+    "Compact architecture (119 ascent weights / 148 drone-ship weights) favoring auditability, speed (< 0.01 ms/step) and linearizability.",
+    "Raw output not odd (1° bias): works thanks to antisymmetrization; network valid at 4 ms; landing quality outside the page."
+   ],
+   "fiches": [
+    "41-physique-avancee-niveau3-et-couplages.md",
+    "73-verification-reseau-neurones.md"
+   ]
+  },
+  {
+   "id": "couplage-global",
+   "titre": "End-to-end coupling of the physical building blocks",
+   "categorie": "calcul",
+   "niveau": "calcul",
+   "en_bref": "The rocket is flown with all the blocks switched on, and we check that the blocks respond to one another.",
+   "explication": "A 100 s Falcon 9 flight with the complete kernel. Each test crosses two blocks through an identity that the chain does not guarantee by construction: lost mass equals integrated flow, dynamic pressure equals ½γpM², the velocity budget closes in the Earth-fixed frame. Then each flag is switched off one by one to see what each block changes in flight.",
+   "pieces": [],
+   "exterieurs": [],
+   "equations": [
+    {
+     "latex": "q=\\tfrac12\\rho V^2=\\tfrac12\\gamma\\,p\\,M^2",
+     "lecture": "three modules (atmosphere, aerodynamics, velocity) must agree"
+    }
+   ],
+   "parametres": [],
+   "implementations": [
+    {
+     "auteur": "noyau_ts",
+     "version": "TS headless",
+     "fichier": "packages/kernel/src/kernel.ts",
+     "symbole": "RocketKernel.step_frame",
+     "ligne": 339,
+     "extrait": "step_frame(dtFrame: number)",
+     "statut": "verifie"
+    }
+   ],
+   "verifications": [
+    "Note 79: end to end, flag ablation, numerical convergence (page catalogue/verifications/couplage-global.json)."
+   ],
+   "limites": [
+    "No comparison with flight telemetry; wind absent from the baseline flight (kernel input); padHoldDown without effect on ascent (blocks outside this flight)."
+   ],
+   "fiches": [
+    "79-couplage-bout-en-bout.md"
+   ]
+  },
+  {
+   "id": "banc-de-reglage",
+   "titre": "Tuning bench (liftoff and return, two vehicles)",
+   "categorie": "calcul",
+   "niveau": "calcul",
+   "en_bref": "A single set of gains to tune the liftoff and return of two rockets, with criteria, margins and a robustness test.",
+   "explication": "The bench runs the real simulation kernel with the chosen gains, checks criteria (incidence, gimbal, bending, margins at flight points, landing), plays out deviations in gains, delay, wind, mass, thrust and drag to say whether the tuning is robust, and displays the unsourced assumptions on which each result depends.",
+   "pieces": [],
+   "exterieurs": [],
+   "equations": [],
+   "parametres": [],
+   "implementations": [
+    {
+     "auteur": "noyau_ts",
+     "version": "TS headless",
+     "fichier": "packages/analysis/src/tuning_bench.ts",
+     "symbole": "runAscentBench",
+     "ligne": 80,
+     "extrait": "export function runAscentBench(",
+     "statut": "verifie"
+    }
+   ],
+   "verifications": [
+    "Note 91: educational walkthrough, robustness, register (page catalogue/verifications/banc-de-reglage.json)."
+   ],
+   "limites": [
+    "Criteria chosen by the project; unsourced assumptions listed in the register; micro-launcher return limited to ±2 m/s of wind; Falcon 9 margins at points of the simulated trajectory (17-state linear model)."
+   ],
+   "fiches": [
+    "91-banc-robustesse-f9.md"
+   ]
+  }
+ ]
+}

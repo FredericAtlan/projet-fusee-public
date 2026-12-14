@@ -1,0 +1,103 @@
+{
+  "schema": "verification/1",
+  "id": "migration-cg-cp-transsonique",
+  "titre": "Center-of-gravity migration and transonic forward shift of the center of pressure",
+  "verifie_le": "2026-12-12",
+  "verifie_par": "Claude (Sonnet 5.5) — not a party independent of the project",
+  "statut_global": "The code matches its formulas (10⁻¹⁴), but the formulas THEMSELVES have no source: x_CG is a mass-affine law between two end values, one of which (−0.14·L) is chosen, and the CP shift is a Gaussian of 0.055·L centered on Mach 1.05. A mass-properties reference (propellant settling at the bottom) shows that the affine law can be wrong by several meters and even non-monotonic; a published wind-tunnel measurement (Saturn IB, finned) gives a shift of the same order of magnitude (factor 2.5) but with a subsonic dip and a shape that the core does not reproduce. Nothing here is validated on a Falcon 9.",
+  "identite": {
+    "resume": "With the cgCpMigration flag, the core moves the center of gravity as a function of remaining mass (affine between x_CG,full and x_CG,dry) and shifts the transonic center of pressure forward by a Gaussian in Mach, which changes the static margin and the lever arm of the nozzle deflection l_g = x_nozzle − x_CG.",
+    "code": [
+      {
+        "fichier": "packages/kernel/src/physics/aerodynamics.ts",
+        "symboles": [
+          "computeDynamicCgM",
+          "transonicCpShiftM"
+        ]
+      },
+      {
+        "fichier": "packages/kernel/src/kernel.ts",
+        "symboles": [
+          "RocketKernel.evaluateRhs (xCgFromNose, cpShiftAheadM, lExit, marge statique)"
+        ]
+      }
+    ],
+    "drapeaux": [
+      "cgCpMigration"
+    ]
+  },
+  "hypotheses": [
+    "x_CG(m) is affine in remaining mass between x_CG,full (vehicle file: 44 m) and x_CG,dry = max(0.25·L; x_CG,full − 0.14·L); the 0.14 coefficient has no source.",
+    "The CP shift is Δx = 0.055·L·exp(−((M − 1.05)/0.22)²) minus a supersonic recession bounded at 0.025·L for M > 1.55; amplitude, center and width have no source.",
+    "Inertia is not recomputed about the moving CG (see the 6-DOF motion page).",
+    "The CP shift applies only with the atmosphere active and the Jorgensen or linear model; the shift is subtracted from x_ac after clamping to [5%, 95%] of L."
+  ],
+  "equations": [
+    {
+      "latex": "x_{CG}(m)=x_{CG,\\text{dry}}+f\\,(x_{CG,0}-x_{CG,\\text{dry}}),\\quad f=\\frac{m-m_{\\text{dry}}}{m_0-m_{\\text{dry}}},\\quad l_g(m)=x_{\\text{nozzle}}-x_{CG}(m)",
+      "lecture": "core affine law for the center of gravity and the nozzle lever arm",
+      "sources": []
+    },
+    {
+      "latex": "\\Delta x_{CP}(M)=0.055\\,L\\,e^{-((M-1.05)/0.22)^2}-\\max\\!\\left(0,\\ 0.025\\,L\\tanh\\frac{M-1.55}{0.75}\\right)",
+      "lecture": "transonic forward shift of the CP (toward the nose), core formula",
+      "sources": []
+    },
+    {
+      "latex": "x_{CG}(\\varphi)=\\frac{m_{\\text{dry}}x_{\\text{dry}}+\\varphi\\,m_p\\left(x_b-\\varphi h/2\\right)}{m_{\\text{dry}}+\\varphi\\,m_p}",
+      "lecture": "reference: the propellant is a uniform column of height h, with bottom at x_b, that settles at the bottom as it empties (φ = remaining fraction)",
+      "sources": []
+    }
+  ],
+  "sources": [
+    "V30"
+  ],
+  "calcul_main": "cgcp-calcul-main",
+  "epreuves": [
+    {
+      "id": "cgcp-migration-cg",
+      "runner": "cgcp-migration-cg",
+      "titre": "Center-of-gravity migration: core properties and mass-properties reference (settling column)",
+      "niveau": "B",
+      "niveau_texte": "second formulation under a layout assumption",
+      "objectif": "End values, affine and monotonic character of the core; gap to a model where the liquid settles at the bottom (same masses, same end values). Does not say what the true Falcon 9 CG is."
+    },
+    {
+      "id": "cgcp-transsonique-cp",
+      "runner": "cgcp-transsonique-cp",
+      "titre": "Transonic forward shift of the center of pressure: formula, continuity, and published wind-tunnel measurement (Saturn IB-Apollo)",
+      "niveau": "C",
+      "niveau_texte": "data published by a third party (NASA TN D-2829), read by eye, finned vehicle",
+      "objectif": "Code conformity to its formula, continuity, and order of magnitude of the shift against a wind-tunnel measurement (factor ≤ 3); the sign at Mach 0.9 is flagged."
+    }
+  ],
+  "interrupteurs": [
+    {
+      "flag": "cgCpMigration",
+      "attendu": "Without migration, x_CG stays at its file value and the CP no longer moves: the static margin and the lever arm l_g become constant.",
+      "epreuve": "cgcp-migration-cg"
+    }
+  ],
+  "non_verifie": [
+    "The x_CG(m) law: no mass data (tank layout, CG of the rest of the launcher, LOX/RP-1 consumption sequence) was compared; the core is checked only against itself and against a hypothetical column.",
+    "The 0.14·L coefficient and the 0.055·L shift at Mach 1.05: no source; the Saturn IB measurement is that of a finned vehicle.",
+    "The rearward dip of the CP near Mach 0.9 observed in the wind tunnel: not represented.",
+    "The effect on the static margin and on the nozzle-deflection lever arm along a flight: not quantified on a flight.",
+    "The supersonic recession of the CP (−0.025·L): no source."
+  ],
+  "pieges": [
+    "The CG of a launcher whose liquid settles at the bottom is not affine in mass and can move toward the base before moving back up: the core's affine law is monotonic by construction.",
+    "A wind-tunnel measurement of a finned launcher (Saturn IB) gives the order of magnitude of the CP excursion but not the shape for a bare body.",
+    "x_CG and x_cp are measured from the nose: a larger value is closer to the base; “CP forward shift” = decrease in x_cp."
+  ],
+  "historique": [
+    {
+      "date": "2026-12-12",
+      "texte": "First version. The code matches its formulas to within 10⁻¹⁴; the formulas have no source. Wind-tunnel measurement found: NASA TN D-2829 (Saturn IB-Apollo, 0.5 ≤ M ≤ 1.2, 3,752,275 bytes, archived), figure 11: x_cp/d shows a dip of about 0.4 d rearward at M ≈ 0.9 then a rise of about 0.4 d forward; the core shifts the CP forward by 1.0 d at M = 1.05 (factor 2.5)."
+    },
+    {
+      "date": "2026-12-12",
+      "texte": "My mass-properties reference (settling column) gives a gap of the order of 10 m with the affine law: I first presented it as a “42% error in the lever arm”, which said too much: the value depends on my assumed layout. Reworded as an uncertainty of several meters, without concluding that the core is off by 10 m."
+    }
+  ]
+}

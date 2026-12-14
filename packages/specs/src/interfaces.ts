@@ -1,3 +1,4 @@
+import { tr } from './i18n.js';
 import type {
   InterfaceAuditReport,
   InterfaceIssue,
@@ -30,7 +31,7 @@ export function auditInterfaceGraph(
         severity: 'error',
         code: 'DUPLICATE_PRODUCER',
         signal: ext.signal,
-        message: `Signal externe '${ext.signal}' déclaré plusieurs fois.`,
+        message: tr(`Signal externe '${ext.signal}' déclaré plusieurs fois.`, `External signal '${ext.signal}' declared multiple times.`),
       });
     } else {
       producers.set(ext.signal, { owner: '<external>', port: ext });
@@ -45,7 +46,7 @@ export function auditInterfaceGraph(
           severity: 'error',
           code: 'DUPLICATE_PRODUCER',
           signal: out.signal,
-          message: `Signal '${out.signal}' produit à la fois par '${existing.owner}' et '${sub.id}'.`,
+          message: tr(`Signal '${out.signal}' produit à la fois par '${existing.owner}' et '${sub.id}'.`, `Signal '${out.signal}' produced by both '${existing.owner}' and '${sub.id}'.`),
         });
       } else {
         producers.set(out.signal, { owner: sub.id, port: out });
@@ -63,7 +64,7 @@ export function auditInterfaceGraph(
             severity: 'error',
             code: 'MISSING_PRODUCER',
             signal: inp.signal,
-            message: `Sous-système '${sub.id}' consomme '${inp.signal}', mais aucun producteur ne le fournit.`,
+            message: tr(`Sous-système '${sub.id}' consomme '${inp.signal}', mais aucun producteur ne le fournit.`, `Subsystem '${sub.id}' consumes '${inp.signal}', but no producer provides it.`),
           });
         }
         continue;
@@ -73,7 +74,7 @@ export function auditInterfaceGraph(
           severity: 'error',
           code: 'UNIT_MISMATCH',
           signal: inp.signal,
-          message: `Unité incohérente sur '${inp.signal}' : '${prod.owner}' produit [${prod.port.unit}], '${sub.id}' attend [${inp.unit}].`,
+          message: tr(`Unité incohérente sur '${inp.signal}' : '${prod.owner}' produit [${prod.port.unit}], '${sub.id}' attend [${inp.unit}].`, `Inconsistent unit on '${inp.signal}': '${prod.owner}' produces [${prod.port.unit}], '${sub.id}' expects [${inp.unit}].`),
         });
       }
       if (prod.port.frame !== inp.frame) {
@@ -81,7 +82,7 @@ export function auditInterfaceGraph(
           severity: 'error',
           code: 'FRAME_MISMATCH',
           signal: inp.signal,
-          message: `Repère incohérent sur '${inp.signal}' : '${prod.owner}' produit (${prod.port.frame}), '${sub.id}' attend (${inp.frame}).`,
+          message: tr(`Repère incohérent sur '${inp.signal}' : '${prod.owner}' produit (${prod.port.frame}), '${sub.id}' attend (${inp.frame}).`, `Inconsistent frame on '${inp.signal}': '${prod.owner}' produces (${prod.port.frame}), '${sub.id}' expects (${inp.frame}).`),
         });
       }
     }
@@ -94,7 +95,7 @@ export function auditInterfaceGraph(
         severity: 'error',
         code: 'ORPHAN_OUTPUT',
         signal,
-        message: `Sortie orpheline '${signal}' produite par '${prod.owner}' mais consommée par aucun sous-système ni exposée.`,
+        message: tr(`Sortie orpheline '${signal}' produite par '${prod.owner}' mais consommée par aucun sous-système ni exposée.`, `Orphan output '${signal}' produced by '${prod.owner}' but neither consumed by any subsystem nor exposed.`),
       });
     }
   }

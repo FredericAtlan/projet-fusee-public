@@ -1,0 +1,131 @@
+{
+  "schema": "verification/1",
+  "id": "aero-basculement",
+  "titre": "Launch vehicle aerodynamics at all angles of attack (Jorgensen)",
+  "verifie_le": "2026-12-12",
+  "verifie_par": "Claude (Sonnet 5.5) — not a party independent of the project",
+  "statut_global": "Defect found then FIXED on Dec 12, 2026: for 90° < α ≤ 180° the kernel did not use the correct potential moment coefficient (eq. 2.14 of NASA TR R-474), which made the center of pressure depend on the point about which the moment is measured (up to 108% of the body length). After the fix, three methods agree: the printed formula (10⁻¹⁴), pure statics (moment transport, 6×10⁻¹⁴ over 840 comparisons) and an experimental measurement from the report (center of pressure within 0.034 ℓ of the measurement, read by eye). Not verified: agreement of the method with experiment outside figure 17(a), the vehicle coefficients and the transonic C_d.",
+  "identite": {
+    "resume": "For the “jorgensen” model, the kernel computes a normal force C_N and a moment C_m from the total angle of attack α (0° to 180°), the geometry (volume, planform area, centroid) and two coefficients (η·C_dn, C_d), plus an axial drag C_d·cos²α and a rotational damping C_mq. Fixed on Dec 12, 2026: potential moment coefficient of eq. 2.14 for α > 90°.",
+    "code": [
+      {
+        "fichier": "packages/kernel/src/physics/aerodynamics.ts",
+        "symboles": [
+          "jorgensenNormalAndMoment",
+          "computeAeroBodyForces",
+          "cdAxial"
+        ]
+      }
+    ],
+    "drapeaux": [
+      "atmosphere",
+      "aeroModel"
+    ]
+  },
+  "hypotheses": [
+    "Body of revolution with a flat base of cross-section equal to the reference area (A_b = A_r), without wings or fins (grid fins stowed).",
+    "The vehicle coefficients (C_d0 = 0.32; η = 0.72; C_dn = 1.15; C_mq = −10) are ASSUMPTIONS from the file data/vehicles/falcon9.json; the report's “accepted” values (section 2.3) were not compared.",
+    "The moment is computed as normal force × center-of-pressure arm; the kernel clamps this center of pressure to [5%, 95%] of the length (non-physical clamping, no effect for the bodies studied here; it breaks moment transport if it activates).",
+    "Migrations of the center of gravity and of the transonic center of pressure (cgCpMigration flag) are a different physics, verified separately.",
+    "No base lift or jet effect: the nozzle jet does not modify the flow around the body."
+  ],
+  "equations": [
+    {
+      "latex": "C_N=\\frac{A_b}{A_r}\\sin 2\\alpha'\\cos\\frac{\\alpha'}{2}+\\eta\\,C_{d_n}\\frac{A_p}{A_r}\\sin^2\\alpha',\\qquad 0^\\circ\\le\\alpha\\le180^\\circ",
+      "lecture": "normal force: Munk potential term (corrected by Ward) plus viscous crossflow term (Allen); α' = α if α ≤ 90°, 180° − α otherwise",
+      "sources": [
+        "V24"
+      ]
+    },
+    {
+      "latex": "C_m=\\frac{V-A_b(\\ell-x_m)}{A_rX}\\sin2\\alpha'\\cos\\frac{\\alpha'}{2}+\\eta C_{d_n}\\frac{A_p}{A_r}\\frac{x_m-x_c}{X}\\sin^2\\alpha',\\qquad 0^\\circ\\le\\alpha\\le90^\\circ",
+      "lecture": "pitching moment, flow coming from the front",
+      "sources": [
+        "V24"
+      ]
+    },
+    {
+      "latex": "C_m=-\\frac{V-A_b\\,x_m}{A_rX}\\sin2\\alpha'\\cos\\frac{\\alpha'}{2}+\\eta C_{d_n}\\frac{A_p}{A_r}\\frac{x_m-x_c}{X}\\sin^2\\alpha',\\qquad 90^\\circ\\le\\alpha\\le180^\\circ",
+      "lecture": "pitching moment, flow coming from the rear: the potential coefficient is V − A_b·x_m (potential center of pressure at the base), not V − A_b(ℓ − x_m)",
+      "sources": [
+        "V24"
+      ]
+    },
+    {
+      "latex": "C_A\\approx C_{A_0}\\cos^2\\alpha\\ (0^\\circ\\le\\alpha\\le90^\\circ),\\qquad M=q\\,S\\,X\\,\\frac{X}{2V}\\,C_{mq}\\,\\omega",
+      "lecture": "approximate axial force (eq. 2.18) and aerodynamic rotational damping",
+      "sources": [
+        "V24"
+      ]
+    }
+  ],
+  "sources": [
+    "V24"
+  ],
+  "calcul_main": "fm-calcul-aero",
+  "epreuves": [
+    {
+      "id": "fm-aero-jorgensen",
+      "runner": "fm-aero-jorgensen",
+      "titre": "Normal force, moment and axial force from 0° to 180° against equations 2.12 to 2.18 of the report",
+      "niveau": "C",
+      "niveau_texte": "primary source equations (TR R-474) and Munk's analytical limiting cases",
+      "objectif": "73 angles of attack × 4 azimuths against the independent implementation of the printed equations (2.12, 2.13, 2.14, 2.18, 2.19, read from the image of page 10). Before the fix, this test failed for 90° < α ≤ 180°."
+    },
+    {
+      "id": "fm-aero-robuste",
+      "runner": "fm-aero-robuste",
+      "titre": "Robust method: statics (moment transport) and experimental measurement from the report (figure 17(a))",
+      "niveau": "A + C",
+      "niveau_texte": "statics identity and published experimental data (read by eye)",
+      "objectif": "Statics depends on no source: the center of pressure cannot depend on the chosen moment center (840 comparisons). The experimental measurement (figure 17(a), cone-cylinder body, M = 2.9) compares the kernel's center of pressure with wind tunnel data from 60° to 170°. This test detected the former defect (15.8 deviation in statics)."
+    },
+    {
+      "id": "fm-aero-amortissement",
+      "runner": "fm-aero-amortissement",
+      "titre": "Rotational damping, constant-C_d drag, zero moments",
+      "niveau": "A",
+      "niveau_texte": "exact formulas",
+      "objectif": "The damping moment equals q·S·X·(X/2V)·C_mq·ω, there is no roll moment, constant-C_d drag is exactly −q·S·C_d·v/|v| (like NASA cases 9 and 10 on the Earth page)."
+    }
+  ],
+  "interrupteurs": [
+    {
+      "flag": "atmosphere",
+      "attendu": "Without atmosphere, q = 0: no aerodynamic force or moment (verified on the “atmosphere” page).",
+      "epreuve": "fm-aero-amortissement"
+    }
+  ],
+  "non_verifie": [
+    "Agreement of the method with experiment outside figure 17(a) of the report (cone-nosed cylinders, M = 2.9, 5 angles of attack read by eye, ±0.03): ogives, other Mach numbers, winged bodies and the 170°–180° zone (sharp drop of the curve) are not compared.",
+    "The vehicle coefficients (C_d0, η, C_dn, C_mq): assumptions from the vehicle file; the report's accepted values (section 2.3) are not compared.",
+    "The transonic C_d (cdAxial, Gaussian bump around Mach 1.05): project smoothing formula, unsourced.",
+    "The linear-in-incidence model (linear aeroModel): not covered.",
+    "The effect of fins, grid fins, base flow and jet: other physics or absent.",
+    "Wind and turbulence, which modify the relative velocity: “wind” page."
+  ],
+  "pieges": [
+    "The aerodynamic moment of a bare body is DESTABILIZING at small angle of attack (Munk instability): this is the theory, not a defect.",
+    "At α near 180°, the normal force tends to zero but the moment remains finite: the arm C_m/C_N diverges, which the kernel clamps.",
+    "A comparison with experiment alone would NOT have detected the former defect: for a moment center at mid-length (the case of figure 17), the faulty variant gives the same center of pressure as the correct one. It was statics (changing the moment center) that revealed it. A verification test must vary what should not matter.",
+    "Reading equation (2.14) requires the PDF image: OCR truncates it."
+  ],
+  "historique": [
+    {
+      "date": "2026-12-12",
+      "texte": "First version. The kernel's conformity to the printed equation is exact (10⁻¹⁴) for 0° ≤ α ≤ 90°. For 90° < α ≤ 180°, the kernel keeps the coefficient of eq. 2.13. My first version of the reference, written from memory, repeated the same error as the kernel, and the PDF's OCR truncates eq. 2.14: it was by reading the IMAGE of page 10 that I saw that the coefficient is V − A_b·x_m, not V − A_b(ℓ − x_m)."
+    },
+    {
+      "date": "2026-12-12",
+      "texte": "My first test of the slope of C_N at the origin gave a 1.9×10⁻³ deviation: my comment (“1.3×10⁻⁴”) was wrong; the viscous term adds η·C_dn·(A_p/A_r)·α = 18.9·α. Test redone with α = 10⁻⁷ and the correct explanation."
+    },
+    {
+      "date": "2026-12-12",
+      "texte": "CORRECTION applied to the kernel on Fred's decision: for α > 90°, potential coefficient −(V − A_b·x_m)/(A_r X) (eq. 2.14) instead of −(V − A_b(ℓ − x_m))/(A_r X). Verification by a more robust method requested: (1) pure statics, moment transport dC_m/dx_m = C_N/X, which uses no source and which detected the former defect (relative deviation 15.8); (2) experimental measurement from figure 17(a) of the report; (3) the printed formula. Result on the corrected kernel: 6×10⁻¹⁴ for statics, 0.034 ℓ for experiment, 4×10⁻¹⁴ for the formula. The project's flights (cli verify, 107 tests) are unchanged: MECO, Max-Q and landings identical."
+    },
+    {
+      "date": "2026-12-12",
+      "texte": "Before the fix, I wondered whether the defect came from my reading of the report: the equation might have a different x_m origin for α > 90° (measured from the base). Statics settled it: with the kernel's coefficient, the potential center of pressure depended on x_m and fell outside the body (108% of ℓ at 175°); with the printed eq. 2.14, it is independent of x_m."
+    }
+  ]
+}

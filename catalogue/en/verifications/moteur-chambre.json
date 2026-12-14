@@ -1,0 +1,217 @@
+{
+  "schema": "verification/1",
+  "id": "moteur-chambre",
+  "titre": "Engine: 0D startup, thrust, mass flow and nozzle gimbal",
+  "verifie_le": "2026-12-12",
+  "verifie_par": "Claude (Sonnet 5.5) — not a party independent of the project",
+  "statut_global": "The 0D engine now runs 100% in the browser (TypeScript port of Gemini's model, with a 5th-order Radau IIA integrator written for the purpose) and reproduces the Python oracle to 3×10⁻⁷ over 8 s of startup. Verified: INTERNAL consistency of the model (mass and energy balances, choked flow, shaft and hydraulic equilibria, mass conservation, integration self-convergence, isentropic nozzle recomputed to 3×10⁻⁹ of the table), nozzle gimbal direction and torque, steady-state thrust. NOT verified against a real engine: the thermochemical grid is entered by hand, the turbopump, starter and valve constants have no source, and no startup measurement has been compared. The startup durations (90% of pressure at 3.26 s) are consequences of assumptions, not results. AGAINST MEASUREMENTS (sheet 48 § 11): two published startups (RL10A-3-3A and SSME, read by eye) bracket the model's total duration (80% of pressure at 2.7 s against 2.0 s and 3.2 s), but the model's rise is 1.8 times slower than the SSME's and 8 times slower than the RL10's, and the turbopump is 30 to 75% slower: the model has neither a priming sequence nor plateaus. Those engines are not the modeled engine.",
+  "identite": {
+    "resume": "A 0D model with 6 coupled differential equations (chamber, energy, feed lines, turbopump shaft, mixture) gives the 0 → 8 s startup. It exists in two versions that agree: the Python oracle (scipy Radau) and the TypeScript port in the kernel (packages/kernel/src/physics/engine_0d.ts, in-house Radau IIA(5)), which runs in the browser. The 6-DOF kernel reads an exported thrust table; in steady state it applies F = F_vacuum − p·A_e; the thrust gimbals in pitch and yaw about the exit plane.",
+    "code": [
+      {
+        "fichier": "packages/kernel/src/physics/engine_0d.ts",
+        "symboles": [
+          "LiquidEngine0DModel.rhs",
+          "LiquidEngine0DModel.simulateStartup",
+          "EngineThermoTable",
+          "NotAKnotSpline",
+          "evaluateNozzle1D"
+        ]
+      },
+      {
+        "fichier": "packages/kernel/src/math/radau.ts",
+        "symboles": [
+          "Radau5"
+        ]
+      },
+      {
+        "fichier": "prototypes/launchsim-vv-n2/src/launchsim/physics/propulsion_0d.py",
+        "symboles": [
+          "LiquidEngine0DModel.rhs",
+          "LiquidEngine0DModel.simulate_startup",
+          "compute_throat_mdot",
+          "evaluate_nozzle_1d"
+        ]
+      },
+      {
+        "fichier": "packages/kernel/src/physics/propulsion.ts",
+        "symboles": [
+          "PropulsionTableModel.evaluate"
+        ]
+      },
+      {
+        "fichier": "packages/kernel/src/kernel.ts",
+        "symboles": [
+          "RocketKernel.evaluateRhs (sections 6 et 7)"
+        ]
+      },
+      {
+        "fichier": "data/tables/propulsion_0d_generique.json",
+        "symboles": [
+          "steady_state",
+          "startup_table"
+        ]
+      }
+    ],
+    "drapeaux": []
+  },
+  "hypotheses": [
+    "The chamber is a point with no geometry (0D); chemical energy is represented by an inlet enthalpy at the thermochemical grid's T_ad, minus 3% heat losses (q_wall), hence an effective c* at 97% of the grid's.",
+    "The thermochemical grid (T_c, γ, molar mass, c*) is entered by hand: “LOX/CH₄ orders of magnitude”; it was not regenerated with RocketCEA/CoolProp.",
+    "The constants of the turbopump (shaft inertia 0.38 kg·m², starter torque 750 N·m, efficiency 0.72), feed lines, valves and startup have no source: they set the startup durations.",
+    "In steady state, p_e is fixed: F = F_vacuum − p_a·A_e (identity F = ṁ·v_e + (p_e − p_a)·A_e).",
+    "The Falcon 9 figures (7,605 kN at sea level, 8,226 kN in vacuum, 2,697 kg/s, A_e = 6.13 m²) come from the file data/vehicles/falcon9.json (spacex.com and public estimates); I did not reopen them.",
+    "Nozzle gimbal is instantaneous here (the actuator is a different physics); gimbal angles compose in pitch then yaw.",
+    "The thrust passes through the exit plane at l from the center of gravity, without misalignment.",
+    "The TypeScript port reuses the oracle's equations, constants and regularizations: it shows that the two compute the same thing, not that the model is right. The remaining differences (3×10⁻⁷) are those of two integrators at tolerance 10⁻⁶."
+  ],
+  "equations": [
+    {
+      "latex": "c^*=\\frac{\\sqrt{\\gamma R T_c}}{\\gamma\\left(\\frac{2}{\\gamma+1}\\right)^{\\frac{\\gamma+1}{2(\\gamma-1)}}},\\qquad \\dot m=\\frac{p_cA_t}{c^*}",
+      "lecture": "choked flow at a nozzle throat (standard isentropic relation)",
+      "sources": [
+        "V27"
+      ]
+    },
+    {
+      "latex": "\\frac{A_e}{A_t}=\\frac1M\\left[\\frac2{\\gamma+1}\\left(1+\\frac{\\gamma-1}2M^2\\right)\\right]^{\\frac{\\gamma+1}{2(\\gamma-1)}},\\quad p_e=p_c\\left(1+\\tfrac{\\gamma-1}2M_e^2\\right)^{-\\frac\\gamma{\\gamma-1}}",
+      "lecture": "isentropic expansion in the divergent section: Mach number and exit pressure",
+      "sources": [
+        "V27"
+      ]
+    },
+    {
+      "latex": "F=\\lambda\\,\\dot m\\,v_e+(p_e-p_a)A_e,\\qquad \\lambda=\\tfrac12\\left(1+\\cos\\tfrac{\\theta_n+\\theta_e}{2}\\right)",
+      "lecture": "thrust with the divergence factor of a bell nozzle (model assumption)",
+      "sources": [
+        "V27"
+      ]
+    },
+    {
+      "latex": "\\dot\\rho_c=\\frac{\\dot m_{in}-\\dot m_{noz}}{V_c},\\qquad \\dot{(\\rho u)}_c=\\frac{\\dot m_{in}c_pT_{in}(1-q)-\\dot m_{noz}c_pT_c}{V_c}",
+      "lecture": "continuity and energy of the 0D chamber (Seymour et al., equations 1 and 2)",
+      "sources": [
+        "V27"
+      ]
+    },
+    {
+      "latex": "\\hat t=R_y(\\beta_p)\\,R_z(\\beta_y)\\,\\hat x=(\\cos\\beta_p\\cos\\beta_y,\\ \\sin\\beta_y,\\ -\\sin\\beta_p\\cos\\beta_y),\\qquad \\vec M=\\vec r\\times\\vec F",
+      "lecture": "thrust direction in the body frame for gimbal angles β_p (pitch) and β_y (yaw), and torque about the center of gravity",
+      "sources": []
+    }
+  ],
+  "sources": [
+    "V27",
+    "V28",
+    "V29"
+  ],
+  "calcul_main": "mot-calcul-main",
+  "epreuves": [
+    {
+      "id": "mot-thermochimie",
+      "runner": "mot-thermochimie",
+      "titre": "Hand-entered thermochemical grid: internal consistency and constant R",
+      "niveau": "B",
+      "niveau_texte": "second isentropic calculation (internal consistency)",
+      "objectif": "20 points: the tabulated c* must be the one given by the isentropic relations from (T_c, γ, M) of the same grid."
+    },
+    {
+      "id": "mot-tuyere-ideale",
+      "runner": "mot-tuyere-ideale",
+      "titre": "Ideal nozzle recomputed here against the exported table (vacuum and sea-level thrust)",
+      "niveau": "B",
+      "niveau_texte": "second formulation (area-Mach bisection, isentropic relations)",
+      "objectif": "Exit Mach, exhaust velocity and thrusts recomputed independently against the table read by the kernel (3×10⁻⁹)."
+    },
+    {
+      "id": "mot-regime-etabli",
+      "runner": "mot-regime-etabli",
+      "titre": "Steady state at 8 s and conservation over the startup (LIVE TypeScript simulation)",
+      "niveau": "B",
+      "niveau_texte": "physical identities recomputed on the live TypeScript simulation",
+      "objectif": "Mass and energy balances, choked flow, shaft and hydraulic equilibria, system fixed point, mass conservation over the whole transient."
+    },
+    {
+      "id": "mot-integrateur",
+      "runner": "mot-integrateur",
+      "titre": "Radau IIA(5) integrator written in TypeScript: self-convergence and PORT against the Python oracle",
+      "niveau": "B",
+      "niveau_texte": "two independent implementations (TypeScript and Python/scipy) of the same equations",
+      "objectif": "The 0 → 8 s startup is computed in this browser at two tolerances; it must agree with itself, recover the Python oracle (chamber pressure to 3×10⁻⁷, thrust, shaft, temperature), reproduce scipy's thermochemical spline (10⁻¹⁶) and the exported table read by the kernel."
+    },
+    {
+      "id": "mot-mesures",
+      "runner": "mot-mesures",
+      "titre": "Startup against published MEASUREMENTS (RL10A-3-3A and SSME): plausibility of durations and shapes — KNOWN LIMITATION",
+      "niveau": "C",
+      "niveau_texte": "data published by a third party (NASA), read by eye from figures; engines of a different nature",
+      "objectif": "Confront the duration and shape of the model's startup with two measured startups. The total time is plausible (within the envelope of the two engines); the pressure rise is 1.8 times slower than the SSME's and 8 times slower than the RL10's: the smooth model has neither a priming sequence nor plateaus. The test fails deliberately on this criterion (known limitation, magnitude pinned by a test)."
+    },
+    {
+      "id": "fm-poussee-bilan",
+      "runner": "fm-poussee-bilan",
+      "titre": "Thrust balance: F = F_vacuum − p·A_e and internal consistency of the Falcon 9 file figures",
+      "niveau": "B",
+      "niveau_texte": "identities and internal consistency",
+      "objectif": "The kernel thrust follows the pressure law at 5 pressures; the difference F_vacuum − F_sea-level returns the file's A_e; the vacuum Isp is 311 s; the derived sea-level Isp (287.5 s) differs from the quoted one (282 s)."
+    },
+    {
+      "id": "fm-tvc-poussee",
+      "runner": "fm-tvc-poussee",
+      "titre": "Nozzle gimbal: thrust direction and angular acceleration against (r × F)/I",
+      "niveau": "B",
+      "niveau_texte": "second formulation (active rotations and cross product)",
+      "objectif": "Five pitch and yaw gimbal angles: the kernel's angular acceleration equals (r × F)/I to 10⁻⁵; the sign of the pitch gimbal is the expected one."
+    }
+  ],
+  "interrupteurs": [],
+  "non_verifie": [
+    "Any comparison with a pump-fed LOX/CH₄ engine: no measurement is public to our knowledge. The comparison with two LOX/LH₂ engines of other cycles (RL10, SSME) checks plausibility only; the model's rise is too slow and too smooth compared with them.",
+    "The thermochemical grid (T_c, γ, M, c*): entered by hand, not regenerated with a chemical equilibrium code; it is verified only by its internal consistency (±2.3%).",
+    "The constants of the turbopump, starter, feed lines, valves and ignition (assumptions).",
+    "The model's references (Seymour et al., Gordon & McBride, Sutton & Biblarz): not opened (V27).",
+    "Combustion instability, cavitation, the startup ramp of a real engine, misaligned thrust or tip-off: not modeled or not covered.",
+    "The Falcon 9 figures (spacex.com): not reopened. The quoted sea-level Isp (282 s) is not the one derived from the thrusts and mass flow (287.5 s).",
+    "Nozzle flow separation and side loads: page “tuyère-décollement”."
+  ],
+  "pieges": [
+    "The startup durations are not predictions: they are set by inertia and torque constants without a source. The model is correct (in the sense of its equations) without being tuned to an engine.",
+    "The grid's c* is not used by the engine equations: the mass flow comes from (p_c, T_c, γ, R). The effective c* is 3% below the grid (1.5% from the 3% heat losses, 1.5% because the grid is 1.5% above the isentropic c* of its own T_c, γ, M).",
+    "The sign of the gimbal depends on the body convention (z down): β_p > 0 deflects the thrust upward at the exit plane, which pitches the nose down.",
+    "An “Isp” is not an engine constant: at sea level it is lower than in vacuum because the ambient pressure subtracts p·A_e from the thrust."
+  ],
+  "historique": [
+    {
+      "date": "2026-12-12",
+      "texte": "First version, partial. My first nozzle gimbal test compared a measured acceleration, with a non-zero initial rotation rate, to a value without gyroscopic coupling: a 10% deviation that was not a kernel defect but my omission of the Euler term. Redone with zero rotation rates."
+    },
+    {
+      "date": "2026-12-12",
+      "texte": "Data consistency finding: the sea-level Isp derived from F_sl/(ṁ·g₀) is 287.5 s, not the 282 s quoted in the same file (2% difference). This is not a kernel defect but an inconsistency between public figures."
+    },
+    {
+      "date": "2026-12-12",
+      "texte": "Extension to the 0D startup (sheet 48). No model defect found: 16 independent comparisons passed (isentropic nozzle to 3×10⁻⁹ of the table, choked flow to 3×10⁻⁹, mass conservation to 1×10⁻⁵, integration cross-checked to 10⁻⁷ by BDF and LSODA). What is missing is a confrontation with a real engine, not a calculation error."
+    },
+    {
+      "date": "2026-12-12",
+      "texte": "These tests mix calculations redone here (TypeScript) and measurements precomputed by a Python script (prototypes/audit-independant-12-12/audit_moteur_0d.py), because the model is in Python: the page displays it and a test verifies that the fingerprint of the model and of the input table has not changed since the measurement."
+    },
+    {
+      "date": "2026-12-12",
+      "texte": "PORT to TypeScript at Fred's request (“run 100% in the browser”): EngineThermoTable (bicubic not-a-knot spline), 1D nozzle and flow separation, 6-equation model, 5th-order Radau IIA (3 stages, numerical Jacobian, step doubling). Validated against the Python oracle: thermochemistry 7×10⁻¹⁶ (14 points), nozzle and separation 10⁻⁹ (12 conditions), startup 3×10⁻⁷ on p_c, thrust, shaft and temperature. The steady-state and integrator tests no longer depend on precomputed measurements: they recompute. The Python script now serves only as a cross-check."
+    },
+    {
+      "date": "2026-12-12",
+      "texte": "My first test of the shaft speed deviation gave NaN: at t = 0 the reference speed is 0 and the relative error divides by zero. A floor of 3 rad/s (one thousandth of the steady state) was added, with its explanation."
+    },
+    {
+      "date": "2026-12-12",
+      "texte": "“What if…” sandbox added (section 7 bis): 9 sliders on the model's unsourced constants, simulation recomputed in the browser. Finding: doubling the shaft inertia (0.38 → 0.8 kg·m²) moves the 90% pressure point from 3.3 s to 7.4 s; valve opening matters little (+0.2 s). In vacuum, the model gives 328.2 kN against 326.07 kN for the table (turbine torque depends on p_c − p_a)."
+    },
+    {
+      "date": "2026-12-12",
+      "texte": "Published MEASUREMENTS (at Fred's request): two NASA reports downloaded and kept (SSME start, AIAA 97-2687, 568,020 bytes; RL10A-3-3A, NASA CR-195478, 1,195,378 bytes); chamber pressure and pump speed read by eye from their figures. Result: total duration plausible, rise too slow (×1.8 against the SSME, ×8 against the RL10). My criterion “factor ≤ 1.5” had been set with an incorrect SSME figure (I had taken 80% of nominal power instead of 80% of the final value in the figure); the actual result is worse than I expected and I did not relax it."
+    }
+  ]
+}

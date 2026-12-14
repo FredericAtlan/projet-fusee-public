@@ -4,7 +4,7 @@
  * references_mouvement.ts (solutions exactes, invariants, seconde formulation en matrice de cosinus directeurs).
  * Ce fichier n'importe aucune valeur de verification_runs.ts (types seulement) pour éviter un cycle.
  */
-import { DEFAULT_N1_FLAGS, DEG_TO_RAD, DIAG_INDEX, G0, STATE_INDEX, WGS84_MU, type PropulsionTableSpec, type ScenarioSpec, type VehicleSpec } from '@projetfusee/specs';
+import { tr, DEFAULT_N1_FLAGS, DEG_TO_RAD, DIAG_INDEX, G0, STATE_INDEX, WGS84_MU, type PropulsionTableSpec, type ScenarioSpec, type VehicleSpec } from '@projetfusee/specs';
 import { RocketKernel, dcmBNedToEulerZyx, dcmToQuat, geodeticToEcef, quatToDcm } from '@projetfusee/kernel';
 import { NullController } from '@projetfusee/gnc';
 import type { VerifChart, VerifResult, VerifRow } from './verification_runs.js';
@@ -45,7 +45,7 @@ function rowMax(label: string, measured: number, limit: number, unit: string, re
 }
 
 function toCsv(charts: VerifChart[], rows: VerifRow[]): string {
-  const lines: string[] = ['# lignes', 'label;valeur;reference;tolerance;marge;verdict'];
+  const lines: string[] = [tr('# lignes', '# rows'), tr('label;valeur;reference;tolerance;marge;verdict', 'label;value;reference;tolerance;margin;verdict')];
   for (const r of rows) lines.push([r.label, r.value, r.reference ?? '', r.tolerance ?? '', r.margin ?? '', r.verdict].join(';'));
   for (const c of charts) {
     lines.push('', `# ${c.title}`, `${c.xLabel};${c.series.map((s) => s.name).join(';')}`);
@@ -122,9 +122,9 @@ function runFreeRotation(): VerifResult {
       }
     }
     const lam = ((I_SYM[1] - I_SYM[0]) / I_SYM[1]) * w0[0];
-    rows.push({ label: 'Solide de révolution (Iₓ = 300, I_t = 1000 kg·m²), ω₀ = (0,6 ; 0,35 ; −0,2) rad/s, 60 s', value: `vitesse de précession λ = (I_t − Iₓ)/I_t · ωₓ = ${lam.toFixed(4)} rad/s, soit ${((lam * 60) / (2 * Math.PI)).toFixed(2)} tours`, reference: 'solution exacte d\'Euler (Goldstein § 5.6)', verdict: 'info' });
-    rows.push(rowMax('ω(t) : noyau contre solution exacte, écart maximal sur 60 s', maxErr, 1e-9, 'rad/s'));
-    charts.push({ title: 'Solide de révolution : écart de ω du noyau à la solution exacte', xLabel: 't [s]', yLabel: '|Δω| [rad/s]', yLog: true, series: [{ name: 'noyau − exact', x: t, y: err }] });
+    rows.push({ label: tr('Solide de révolution (Iₓ = 300, I_t = 1000 kg·m²), ω₀ = (0,6 ; 0,35 ; −0,2) rad/s, 60 s', 'Axisymmetric body (Iₓ = 300, I_t = 1000 kg·m²), ω₀ = (0.6; 0.35; −0.2) rad/s, 60 s'), value: tr(`vitesse de précession λ = (I_t − Iₓ)/I_t · ωₓ = ${lam.toFixed(4)} rad/s, soit ${((lam * 60) / (2 * Math.PI)).toFixed(2)} tours`, `precession rate λ = (I_t − Iₓ)/I_t · ωₓ = ${lam.toFixed(4)} rad/s, i.e. ${((lam * 60) / (2 * Math.PI)).toFixed(2)} turns`), reference: tr('solution exacte d\'Euler (Goldstein § 5.6)', 'exact Euler solution (Goldstein § 5.6)'), verdict: 'info' });
+    rows.push(rowMax(tr('ω(t) : noyau contre solution exacte, écart maximal sur 60 s', 'ω(t): kernel against exact solution, maximum deviation over 60 s'), maxErr, 1e-9, 'rad/s'));
+    charts.push({ title: tr('Solide de révolution : écart de ω du noyau à la solution exacte', 'Axisymmetric body: deviation of the kernel ω from the exact solution'), xLabel: 't [s]', yLabel: '|Δω| [rad/s]', yLog: true, series: [{ name: tr('noyau − exact', 'kernel − exact'), x: t, y: err }] });
   }
 
   // (2) Solide triaxial : invariants et seconde formulation (DCM)
@@ -135,7 +135,7 @@ function runFreeRotation(): VerifResult {
   const q0 = qOf(v.state);
   const c0 = dcmFromQuat(q0);
   const inv0 = freeBodyInvariants(I_TRI, c0, w0);
-  const tr = { t: [0], dL: [1e-18], dT: [1e-18], dq: [1e-18], dRef: [1e-18] };
+  const trc = { t: [0], dL: [1e-18], dT: [1e-18], dq: [1e-18], dRef: [1e-18] };
   let maxDL = 0;
   let maxDT = 0;
   let maxDq = 0;
@@ -166,22 +166,22 @@ function runFreeRotation(): VerifResult {
     maxFrob = Math.max(maxFrob, fr);
     maxDw = Math.max(maxDw, dw);
     if (i % 20 === 0) {
-      tr.t.push(i * 0.05);
-      tr.dL.push(Math.max(dirL, 1e-18));
-      tr.dT.push(Math.max(dT, 1e-18));
-      tr.dq.push(Math.max(dq, 1e-18));
-      tr.dRef.push(Math.max(fr, 1e-18));
+      trc.t.push(i * 0.05);
+      trc.dL.push(Math.max(dirL, 1e-18));
+      trc.dT.push(Math.max(dT, 1e-18));
+      trc.dq.push(Math.max(dq, 1e-18));
+      trc.dRef.push(Math.max(fr, 1e-18));
     }
   }
-  rows.push({ label: 'Solide triaxial (300 / 700 / 1000 kg·m²), ω₀ = (0,5 ; 1,2 ; 0,3) rad/s, 40 s', value: `|L| = ${norm(inv0.L).toFixed(2)} kg·m²/s, T = ${inv0.T.toFixed(2)} J`, reference: 'ω₀ proche de l\'axe intermédiaire : le corps se retourne (effet Djanibekov), test sévère des équations d\'Euler couplées', verdict: 'info' });
-  rows.push(rowMax('Moment cinétique inertiel Cᵀ·I·ω : dérive de la norme', maxDL, 1e-9, '(relatif)', 'constant en l\'absence de couple : vérifie ENSEMBLE la dynamique et la cinématique (une erreur de signe du quaternion le détruit)'));
-  rows.push(rowMax('Moment cinétique inertiel : dérive de la direction', maxDirL, 1e-9, '(relatif)', 'le vecteur L doit rester fixe dans le repère inertiel'));
-  rows.push(rowMax('Énergie cinétique de rotation : dérive', maxDT, 1e-9, '(relatif)'));
-  rows.push(rowMax('Norme du quaternion après renormalisation : écart à 1', maxDq, 1e-12, ''));
-  rows.push(rowMax('Orientation : distance (Frobenius) du noyau (quaternion) à l\'intégration indépendante en matrice de cosinus directeurs', maxFrob, 1e-6, '', 'seconde formulation : Ċ = −[ω×]C, RK4 au pas de 1 ms, sans quaternion'));
-  rows.push(rowMax('Vitesse angulaire : noyau contre l\'intégration indépendante', maxDw, 1e-6, 'rad/s'));
-  charts.push({ title: 'Solide triaxial : dérives des invariants (échelle log)', xLabel: 't [s]', yLabel: 'dérive relative', yLog: true, series: [{ name: 'direction de L', x: tr.t, y: tr.dL }, { name: 'énergie T', x: tr.t, y: tr.dT }, { name: '| |q| − 1 |', x: tr.t, y: tr.dq }] });
-  charts.push({ title: 'Solide triaxial : écart d\'orientation à la matrice de cosinus directeurs indépendante', xLabel: 't [s]', yLabel: 'distance de Frobenius', yLog: true, series: [{ name: 'noyau − référence', x: tr.t, y: tr.dRef }] });
+  rows.push({ label: tr('Solide triaxial (300 / 700 / 1000 kg·m²), ω₀ = (0,5 ; 1,2 ; 0,3) rad/s, 40 s', 'Triaxial body (300 / 700 / 1000 kg·m²), ω₀ = (0.5; 1.2; 0.3) rad/s, 40 s'), value: `|L| = ${norm(inv0.L).toFixed(2)} kg·m²/s, T = ${inv0.T.toFixed(2)} J`, reference: tr('ω₀ proche de l\'axe intermédiaire : le corps se retourne (effet Djanibekov), test sévère des équations d\'Euler couplées', 'ω₀ close to the intermediate axis: the body flips (Dzhanibekov effect), a severe test of the coupled Euler equations'), verdict: 'info' });
+  rows.push(rowMax(tr('Moment cinétique inertiel Cᵀ·I·ω : dérive de la norme', 'Inertial angular momentum Cᵀ·I·ω: norm drift'), maxDL, 1e-9, tr('(relatif)', '(relative)'), tr('constant en l\'absence de couple : vérifie ENSEMBLE la dynamique et la cinématique (une erreur de signe du quaternion le détruit)', 'constant with no torque: checks dynamics AND kinematics together (a quaternion sign error destroys it)')));
+  rows.push(rowMax(tr('Moment cinétique inertiel : dérive de la direction', 'Inertial angular momentum: direction drift'), maxDirL, 1e-9, tr('(relatif)', '(relative)'), tr('le vecteur L doit rester fixe dans le repère inertiel', 'vector L must stay fixed in the inertial frame')));
+  rows.push(rowMax(tr('Énergie cinétique de rotation : dérive', 'Rotational kinetic energy: drift'), maxDT, 1e-9, tr('(relatif)', '(relative)')));
+  rows.push(rowMax(tr('Norme du quaternion après renormalisation : écart à 1', 'Quaternion norm after renormalisation: deviation from 1'), maxDq, 1e-12, ''));
+  rows.push(rowMax(tr('Orientation : distance (Frobenius) du noyau (quaternion) à l\'intégration indépendante en matrice de cosinus directeurs', 'Attitude: (Frobenius) distance from the kernel (quaternion) to the independent direction-cosine-matrix integration'), maxFrob, 1e-6, '', tr('seconde formulation : Ċ = −[ω×]C, RK4 au pas de 1 ms, sans quaternion', 'second formulation: Ċ = −[ω×]C, RK4 at a 1 ms step, no quaternion')));
+  rows.push(rowMax(tr('Vitesse angulaire : noyau contre l\'intégration indépendante', 'Angular rate: kernel against the independent integration'), maxDw, 1e-6, 'rad/s'));
+  charts.push({ title: tr('Solide triaxial : dérives des invariants (échelle log)', 'Triaxial body: invariant drifts (log scale)'), xLabel: 't [s]', yLabel: tr('dérive relative', 'relative drift'), yLog: true, series: [{ name: tr('direction de L', 'direction of L'), x: trc.t, y: trc.dL }, { name: tr('énergie T', 'energy T'), x: trc.t, y: trc.dT }, { name: '| |q| − 1 |', x: trc.t, y: trc.dq }] });
+  charts.push({ title: tr('Solide triaxial : écart d\'orientation à la matrice de cosinus directeurs indépendante', 'Triaxial body: attitude deviation from the independent direction cosine matrix'), xLabel: 't [s]', yLabel: tr('distance de Frobenius', 'Frobenius distance'), yLog: true, series: [{ name: tr('noyau − référence', 'kernel − reference'), x: trc.t, y: trc.dRef }] });
   return finish('mvt-rotation-libre', t0, rows, charts);
 }
 
@@ -204,13 +204,13 @@ function runKinematicsOrder(): VerifResult {
     errs.push(frob(c, exact));
   }
   const order = (e1: number, e2: number) => Math.log2(e1 / e2);
-  rows.push({ label: 'Rotation uniforme de 0,8 rad/s autour de l\'axe y pendant 20 s (16 rad, soit 2,5 tours)', value: `erreur d'orientation : ${hs.map((h, i) => `h=${h} s → ${sci(errs[i]!)}`).join(' ; ')}`, reference: 'solution exacte C(t) = R_y(ωt)·C(0)', verdict: 'info' });
+  rows.push({ label: tr('Rotation uniforme de 0,8 rad/s autour de l\'axe y pendant 20 s (16 rad, soit 2,5 tours)', 'Uniform rotation of 0.8 rad/s about the y axis for 20 s (16 rad, i.e. 2.5 turns)'), value: tr(`erreur d'orientation : ${hs.map((h, i) => `h=${h} s → ${sci(errs[i]!)}`).join(' ; ')}`, `attitude error: ${hs.map((h, i) => `h=${h} s → ${sci(errs[i]!)}`).join(' ; ')}`), reference: tr('solution exacte C(t) = R_y(ωt)·C(0)', 'exact solution C(t) = R_y(ωt)·C(0)'), verdict: 'info' });
   const p1 = order(errs[0]!, errs[1]!);
   const p2 = order(errs[1]!, errs[2]!);
-  rows.push({ label: 'Ordre de convergence observé (pas 1 s → 0,5 s)', value: p1.toFixed(2), reference: 'RK4 : 4', tolerance: '3,5 à 4,5', margin: p1 >= 3.5 && p1 <= 4.5 ? 'dans la bande' : 'hors bande', verdict: p1 >= 3.5 && p1 <= 4.5 ? 'pass' : 'fail' });
-  rows.push({ label: 'Ordre de convergence observé (pas 0,5 s → 0,25 s)', value: p2.toFixed(2), reference: 'RK4 : 4 (ou plancher d\'arrondi)', tolerance: '3,5 à 4,5', margin: p2 >= 3.5 && p2 <= 4.5 ? 'dans la bande' : 'hors bande', verdict: p2 >= 3.5 && p2 <= 4.5 ? 'pass' : 'fail' });
-  rows.push(rowMax('Erreur d\'orientation au pas de 0,25 s', errs[2]!, 1e-4, '', 'borne théorique de RK4 : (ωh)⁵/120 par pas × 80 pas ≈ 2×10⁻⁴ (ωh = 0,2 rad par pas) ; mesuré 1,9×10⁻⁵'));
-  const charts: VerifChart[] = [{ title: 'Erreur d\'orientation après 20 s selon le pas (log-log)', xLabel: 'pas h [s]', yLabel: 'erreur (Frobenius)', xLog: true, yLog: true, series: [{ name: 'noyau', x: hs, y: errs, markers: true }, { name: 'pente 4', x: hs, y: hs.map((h) => errs[0]! * (h / hs[0]!) ** 4), dashed: true }] }];
+  rows.push({ label: tr('Ordre de convergence observé (pas 1 s → 0,5 s)', 'Observed convergence order (step 1 s → 0.5 s)'), value: p1.toFixed(2), reference: tr('RK4 : 4', 'RK4: 4'), tolerance: tr('3,5 à 4,5', '3.5 to 4.5'), margin: p1 >= 3.5 && p1 <= 4.5 ? tr('dans la bande', 'within band') : tr('hors bande', 'out of band'), verdict: p1 >= 3.5 && p1 <= 4.5 ? 'pass' : 'fail' });
+  rows.push({ label: tr('Ordre de convergence observé (pas 0,5 s → 0,25 s)', 'Observed convergence order (step 0.5 s → 0.25 s)'), value: p2.toFixed(2), reference: tr('RK4 : 4 (ou plancher d\'arrondi)', 'RK4: 4 (or rounding floor)'), tolerance: tr('3,5 à 4,5', '3.5 to 4.5'), margin: p2 >= 3.5 && p2 <= 4.5 ? tr('dans la bande', 'within band') : tr('hors bande', 'out of band'), verdict: p2 >= 3.5 && p2 <= 4.5 ? 'pass' : 'fail' });
+  rows.push(rowMax(tr('Erreur d\'orientation au pas de 0,25 s', 'Attitude error at the 0.25 s step'), errs[2]!, 1e-4, '', tr('borne théorique de RK4 : (ωh)⁵/120 par pas × 80 pas ≈ 2×10⁻⁴ (ωh = 0,2 rad par pas) ; mesuré 1,9×10⁻⁵', 'theoretical RK4 bound: (ωh)⁵/120 per step × 80 steps ≈ 2×10⁻⁴ (ωh = 0.2 rad per step); measured 1.9×10⁻⁵')));
+  const charts: VerifChart[] = [{ title: tr('Erreur d\'orientation après 20 s selon le pas (log-log)', 'Attitude error after 20 s versus step (log-log)'), xLabel: tr('pas h [s]', 'step h [s]'), yLabel: tr('erreur (Frobenius)', 'error (Frobenius)'), xLog: true, yLog: true, series: [{ name: tr('noyau', 'kernel'), x: hs, y: errs, markers: true }, { name: tr('pente 4', 'slope 4'), x: hs, y: hs.map((h) => errs[0]! * (h / hs[0]!) ** 4), dashed: true }] }];
   return finish('mvt-cinematique-ordre', t0, rows, charts);
 }
 
@@ -254,10 +254,10 @@ function runEulerAngles(): VerifResult {
       }
     }
   }
-  rows.push({ label: `Grille de ${n} orientations (tangage −88° à +88°, roulis et lacet −170° à +170°)`, value: 'angles d\'Euler 3-2-1 → matrice C (rotations élémentaires, écrite ici) → angles du noyau', reference: 'C = Rx(φ)·Ry(θ)·Rz(ψ) : convention de tout manuel de dynamique du vol', verdict: 'info' });
-  rows.push(rowMax('Angles d\'Euler : écart maximal entre les angles injectés et ceux extraits par le noyau', maxAng, 1e-12, 'rad'));
-  rows.push(rowMax('Aller-retour matrice → quaternion → matrice du noyau : écart maximal', maxRound, 1e-14, '', 'inclut toutes les branches de l\'algorithme de Shepperd'));
-  rows.push(rowMax('Matrice du noyau contre ma formule du quaternion (Shuster) : écart maximal', maxQ, 1e-14, '', 'les deux écritures de C(q) doivent coïncider'));
+  rows.push({ label: tr(`Grille de ${n} orientations (tangage −88° à +88°, roulis et lacet −170° à +170°)`, `Grid of ${n} attitudes (pitch −88° to +88°, roll and yaw −170° to +170°)`), value: tr('angles d\'Euler 3-2-1 → matrice C (rotations élémentaires, écrite ici) → angles du noyau', '3-2-1 Euler angles → matrix C (elementary rotations, written here) → kernel angles'), reference: tr('C = Rx(φ)·Ry(θ)·Rz(ψ) : convention de tout manuel de dynamique du vol', 'C = Rx(φ)·Ry(θ)·Rz(ψ): convention of every flight dynamics textbook'), verdict: 'info' });
+  rows.push(rowMax(tr('Angles d\'Euler : écart maximal entre les angles injectés et ceux extraits par le noyau', 'Euler angles: maximum deviation between the injected angles and those extracted by the kernel'), maxAng, 1e-12, 'rad'));
+  rows.push(rowMax(tr('Aller-retour matrice → quaternion → matrice du noyau : écart maximal', 'Matrix → quaternion → kernel matrix round trip: maximum deviation'), maxRound, 1e-14, '', tr('inclut toutes les branches de l\'algorithme de Shepperd', 'covers every branch of the Shepperd algorithm')));
+  rows.push(rowMax(tr('Matrice du noyau contre ma formule du quaternion (Shuster) : écart maximal', 'Kernel matrix against my quaternion formula (Shuster): maximum deviation'), maxQ, 1e-14, '', tr('les deux écritures de C(q) doivent coïncider', 'both forms of C(q) must coincide')));
   // (b) blocage de cardan : θ = ±90°
   const gl: number[] = [];
   for (const th of [90, -90]) {
@@ -265,7 +265,7 @@ function runEulerAngles(): VerifResult {
     dcmBNedToEulerZyx(cb, out);
     gl.push(Math.abs(out.thetaRad - th * DEG_TO_RAD));
   }
-  rows.push(rowMax('Blocage de cardan (θ = ±90°) : angle de tangage retrouvé', Math.max(...gl), 1e-7, 'rad', 'au blocage, roulis et lacet ne sont plus séparables : le noyau fixe φ = 0 (convention) et garde θ'));
+  rows.push(rowMax(tr('Blocage de cardan (θ = ±90°) : angle de tangage retrouvé', 'Gimbal lock (θ = ±90°): pitch angle recovered'), Math.max(...gl), 1e-7, 'rad', tr('au blocage, roulis et lacet ne sont plus séparables : le noyau fixe φ = 0 (convention) et garde θ', 'at lock, roll and yaw are no longer separable: the kernel sets φ = 0 (convention) and keeps θ')));
 
   // (c) attitude initiale du scénario → angles du diagnostic, et axe x du corps dans le repère NED
   const cases: [number, number, number, number][] = [
@@ -293,9 +293,9 @@ function runEulerAngles(): VerifResult {
     const expected: V3 = [0, 1, 2].map((i) => nd[0]! * ned[i]! + nd[1]! * ned[3 + i]! + nd[2]! * ned[6 + i]!) as V3;
     maxAxis = Math.max(maxAxis, norm([xBodyEci[0] - expected[0], xBodyEci[1] - expected[1], xBodyEci[2] - expected[2]]));
   }
-  rows.push(rowMax('Attitude initiale (4 sites, tangage et azimut variés) : angles du diagnostic contre ceux du scénario', maxInit, 1e-9, '°'));
-  rows.push(rowMax('Axe x du corps dans le repère inertiel contre « tangage-azimut » appliqués à la géométrie de l\'ellipsoïde (référence indépendante)', maxAxis, 1e-9, '', 'chaîne complète : angles → C(corps/NED) → ellipsoïde → inertiel → quaternion'));
-  charts.push({ title: 'Angles d\'Euler : écart retrouvé selon le tangage (roulis = lacet = 0)', xLabel: 'tangage [°]', yLabel: 'écart maximal [rad]', yLog: true, series: [{ name: 'noyau', x: thetas, y: errsTheta, markers: true }] });
+  rows.push(rowMax(tr('Attitude initiale (4 sites, tangage et azimut variés) : angles du diagnostic contre ceux du scénario', 'Initial attitude (4 sites, various pitch and azimuth): diagnostic angles against the scenario\'s'), maxInit, 1e-9, '°'));
+  rows.push(rowMax(tr('Axe x du corps dans le repère inertiel contre « tangage-azimut » appliqués à la géométrie de l\'ellipsoïde (référence indépendante)', 'Body x axis in the inertial frame against “pitch-azimuth” applied to the ellipsoid geometry (independent reference)'), maxAxis, 1e-9, '', tr('chaîne complète : angles → C(corps/NED) → ellipsoïde → inertiel → quaternion', 'full chain: angles → C(body/NED) → ellipsoid → inertial → quaternion')));
+  charts.push({ title: tr('Angles d\'Euler : écart retrouvé selon le tangage (roulis = lacet = 0)', 'Euler angles: recovered deviation versus pitch (roll = yaw = 0)'), xLabel: tr('tangage [°]', 'pitch [°]'), yLabel: tr('écart maximal [rad]', 'maximum deviation [rad]'), yLog: true, series: [{ name: tr('noyau', 'kernel'), x: thetas, y: errsTheta, markers: true }] });
   return finish('mvt-angles-euler', t0, rows, charts);
 }
 
@@ -358,13 +358,13 @@ function runThrustTranslation(): VerifResult {
   const isp = THRUST / (MDOT * G0);
   const dvTsio = isp * G0 * Math.log(M0 / mf);
   const dvKernel = v.diag[DIAG_INDEX.DV_IDEAL_M_S]!;
-  rows.push({ label: `Poussée ${THRUST / 1000} kN, débit ${MDOT} kg/s, ${T_END} s depuis ${alt / 1000} km, tangage ${pitch}° azimut ${az}° (vide, gravité sphérique, sans rotation de la Terre)`, value: `masse ${M0} → ${mf} kg ; Isp = ${isp.toFixed(1)} s`, reference: 'référence indépendante : masse ponctuelle, RK4 au pas de 5 ms, direction de poussée tirée de la géométrie de l\'ellipsoïde', verdict: 'info' });
-  rows.push(rowMax('Position inertielle : noyau contre référence, écart maximal sur 60 s', maxPos, 1e-4, 'm'));
-  rows.push(rowMax('Vitesse inertielle : noyau contre référence, écart maximal', maxVel, 1e-6, 'm/s'));
-  rows.push(rowMax('Masse : noyau contre m₀ − ṁ·t, écart maximal', maxMass, 1e-9, 'kg'));
-  rows.push(rowMax('ΔV idéal du noyau contre Tsiolkovski Isp·g₀·ln(m₀/m_f), écart relatif', dvKernel / dvTsio - 1, 1e-9, '(relatif)', `Tsiolkovski : ${dvTsio.toFixed(4)} m/s ; noyau : ${dvKernel.toFixed(4)} m/s`));
-  rows.push(rowMax('Vitesse angulaire maximale (poussée dans l\'axe, au centre de gravité : aucune rotation attendue)', maxRot, 1e-12, 'rad/s'));
-  const charts: VerifChart[] = [{ title: 'Noyau contre masse ponctuelle indépendante : écarts', xLabel: 't [s]', yLabel: 'écart', yLog: true, series: [{ name: 'position [m]', x: tt, y: dpos }, { name: 'vitesse [m/s]', x: tt, y: dvel }] }];
+  rows.push({ label: tr(`Poussée ${THRUST / 1000} kN, débit ${MDOT} kg/s, ${T_END} s depuis ${alt / 1000} km, tangage ${pitch}° azimut ${az}° (vide, gravité sphérique, sans rotation de la Terre)`, `Thrust ${THRUST / 1000} kN, flow ${MDOT} kg/s, ${T_END} s from ${alt / 1000} km, pitch ${pitch}° azimuth ${az}° (vacuum, spherical gravity, no Earth rotation)`), value: tr(`masse ${M0} → ${mf} kg ; Isp = ${isp.toFixed(1)} s`, `mass ${M0} → ${mf} kg; Isp = ${isp.toFixed(1)} s`), reference: tr('référence indépendante : masse ponctuelle, RK4 au pas de 5 ms, direction de poussée tirée de la géométrie de l\'ellipsoïde', 'independent reference: point mass, RK4 at a 5 ms step, thrust direction taken from the ellipsoid geometry'), verdict: 'info' });
+  rows.push(rowMax(tr('Position inertielle : noyau contre référence, écart maximal sur 60 s', 'Inertial position: kernel against reference, maximum deviation over 60 s'), maxPos, 1e-4, 'm'));
+  rows.push(rowMax(tr('Vitesse inertielle : noyau contre référence, écart maximal', 'Inertial velocity: kernel against reference, maximum deviation'), maxVel, 1e-6, 'm/s'));
+  rows.push(rowMax(tr('Masse : noyau contre m₀ − ṁ·t, écart maximal', 'Mass: kernel against m₀ − ṁ·t, maximum deviation'), maxMass, 1e-9, 'kg'));
+  rows.push(rowMax(tr('ΔV idéal du noyau contre Tsiolkovski Isp·g₀·ln(m₀/m_f), écart relatif', 'Kernel ideal ΔV against Tsiolkovsky Isp·g₀·ln(m₀/m_f), relative deviation'), dvKernel / dvTsio - 1, 1e-9, tr('(relatif)', '(relative)'), tr(`Tsiolkovski : ${dvTsio.toFixed(4)} m/s ; noyau : ${dvKernel.toFixed(4)} m/s`, `Tsiolkovsky: ${dvTsio.toFixed(4)} m/s; kernel: ${dvKernel.toFixed(4)} m/s`)));
+  rows.push(rowMax(tr('Vitesse angulaire maximale (poussée dans l\'axe, au centre de gravité : aucune rotation attendue)', 'Maximum angular rate (thrust on axis, at the centre of gravity: no rotation expected)'), maxRot, 1e-12, 'rad/s'));
+  const charts: VerifChart[] = [{ title: tr('Noyau contre masse ponctuelle indépendante : écarts', 'Kernel against independent point mass: deviations'), xLabel: 't [s]', yLabel: tr('écart', 'deviation'), yLog: true, series: [{ name: tr('position [m]', 'position [m]'), x: tt, y: dpos }, { name: tr('vitesse [m/s]', 'velocity [m/s]'), x: tt, y: dvel }] }];
   return finish('mvt-translation-poussee', t0, rows, charts);
 }
 
@@ -383,20 +383,20 @@ function runHand(): VerifResult {
   const dv = isp * G0 * Math.log(m0 / mf);
   const c = dcmFromEuler321(0, (90 * Math.PI) / 180, 0);
   const steps = [
-    String.raw`\text{Précession libre : } \lambda=\frac{I_t-I_x}{I_t}\,\omega_x=\frac{1000-300}{1000}\times0{,}6=${lam.toFixed(4)}\ \text{rad/s}`,
-    String.raw`\text{Après 60 s : angle } \lambda t=${(lam * 60).toFixed(3)}\ \text{rad}\ \Rightarrow\ (\omega_y,\omega_z)=(${w60[1].toFixed(6)},\ ${w60[2].toFixed(6)})\ \text{rad/s}`,
-    String.raw`\text{Noyau : } (\omega_y,\omega_z)=(${w[1].toFixed(6)},\ ${w[2].toFixed(6)})\ \text{rad/s}`,
-    String.raw`\text{Tsiolkovski : } \Delta v=I_{sp}\,g_0\ln\frac{m_0}{m_f}=\frac{F}{\dot m}\ln\frac{${m0}}{${mf}}=${(25_000 / 8).toFixed(0)}\times${Math.log(m0 / mf).toFixed(5)}=${dv.toFixed(2)}\ \text{m/s}`,
-    String.raw`\text{Tangage } 90^\circ,\ \text{roulis et lacet nuls : } C_{x\text{ corps}}=(\cos\theta\cos\psi,\ \cos\theta\sin\psi,\ -\sin\theta)=(${c[0].toFixed(3)},\ ${c[1].toFixed(3)},\ ${c[2].toFixed(3)})\ \text{(vers le haut)}`,
+    tr(String.raw`\text{Précession libre : } \lambda=\frac{I_t-I_x}{I_t}\,\omega_x=\frac{1000-300}{1000}\times0{,}6=${lam.toFixed(4)}\ \text{rad/s}`, String.raw`\text{Free precession: } \lambda=\frac{I_t-I_x}{I_t}\,\omega_x=\frac{1000-300}{1000}\times0.6=${lam.toFixed(4)}\ \text{rad/s}`),
+    tr(String.raw`\text{Après 60 s : angle } \lambda t=${(lam * 60).toFixed(3)}\ \text{rad}\ \Rightarrow\ (\omega_y,\omega_z)=(${w60[1].toFixed(6)},\ ${w60[2].toFixed(6)})\ \text{rad/s}`, String.raw`\text{After 60 s: angle } \lambda t=${(lam * 60).toFixed(3)}\ \text{rad}\ \Rightarrow\ (\omega_y,\omega_z)=(${w60[1].toFixed(6)},\ ${w60[2].toFixed(6)})\ \text{rad/s}`),
+    tr(String.raw`\text{Noyau : } (\omega_y,\omega_z)=(${w[1].toFixed(6)},\ ${w[2].toFixed(6)})\ \text{rad/s}`, String.raw`\text{Kernel: } (\omega_y,\omega_z)=(${w[1].toFixed(6)},\ ${w[2].toFixed(6)})\ \text{rad/s}`),
+    tr(String.raw`\text{Tsiolkovski : } \Delta v=I_{sp}\,g_0\ln\frac{m_0}{m_f}=\frac{F}{\dot m}\ln\frac{${m0}}{${mf}}=${(25_000 / 8).toFixed(0)}\times${Math.log(m0 / mf).toFixed(5)}=${dv.toFixed(2)}\ \text{m/s}`, String.raw`\text{Tsiolkovsky: } \Delta v=I_{sp}\,g_0\ln\frac{m_0}{m_f}=\frac{F}{\dot m}\ln\frac{${m0}}{${mf}}=${(25_000 / 8).toFixed(0)}\times${Math.log(m0 / mf).toFixed(5)}=${dv.toFixed(2)}\ \text{m/s}`),
+    tr(String.raw`\text{Tangage } 90^\circ,\ \text{roulis et lacet nuls : } C_{x\text{ corps}}=(\cos\theta\cos\psi,\ \cos\theta\sin\psi,\ -\sin\theta)=(${c[0].toFixed(3)},\ ${c[1].toFixed(3)},\ ${c[2].toFixed(3)})\ \text{(vers le haut)}`, String.raw`\text{Pitch } 90^\circ,\ \text{roll and yaw zero: } C_{x\text{ body}}=(\cos\theta\cos\psi,\ \cos\theta\sin\psi,\ -\sin\theta)=(${c[0].toFixed(3)},\ ${c[1].toFixed(3)},\ ${c[2].toFixed(3)})\ \text{(upward)}`),
   ];
   const rows: VerifRow[] = [
-    rowMax('Précession : ω_y à 60 s, noyau contre calcul à la main', w[1] - w60[1], 1e-9, 'rad/s'),
-    rowMax('Précession : ω_z à 60 s, noyau contre calcul à la main', w[2] - w60[2], 1e-9, 'rad/s'),
-    rowMax('Tangage 90° : composante verticale de l\'axe x du corps vaut −sin θ', Math.abs(c[2]!) - 1, 1e-12, ''),
+    rowMax(tr('Précession : ω_y à 60 s, noyau contre calcul à la main', 'Precession: ω_y at 60 s, kernel against hand calculation'), w[1] - w60[1], 1e-9, 'rad/s'),
+    rowMax(tr('Précession : ω_z à 60 s, noyau contre calcul à la main', 'Precession: ω_z at 60 s, kernel against hand calculation'), w[2] - w60[2], 1e-9, 'rad/s'),
+    rowMax(tr('Tangage 90° : composante verticale de l\'axe x du corps vaut −sin θ', 'Pitch 90°: vertical component of the body x axis equals −sin θ'), Math.abs(c[2]!) - 1, 1e-12, ''),
   ];
   // contrôle de cohérence rapide d'une rotation simple : un quart de tour autour de y
   const quart = rotationAngle(rotY(0), rotY(Math.PI / 2));
-  rows.push(rowMax('Outil de mesure : angle du quart de tour autour de y retrouvé par la trace de C₂C₁ᵀ', quart - Math.PI / 2, 1e-12, 'rad', 'contrôle de ma propre fonction de mesure d\'angle'));
+  rows.push(rowMax(tr('Outil de mesure : angle du quart de tour autour de y retrouvé par la trace de C₂C₁ᵀ', 'Measurement tool: quarter-turn angle about y recovered by the trace of C₂C₁ᵀ'), quart - Math.PI / 2, 1e-12, 'rad', tr('contrôle de ma propre fonction de mesure d\'angle', 'check of my own angle measurement function')));
   void cross;
   void apply;
   void transpose;

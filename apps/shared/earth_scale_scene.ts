@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 
+import { tr } from '@projetfusee/specs';
 /** Rayon terrestre mis à l'échelle pour la scène orbitale (1 unité = 10 km => R = 637,1 unités). */
 export const EARTH_VIS_RADIUS = 637.1;
 export const EARTH_UNITS_PER_M = 1.0 / 10_000.0; // 1 unité = 10 000 m = 10 km
@@ -59,11 +60,11 @@ export interface AltitudeMilestone {
 }
 
 export const ALTITUDE_MILESTONES: readonly AltitudeMilestone[] = [
-  { altM: 65, label: 'Sortie de tour', color: '#94a3b8' },
-  { altM: 2_000, label: 'Nuages 2 km', color: '#bae6fd' },
+  { altM: 65, label: tr('Sortie de tour', 'Tower clearance'), color: '#94a3b8' },
+  { altM: 2_000, label: tr('Nuages 2 km', 'Clouds 2 km'), color: '#bae6fd' },
   { altM: 11_000, label: 'Tropopause 11 km', color: '#38bdf8' },
   { altM: 14_000, label: 'Max-Q ~14 km', color: '#fbbf24' },
-  { altM: 50_000, label: 'Stratosphère 50 km', color: '#818cf8' },
+  { altM: 50_000, label: tr('Stratosphère 50 km', 'Stratosphere 50 km'), color: '#818cf8' },
   { altM: 100_000, label: 'Kármán 100 km', color: '#34d399' },
 ];
 

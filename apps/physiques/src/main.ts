@@ -1,6 +1,7 @@
 import { mountPhysicsExplorer } from '../../shared/physics_explorer.js';
 import type { SketchVehicleId } from '../../shared/rocket_sketch.js';
 import { mountHeaderMusicPlayer } from '../../shared/music_player.js';
+import { tr } from '@projetfusee/specs';
 
 mountHeaderMusicPlayer();
 
@@ -19,7 +20,7 @@ mountPhysicsExplorer(el('physics-explorer-root'), {
   onAuditSummary: (summary) => {
     auditBadge.className = `badge ${summary.ok ? 'ok' : 'err'}`;
     auditBadge.textContent = summary.ok
-      ? `COUPLAGE N2 OK (${summary.subsystemsCount} modules, ${summary.signalsCount} signaux)`
-      : `COUPLAGE ERREUR (${summary.issuesCount})`;
+      ? tr(`COUPLAGE N2 OK (${summary.subsystemsCount} modules, ${summary.signalsCount} signaux)`, `N2 COUPLING OK (${summary.subsystemsCount} modules, ${summary.signalsCount} signals)`)
+      : tr(`COUPLAGE ERREUR (${summary.issuesCount})`, `COUPLING ERROR (${summary.issuesCount})`);
   },
 });

@@ -21,6 +21,7 @@ import type {
   NeuralTrainingStep,
 } from '@projetfusee/analysis';
 
+import { tr } from '@projetfusee/specs';
 export type AscentSimulinkBlockId = 'ref' | 'pid' | 'delay' | 'sat' | 'ema' | 'plant' | 'imu' | 'notch';
 export type LandingSimulinkBlockId = 'target' | 'guidance' | 'mass_est' | 'actuators' | 'booster';
 
@@ -35,110 +36,110 @@ export interface SimulinkBlockDoc {
 export const ASCENT_BLOCK_DOCS: Record<AscentSimulinkBlockId, SimulinkBlockDoc> = {
   ref: {
     id: 'ref',
-    title: 'Consigne & Profil de vol',
-    subtitle: 'Virage gravitaire + loi de poussée',
+    title: tr('Consigne & Profil de vol', 'Command & Flight profile'),
+    subtitle: tr('Virage gravitaire + loi de poussée', 'Gravity turn + thrust law'),
     formulaLatex: '\\theta_{\\text{ref}}(t),\\; T_{\\text{throttle}}(q_{\\text{dyn}})',
     description:
-      'Génère la bascule initiale (pitchover) après sortie de tour et le creux de poussée au passage Max-Q pour limiter la charge aérodynamique q·α.',
+      tr('Génère la bascule initiale (pitchover) après sortie de tour et le creux de poussée au passage Max-Q pour limiter la charge aérodynamique q·α.', 'Generates the initial pitchover after tower clearance and the thrust bucket through Max-Q to limit the aerodynamic load q·α.'),
   },
   pid: {
     id: 'pid',
-    title: 'Correcteur PID + Cartographie',
-    subtitle: 'Gain scheduling en fonction du point de vol',
+    title: tr('Correcteur PID + Cartographie', 'PID controller + Scheduling map'),
+    subtitle: tr('Gain scheduling en fonction du point de vol', 'Gain scheduling as a function of flight condition'),
     formulaLatex: 'u_{\\text{PID}}(t) = K_p(q)\\,e_\\theta + K_i(q)\\!\\int e_\\theta\\,dt + K_d(q)\\,\\dot{e}_\\theta',
     description:
-      'Calcule la consigne de braquage cardan. Lorsque la cartographie est activée, les gains (Kp, Kd, Ki) évoluent en continu du pas de tir jusqu’à la fin de combustion.',
+      tr('Calcule la consigne de braquage cardan. Lorsque la cartographie est activée, les gains (Kp, Kd, Ki) évoluent en continu du pas de tir jusqu’à la fin de combustion.', 'Computes the gimbal deflection command. When scheduling is enabled, the gains (Kp, Kd, Ki) vary continuously from the launch pad to burnout.'),
   },
   delay: {
     id: 'delay',
-    title: 'Retard calculateur & ZOH',
-    subtitle: 'Latence avionique + échantillonnage',
+    title: tr('Retard calculateur & ZOH', 'Computer delay & ZOH'),
+    subtitle: tr('Latence avionique + échantillonnage', 'Avionics latency + sampling'),
     formulaLatex: 'G_{\\text{ret}}(s) = e^{-\\tau_{\\text{calc}}\\,s}',
     description:
-      'Modélise la latence totale chaîne capteur → calculateur de vol → bus actionneur. Grève directement la marge de retard (DM) et la marge de phase (PM).',
+      tr('Modélise la latence totale chaîne capteur → calculateur de vol → bus actionneur. Grève directement la marge de retard (DM) et la marge de phase (PM).', 'Models the total latency of the sensor → flight computer → actuator bus chain. Directly erodes the delay margin (DM) and the phase margin (PM).'),
   },
   sat: {
     id: 'sat',
-    title: 'Butée cardan & vitesse max',
-    subtitle: 'Saturations mécaniques TVC',
+    title: tr('Butée cardan & vitesse max', 'Gimbal stop & max rate'),
+    subtitle: tr('Saturations mécaniques TVC', 'TVC mechanical saturations'),
     formulaLatex: '|\\beta_{\\text{cmd}}| \\le \\beta_{\\max},\\quad |\\dot\\beta| \\le \\dot\\beta_{\\max}',
     description:
-      'Limite l’angle de braquage de la tuyère (et l’anti-emballement intégrateur). S’allume en rouge si un scénario sollicite la butée (> 94 %).',
+      tr('Limite l’angle de braquage de la tuyère (et l’anti-emballement intégrateur). S’allume en rouge si un scénario sollicite la butée (> 94 %).', 'Limits the nozzle deflection angle (and the integrator anti-windup). Turns red if a scenario drives the stop (> 94%).'),
   },
   ema: {
     id: 'ema',
-    title: 'Actionneur EMA ordre 5',
-    subtitle: 'Moteur électrique + compliance + i_q ≤ 95 A',
+    title: tr('Actionneur EMA ordre 5', '5th-order EMA actuator'),
+    subtitle: tr('Moteur électrique + compliance + i_q ≤ 95 A', 'Electric motor + compliance + i_q ≤ 95 A'),
     formulaLatex: 'L_m\\frac{di_q}{dt} + R_m i_q = u_q - k_e\\dot\\theta_m,\\quad |i_q| \\le 95\\,\\text{A}',
     description:
-      'Dynamique complète de la chaîne électromécanique (Farì et al., DLR/ESA). Peut être simplifiée en actionneur idéal via les physiques 2b.',
+      tr('Dynamique complète de la chaîne électromécanique (Farì et al., DLR/ESA). Peut être simplifiée en actionneur idéal via les physiques 2b.', 'Full dynamics of the electromechanical chain (Farì et al., DLR/ESA). Can be simplified to an ideal actuator via the 2b physics.'),
   },
   plant: {
     id: 'plant',
-    title: 'Dynamique Fusée couplée',
-    subtitle: 'Rigide + Flexion + Ballottement + Aéro D1',
-    formulaLatex: 'M\\ddot{q} + D\\dot{q} + Kq = Q_{\\text{TVC}}(\\beta, \\ddot\\beta) + Q_{\\text{aéro}}(\\alpha, v_{\\text{vent}})',
+    title: tr('Dynamique Fusée couplée', 'Coupled rocket dynamics'),
+    subtitle: tr('Rigide + Flexion + Ballottement + Aéro D1', 'Rigid + Bending + Slosh + Aero D1'),
+    formulaLatex: 'M\\ddot{q} + D\\dot{q} + Kq = Q_{\\text{TVC}}(\\beta, \\ddot\\beta) + Q_{\\text{' + tr('aéro', 'aero') + '}}(\\alpha, v_{\\text{vent}})',
     description:
-      'Modèle linéarisé et temporel 17 états réellement dérivé du véhicule choisi en 2a et filtré selon vos cases physiques cochées en 2b.',
+      tr('Modèle linéarisé et temporel 17 états réellement dérivé du véhicule choisi en 2a et filtré selon vos cases physiques cochées en 2b.', 'Linearized time-domain 17-state model actually derived from the vehicle chosen in 2a and filtered according to the physics boxes you ticked in 2b.'),
   },
   imu: {
     id: 'imu',
-    title: 'Centrale inertielle (IMU)',
-    subtitle: 'Mesure attitude + pente modale structurale',
+    title: tr('Centrale inertielle (IMU)', 'Inertial unit (IMU)'),
+    subtitle: tr('Mesure attitude + pente modale structurale', 'Attitude measurement + structural mode slope'),
     formulaLatex: '\\theta_{\\text{IMU}} = \\theta + \\psi_1\\eta_1 + \\psi_2\\eta_2',
     description:
-      'L’IMU perçoit la déformation élastique locale du fuselage : sans filtre coupe-bande, le mode souple f₁ peut entrer en résonance avec la boucle TVC.',
+      tr('L’IMU perçoit la déformation élastique locale du fuselage : sans filtre coupe-bande, le mode souple f₁ peut entrer en résonance avec la boucle TVC.', 'The IMU senses the local elastic deformation of the fuselage: without a notch filter, the flexible mode f₁ can resonate with the TVC loop.'),
   },
   notch: {
     id: 'notch',
-    title: 'Filtre coupe-bande (Notch biquad)',
-    subtitle: 'Réjection du 1er mode de flexion',
+    title: tr('Filtre coupe-bande (Notch biquad)', 'Notch filter (biquad)'),
+    subtitle: tr('Réjection du 1er mode de flexion', 'Rejection of the 1st bending mode'),
     formulaLatex: 'H_N(s) = \\frac{s^2 + 2\\zeta_n\\omega_0 s + \\omega_0^2}{s^2 + 2\\zeta_d\\omega_0 s + \\omega_0^2}',
     description:
-      'Atténue fortement le gain de boucle autour de la fréquence propre f₀ du lanceur tout en minimisant le déphasage en basse fréquence.',
+      tr('Atténue fortement le gain de boucle autour de la fréquence propre f₀ du lanceur tout en minimisant le déphasage en basse fréquence.', 'Strongly attenuates the loop gain around the launcher natural frequency f₀ while minimizing the phase lag at low frequency.'),
   },
 };
 
 export const LANDING_BLOCK_DOCS: Record<LandingSimulinkBlockId, SimulinkBlockDoc> = {
   target: {
     id: 'target',
-    title: 'Cible barge ASDS',
+    title: tr('Cible barge ASDS', 'ASDS barge target'),
     subtitle: 'Consigne (x = 0, z = 0, v = 0, θ = 0°)',
     formulaLatex: 'x_f = 0,\\; z_f = 0,\\; v_f = 0,\\; \\theta_f = 0^\\circ',
     description:
-      'Point de contact nominal au centre de la barge autonome. Critères de réussite : |x| ≤ 15 m, |v_z| ≤ 4,5 m/s, |θ| ≤ 6°.',
+      tr('Point de contact nominal au centre de la barge autonome. Critères de réussite : |x| ≤ 15 m, |v_z| ≤ 4,5 m/s, |θ| ≤ 6°.', 'Nominal contact point at the center of the autonomous barge. Success criteria: |x| ≤ 15 m, |v_z| ≤ 4.5 m/s, |θ| ≤ 6°.'),
   },
   guidance: {
     id: 'guidance',
-    title: 'Loi de guidage Retour',
-    subtitle: 'Convexe t_f* / Forme fermée ZEM-ZEV / Hoverslam',
+    title: tr('Loi de guidage Retour', 'Return guidance law'),
+    subtitle: tr('Convexe t_f* / Forme fermée ZEM-ZEV / Hoverslam', 'Convex t_f* / Closed-form ZEM-ZEV / Hoverslam'),
     formulaLatex: '\\mathbf{a}_{\\text{cmd}}(t) = \\arg\\min\\!\\int\\!\\|\\mathbf{a}\\|\\,dt\\;\\text{s.c.}\\;|\\theta|\\le\\theta_{\\max}',
     description:
-      'Calcule la poussée optimale et l’inclinaison pour annuler simultanément la vitesse verticale et le déport latéral malgré le vent traversier.',
+      tr('Calcule la poussée optimale et l’inclinaison pour annuler simultanément la vitesse verticale et le déport latéral malgré le vent traversier.', 'Computes the optimal thrust and tilt to simultaneously null the vertical velocity and the lateral offset despite the crosswind.'),
   },
   mass_est: {
     id: 'mass_est',
-    title: 'Estimateur de masse en vol',
-    subtitle: 'Recalage accélérométrique k_mass',
+    title: tr('Estimateur de masse en vol', 'In-flight mass estimator'),
+    subtitle: tr('Recalage accélérométrique k_mass', 'Accelerometer-based k_mass recalibration'),
     formulaLatex: '\\hat{m}(t) = k_m\\,m_{\\text{nom}}(t),\\quad \\dot{k}_m = \\gamma\\left(\\frac{T}{a_{\\text{mes}}} - \\hat{m}\\right)',
     description:
-      'Corrige en temps réel les écarts de masse d’ergols restants (ex. +10 %) pour éviter un contact brutal ou un allumage trop tardif.',
+      tr('Corrige en temps réel les écarts de masse d’ergols restants (ex. +10 %) pour éviter un contact brutal ou un allumage trop tardif.', 'Corrects in real time the errors on the remaining propellant mass (e.g. +10%) to avoid a hard touchdown or a late ignition.'),
   },
   actuators: {
     id: 'actuators',
     title: 'TVC Merlin + Grid Fins',
-    subtitle: 'Cardan ±10°, throttling 40–100 %, grilles titane',
+    subtitle: tr('Cardan ±10°, throttling 40–100 %, grilles titane', 'Gimbal ±10°, throttling 40–100%, titanium grids'),
     formulaLatex: 'T \\in [0{,}4\\,T_{\\max},\\; T_{\\max}],\\quad |\\delta_{\\text{TVC}}| \\le 10^\\circ',
     description:
-      'En descente aérodynamique les grid fins pilotent l’attitude (avec perte transsonique si cochée en 2b) ; à l’allumage Merlin, le TVC reprend l’autorité.',
+      tr('En descente aérodynamique les grid fins pilotent l’attitude (avec perte transsonique si cochée en 2b) ; à l’allumage Merlin, le TVC reprend l’autorité.', 'During the aerodynamic descent the grid fins control attitude (with transonic loss if ticked in 2b); at Merlin ignition, the TVC takes over authority.'),
   },
   booster: {
     id: 'booster',
-    title: '1er Étage Falcon 9',
-    subtitle: 'Écrantage rétropropulsif + vent traversier',
+    title: tr('1er Étage Falcon 9', 'Falcon 9 First Stage'),
+    subtitle: tr('Écrantage rétropropulsif + vent traversier', 'Retropropulsive shielding + crosswind'),
     formulaLatex: 'm\\ddot{\\mathbf{r}} = \\mathbf{T} + \\mathbf{D}_{\\text{screen}}(M, T) + m\\mathbf{g}',
     description:
-      'Dynamique complète de retour atmosphérique et hoverslam terminal, pilotée par les drapeaux physiques activés en 2b.',
+      tr('Dynamique complète de retour atmosphérique et hoverslam terminal, pilotée par les drapeaux physiques activés en 2b.', 'Full dynamics of atmospheric return and terminal hoverslam, driven by the physics flags enabled in 2b.'),
   },
 };
 
@@ -242,7 +243,7 @@ export function renderAscentSimulinkSvg(
   const betaMax = params.betaMaxDeg || 8.0;
 
   return `
-    <svg class="simulink-svg" viewBox="0 0 920 265" width="100%" role="img" aria-label="Schéma-bloc Simulink boucle d'attitude décollage">
+    <svg class="simulink-svg" viewBox="0 0 920 265" width="100%" role="img" aria-label="${tr("Schéma-bloc Simulink boucle d'attitude décollage", 'Simulink block diagram: liftoff attitude loop')}">
       <defs>
         <marker id="sl-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
           <path d="M 0 1 L 10 5 L 0 9 z" fill="#60a5fa" />
@@ -257,7 +258,7 @@ export function renderAscentSimulinkSvg(
 
       <!-- Grille de fond légère façon Simulink -->
       <rect x="2" y="2" width="916" height="261" rx="10" fill="#09101d" stroke="#1e2d48" />
-      <text x="16" y="20" fill="#64748b" font-size="9.5" font-family="ui-monospace,monospace">BOUCLE FERMÉE TVC — ${esc(vehicleName.toUpperCase())} · Cliquez un bloc pour l’inspecter et le régler</text>
+      <text x="16" y="20" fill="#64748b" font-size="9.5" font-family="ui-monospace,monospace">${esc(tr('BOUCLE FERMÉE TVC', 'TVC CLOSED LOOP'))} — ${esc(vehicleName.toUpperCase())} · ${esc(tr('Cliquez un bloc pour l’inspecter et le régler', 'Click a block to inspect and tune it'))}</text>
 
       <!-- Flèches chaîne directe -->
       <line x1="108" y1="92" x2="142" y2="92" stroke="#60a5fa" stroke-width="1.8" marker-end="url(#sl-arr)" />
@@ -270,7 +271,7 @@ export function renderAscentSimulinkSvg(
 
       <!-- Perturbation vent (haut -> Fusée) -->
       <line x1="814" y1="26" x2="814" y2="56" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="3 2" marker-end="url(#sl-arr-dist)" />
-      <text x="814" y="21" text-anchor="middle" fill="#fbbf24" font-size="9" font-family="ui-monospace,monospace">Vent / Rafales ${flags.windAndDryden ? 'ON' : 'OFF'}</text>
+      <text x="814" y="21" text-anchor="middle" fill="#fbbf24" font-size="9" font-family="ui-monospace,monospace">${tr('Vent / Rafales', 'Wind / Gusts')} ${flags.windAndDryden ? 'ON' : 'OFF'}</text>
 
       <!-- Chaîne de retour (Sortie -> IMU -> Notch -> Sommateur) -->
       <polyline points="894,92 894,205 660,205" fill="none" stroke="#60a5fa" stroke-width="1.7" marker-end="url(#sl-arr)" />
@@ -298,7 +299,7 @@ export function renderAscentSimulinkSvg(
         y: 62,
         w: 92,
         h: 60,
-        title: 'Consigne',
+        title: tr('Consigne', 'Command'),
         line1: `kick ${params.kickDeg.toFixed(1)}°`,
         line2: `thr ${Math.round(params.throttleMin * 100)}%`,
         selected: selectedBlock === 'ref',
@@ -310,10 +311,10 @@ export function renderAscentSimulinkSvg(
         y: 59,
         w: 132,
         h: 66,
-        title: params.gainScheduleEnabled ? 'PID + Carto' : 'Correcteur PID',
+        title: params.gainScheduleEnabled ? tr('PID + Carto', 'PID + Map') : tr('Correcteur PID', 'PID controller'),
         line1: `Kp=${params.kp.toFixed(2)} Kd=${params.kd.toFixed(2)}`,
-        line2: `Ki=${ki.toFixed(2)} · ${params.gainScheduleEnabled ? '4 pts' : 'fixe'}`,
-        badge: params.gainScheduleEnabled ? 'CARTO' : 'FIXE',
+        line2: `Ki=${ki.toFixed(2)} · ${params.gainScheduleEnabled ? tr('4 pts', '4 pts') : tr('fixe', 'fixed')}`,
+        badge: params.gainScheduleEnabled ? tr('CARTO', 'MAP') : tr('FIXE', 'FIXED'),
         badgeColor: params.gainScheduleEnabled ? '#34d399' : '#38bdf8',
         selected: selectedBlock === 'pid',
         alert: unstable,
@@ -325,7 +326,7 @@ export function renderAscentSimulinkSvg(
         y: 62,
         w: 80,
         h: 60,
-        title: 'Retard',
+        title: tr('Retard', 'Delay'),
         line1: `τ = ${delayMs} ms`,
         line2: 'e^(-τs)',
         selected: selectedBlock === 'delay',
@@ -338,9 +339,9 @@ export function renderAscentSimulinkSvg(
         y: 62,
         w: 80,
         h: 60,
-        title: 'Butée TVC',
+        title: tr('Butée TVC', 'TVC stop'),
         line1: `±${betaMax.toFixed(1)}°`,
-        line2: summary.anySaturatedGimbal ? 'SATURÉ !' : 'linéaire',
+        line2: summary.anySaturatedGimbal ? tr('SATURÉ !', 'SATURATED!') : tr('linéaire', 'linear'),
         badge: summary.anySaturatedGimbal ? 'SAT' : undefined,
         badgeColor: '#f87171',
         selected: selectedBlock === 'sat',
@@ -353,9 +354,9 @@ export function renderAscentSimulinkSvg(
         y: 59,
         w: 112,
         h: 66,
-        title: 'EMA ordre 5',
-        line1: flags.emaActuator5thOrder ? 'i_max = 95 A' : 'Idéal (2b)',
-        line2: `pic ${worstCurr.toFixed(0)} A`,
+        title: tr('EMA ordre 5', '5th-order EMA'),
+        line1: flags.emaActuator5thOrder ? 'i_max = 95 A' : tr('Idéal (2b)', 'Ideal (2b)'),
+        line2: tr(`pic ${worstCurr.toFixed(0)} A`, `peak ${worstCurr.toFixed(0)} A`),
         badge: summary.anySaturatedCurrent ? '95A!' : flags.emaActuator5thOrder ? 'ON' : 'OFF',
         badgeColor: summary.anySaturatedCurrent ? '#f87171' : flags.emaActuator5thOrder ? '#38bdf8' : '#64748b',
         selected: selectedBlock === 'ema',
@@ -369,10 +370,10 @@ export function renderAscentSimulinkSvg(
         y: 56,
         w: 138,
         h: 72,
-        title: 'Fusée (17 états)',
+        title: tr('Fusée (17 états)', 'Rocket (17 states)'),
         line1: `f₁=${f1Hz.toFixed(2)}Hz · D1=${flags.distributedAeroFlex ? 'ON' : 'OFF'}`,
         line2: `Flex=${flags.flexBending3D ? 'ON' : 'OFF'} Slosh=${flags.slosh3D ? 'ON' : 'OFF'}`,
-        badge: unstable ? 'INSTAB' : 'STABLE',
+        badge: unstable ? tr('INSTAB', 'UNSTABLE') : tr('STABLE', 'STABLE'),
         badgeColor: unstable ? '#f87171' : '#34d399',
         selected: selectedBlock === 'plant',
         alert: unstable,
@@ -384,10 +385,10 @@ export function renderAscentSimulinkSvg(
         y: 174,
         w: 126,
         h: 62,
-        title: 'Capteur IMU',
-        line1: flags.imuModalSlope ? 'θ + ψ₁η₁ + ψ₂η₂' : 'θ pur (2b)',
+        title: tr('Capteur IMU', 'IMU sensor'),
+        line1: flags.imuModalSlope ? 'θ + ψ₁η₁ + ψ₂η₂' : tr('θ pur (2b)', 'pure θ (2b)'),
         line2: `ψ₁=${summary.flexParams.psiImu[0].toFixed(4)}`,
-        badge: flags.imuModalSlope ? 'COUP' : 'PUR',
+        badge: flags.imuModalSlope ? tr('COUP', 'MODAL') : tr('PUR', 'PURE'),
         badgeColor: flags.imuModalSlope ? '#fbbf24' : '#64748b',
         selected: selectedBlock === 'imu',
         disabled: !flags.imuModalSlope,
@@ -399,10 +400,10 @@ export function renderAscentSimulinkSvg(
         y: 174,
         w: 138,
         h: 62,
-        title: 'Filtre Notch',
+        title: tr('Filtre Notch', 'Notch filter'),
         line1: `f₀ = ${params.notchF0Hz.toFixed(2)} Hz`,
         line2: `ζn=${params.notchZetaNum.toFixed(2)} / ζd=${params.notchZetaDen.toFixed(2)}`,
-        badge: params.useNotch ? 'ON' : 'BYPASS',
+        badge: params.useNotch ? 'ON' : tr('BYPASS', 'BYPASS'),
         badgeColor: params.useNotch ? '#34d399' : '#fbbf24',
         selected: selectedBlock === 'notch',
         disabled: !params.useNotch,
@@ -423,13 +424,13 @@ export function renderLandingSimulinkSvg(
   const worstG = Math.max(0, ...evals.map((e) => e.maxGimbalDeg));
   const lawShort =
     params.guidanceLaw === 'convex-free-tf'
-      ? 'Convexe t_f*'
+      ? tr('Convexe t_f*', 'Convex t_f*')
       : params.guidanceLaw === 'closed-form-spring'
-        ? 'ZEM/ZEV + ressort'
+        ? tr('ZEM/ZEV + ressort', 'ZEM/ZEV + spring')
         : 'Hoverslam 1D';
 
   return `
-    <svg class="simulink-svg" viewBox="0 0 920 250" width="100%" role="img" aria-label="Schéma-bloc Simulink retour sur Terre">
+    <svg class="simulink-svg" viewBox="0 0 920 250" width="100%" role="img" aria-label="${tr('Schéma-bloc Simulink retour sur Terre', 'Simulink block diagram: return to Earth')}">
       <defs>
         <marker id="sl-arr-l" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
           <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" />
@@ -440,7 +441,7 @@ export function renderLandingSimulinkSvg(
       </defs>
 
       <rect x="2" y="2" width="916" height="246" rx="10" fill="#09101d" stroke="#1e2d48" />
-      <text x="16" y="20" fill="#64748b" font-size="9.5" font-family="ui-monospace,monospace">BOUCLE FERMÉE RETOUR 1er ÉTAGE — FALCON 9 BLOCK 5 · Cliquez un bloc pour le régler</text>
+      <text x="16" y="20" fill="#64748b" font-size="9.5" font-family="ui-monospace,monospace">${esc(tr('BOUCLE FERMÉE RETOUR 1er ÉTAGE — FALCON 9 BLOCK 5 · Cliquez un bloc pour le régler', '1st-STAGE RETURN CLOSED LOOP — FALCON 9 BLOCK 5 · Click a block to tune it'))}</text>
 
       <!-- Chaîne directe -->
       <line x1="126" y1="88" x2="170" y2="88" stroke="#34d399" stroke-width="1.8" marker-end="url(#sl-arr-l)" />
@@ -468,9 +469,9 @@ export function renderLandingSimulinkSvg(
         y: 58,
         w: 110,
         h: 60,
-        title: 'Cible Barge',
+        title: tr('Cible Barge', 'Barge target'),
         line1: 'x=0 · z=0',
-        line2: `porte ${params.gateAltM} m`,
+        line2: tr(`porte ${params.gateAltM} m`, `gate ${params.gateAltM} m`),
         selected: selectedBlock === 'target',
       })}
 
@@ -494,9 +495,9 @@ export function renderLandingSimulinkSvg(
         y: 54,
         w: 166,
         h: 68,
-        title: 'TVC + Grid Fins',
-        line1: `Cardan ±10° (pic ${worstG.toFixed(1)}°)`,
-        line2: `Transsonique: ${returnFlags.enableGridFinTransonicLoss ? 'ON' : 'OFF'}`,
+        title: tr('TVC + Grid Fins', 'TVC + Grid Fins'),
+        line1: tr(`Cardan ±10° (pic ${worstG.toFixed(1)}°)`, `Gimbal ±10° (peak ${worstG.toFixed(1)}°)`),
+        line2: `${tr('Transsonique', 'Transonic')}: ${returnFlags.enableGridFinTransonicLoss ? 'ON' : 'OFF'}`,
         badge: anySat ? 'SAT' : 'OK',
         badgeColor: anySat ? '#f87171' : '#38bdf8',
         selected: selectedBlock === 'actuators',
@@ -509,10 +510,10 @@ export function renderLandingSimulinkSvg(
         y: 54,
         w: 170,
         h: 68,
-        title: '1er Étage F9',
-        line1: `Écrantage: ${returnFlags.enableRetroScreening ? 'ON' : 'OFF'}`,
-        line2: `${evals.filter((e) => e.status === 'pass').length}/${evals.length} posés`,
-        badge: anyFail ? 'ÉCHEC' : 'POSÉ',
+        title: tr('1er Étage F9', 'F9 1st Stage'),
+        line1: `${tr('Écrantage', 'Shielding')}: ${returnFlags.enableRetroScreening ? 'ON' : 'OFF'}`,
+        line2: tr(`${evals.filter((e) => e.status === 'pass').length}/${evals.length} posés`, `${evals.filter((e) => e.status === 'pass').length}/${evals.length} landed`),
+        badge: anyFail ? tr('ÉCHEC', 'FAILED') : tr('POSÉ', 'LANDED'),
         badgeColor: anyFail ? '#f87171' : '#34d399',
         selected: selectedBlock === 'booster',
         alert: anyFail,
@@ -524,9 +525,9 @@ export function renderLandingSimulinkSvg(
         y: 164,
         w: 186,
         h: 62,
-        title: 'Estimateur masse k_m',
-        line1: returnFlags.enableMassEstimator ? 'Recalage actif (2b)' : 'Désactivé (2b)',
-        line2: 'Compensation Δm en vol',
+        title: tr('Estimateur masse k_m', 'Mass estimator k_m'),
+        line1: returnFlags.enableMassEstimator ? tr('Recalage actif (2b)', 'Calibration active (2b)') : tr('Désactivé (2b)', 'Disabled (2b)'),
+        line2: tr('Compensation Δm en vol', 'In-flight Δm compensation'),
         badge: returnFlags.enableMassEstimator ? 'ON' : 'OFF',
         badgeColor: returnFlags.enableMassEstimator ? '#34d399' : '#fbbf24',
         selected: selectedBlock === 'mass_est',
@@ -585,7 +586,7 @@ export function renderChronogramSvg(sc: CalibrationScenarioDef): string {
     .join('');
 
   return `
-    <svg class="chrono-svg" viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="Chronogramme ${esc(sc.title)}">
+    <svg class="chrono-svg" viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="${tr('Chronogramme', 'Timing diagram')} ${esc(sc.title)}">
       <rect x="0" y="0" width="${w}" height="${h}" rx="6" fill="#0b1222" stroke="#1e2d48" />
       <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#334155" />
       <line x1="${padL}" y1="${padT + plotH}" x2="${w - padR}" y2="${padT + plotH}" stroke="#334155" />
@@ -642,7 +643,7 @@ export function renderGainScheduleSvg(
     .join('');
 
   return `
-    <svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="Courbes de cartographie Gain Scheduling">
+    <svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="${tr('Courbes de cartographie Gain Scheduling', 'Gain scheduling map curves')}">
       <rect x="0" y="0" width="${w}" height="${h}" rx="6" fill="#0b1222" stroke="#1e2d48" />
       <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#334155" />
       <line x1="${padL}" y1="${padT + plotH}" x2="${w - padR}" y2="${padT + plotH}" stroke="#334155" />
@@ -657,7 +658,7 @@ export function renderGainScheduleSvg(
         <rect x="0" y="-7" width="10" height="3" fill="#38bdf8" /><text x="14" y="-3" fill="#cbd5e1" font-size="8.8" font-family="ui-monospace,monospace">Kp</text>
         <rect x="46" y="-7" width="10" height="3" fill="#34d399" /><text x="60" y="-3" fill="#cbd5e1" font-size="8.8" font-family="ui-monospace,monospace">Kd</text>
         <rect x="92" y="-7" width="10" height="3" fill="#fbbf24" /><text x="106" y="-3" fill="#cbd5e1" font-size="8.8" font-family="ui-monospace,monospace">Notch f₀ [Hz]</text>
-        <text x="470" y="-3" text-anchor="end" fill="${enabled ? '#34d399' : '#fbbf24'}" font-size="8.5" font-weight="700" font-family="ui-monospace,monospace">${enabled ? 'STATEFLOW ACTIF' : 'GAINS FIXES (APERÇU)'}</text>
+        <text x="470" y="-3" text-anchor="end" fill="${enabled ? '#34d399' : '#fbbf24'}" font-size="8.5" font-weight="700" font-family="ui-monospace,monospace">${enabled ? tr('STATEFLOW ACTIF', 'STATEFLOW ACTIVE') : tr('GAINS FIXES (APERÇU)', 'FIXED GAINS (PREVIEW)')}</text>
       </g>
     </svg>
   `;
@@ -702,14 +703,14 @@ export function renderFlightStateflowSvg(
   };
 
   return `
-    <svg viewBox="0 0 812 ${supportsReturn ? 182 : 176}" width="100%" role="img" aria-label="Automate physique Stateflow">
+    <svg viewBox="0 0 812 ${supportsReturn ? 182 : 176}" width="100%" role="img" aria-label="${tr('Automate physique Stateflow', 'Physical Stateflow automaton')}">
       <defs>
         <marker id="sf-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
           <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
         </marker>
       </defs>
       <rect x="0" y="0" width="812" height="${supportsReturn ? 182 : 176}" rx="8" fill="#091120" stroke="#1e2d48" />
-      <text x="14" y="15" fill="#7dd3fc" font-size="9" font-weight="700" font-family="ui-monospace,monospace">STATEFLOW PHYSIQUE (TRANSITIONS SANS HORLOGE t — VOL AUTO &amp; VOL LIBRE)</text>
+      <text x="14" y="15" fill="#7dd3fc" font-size="9" font-weight="700" font-family="ui-monospace,monospace">${tr('STATEFLOW PHYSIQUE (TRANSITIONS SANS HORLOGE t — VOL AUTO &amp; VOL LIBRE)', 'PHYSICAL STATEFLOW (CLOCK-FREE t TRANSITIONS — AUTO &amp; FREE FLIGHT)')}</text>
 
       <line x1="122" y1="47" x2="156" y2="47" stroke="#64748b" stroke-width="1.4" marker-end="url(#sf-arr)" />
       <text x="139" y="40" text-anchor="middle" fill="#94a3b8" font-size="7.2" font-family="ui-monospace,monospace">T/W&gt;1</text>
@@ -724,10 +725,10 @@ export function renderFlightStateflowSvg(
       <text x="644" y="40" text-anchor="middle" fill="#94a3b8" font-size="7.2" font-family="ui-monospace,monospace">M&gt;1.35</text>
 
       <line x1="731" y1="70" x2="731" y2="110" stroke="#64748b" stroke-width="1.4" marker-end="url(#sf-arr)" />
-      <text x="738" y="94" fill="#94a3b8" font-size="7.2" font-family="ui-monospace,monospace">T≈0 (MECO/libre)</text>
+      <text x="738" y="94" fill="#94a3b8" font-size="7.2" font-family="ui-monospace,monospace">${tr('T≈0 (MECO/libre)', 'T≈0 (MECO/free)')}</text>
 
       <path d="M 388 70 L 388 90 L 700 90 L 700 110" fill="none" stroke="#475569" stroke-width="1.1" stroke-dasharray="3 3" marker-end="url(#sf-arr)" />
-      <text x="530" y="86" text-anchor="middle" fill="#64748b" font-size="7.1" font-family="ui-monospace,monospace">coupure gaz vol libre</text>
+      <text x="530" y="86" text-anchor="middle" fill="#64748b" font-size="7.1" font-family="ui-monospace,monospace">${tr('coupure gaz vol libre', 'free-flight throttle cut')}</text>
 
       ${
         supportsReturn
@@ -752,7 +753,7 @@ export function renderFlightStateflowSvg(
 /** Courbe d'apprentissage SVG du Réseau de Neurones MLP (Score / Loss par génération). */
 export function renderNeuralLearningSvg(
   history: readonly NeuralTrainingStep[],
-  title = 'Courbe d’apprentissage Réseau de Neurones (ES 1+λ)',
+  title = tr('Courbe d’apprentissage Réseau de Neurones (ES 1+λ)', 'Neural network learning curve (ES 1+λ)'),
 ): string {
   if (history.length < 2) return '';
   const w = 480;

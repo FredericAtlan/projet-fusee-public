@@ -1,0 +1,93 @@
+{
+  "schema": "verification/1",
+  "verifie_le": "2026-12-13",
+  "verifie_par": "Claude (Sonnet 5.5) — not a party independent of the project",
+  "id": "regulateur-reseau-neurones",
+  "titre": "Neural-network controller: forward pass, seeded ascent network, landing-network inputs",
+  "statut_global": "The perceptron forward pass (tanh hidden, linear output) matches an independent implementation exactly on 4 networks and 300 inputs each (ascent 13 → 16 → 10 → 2 = 416 weights; landing 10 → 20 → 14 → 3 = 559 weights); a wrong weight count is rejected; supervised training by backpropagation and Adam is exact (squared error 1.8·10⁻¹ → 1.9·10⁻⁵ on a linear target) and bit-reproducible. The seeded ascent network reproduces a classical filter (−kp·e then Tustin notch) to 3.9% (4.97% without the context channels); its linearization is exact (simulated static gain = −kpEq to 1.7·10⁻⁴, = kdEq to 9·10⁻⁵; kpEq = 1.2155 for kp = 1.2; IIR poles 1.859 and −0.863, stable in the Jury sense); the 10 landing-network inputs are exact (independent implementation to 10⁻¹²), antisymmetric under “flipLateral” and bounded. 9 of 9 code mutants detected. NO calculation defect. CAVEATS: (1) the network's RAW output is not odd (1.04° bias at equilibrium): the controller works only thanks to the antisymmetrization ½(f(x) − f(−x)), which doubles the cost and whose absence would make the recurrence drift (static gain 300); (2) the code comment speaks of a “bounded tanh output” whereas the output layer is linear; (3) the network is valid only at a 4 ms inner step (fixed on Dec 13: the core enforces it); (4) landing quality and the training runs (sheets 52 to 54, 57, 58) are not replayed on this page; (5) the 5% fidelity of the notch is a characterization, not an exactness.",
+  "identite": {
+    "resume": "Tanh perceptron with two hidden layers. Ascent: 13 inputs (attitude error, angular rate, integral, FIR and IIR delays, physical context), 2 outputs (deflection, thrust); the zeros of the bending notch are encoded in the weights; the controller antisymmetrizes the output. Landing: 10 normalized physical inputs, 3 outputs (thrust, deflection, ignition).",
+    "code": [
+      {
+        "fichier": "packages/gnc/src/neural_controller.ts",
+        "symboles": [
+          "NeuralMlpModel.forward",
+          "NeuralMlpModel.linearizePitchLoop",
+          "buildSeededAscentMlpSpec",
+          "fillLandingMlpInputs",
+          "trainMlpSupervisedAdam"
+        ]
+      }
+    ],
+    "drapeaux": []
+  },
+  "hypotheses": [
+    "Tanh activation, linear output.",
+    "Fixed normalization scales (0.25 rad; 0.5 rad/s; 0.08 rad·s; 30 kPa; Mach 5).",
+    "4 ms inner step for the ascent network's memory.",
+    "Hand-seeded network: weights without source, calibrated to reproduce a PID and a notch filter."
+  ],
+  "equations": [
+    {
+      "latex": "a^{(l+1)}=\\tanh\\!\\left(W^{(l)}a^{(l)}+b^{(l)}\\right),\\qquad y=s\\odot\\left(W^{(L)}a^{(L)}+b^{(L)}\\right)",
+      "lecture": "forward pass",
+      "sources": [
+        "V58"
+      ]
+    },
+    {
+      "latex": "u=\\tfrac12\\left[f(x^+)-f(x^-)\\right],\\quad K_{p,eq}=\\dfrac{\\sum_i\\partial u/\\partial e_i}{1-p_1-p_2}",
+      "lecture": "controller antisymmetrization and equivalent static gain of the recurrence",
+      "sources": [
+        "V58"
+      ]
+    }
+  ],
+  "sources": [
+    "V58"
+  ],
+  "calcul_main": "nn-forward",
+  "epreuves": [
+    {
+      "id": "nn-forward",
+      "runner": "nn-forward",
+      "titre": "Forward pass, weight counting, supervised training",
+      "niveau": "A",
+      "niveau_texte": "independent implementation + hand calculation",
+      "objectif": "Zero gap on 4 networks; 416 and 559 weights; training to 1.9·10⁻⁵ and reproducible."
+    },
+    {
+      "id": "nn-ascension",
+      "runner": "nn-ascension",
+      "titre": "Seeded ascent network: notch, static gains, linearization",
+      "niveau": "B",
+      "niveau_texte": "classical reference filter + simulation of the recurrence",
+      "objectif": "Gap ≤ 5% to the classical filter; static gain = −kpEq to 10⁻³; Jury stable."
+    },
+    {
+      "id": "nn-atterrissage",
+      "runner": "nn-atterrissage",
+      "titre": "Landing-network inputs: formulas, symmetry, bounds",
+      "niveau": "B",
+      "niveau_texte": "second implementation",
+      "objectif": "10 inputs to 10⁻¹²; exact lateral symmetry; bounds."
+    }
+  ],
+  "interrupteurs": [],
+  "non_verifie": [
+    "Landing quality and the behavior of the trained network in flight (sheets 52, 53, 54, 57, 58: tests and characterizations outside this page).",
+    "The landing network's output (thrust, deflection, ignition).",
+    "Optimization by evolution strategy (sheet 53).",
+    "Generalization beyond the training cases."
+  ],
+  "pieges": [
+    "My first static-gain test used the raw output and found 300 times the expected value: the 1.04° bias of the raw output is amplified by the IIR static gain (300); the controller antisymmetrizes the output, which the simulation must reproduce.",
+    "The network's gap to the classical filter without context channels (4.97%) is within 1% of the 6% threshold inherited from the characterization test: to be watched."
+  ],
+  "historique": [
+    {
+      "date": "2026-12-13",
+      "texte": "First version (sheet 73). No calculation defect; raw-output bias and inaccurate “bounded” comment flagged; 9 mutants detected."
+    }
+  ]
+}

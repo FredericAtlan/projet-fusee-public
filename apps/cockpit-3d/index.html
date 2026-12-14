@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cockpit 3D + Régulateur Live — Projet Fusée</title>
+  <title data-en="3D Cockpit + Live Controller — Rocket Project">Cockpit 3D + Régulateur Live — Projet Fusée</title>
   <link rel="stylesheet" href="../shared/theme.css" />
   <style>
     .workbench { display: grid; grid-template-columns: 1fr 390px; gap: 1rem; align-items: start; }
@@ -228,16 +228,16 @@
 <body>
   <header class="topbar">
     <div class="brand">
-      <span>COCKPIT 3D + RÉGULATEUR LIVE — FALCON 9</span>
-      <span class="badge" id="outcome-badge">PRÊT</span>
-      <span class="badge ok" id="storage-badge">STOCKAGE…</span>
+      <span data-en="3D COCKPIT + LIVE CONTROLLER — FALCON 9">COCKPIT 3D + RÉGULATEUR LIVE — FALCON 9</span>
+      <span class="badge" id="outcome-badge" data-en="READY">PRÊT</span>
+      <span class="badge ok" id="storage-badge" data-en="STORAGE…">STOCKAGE…</span>
     </div>
     <nav class="tabs">
-      <a href="../index.html">1. Bibliothèque</a>
-      <a href="../etude/index.html?new=1">2. Cas d'étude (2a→2d)</a>
-      <a href="../tracabilite/index.html">Traçabilité (Graphe)</a>
-      <a href="../physiques/index.html">Catalogue physiques</a>
-      <a href="../verification/index.html">Vérification</a>
+      <a href="../index.html" data-en="1. Library">1. Bibliothèque</a>
+      <a href="../etude/index.html?new=1" data-en="2. Case study (2a→2d)">2. Cas d'étude (2a→2d)</a>
+      <a href="../tracabilite/index.html" data-en="Traceability (Graph)">Traçabilité (Graphe)</a>
+      <a href="../physiques/index.html" data-en="Physics catalogue">Catalogue physiques</a>
+      <a href="../verification/index.html" data-en="Verification">Vérification</a>
     </nav>
   </header>
 
@@ -261,7 +261,7 @@
                 <div class="hud-row"><span class="hud-k">MACH / Q</span><span class="hud-v" id="hud-machq">M 0.00 · 0.0 kPa</span></div>
                 <div class="hud-row"><span class="hud-k">α / Q·α</span><span class="hud-v" id="hud-qalpha">0.0° · 0.0 kPa·°</span></div>
                 <div class="hud-row"><span class="hud-k" id="hud-extra1-k">P_AMB</span><span class="hud-v" id="hud-extra1-v">101.3 kPa</span></div>
-                <div class="hud-row"><span class="hud-k" id="hud-extra2-k">POS GEO</span><span class="hud-v" id="hud-extra2-v">28.61°N 80.60°W</span></div>
+                <div class="hud-row"><span class="hud-k" id="hud-extra2-k" data-en="GEO POS">POS GEO</span><span class="hud-v" id="hud-extra2-v">28.61°N 80.60°W</span></div>
               </div>
 
               <!-- Frise centrale des phases -->
@@ -290,7 +290,7 @@
 
             <!-- Bandeau inférieur : Horizon artificiel + Play/Stop/Timeline -->
             <div class="hud-bottom">
-              <svg class="attitude-dial" viewBox="-50 -50 100 100" aria-label="Indicateur d'assiette">
+              <svg class="attitude-dial" viewBox="-50 -50 100 100" aria-label="Indicateur d'assiette" data-en-aria="Attitude indicator">
                 <circle cx="0" cy="0" r="46" fill="none" stroke="rgba(56,189,248,0.35)" stroke-width="1" />
                 <line x1="-42" y1="0" x2="42" y2="0" stroke="rgba(148,163,184,0.35)" stroke-width="1" stroke-dasharray="3 3" />
                 <line x1="0" y1="-42" x2="0" y2="42" stroke="rgba(148,163,184,0.25)" stroke-width="1" />
@@ -320,7 +320,7 @@
         </div>
 
         <div class="panel" id="cmp-panel" style="display: none;">
-          <h2>Comparaison instantanée des 3 lois (même scénario)</h2>
+          <h2 data-en="Instant comparison of the 3 laws (same scenario)">Comparaison instantanée des 3 lois (même scénario)</h2>
           <div id="cmp-table"></div>
         </div>
       </section>
@@ -328,72 +328,72 @@
       <!-- COLONNE DROITE : SCÉNARIO + RÉGULATEUR LIVE + PRÉCALCUL BATCH + TRAÇABILITÉ -->
       <aside class="reg-panel">
         <div class="section-card">
-          <h3><span>1. Scénario de vol</span><span class="badge" id="mode-tag">ASCENSION</span></h3>
+          <h3><span data-en="1. Flight scenario">1. Scénario de vol</span><span class="badge" id="mode-tag" data-en="ASCENT">ASCENSION</span></h3>
           <div class="control-group">
-            <label><span>Phase / Use-case</span></label>
+            <label><span data-en="Phase / Use case">Phase / Use-case</span></label>
             <select id="in-mode">
-              <option value="ascent">1. Lancement 6-DOF Falcon 9 (LC-39A → MECO)</option>
-              <option value="full_return">2. Retour complet avec retournement 180° (MECO → Barge)</option>
-              <option value="hoverslam">3. Hoverslam terminal (4 km → Barge)</option>
+              <option value="ascent" data-en="1. Falcon 9 6-DOF launch (LC-39A → MECO)">1. Lancement 6-DOF Falcon 9 (LC-39A → MECO)</option>
+              <option value="full_return" data-en="2. Full return with 180° flip (MECO → Barge)">2. Retour complet avec retournement 180° (MECO → Barge)</option>
+              <option value="hoverslam" data-en="3. Terminal hoverslam (4 km → Barge)">3. Hoverslam terminal (4 km → Barge)</option>
             </select>
           </div>
           <div id="scen-return-inputs" style="display: none;">
             <div class="control-group" id="grp-x0">
-              <label><span>Décalage initial x₀ [m]</span><strong id="val-x0">150</strong></label>
+              <label><span data-en="Initial offset x₀ [m]">Décalage initial x₀ [m]</span><strong id="val-x0">150</strong></label>
               <input type="range" id="in-x0" min="-225" max="225" step="15" value="150" />
             </div>
             <div class="control-group">
-              <label><span>Vent horizontal [m/s]</span><strong id="val-wind">0</strong></label>
+              <label><span data-en="Horizontal wind [m/s]">Vent horizontal [m/s]</span><strong id="val-wind">0</strong></label>
               <input type="range" id="in-wind" min="-20" max="20" step="1" value="0" />
             </div>
             <div class="control-group" id="grp-merr">
-              <label><span>Erreur masse inconnue [%]</span><strong id="val-merr">0</strong></label>
+              <label><span data-en="Unknown mass error [%]">Erreur masse inconnue [%]</span><strong id="val-merr">0</strong></label>
               <input type="range" id="in-merr" min="-10" max="10" step="1" value="0" />
             </div>
           </div>
         </div>
 
         <div class="section-card">
-          <h3><span>2. Jeu de paramètres (Traçabilité)</span><span class="badge" id="dirty-badge">CHARGÉ</span></h3>
+          <h3><span data-en="2. Parameter set (Traceability)">2. Jeu de paramètres (Traçabilité)</span><span class="badge" id="dirty-badge" data-en="LOADED">CHARGÉ</span></h3>
           <div class="control-group">
-            <label><span>Jeu sauvegardé (data/artifacts/)</span></label>
+            <label><span data-en="Saved set (data/artifacts/)">Jeu sauvegardé (data/artifacts/)</span></label>
             <select id="in-param-set"></select>
           </div>
           <div class="muted" id="param-lineage" style="font-size:0.74rem; margin-bottom:0.55rem;">—</div>
           <div class="btn-row">
-            <button id="btn-precompute" class="primary">Précalculer en batch</button>
-            <button id="btn-save-params">Sauver révision</button>
-            <button id="btn-save-run">Enregistrer run</button>
+            <button id="btn-precompute" class="primary" data-en="Precompute in batch">Précalculer en batch</button>
+            <button id="btn-save-params" data-en="Save revision">Sauver révision</button>
+            <button id="btn-save-run" data-en="Save run">Enregistrer run</button>
           </div>
           <div class="toast" id="artifact-toast" style="margin-top:0.5rem;"></div>
         </div>
 
         <!-- RÉGULATEUR LIVE : ASCENSION 6-DOF + MARGES 17 ÉTATS -->
         <div class="section-card" id="reg-ascent-card">
-          <h3><span>3. Régulateur Ascension (Live)</span><span class="badge ok" id="ascent-margin-badge">4 MARGES</span></h3>
+          <h3><span data-en="3. Ascent controller (Live)">3. Régulateur Ascension (Live)</span><span class="badge ok" id="ascent-margin-badge" data-en="4 MARGINS">4 MARGES</span></h3>
           <div class="control-group">
-            <label><span>Gain proportionnel k_p (live)</span><strong id="val-asc-kp">4.50</strong></label>
+            <label><span data-en="Proportional gain k_p (live)">Gain proportionnel k_p (live)</span><strong id="val-asc-kp">4.50</strong></label>
             <input type="range" id="in-asc-kp" min="1.2" max="8.0" step="0.1" value="4.5" />
           </div>
           <div class="control-group">
-            <label><span>Gain dérivé k_d (live)</span><strong id="val-asc-kd">3.60</strong></label>
+            <label><span data-en="Derivative gain k_d (live)">Gain dérivé k_d (live)</span><strong id="val-asc-kd">3.60</strong></label>
             <input type="range" id="in-asc-kd" min="0.8" max="6.5" step="0.1" value="3.6" />
           </div>
           <div class="control-group">
-            <label><span>Bascule pitchover [°]</span><strong id="val-asc-kick">4.5</strong></label>
+            <label><span data-en="Pitchover kick [°]">Bascule pitchover [°]</span><strong id="val-asc-kick">4.5</strong></label>
             <input type="range" id="in-asc-kick" min="1.5" max="9.0" step="0.5" value="4.5" />
           </div>
           <div class="control-group">
-            <label><span>Creux poussée Max-Q [%]</span><strong id="val-asc-thr">72</strong></label>
+            <label><span data-en="Max-Q thrust bucket [%]">Creux poussée Max-Q [%]</span><strong id="val-asc-thr">72</strong></label>
             <input type="range" id="in-asc-thr" min="55" max="100" step="1" value="72" />
           </div>
           <div class="control-group">
-            <label><span>Notch Max-Q f₀ [Hz]</span><strong id="val-asc-f0">3.60</strong></label>
+            <label><span data-en="Max-Q notch f₀ [Hz]">Notch Max-Q f₀ [Hz]</span><strong id="val-asc-f0">3.60</strong></label>
             <input type="range" id="in-asc-f0" min="2.8" max="4.4" step="0.05" value="3.6" />
           </div>
           <div style="display:flex; gap:0.75rem; font-size:0.76rem; margin-bottom:0.45rem;">
             <label><input type="checkbox" id="in-asc-notch" checked /> Notch</label>
-            <label><input type="checkbox" id="in-asc-d1" checked /> Aéro D1 (6 st.)</label>
+            <label><input type="checkbox" id="in-asc-d1" checked /> <span data-en="Aero D1 (6 st.)">Aéro D1 (6 st.)</span></label>
           </div>
           <div class="mini-kpi">
             <div><span>LFGM</span><strong id="mk-lfgm">—</strong></div>
@@ -402,43 +402,43 @@
             <div><span>DM</span><strong id="mk-dm">—</strong></div>
           </div>
           <div class="btn-row" style="margin-top:0.55rem;">
-            <button id="btn-replay-t0">Rejouer depuis T+0</button>
+            <button id="btn-replay-t0" data-en="Replay from T+0">Rejouer depuis T+0</button>
           </div>
         </div>
 
         <!-- RÉGULATEUR LIVE : RETOUR / HOVERSLAM -->
         <div class="section-card" id="reg-landing-card" style="display: none;">
-          <h3><span>3. Régulateur Guidage Retour (Live)</span><span class="badge" id="land-law-badge">CONVEXE</span></h3>
+          <h3><span data-en="3. Return guidance controller (Live)">3. Régulateur Guidage Retour (Live)</span><span class="badge" id="land-law-badge" data-en="CONVEX">CONVEXE</span></h3>
           <div class="control-group">
-            <label><span>Loi de guidage (@projetfusee/gnc)</span></label>
+            <label><span data-en="Guidance law (@projetfusee/gnc)">Loi de guidage (@projetfusee/gnc)</span></label>
             <select id="in-land-law">
-              <option value="convex-free-tf">Convexe à temps final libre t_f*</option>
-              <option value="closed-form-spring">Forme fermée (ZEM/ZEV + ressort)</option>
-              <option value="hoverslam-1d-vertical">Hoverslam 1D vertical seul</option>
+              <option value="convex-free-tf" data-en="Convex with free final time t_f*">Convexe à temps final libre t_f*</option>
+              <option value="closed-form-spring" data-en="Closed form (ZEM/ZEV + spring)">Forme fermée (ZEM/ZEV + ressort)</option>
+              <option value="hoverslam-1d-vertical" data-en="Vertical-only 1D hoverslam">Hoverslam 1D vertical seul</option>
             </select>
           </div>
           <div class="control-group">
-            <label><span>Couloir d'allumage [0..1]</span><strong id="val-land-corr">0.50</strong></label>
+            <label><span data-en="Ignition corridor [0..1]">Couloir d'allumage [0..1]</span><strong id="val-land-corr">0.50</strong></label>
             <input type="range" id="in-land-corr" min="0.20" max="0.80" step="0.02" value="0.50" />
           </div>
           <div class="control-group">
-            <label><span>Inclinaison max [°]</span><strong id="val-land-tilt">32</strong></label>
+            <label><span data-en="Max tilt [°]">Inclinaison max [°]</span><strong id="val-land-tilt">32</strong></label>
             <input type="range" id="in-land-tilt" min="6" max="36" step="1" value="32" />
           </div>
           <div class="control-group">
-            <label><span>Porte verticale terminale [m]</span><strong id="val-land-gate">70</strong></label>
+            <label><span data-en="Terminal vertical gate [m]">Porte verticale terminale [m]</span><strong id="val-land-gate">70</strong></label>
             <input type="range" id="in-land-gate" min="20" max="140" step="5" value="70" />
           </div>
           <div class="control-group">
-            <label><span>Avance latérale t_lead [s]</span><strong id="val-land-lead">2.5</strong></label>
+            <label><span data-en="Lateral lead t_lead [s]">Avance latérale t_lead [s]</span><strong id="val-land-lead">2.5</strong></label>
             <input type="range" id="in-land-lead" min="0.5" max="4.5" step="0.1" value="2.5" />
           </div>
           <div class="control-group">
-            <label><span>Pulsation ressort ω_lat [rad/s]</span><strong id="val-land-wlat">0.50</strong></label>
+            <label><span data-en="Spring frequency ω_lat [rad/s]">Pulsation ressort ω_lat [rad/s]</span><strong id="val-land-wlat">0.50</strong></label>
             <input type="range" id="in-land-wlat" min="0.25" max="0.85" step="0.02" value="0.50" />
           </div>
           <div class="btn-row">
-            <button id="btn-compare">Comparer les 3 lois</button>
+            <button id="btn-compare" data-en="Compare the 3 laws">Comparer les 3 lois</button>
           </div>
         </div>
       </aside>

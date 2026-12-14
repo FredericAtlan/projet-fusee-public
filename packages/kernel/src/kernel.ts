@@ -7,6 +7,7 @@ import {
   RAD_TO_DEG,
   R_EARTH_STD,
   STATE_INDEX,
+  tr,
   WGS84_OMEGA_E,
   type FlightPhase,
   type GncCommand,
@@ -337,10 +338,10 @@ export class RocketKernel implements LaunchKernel {
 
   step_frame(dtFrame: number): KernelStateView {
     if (!this.vehicle || !this.scenario || !this.controller) {
-      throw new Error('RocketKernel.step_frame appelé avant reset()');
+      throw new Error(tr('RocketKernel.step_frame appelé avant reset()', 'RocketKernel.step_frame called before reset()'));
     }
     if (!Number.isFinite(dtFrame) || dtFrame < 0.0) {
-      throw new Error(`dtFrame invalide : ${dtFrame}`);
+      throw new Error(tr(`dtFrame invalide : ${dtFrame}`, `Invalid dtFrame: ${dtFrame}`));
     }
     if (dtFrame === 0.0) {
       return this.snapshot();

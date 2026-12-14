@@ -2,7 +2,7 @@
  * Banc de réglage (fiche 87) : un jeu de gains, deux appareils, décollage et retour, avec indicateurs, critères et marges.
  * Toute la logique est ici (testable sans interface) ; l'application n'ajoute que des curseurs et des courbes.
  */
-import { DIAG_INDEX, STATE_INDEX, type FirstStageReturnSpec, type PropulsionTableSpec, type ScenarioSpec, type VehicleSpec } from '@projetfusee/specs';
+import { DIAG_INDEX, STATE_INDEX, tr, type FirstStageReturnSpec, type PropulsionTableSpec, type ScenarioSpec, type VehicleSpec } from '@projetfusee/specs';
 import { RocketKernel, buildFalcon9AscentPropulsionTable, simulateFullReturn, type FullReturnResult } from '@projetfusee/kernel';
 import { GravityTurnController, createLandingGuidanceFromParams } from '@projetfusee/gnc';
 import { DEFAULT_FALCON9_ASCENT_PARAMS, DEFAULT_FALCON9_LANDING_CONVEX_PARAMS, DEFAULT_GENERIQUE_ASCENT_PARAMS, DEFAULT_GENERIQUE_LANDING_CONVEX_PARAMS, PRESET_PHYSICS_N3 } from './artifacts_builder.js';
@@ -112,21 +112,21 @@ export function runAscentBench(data: BenchVehicleData, g: BenchGains, tEndS = 10
   const betaLimit = P.betaMaxDeg ?? 6;
   const altLimit = 15 * (tEndS / 100) ** 2; // 15 km à 100 s ; l'altitude croît à peu près comme t²
   const criteria: BenchCriterion[] = [
-    { label: 'Vol sans divergence numérique', value: diverged ? 'divergé' : 'ok', limit: 'ok', ok: !diverged },
-    { label: 'Incidence maximale (q > 5 kPa)', value: `${maxA.toFixed(1)}°`, limit: '< 20°', ok: maxA < 20 },
-    { label: 'Braquage maximal', value: `${maxB.toFixed(2)}°`, limit: `< ${betaLimit}° (butée)`, ok: maxB < betaLimit - 0.05 },
-    { label: 'Déflexion de pointe (flexion)', value: `${maxTip.toFixed(1)} mm`, limit: '< 50 mm', ok: maxTip < 50 },
-    { label: `Altitude à ${tEndS} s`, value: `${last.toFixed(1)} km`, limit: `> ${altLimit.toFixed(1)} km`, ok: last > altLimit },
+    { label: tr('Vol sans divergence numérique', 'Flight without numerical divergence'), value: diverged ? tr('divergé', 'diverged') : 'ok', limit: 'ok', ok: !diverged },
+    { label: tr('Incidence maximale (q > 5 kPa)', 'Maximum angle of attack (q > 5 kPa)'), value: `${maxA.toFixed(1)}°`, limit: '< 20°', ok: maxA < 20 },
+    { label: tr('Braquage maximal', 'Maximum gimbal deflection'), value: `${maxB.toFixed(2)}°`, limit: tr(`< ${betaLimit}° (butée)`, `< ${betaLimit}° (stop)`), ok: maxB < betaLimit - 0.05 },
+    { label: tr('Déflexion de pointe (flexion)', 'Tip deflection (bending)'), value: `${maxTip.toFixed(1)} mm`, limit: '< 50 mm', ok: maxTip < 50 },
+    { label: tr(`Altitude à ${tEndS} s`, `Altitude at ${tEndS} s`), value: `${last.toFixed(1)} km`, limit: `> ${altLimit.toFixed(1)} km`, ok: last > altLimit },
   ];
   let margins: MarginsAtPoint[] | null = null;
   if (isF9 && tracePoints.length >= 3) {
     margins = evaluateMarginsAtFlightPoints(data.vehicle, data.propulsion, { kp: g.kp, kd: g.kd, notchF0Hz: g.notchF0Hz, notchZetaNum: P.notchZetaNum ?? 0.02, notchZetaDen: g.notchZetaDen }, tracePoints, { flexScale: options.flexScale, extraDelayS: (options.sensor?.delayMs ?? 0) / 1000, emaParams: options.servoBandwidthHz ? emaParamsForBandwidth(options.servoBandwidthHz) : undefined, authorityScheduling: true, authorityRefPoint: tracePoints[1]!.name, derive: (pt) => buildVehicleFlexParams(data.vehicle, data.propulsion, PRESET_PHYSICS_N3, { flightPoint: pt }) });
-    criteria.push({ label: `Marges (${margins.length} points de la trajectoire simulée) : gains ≥ 6 dB, phase ≥ 30°, retard ≥ 100 ms, stable`, value: `${margins.filter((m) => m.compliant).length}/${margins.length} conformes`, limit: `${margins.length}/${margins.length}`, ok: margins.every((m) => m.compliant) });
+    criteria.push({ label: tr(`Marges (${margins.length} points de la trajectoire simulée) : gains ≥ 6 dB, phase ≥ 30°, retard ≥ 100 ms, stable`, `Margins (${margins.length} points of the simulated trajectory): gains ≥ 6 dB, phase ≥ 30°, delay ≥ 100 ms, stable`), value: tr(`${margins.filter((m) => m.compliant).length}/${margins.length} conformes`, `${margins.filter((m) => m.compliant).length}/${margins.length} compliant`), limit: `${margins.length}/${margins.length}`, ok: margins.every((m) => m.compliant) });
   }
   if (!isF9) {
     margins = evaluateMarginsAtFlightPoints(data.vehicle, data.propulsion, { kp: g.kp, kd: g.kd, notchF0Hz: g.notchF0Hz, notchZetaNum: P.notchZetaNum ?? 0.02, notchZetaDen: g.notchZetaDen }, undefined, { authorityScheduling: true, flexScale: options.flexScale, extraDelayS: (options.sensor?.delayMs ?? 0) / 1000, emaParams: options.servoBandwidthHz ? emaParamsForBandwidth(options.servoBandwidthHz) : undefined });
     const core = margins.filter((m) => ['post_liftoff', 'pre_maxq', 'maxq', 'après Max-Q'].includes(m.point.name));
-    criteria.push({ label: 'Marges (4 points de vol) : gains ≥ 6 dB, phase ≥ 30°, retard ≥ 100 ms, stable', value: `${core.filter((m) => m.compliant).length}/${core.length} conformes`, limit: `${core.length}/${core.length}`, ok: core.every((m) => m.compliant) });
+    criteria.push({ label: tr('Marges (4 points de vol) : gains ≥ 6 dB, phase ≥ 30°, retard ≥ 100 ms, stable', 'Margins (4 flight points): gains ≥ 6 dB, phase ≥ 30°, delay ≥ 100 ms, stable'), value: tr(`${core.filter((m) => m.compliant).length}/${core.length} conformes`, `${core.filter((m) => m.compliant).length}/${core.length} compliant`), limit: `${core.length}/${core.length}`, ok: core.every((m) => m.compliant) });
   }
   void STATE_INDEX;
   return { t, altKm, alphaDeg, betaDeg, qKpa, kpis: { altKm: last, speedMS: speed, maxQKpa: maxQ, maxAlphaDeg: maxA, maxBetaDeg: maxB, maxTipMm: maxTip, massKg: diverged ? 0 : v.state[STATE_INDEX.MASS]! }, criteria, margins, ok: criteria.every((c) => c.ok) };
@@ -152,17 +152,17 @@ export function runReturnBench(data: BenchVehicleData, l: BenchLandingParams, pe
   const base = data.id === 'falcon9' ? DEFAULT_FALCON9_LANDING_CONVEX_PARAMS : DEFAULT_GENERIQUE_LANDING_CONVEX_PARAMS;
   const guid = createLandingGuidanceFromParams({ ...base, corridorFrac: l.corridorFrac, gateAltM: l.gateAltM, maxTiltDeg: l.maxTiltDeg, lateralLeadS: l.lateralLeadS } as never);
   const r = simulateFullReturn(data.returnSpec, guid, { windHorizontalMS: l.windHorizontalMS, ...perturb, recordFullTrace: true, traceStride: 10 });
-  const tr = r.fullTrace ?? [];
+  const trace = r.fullTrace ?? [];
   const lim = data.returnSpec.landingLimits;
   const criteria: BenchCriterion[] = [
-    { label: 'Issue', value: r.outcome, limit: 'pose', ok: r.outcome === 'pose' },
-    { label: 'Vitesse verticale au contact', value: `${r.vContactMS.toFixed(2)} m/s`, limit: `≤ ${lim.vContactMaxMS} m/s`, ok: Math.abs(r.vContactMS) <= lim.vContactMaxMS },
-    { label: 'Vitesse latérale au contact', value: `${r.vxContactMS.toFixed(2)} m/s`, limit: `≤ ${lim.vLatMaxMS} m/s`, ok: Math.abs(r.vxContactMS) <= lim.vLatMaxMS },
-    { label: 'Écart à la cible', value: `${r.xContactM.toFixed(1)} m`, limit: `≤ ${lim.bargeHalfWidthM} m`, ok: Math.abs(r.xContactM) <= lim.bargeHalfWidthM },
-    { label: 'Inclinaison au contact', value: `${r.tiltContactDeg.toFixed(1)}°`, limit: `≤ ${lim.tiltContactMaxDeg}°`, ok: Math.abs(r.tiltContactDeg) <= lim.tiltContactMaxDeg },
-    { label: 'Ergols restants à la pose', value: `${r.propellantRemainingKg.toFixed(0)} kg`, limit: '> 0', ok: r.propellantRemainingKg > 0 },
+    { label: tr('Issue', 'Outcome'), value: r.outcome, limit: 'pose', ok: r.outcome === 'pose' },
+    { label: tr('Vitesse verticale au contact', 'Vertical speed at contact'), value: `${r.vContactMS.toFixed(2)} m/s`, limit: `≤ ${lim.vContactMaxMS} m/s`, ok: Math.abs(r.vContactMS) <= lim.vContactMaxMS },
+    { label: tr('Vitesse latérale au contact', 'Lateral speed at contact'), value: `${r.vxContactMS.toFixed(2)} m/s`, limit: `≤ ${lim.vLatMaxMS} m/s`, ok: Math.abs(r.vxContactMS) <= lim.vLatMaxMS },
+    { label: tr('Écart à la cible', 'Distance from target'), value: `${r.xContactM.toFixed(1)} m`, limit: `≤ ${lim.bargeHalfWidthM} m`, ok: Math.abs(r.xContactM) <= lim.bargeHalfWidthM },
+    { label: tr('Inclinaison au contact', 'Tilt at contact'), value: `${r.tiltContactDeg.toFixed(1)}°`, limit: `≤ ${lim.tiltContactMaxDeg}°`, ok: Math.abs(r.tiltContactDeg) <= lim.tiltContactMaxDeg },
+    { label: tr('Ergols restants à la pose', 'Propellant remaining at touchdown'), value: `${r.propellantRemainingKg.toFixed(0)} kg`, limit: '> 0', ok: r.propellantRemainingKg > 0 },
   ];
-  return { result: r, t: tr.map((p) => p.t), zKm: tr.map((p) => p.zM / 1000), vzMS: tr.map((p) => p.vrMS), xM: tr.map((p) => p.xRelM), thetaRad: tr.map((p) => p.thetaLocalRad), throttle: tr.map((p) => p.throttle), criteria, ok: criteria.every((c) => c.ok) };
+  return { result: r, t: trace.map((p) => p.t), zKm: trace.map((p) => p.zM / 1000), vzMS: trace.map((p) => p.vrMS), xM: trace.map((p) => p.xRelM), thetaRad: trace.map((p) => p.thetaLocalRad), throttle: trace.map((p) => p.throttle), criteria, ok: criteria.every((c) => c.ok) };
 }
 
 /** Données des deux appareils à partir des JSON bruts (le chargement des fichiers reste à l'appelant). */
@@ -181,19 +181,19 @@ export function runAscentRobustness(data: BenchVehicleData, g: BenchGains, tEndS
     const r = runAscentBench(data, gg, tEndS, o);
     cases.push({ label, ok: r.ok, detail: `α ${r.kpis.maxAlphaDeg.toFixed(1)}°, β ${r.kpis.maxBetaDeg.toFixed(2)}°, ${r.kpis.altKm.toFixed(1)} km${r.ok ? '' : ` ; ${r.criteria.filter((c) => !c.ok).map((c) => c.label.split(' (')[0]).join(', ')}`}` });
   };
-  go('Réglage tel quel', g);
-  go('Gains kp et kd × 0,8', { ...g, kp: g.kp * 0.8, kd: g.kd * 0.8 });
-  go('Gains kp et kd × 1,2', { ...g, kp: g.kp * 1.2, kd: g.kd * 1.2 });
-  go('kd × 0,7', { ...g, kd: g.kd * 0.7 });
-  go('kd × 1,3', { ...g, kd: g.kd * 1.3 });
-  go('Coupe-bande f₀ −15 %', { ...g, notchF0Hz: g.notchF0Hz * 0.85 });
-  go('Coupe-bande f₀ +15 %', { ...g, notchF0Hz: g.notchF0Hz * 1.15 });
-  go('Capteur retardé de 20 ms (bruit 2 mrad/s)', g, { sensor: { gyroNoiseRadS: 0.002, attNoiseRad: 0.0005, delayMs: 20 } });
-  go('Capteur retardé de 60 ms', g, { sensor: { gyroNoiseRadS: 0.002, attNoiseRad: 0.0005, delayMs: 60 } });
-  go('Servo de 5 Hz', g, { servoBandwidthHz: 5 });
-  go('Servo de 3 Hz', g, { servoBandwidthHz: 3 });
+  go(tr('Réglage tel quel', 'Tuning as is'), g);
+  go(tr('Gains kp et kd × 0,8', 'Gains kp and kd × 0.8'), { ...g, kp: g.kp * 0.8, kd: g.kd * 0.8 });
+  go(tr('Gains kp et kd × 1,2', 'Gains kp and kd × 1.2'), { ...g, kp: g.kp * 1.2, kd: g.kd * 1.2 });
+  go(tr('kd × 0,7', 'kd × 0.7'), { ...g, kd: g.kd * 0.7 });
+  go(tr('kd × 1,3', 'kd × 1.3'), { ...g, kd: g.kd * 1.3 });
+  go(tr('Coupe-bande f₀ −15 %', 'Notch filter f₀ −15%'), { ...g, notchF0Hz: g.notchF0Hz * 0.85 });
+  go(tr('Coupe-bande f₀ +15 %', 'Notch filter f₀ +15%'), { ...g, notchF0Hz: g.notchF0Hz * 1.15 });
+  go(tr('Capteur retardé de 20 ms (bruit 2 mrad/s)', 'Sensor delayed by 20 ms (noise 2 mrad/s)'), g, { sensor: { gyroNoiseRadS: 0.002, attNoiseRad: 0.0005, delayMs: 20 } });
+  go(tr('Capteur retardé de 60 ms', 'Sensor delayed by 60 ms'), g, { sensor: { gyroNoiseRadS: 0.002, attNoiseRad: 0.0005, delayMs: 60 } });
+  go(tr('Servo de 5 Hz', '5 Hz servo'), g, { servoBandwidthHz: 5 });
+  go(tr('Servo de 3 Hz', '3 Hz servo'), g, { servoBandwidthHz: 3 });
   const w = data.id === 'micro' ? [6, 12] : [5, 10];
-  for (const x of w) go(`Vent moyen de ${x} m/s`, { ...g, windMS: x });
+  for (const x of w) go(tr(`Vent moyen de ${x} m/s`, `Mean wind of ${x} m/s`), { ...g, windMS: x });
   return { cases, nOk: cases.filter((c) => c.ok).length, n: cases.length };
 }
 
@@ -202,13 +202,13 @@ export function runReturnRobustness(data: BenchVehicleData, l: BenchLandingParam
   const cases: RobustnessCase[] = [];
   const go = (label: string, ll: BenchLandingParams, p: ReturnPerturbation = {}): void => {
     const r = runReturnBench(data, ll, p);
-    cases.push({ label, ok: r.ok, detail: `${r.result.outcome}, ${r.result.vContactMS.toFixed(1)} m/s, lat. ${r.result.vxContactMS.toFixed(1)} m/s, ${r.result.xContactM.toFixed(0)} m` });
+    cases.push({ label, ok: r.ok, detail: `${r.result.outcome}, ${r.result.vContactMS.toFixed(1)} m/s, ${tr('lat.', 'lat.')} ${r.result.vxContactMS.toFixed(1)} m/s, ${r.result.xContactM.toFixed(0)} m` });
   };
-  go('Réglage tel quel', l);
-  for (const w of [-2, 2]) go(`Vent horizontal ${w > 0 ? '+' : ''}${w} m/s`, { ...l, windHorizontalMS: l.windHorizontalMS + w });
-  for (const e of [-0.05, 0.05]) go(`Masse ${e > 0 ? '+' : ''}${e * 100} %`, l, { massErrorFrac: e });
-  for (const e of [-0.1, 0.1]) go(`Poussée ${e > 0 ? '+' : ''}${e * 100} %`, l, { thrustErrorFrac: e });
-  for (const e of [-0.05, 0.05]) go(`Traînée ${e > 0 ? '+' : ''}${e * 100} %`, l, { dragErrorFrac: e });
+  go(tr('Réglage tel quel', 'Tuning as is'), l);
+  for (const w of [-2, 2]) go(tr(`Vent horizontal ${w > 0 ? '+' : ''}${w} m/s`, `Horizontal wind ${w > 0 ? '+' : ''}${w} m/s`), { ...l, windHorizontalMS: l.windHorizontalMS + w });
+  for (const e of [-0.05, 0.05]) go(tr(`Masse ${e > 0 ? '+' : ''}${e * 100} %`, `Mass ${e > 0 ? '+' : ''}${e * 100}%`), l, { massErrorFrac: e });
+  for (const e of [-0.1, 0.1]) go(tr(`Poussée ${e > 0 ? '+' : ''}${e * 100} %`, `Thrust ${e > 0 ? '+' : ''}${e * 100}%`), l, { thrustErrorFrac: e });
+  for (const e of [-0.05, 0.05]) go(tr(`Traînée ${e > 0 ? '+' : ''}${e * 100} %`, `Drag ${e > 0 ? '+' : ''}${e * 100}%`), l, { dragErrorFrac: e });
   return { cases, nOk: cases.filter((c) => c.ok).length, n: cases.length };
 }
 
