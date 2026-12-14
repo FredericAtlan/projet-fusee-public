@@ -10,7 +10,7 @@ const seedModules = import.meta.glob('@data/artifacts/*.json', { eager: true, im
 >;
 
 function getSeedArtifacts(): ArtifactNode[] {
-  return Object.values(seedModules).filter((n) => n && typeof n.id === 'string').map(localizeArtifact);
+  return Object.values(seedModules).filter((n) => n && typeof n.id === 'string');
 }
 
 const SEED_IDS = new Set<string>(getSeedArtifacts().map((n) => n.id));
@@ -63,6 +63,23 @@ export interface LoadedArtifacts {
  * 1) API disque `/api/artifacts` (`data/artifacts/*.json`) sous `npm run dev` (partagé avec la CLI Node)
  * 2) Repli automatique sur `localStorage` + artefacts de référence embarqués en build statique.
  */
+/** Textes affichables des références embarquées : anglais selon la langue, sans jamais être mémorisés (ni sur disque ni en localStorage). */
+function displayed(list: ArtifactNode[]): ArtifactNode[] {
+  return list.map((n) => (SEED_IDS.has(n.id) ? localizeArtifact(n) : n));
+}
+
+/** Remet les textes d'origine (français) sur les références embarquées avant toute écriture. */
+function raw(nodes: readonly ArtifactNode[]): ArtifactNode[] {
+  const seeds = new Map(getSeedArtifacts().map((n) => [n.id, n] as const));
+  return nodes.map((n) => {
+    const s = seeds.get(n.id);
+    if (!s) return n;
+    const out: any = { ...n, label: s.label, provenance: { ...n.provenance, originNote: s.provenance.originNote } };
+    if ((s as any).study && (n as any).study) out.study = { ...(n as any).study, description: (s as any).study.description };
+    return out as ArtifactNode;
+  });
+}
+
 export async function loadArtifacts(): Promise<LoadedArtifacts> {
   if (import.meta.env.DEV) {
     try {
@@ -71,19 +88,20 @@ export async function loadArtifacts(): Promise<LoadedArtifacts> {
         const data = (await resp.json()) as { storage: string; artifacts: ArtifactNode[] };
         const merged = mergeById([getSeedArtifacts(), data.artifacts ?? []]);
         writeLocalStorage(merged);
-        return { storage: 'disk', artifacts: merged };
+        return { storage: 'disk', artifacts: displayed(merged) };
       }
     } catch {
       // Hors serveur Vite dev -> repli localStorage
     }
   }
   const merged = mergeById([getSeedArtifacts(), readLocalStorage()]);
-  return { storage: 'localStorage', artifacts: merged };
+  return { storage: 'localStorage', artifacts: displayed(merged) };
 }
 
 /** Sauvegarde un ou plusieurs artefacts (disque `data/artifacts/` si DEV + miroir `localStorage`). */
 export async function saveArtifacts(nodes: readonly ArtifactNode[]): Promise<{ storage: 'disk' | 'localStorage' }> {
-  const current = mergeById([getSeedArtifacts(), readLocalStorage(), nodes]);
+  const rawNodes = raw(nodes);
+  const current = mergeById([getSeedArtifacts(), readLocalStorage(), rawNodes]);
   writeLocalStorage(current);
 
   if (import.meta.env.DEV) {
@@ -91,7 +109,7 @@ export async function saveArtifacts(nodes: readonly ArtifactNode[]): Promise<{ s
       const resp = await fetch('/api/artifacts', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(nodes),
+        body: JSON.stringify(rawNodes),
       });
       if (resp.ok) {
         return { storage: 'disk' };
