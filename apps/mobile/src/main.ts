@@ -304,7 +304,9 @@ window.addEventListener('message', (e: MessageEvent) => {
   const d = e.data as { type?: string; state?: string; mode?: string; study?: string } | null;
   if (!d || d.type !== 'pf-cockpit' || !curRun) return;
   if ((d.mode && d.mode !== curRun.mode) || (d.study && d.study !== curRun.study)) return;
-  if (d.state === 'ready') showLoading(false);
+  if (d.state === 'idle') document.body.classList.add('sim-idle');
+  else if (d.state === 'active') document.body.classList.remove('sim-idle');
+  else if (d.state === 'ready') showLoading(false);
   else if (d.state === 'ended') { showLoading(false); ended = true; renderEndCard(); }
 });
 

@@ -177,3 +177,9 @@ body[data-run="1"][data-tab="sim"] .lang-host { display: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+/* Mode cinéma pendant la simulation : barre flottante et onglets se retirent avec le HUD du cockpit */
+.run-bar, .tabbar { transition: opacity .6s ease, transform .6s ease; }
+body.sim-idle .run-bar { opacity: 0; transform: translateY(-8px); pointer-events: none; }
+body.sim-idle .tabbar { opacity: 0; transform: translateY(8px); pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .run-bar, .tabbar { transition: none; } }

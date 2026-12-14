@@ -104,3 +104,9 @@ body.ro .ro-note:not([hidden]) {
   body.ro .transport-bar button { min-height: 32px; }
   body.ro .ro-end:not([hidden]) { top: 34%; }
 }
+
+/* Mode cinéma : les affichages se retirent après quelques secondes d'inactivité (la 3D reste intacte) */
+body.ro .hud-layer, body.ro .sv-bar { transition: opacity 0.6s ease; }
+body.ro.ro-idle .hud-layer, body.ro.ro-idle .sv-bar { opacity: 0; }
+body.ro.ro-idle .hud-layer *, body.ro.ro-idle .sv-bar * { pointer-events: none !important; }
+@media (prefers-reduced-motion: reduce) { body.ro .hud-layer, body.ro .sv-bar { transition: none; } }

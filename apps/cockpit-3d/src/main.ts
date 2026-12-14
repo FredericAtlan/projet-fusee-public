@@ -505,7 +505,7 @@ function updatePlayButton(): void {
 }
 
 // --- Mode lecture seule : messages vers / depuis l'app mobile (même origine uniquement) ---
-type RoState = 'ready' | 'ended' | 'unsupported';
+type RoState = 'ready' | 'ended' | 'unsupported' | 'idle' | 'active';
 let roEndedSent = false;
 
 function roPost(state: RoState, extra: Record<string, unknown> = {}): void {
@@ -1579,6 +1579,31 @@ if (RO) {
   });
 }
 let roLive = false;
+
+// Mode cinéma : après quelques secondes sans toucher l'écran, tous les affichages se retirent pour laisser la visualisation ;
+// le moindre contact les ramène. Actif seulement pendant la lecture (pas en pause, pas après la fin).
+const RO_IDLE_MS = 4000;
+let roIdleTimer = 0;
+let roIsIdle = false;
+function roSetIdle(idle: boolean): void {
+  if (idle === roIsIdle) return;
+  roIsIdle = idle;
+  document.body.classList.toggle('ro-idle', idle);
+  roPost(idle ? 'idle' : 'active');
+}
+function roArmIdle(): void {
+  window.clearTimeout(roIdleTimer);
+  roIdleTimer = window.setTimeout(() => {
+    if (roLive && playing && !roEndedSent) roSetIdle(true);
+    else roArmIdle();
+  }, RO_IDLE_MS);
+}
+if (RO) {
+  for (const evt of ['pointerdown', 'pointermove', 'touchstart', 'wheel', 'keydown'] as const) {
+    window.addEventListener(evt, () => { roSetIdle(false); roArmIdle(); }, { passive: true, capture: true });
+  }
+  roArmIdle();
+}
 
 async function boot(): Promise<void> {
   const loaded = await loadArtifacts();
