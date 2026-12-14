@@ -24,3 +24,23 @@ jobs:
         run: npx tsx packages/cli/src/index.ts e2e-batch
       - name: Build web
         run: npx vite build
+      - name: Archive du site
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist-web
+
+  deploiement:
+    # Publication GitHub Pages : uniquement sur le dépôt public, depuis main.
+    if: github.repository == 'FredericAtlan/projet-fusee-public' && github.ref == 'refs/heads/main' && github.event_name == 'push'
+    needs: verifier
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - id: deploiement
+        uses: actions/deploy-pages@v5
