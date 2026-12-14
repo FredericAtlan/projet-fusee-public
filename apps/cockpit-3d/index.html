@@ -2,12 +2,13 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title data-en="3D Cockpit + Live Controller — Rocket Project">Cockpit 3D + Régulateur Live — Projet Fusée</title>
   <link rel="stylesheet" href="../shared/theme.css" />
   <style>
     .workbench { display: grid; grid-template-columns: 1fr 390px; gap: 1rem; align-items: start; }
-    @media (max-width: 1120px) { .workbench { grid-template-columns: 1fr; } }
+    .workbench > * { min-width: 0; }
+    @media (max-width: 1120px) { .workbench { grid-template-columns: minmax(0, 1fr); } }
 
     .stage-wrap {
       position: relative;
@@ -223,6 +224,25 @@
     table.cmp { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 0.74rem; margin-top: 0.45rem; }
     table.cmp th, table.cmp td { border: 1px solid var(--border); padding: 0.28rem 0.4rem; text-align: right; }
     table.cmp th:first-child, table.cmp td:first-child { text-align: left; }
+
+    /* Téléphone : scène haute, HUD compact sur deux colonnes, panneau régulateur sous la scène */
+    @media (max-width: 700px) {
+      .stage-wrap { height: min(78dvh, 640px); min-height: 460px; border-radius: 14px; }
+      .hud-layer { padding: 0.4rem 0.4rem 3.1rem; }
+      .hud-top { display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem; }
+      .phase-ribbon { grid-column: 1 / -1; order: -1; justify-self: stretch; border-radius: 12px; padding: 0.2rem 0.4rem; }
+      .phase-pill { font-size: 0.58rem; letter-spacing: 0.04em; }
+      .hud-box { min-width: 0; padding: 0.32rem 0.45rem; font-size: 0.62rem; line-height: 1.3; }
+      .hud-title { font-size: 0.56rem; letter-spacing: 0.06em; flex-wrap: wrap; gap: 0.15rem; }
+      .hud-row { flex-wrap: wrap; gap: 0.1rem 0.4rem; }
+      .hud-bottom { flex-direction: column; align-items: stretch; gap: 0.4rem; }
+      .attitude-dial { width: 56px; height: 56px; align-self: flex-start; }
+      .transport-bar { flex-wrap: wrap; padding: 0.4rem 0.5rem; }
+      .transport-bar button { min-height: 38px; }
+      .transport-bar input[type="range"] { flex: 1 1 100%; order: 5; min-width: 0; }
+      .reg-panel { max-height: none; overflow: visible; }
+      .workbench { gap: 0.75rem; }
+    }
   </style>
 </head>
 <body>

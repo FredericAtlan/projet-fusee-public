@@ -145,14 +145,14 @@ export function mountTuningBench(root: HTMLElement, badge: HTMLElement): void {
     const hyp = hypothesesFor(veh);
     root.innerHTML = `
       <style>
-        .bench-grid{display:grid;grid-template-columns:minmax(260px,320px) 1fr;gap:16px}
+        .bench-grid{display:grid;grid-template-columns:minmax(260px,320px) 1fr;gap:16px}.bench-grid>*{min-width:0}.bench-card{min-width:0}.bench-chart svg,.bench-card svg,.bench-card canvas{max-width:100%;height:auto}
         .bench-card{background:rgba(20,30,48,.8);border:1px solid #2b3a55;border-radius:10px;padding:12px;margin-bottom:12px}
         .bench-card h3{margin:0 0 8px;color:var(--accent)}
         .bench-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:5px 0;font-size:.85rem}
         .bench-row input[type=number]{width:84px}
         .bench-table{width:100%;border-collapse:collapse;font-size:.82rem}
         .bench-table td,.bench-table th{padding:4px 6px;border-bottom:1px solid #22304a;text-align:left}
-        .bench-charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;margin-top:10px}
+        .bench-charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:10px;margin-top:10px}
         .bench-chart b{font-size:.8rem}
         .bench-hyp td{font-size:.74rem;vertical-align:top}
         .bench-exp{border:1px solid #22304a;border-radius:8px;padding:6px 10px;margin:6px 0}

@@ -128,6 +128,15 @@ function ensureViewStyles(): void {
       font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
     }
     .sv-triad-lbl { font-size: 0.58rem; color: #94a3b8; font-weight: 700; letter-spacing: 0.04em; }
+    @media (max-width: 700px) {
+      .sv-bar.floating {
+        top: auto; bottom: 0.4rem; left: 0.4rem; right: 0.4rem; transform: none;
+        flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 4px 6px;
+      }
+      .sv-bar.floating::-webkit-scrollbar { display: none; }
+      .sv-bar button { min-height: 32px; white-space: nowrap; flex: 0 0 auto; }
+      .sv-scalebar, .sv-triad { display: none !important; }
+    }
     .sv-fs-target:fullscreen,
     .sv-fs-target:-webkit-full-screen,
     .sv-fs-target.sv-fs-fallback {

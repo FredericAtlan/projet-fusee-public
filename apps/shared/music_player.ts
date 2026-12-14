@@ -4,7 +4,7 @@
  * Piste par défaut : 03_Galaxies.mp3 (cache local instantané si présent, repli streaming Archive.org).
  */
 
-import { applyStaticI18n, mountLangSwitch } from './i18n_dom.js';
+import { applyStaticI18n, mountLangSwitch, mountMobileNav } from './i18n_dom.js';
 import { tr } from '@projetfusee/specs';
 
 export interface EchoesTrack {
@@ -154,6 +154,7 @@ export function mountHeaderMusicPlayer(): void {
   const header = document.querySelector('header.topbar');
   if (!header) return;
   mountLangSwitch(header as HTMLElement);
+  mountMobileNav(header as HTMLElement);
 
   const st = loadState();
   const audio = new Audio();

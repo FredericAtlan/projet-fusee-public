@@ -52,7 +52,9 @@ const VEHICLE_META: Record<
 let allNodes: ArtifactNode[] = [];
 let selectedStudyId: string | null = null;
 let padHero: PadHeroController | null = null;
-let drawerCollapsed = false;
+/** Téléphone : la liste est une feuille basse, repliée au départ pour laisser la scène 3D en vedette. */
+const phoneLayout = (): boolean => window.matchMedia('(max-width: 700px)').matches;
+let drawerCollapsed = phoneLayout();
 
 /** Mémorise quels accordéons (studyId:section) sont ouverts pour ne pas les refermer au changement de sélection. */
 const openAccordions = new Set<string>();
@@ -142,7 +144,7 @@ function updateHeroForStudy(study: ArtifactNode | undefined): void {
     });
     syncDayCycleUi(17.65, true);
     const drawer = el('library-drawer');
-    padHero.setLeftOverlayWidthPx(drawerCollapsed ? 0 : drawer.offsetWidth + 24);
+    padHero.setLeftOverlayWidthPx(drawerCollapsed || phoneLayout() ? 0 : drawer.offsetWidth + 24);
   } else {
     padHero.setVehicle(vId);
   }
@@ -374,12 +376,17 @@ el('btn-cam-autorot').addEventListener('click', () => {
   btn.classList.toggle('primary', next);
 });
 
+if (drawerCollapsed) {
+  el('library-drawer').classList.add('collapsed');
+  el('btn-toggle-drawer').textContent = tr('Afficher liste', 'Show list');
+}
+
 el('btn-toggle-drawer').addEventListener('click', () => {
   drawerCollapsed = !drawerCollapsed;
   const drawer = el('library-drawer');
   drawer.classList.toggle('collapsed', drawerCollapsed);
   el('btn-toggle-drawer').textContent = drawerCollapsed ? tr('Afficher liste', 'Show list') : tr('Masquer liste', 'Hide list');
-  padHero?.setLeftOverlayWidthPx(drawerCollapsed ? 0 : drawer.offsetWidth + 24);
+  padHero?.setLeftOverlayWidthPx(drawerCollapsed || phoneLayout() ? 0 : drawer.offsetWidth + 24);
 });
 
 el('btn-day-auto').addEventListener('click', () => {

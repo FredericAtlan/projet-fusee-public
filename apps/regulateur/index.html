@@ -2,12 +2,12 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title data-en="GNC controller (17 states) — Rocket Project">Régulateur GNC (17 états) — Projet Fusée</title>
   <link rel="stylesheet" href="../shared/theme.css" />
   <style>
     .layout { display: grid; grid-template-columns: 320px 1fr; gap: 1rem; align-items: start; }
-    @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+    @media (max-width: 960px) { .layout { grid-template-columns: minmax(0, 1fr); } }
     .sweep-table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 0.78rem; margin-top: 0.5rem; }
     .sweep-table th, .sweep-table td { border: 1px solid var(--border); padding: 0.32rem 0.45rem; text-align: center; }
     .cell-ok { background: rgba(52, 211, 153, 0.22); color: var(--ok); }

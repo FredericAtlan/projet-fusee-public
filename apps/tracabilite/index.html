@@ -2,12 +2,12 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title data-en="Artifact traceability (DAG graph) — Rocket Project">Traçabilité des artefacts (Graphe DAG) — Projet Fusée</title>
   <link rel="stylesheet" href="../shared/theme.css" />
   <style>
     .trace-layout { display: grid; grid-template-columns: 1fr 370px; gap: 1rem; align-items: start; }
-    @media (max-width: 1080px) { .trace-layout { grid-template-columns: 1fr; } }
+    @media (max-width: 1080px) { .trace-layout { grid-template-columns: minmax(0, 1fr); } }
     .dag-wrap {
       background: #070d18;
       border: 1px solid var(--border);

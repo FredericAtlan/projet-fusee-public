@@ -2,13 +2,14 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title data-en="1. Case study library — Rocket Project">1. Bibliothèque des cas d'études — Projet Fusée</title>
   <link rel="stylesheet" href="./shared/theme.css" />
   <style>
     html, body {
       overflow: hidden;
       height: 100vh;
+      height: 100dvh;
     }
 
     /* Fond 3D interactif plein écran sur pas de tir */
@@ -316,17 +317,52 @@
     @media (max-width: 960px) {
       .home-overlay {
         flex-direction: column;
-        justify-content: flex-end;
+        justify-content: space-between;
       }
       .library-drawer {
+        order: 2;
         width: 100%;
         min-width: 0;
         max-height: 55vh;
       }
       .pad-hud {
+        order: 1;
         align-self: stretch;
         max-width: none;
       }
+    }
+
+    /* Téléphone : la scène 3D est la vedette ; HUD compact en haut, liste en feuille basse repliable */
+    @media (max-width: 700px) {
+      .home-overlay {
+        padding: 0.5rem max(0.5rem, env(safe-area-inset-right, 0px)) max(0.5rem, env(safe-area-inset-bottom, 0px)) max(0.5rem, env(safe-area-inset-left, 0px));
+        gap: 0.5rem;
+      }
+      .library-drawer {
+        max-height: 58dvh;
+        border-radius: 18px 18px 12px 12px;
+        padding: 0.75rem;
+        gap: 0.6rem;
+        box-shadow: 0 -10px 36px rgba(0, 0, 0, 0.5);
+      }
+      .library-drawer.collapsed {
+        transform: translateY(115%);
+      }
+      .drawer-header h1 { font-size: 1.02rem; }
+      .drawer-actions button, .drawer-actions label { min-height: 40px; }
+      .mini-stats { grid-template-columns: repeat(4, 1fr); }
+      .pad-hud {
+        padding: 0.5rem 0.65rem;
+        gap: 0.3rem;
+        border-radius: 14px;
+      }
+      .pad-hud-specs, .pad-hud-hint, .day-cycle-row input[type="range"] { display: none; }
+      .pad-hud-title { font-size: 0.8rem; }
+      .pad-hud-controls { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+      .pad-hud-controls::-webkit-scrollbar { display: none; }
+      .pad-hud-controls button, .day-cycle-row button { min-height: 36px; white-space: nowrap; }
+      .day-cycle-row { padding-top: 0.25rem; justify-content: space-between; }
+      .day-cycle-clock { min-width: 0; }
     }
   </style>
 </head>
