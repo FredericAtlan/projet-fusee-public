@@ -4,11 +4,17 @@
 
 🎬 **Vidéo de présentation** (1 min 53, en anglais) : https://youtu.be/matKofRKRHw
 
+📖 **Article** : https://fredericatlan.github.io/blog/projet-fusee-simulateur-lanceur.html
+
+▶️ **Essayer en ligne** : https://fredericatlan.github.io/projet-fusee-public/
+
 Simulateur de lanceur spatial **pédagogique** : régler des contrôleurs de **décollage** et de **retour au sol** pour deux appareils (Falcon 9 Block 5 et micro-lanceur de 19 m), avec des marges de stabilité, des critères de pose et une page de vérification recalculable dans le navigateur.
 
-- **Banc de réglage** : un jeu de gains, deux appareils, décollage et retour, critères, courbes, animation du retour, parcours pédagogique de huit expériences.
+- **Banc de réglage** : un jeu de gains, deux appareils, décollage et retour, critères, courbes, animation du retour, parcours pédagogique de neuf expériences.
+- **PID contre réseau de neurones** : mêmes scénarios, mêmes critères (étape 2c ⑥). Le réseau entraîné pose 4 fois sur 4, mais sur les scénarios qui l'ont entraîné.
+- **Sur téléphone** : les vraies simulations 3D en lecture seule ; le réglage se fait sur ordinateur. Interface en français et en anglais.
 - **Noyau 6-DOF** en TypeScript (atmosphère, aérodynamique, flexion, ballottement, actionneur, vent, rotation de la Terre, retour propulsif).
-- **120 épreuves de vérification** recalculables dans l'application et plus de 220 tests ; des mutants du code joués pour s'assurer que les épreuves détectent les défauts.
+- **130 épreuves de vérification** recalculables dans l'application et 290 tests automatisés ; des mutants du code joués pour s'assurer que les épreuves détectent les défauts.
 - **Honnêteté** : aucune télémétrie réelle n'a validé les résultats ; les valeurs sans source sont listées avec leur effet mesuré (`packages/analysis/src/hypotheses_registry.ts`, affiché dans le banc).
 
 Démarrage : [Docs/guide-prise-en-main.md](Docs/guide-prise-en-main.md). Licence : MIT.
