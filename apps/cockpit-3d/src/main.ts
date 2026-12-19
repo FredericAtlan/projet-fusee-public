@@ -65,6 +65,8 @@ import {
   createSimRunArtifact,
   evaluateExactMargins17,
   runPrecomputeAscentBatchArtifacts,
+  SWEEP_TO_F9_KP_SCALE,
+  SWEEP_TO_F9_KD_SCALE,
   runPrecomputeLandingBatchArtifacts,
 } from '@projetfusee/analysis';
 import { loadArtifacts, saveArtifacts } from '../../shared/artifacts_client.js';
@@ -595,8 +597,8 @@ function updateAscentMarginsReadout(): void {
     rocket17,
     ema17,
     {
-      kp: ascentParams.kp / 3.75,
-      kd: ascentParams.kd / 3.6,
+      kp: ascentParams.kp / SWEEP_TO_F9_KP_SCALE,
+      kd: ascentParams.kd / SWEEP_TO_F9_KD_SCALE,
       notchF0Hz: ascentParams.notchF0Hz,
       notchZetaNum: ascentParams.notchZetaNum,
       notchZetaDen: ascentParams.notchZetaDen,

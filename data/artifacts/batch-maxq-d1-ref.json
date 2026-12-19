@@ -9,7 +9,7 @@
   ],
   "vehicleId": "veh-generique-n2",
   "provenance": {
-    "createdAtIso": "2026-12-09T20:05:23.467Z",
+    "createdAtIso": "2026-12-19T16:25:58.673Z",
     "createdBy": "cli",
     "originNote": "Balayage headless 5×4 points (17 états, D1=true)"
   },
@@ -20,8 +20,8 @@
     "bestKp": 1.2,
     "bestKd": 1,
     "bestLfgmDb": 6.58,
-    "bestHfgmDb": 8.05,
-    "bestPmDeg": 37.9,
-    "bestDmMs": 127.9
+    "bestHfgmDb": 8.03,
+    "bestPmDeg": 38,
+    "bestDmMs": 128
   }
 }

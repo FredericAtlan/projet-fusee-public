@@ -17,4 +17,4 @@ Simulateur de lanceur spatial **pédagogique** : régler des contrôleurs de **d
 - **130 épreuves de vérification** recalculables dans l'application (au dernier recalcul : 128 réussies, 2 défauts connus, 0 échec) et 290 tests automatisés ; des mutants du code joués pour vérifier que les épreuves détectent les défauts.
 - **Honnêteté** : aucune télémétrie réelle n'a validé les résultats ; les valeurs sans source sont listées avec leur effet mesuré (`packages/analysis/src/hypotheses_registry.ts`, affiché dans le banc).
 
-Démarrage : [Docs/guide-prise-en-main.md](Docs/guide-prise-en-main.md). Notes de la dernière version : [Docs/notes-de-version-0.3.1.md](Docs/notes-de-version-0.3.1.md). Licence : MIT.
+Démarrage : [Docs/guide-prise-en-main.md](Docs/guide-prise-en-main.md). Notes de la dernière version : [Docs/notes-de-version-0.3.2.md](Docs/notes-de-version-0.3.2.md). Licence : MIT.

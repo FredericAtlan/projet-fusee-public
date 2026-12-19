@@ -48,6 +48,9 @@ import {
   DEFAULT_RETURN_PHYSICS_FLAGS,
   PRESET_PHYSICS_N3,
   batchReportToCsv,
+  buildBenchData,
+  defaultGains,
+  runAscentBench,
   checkSeriesAgainstNasaEnvelope,
   computeSeriesError,
   createSimRunArtifact,
@@ -130,6 +133,52 @@ function cmdAudit(): number {
     console.error(`  [${issue.severity}] ${issue.code} (${issue.signal}): ${issue.message}`);
   }
   return report.ok ? 0 : 1;
+}
+
+/** S2 : ascension N2 du noyau contre la référence (data/reference/s2_ascent_n2.csv). */
+function runS2Ascent(propSpec: ReturnType<typeof parsePropulsionTableSpec>, verbose: boolean) {
+  const kernel = new RocketKernel();
+  // 4. S2 Ascension N2 (virage gravitaire + creux de poussée + Jorgensen)
+  const veh = parseVehicleSpec(
+    JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'data/vehicles/generique.json'), 'utf-8')),
+  );
+  const s2Csv = parseNumericCsv(
+    fs.readFileSync(path.join(REPO_ROOT, 'data/reference/s2_ascent_n2.csv'), 'utf-8'),
+  );
+  const s2Scenario: ScenarioSpec = {
+    id: 'S2',
+    title: 'Ascension N2',
+    initial: { latDeg: 28.5, lonDeg: -80.6, altM: 0.0, azimuthDeg: 90.0, pitchDeg: 90.0 },
+    flags: { ...DEFAULT_N1_FLAGS, aeroModel: 'jorgensen', transonicDragBump: true },
+    propulsionMode: 'steady_only',
+    dtInternalS: 0.01,
+    prngSeed: 2026,
+  };
+  let view = kernel.reset(veh, s2Scenario, createProgrammeN2Controller(0.92, 0.67), propSpec);
+  const s2Times: number[] = [0.0];
+  const s2Alt: number[] = [view.diag[DIAG_INDEX.ALT_M]!];
+  const s2Mass: number[] = [view.state[STATE_INDEX.MASS]!];
+  let maxQSim = view.diag[DIAG_INDEX.Q_DYN_PA]!;
+  for (let i = 1; i < s2Csv.rows.length; i += 1) {
+    const dt = s2Csv.rows[i]!['t_s']! - s2Csv.rows[i - 1]!['t_s']!;
+    view = kernel.step_frame(dt);
+    s2Times.push(view.t);
+    s2Alt.push(view.diag[DIAG_INDEX.ALT_M]!);
+    s2Mass.push(view.state[STATE_INDEX.MASS]!);
+    if (view.diag[DIAG_INDEX.Q_DYN_PA]! > maxQSim) {
+      maxQSim = view.diag[DIAG_INDEX.Q_DYN_PA]!;
+    }
+    if (verbose && [20, 30, 35, 46, 65, 74.75, 75, 75.25, 80, 120].includes(s2Csv.rows[i]!['t_s']!)) {
+      console.log(
+        `  S2 t=${s2Csv.rows[i]!['t_s']}s | dm=${(view.state[STATE_INDEX.MASS]! - s2Csv.rows[i]!['mass_kg']!).toFixed(5)} kg | dAlt=${(view.diag[DIAG_INDEX.ALT_M]! - s2Csv.rows[i]!['alt_m']!).toFixed(4)} m | dQ=${(view.diag[DIAG_INDEX.Q_DYN_PA]! - s2Csv.rows[i]!['q_dyn_pa']!).toFixed(3)} Pa`,
+      );
+    }
+  }
+  const s2AltErr = computeSeriesError(s2Times, s2Alt, s2Csv.rows.map((r) => r['alt_m']!), 100.0);
+  const s2MassErr = computeSeriesError(s2Times, s2Mass, s2Csv.rows.map((r) => r['mass_kg']!));
+  const maxQRef = Math.max(...s2Csv.rows.map((r) => r['q_dyn_pa']!));
+  const maxQDiff = Math.abs(maxQSim - maxQRef);
+  return { s2AltErr, s2MassErr, maxQDiff };
 }
 
 function cmdVerify(): number {
@@ -233,43 +282,7 @@ function cmdVerify(): number {
   const veh = parseVehicleSpec(
     JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'data/vehicles/generique.json'), 'utf-8')),
   );
-  const s2Csv = parseNumericCsv(
-    fs.readFileSync(path.join(REPO_ROOT, 'data/reference/s2_ascent_n2.csv'), 'utf-8'),
-  );
-  const s2Scenario: ScenarioSpec = {
-    id: 'S2',
-    title: 'Ascension N2',
-    initial: { latDeg: 28.5, lonDeg: -80.6, altM: 0.0, azimuthDeg: 90.0, pitchDeg: 90.0 },
-    flags: { ...DEFAULT_N1_FLAGS, aeroModel: 'jorgensen', transonicDragBump: true },
-    propulsionMode: 'steady_only',
-    dtInternalS: 0.01,
-    prngSeed: 2026,
-  };
-  view = kernel.reset(veh, s2Scenario, createProgrammeN2Controller(0.92, 0.67), propSpec);
-  const s2Times: number[] = [0.0];
-  const s2Alt: number[] = [view.diag[DIAG_INDEX.ALT_M]!];
-  const s2Mass: number[] = [view.state[STATE_INDEX.MASS]!];
-  let maxQSim = view.diag[DIAG_INDEX.Q_DYN_PA]!;
-  const verbose = process.argv.includes('--verbose');
-  for (let i = 1; i < s2Csv.rows.length; i += 1) {
-    const dt = s2Csv.rows[i]!['t_s']! - s2Csv.rows[i - 1]!['t_s']!;
-    view = kernel.step_frame(dt);
-    s2Times.push(view.t);
-    s2Alt.push(view.diag[DIAG_INDEX.ALT_M]!);
-    s2Mass.push(view.state[STATE_INDEX.MASS]!);
-    if (view.diag[DIAG_INDEX.Q_DYN_PA]! > maxQSim) {
-      maxQSim = view.diag[DIAG_INDEX.Q_DYN_PA]!;
-    }
-    if (verbose && [20, 30, 35, 46, 65, 74.75, 75, 75.25, 80, 120].includes(s2Csv.rows[i]!['t_s']!)) {
-      console.log(
-        `  S2 t=${s2Csv.rows[i]!['t_s']}s | dm=${(view.state[STATE_INDEX.MASS]! - s2Csv.rows[i]!['mass_kg']!).toFixed(5)} kg | dAlt=${(view.diag[DIAG_INDEX.ALT_M]! - s2Csv.rows[i]!['alt_m']!).toFixed(4)} m | dQ=${(view.diag[DIAG_INDEX.Q_DYN_PA]! - s2Csv.rows[i]!['q_dyn_pa']!).toFixed(3)} Pa`,
-      );
-    }
-  }
-  const s2AltErr = computeSeriesError(s2Times, s2Alt, s2Csv.rows.map((r) => r['alt_m']!), 100.0);
-  const s2MassErr = computeSeriesError(s2Times, s2Mass, s2Csv.rows.map((r) => r['mass_kg']!));
-  const maxQRef = Math.max(...s2Csv.rows.map((r) => r['q_dyn_pa']!));
-  const maxQDiff = Math.abs(maxQSim - maxQRef);
+  const { s2AltErr, s2MassErr, maxQDiff } = runS2Ascent(propSpec, process.argv.includes('--verbose'));
   const s2Ok = s2AltErr.maxRelError < 1e-4 && s2MassErr.maxAbsError < 1e-2 && maxQDiff < 50.0;
   console.log(
     `[S2 Ascent N2]  ${s2Ok ? 'PASS' : 'FAIL'} | alt rel: ${(s2AltErr.maxRelError * 100).toFixed(5)} % (max ${s2AltErr.maxAbsError.toFixed(3)} m @ t=${s2AltErr.worstTimeS}s) | ${tr('masse', 'mass')}: ${s2MassErr.maxAbsError.toExponential(3)} kg @ t=${s2MassErr.worstTimeS}s | Max-Q diff: ${maxQDiff.toFixed(2)} Pa`,
@@ -557,6 +570,25 @@ function cmdBatch(campaignArg?: string): number {
   return 0;
 }
 
+/** Pires marges des points de vol retenus par le banc, pour les gains par défaut de l'appareil (ceux qui sont enregistrés). */
+function benchAscentMetrics(data: ReturnType<typeof buildBenchData>) {
+  const r = runAscentBench(data, defaultGains(data.id));
+  const points = (r.margins ?? []).filter((m) => data.id === 'falcon9' || ['post_liftoff', 'pre_maxq', 'maxq', 'après Max-Q'].includes(m.point.name));
+  if (points.length === 0) throw new Error(`aucune marge calculée pour ${data.id}`);
+  const worst = (f: (m: (typeof points)[number]['margins']) => number, digits: number) => Number(Math.min(...points.map((p) => f(p.margins))).toFixed(digits));
+  return {
+    ok: r.ok,
+    metrics: {
+      lfgmDb: worst((m) => m.lfgmDb, 2),
+      hfgmDb: worst((m) => m.hfgmDb, 2),
+      pmDeg: worst((m) => m.phaseMarginDeg, 1),
+      dmMs: worst((m) => m.delayMarginMs, 1),
+      flightPoints: points.length,
+      compliant: r.ok,
+    },
+  };
+}
+
 function cmdSeedArtifacts(): number {
   const outDir = path.join(REPO_ROOT, 'data/artifacts');
   fs.mkdirSync(outDir, { recursive: true });
@@ -590,6 +622,19 @@ function cmdSeedArtifacts(): number {
     fs.readFileSync(path.join(REPO_ROOT, 'data/campaigns/falcon9_enveloppe_atterrissage.json'), 'utf-8'),
   );
 
+  const s2 = runS2Ascent(propGen, false);
+  const microAsc = benchAscentMetrics(buildBenchData('micro', vehGen, propGen, f9.firstStageReturn!));
+  const f9Asc = benchAscentMetrics(buildBenchData('falcon9', f9, propGen, f9.firstStageReturn!));
+  const landGrid = runFalcon9LandingGridBatch(f9.firstStageReturn!, f9GridCfg);
+  const fullChamp = runFullReturnChampionship(f9.firstStageReturn!, [new ConvexFreeTfGuidance()]);
+  const fullCases = fullChamp.entries[0]!.cases;
+  const fullPass = fullCases.filter((c) => c.result.outcome === 'pose').length;
+  const convexCells = landGrid.cells.filter((c) => c.guidanceName === 'convex-free-tf');
+  // Décalage maximal posé sans vent, et score sur toute la grille (vents compris) : les deux, pour ne pas lire l'un pour l'autre.
+  const maxOffsetM = Math.max(0, ...convexCells.filter((c) => c.windMS === 0 && c.outcome === 'pose').map((c) => Math.abs(c.x0M)));
+  const gridPass = `${convexCells.filter((c) => c.outcome === 'pose').length}/${convexCells.length}`;
+  const springLaw = landGrid.summaryByLaw.find((l) => l.guidanceName === 'closed-form-spring')!;
+
   const now = new Date().toISOString();
   const nodes: ArtifactNode[] = [
     {
@@ -606,7 +651,7 @@ function cmdSeedArtifacts(): number {
         originNote: 'data/vehicles/generique.json + table 0D Python',
         command: 'npm run cli -- seed-artifacts',
       },
-      metrics: { m0Kg: vehGen.mass.m0Kg, lengthM: vehGen.geometry.lengthM, s2AltErrMm: 0.6 },
+      metrics: { m0Kg: vehGen.mass.m0Kg, lengthM: vehGen.geometry.lengthM, s2AltErrMm: Number((s2.s2AltErr.maxAbsError * 1000).toFixed(2)) },
     },
     {
       schemaVersion: '1.0',
@@ -670,6 +715,9 @@ function cmdSeedArtifacts(): number {
     ...ascentPre.paramNode,
     label: `Générique N2 — Ascension calibrée Max-Q D1 (kp=${DEFAULT_GENERIQUE_ASCENT_PARAMS.kp}, kd=${DEFAULT_GENERIQUE_ASCENT_PARAMS.kd})`,
     vehicleId: 'veh-generique-n2',
+    status: microAsc.ok ? 'verified' : 'warn',
+    provenance: { createdAtIso: now, createdBy: 'cli', originNote: 'Gains par défaut du banc (micro-lanceur) ; marges calculées par le banc, pire point de vol', command: 'npm run cli -- seed-artifacts' },
+    metrics: microAsc.metrics,
     params: { ...DEFAULT_GENERIQUE_ASCENT_PARAMS },
   };
   const f9AscentParam: ArtifactNode = {
@@ -677,16 +725,16 @@ function cmdSeedArtifacts(): number {
     id: 'param-ascent-f9-ref',
     kind: 'param_set',
     label: `Falcon 9 Ascension — Nominale calibrée (kp=${DEFAULT_FALCON9_ASCENT_PARAMS.kp}, kd=${DEFAULT_FALCON9_ASCENT_PARAMS.kd})`,
-    status: 'verified',
+    status: f9Asc.ok ? 'verified' : 'warn',
     parentIds: [studyF9.id, 'batch-maxq-d1-ref'],
     vehicleId: 'veh-falcon9-b5',
     provenance: {
       createdAtIso: now,
       createdBy: 'cli',
-      originNote: 'Gains adaptés à l’inertie Falcon 9 (I_yy = 1,8e8 kg·m²) + marges D1 vérifiées',
+      originNote: 'Gains par défaut du banc (Falcon 9) ; marges calculées par le banc, pire des points de la trajectoire simulée. Le balayage batch-maxq-d1-ref (micro-lanceur) n’est pas la source de ces valeurs',
       command: 'npm run cli -- seed-artifacts',
     },
-    metrics: ascentPre.paramNode.metrics,
+    metrics: f9Asc.metrics,
     params: { ...DEFAULT_FALCON9_ASCENT_PARAMS },
   };
   nodes.push(
@@ -704,6 +752,9 @@ function cmdSeedArtifacts(): number {
     ...landPre.paramNode,
     label: 'Falcon 9 Atterrissage — Forme fermée (ZEM/ZEV + ressort)',
     vehicleId: 'veh-falcon9-b5',
+    status: springLaw.successRate >= 0.7 ? 'verified' : 'warn',
+    provenance: { createdAtIso: now, createdBy: 'cli', originNote: 'Loi à forme fermée évaluée dans batch-f9-enveloppe-ref', command: 'npm run cli -- seed-artifacts' },
+    metrics: { guidanceLaw: 'closed-form-spring', successPct: Math.round(springLaw.successRate * 100), meanPropKg: Math.round(springLaw.meanPropellantKg) },
     params: { ...DEFAULT_FALCON9_LANDING_SPRING_PARAMS },
   };
   const convexParam: ArtifactNode = {
@@ -717,10 +768,10 @@ function cmdSeedArtifacts(): number {
     provenance: {
       createdAtIso: now,
       createdBy: 'cli',
-      originNote: 'Sélectionné depuis batch-f9-enveloppe-ref (pose +225 m & 5/5 retour complet)',
+      originNote: `Loi convexe évaluée dans batch-f9-enveloppe-ref (pose jusqu’à ${maxOffsetM} m d’écart sans vent ; ${gridPass} cas de la grille avec vents ; ${fullPass}/${fullCases.length} retours complets)`,
       command: 'npm run cli -- seed-artifacts',
     },
-    metrics: { guidanceLaw: 'convex-free-tf', fullReturnPass: '5/5', extremeOffsetM: 225 },
+    metrics: { guidanceLaw: 'convex-free-tf', fullReturnPass: `${fullPass}/${fullCases.length}`, extremeOffsetM: maxOffsetM, gridPass },
     params: { ...DEFAULT_FALCON9_LANDING_CONVEX_PARAMS },
   };
   nodes.push(
@@ -749,7 +800,6 @@ function cmdSeedArtifacts(): number {
     id: 'run-f9-ascent-ref',
   });
 
-  const fullChamp = runFullReturnChampionship(f9.firstStageReturn!, [new ConvexFreeTfGuidance()]);
   const nomFull = fullChamp.entries[0]!.cases[0]!.result;
   nodes.push({
     ...createSimRunArtifact(

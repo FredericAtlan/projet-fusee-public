@@ -7,7 +7,7 @@
   "parentIds": [],
   "vehicleId": "veh-falcon9-b5",
   "provenance": {
-    "createdAtIso": "2026-12-09T20:05:23.310Z",
+    "createdAtIso": "2026-12-19T16:25:58.615Z",
     "createdBy": "cli",
     "originNote": "data/vehicles/falcon9.json (officiel spacex.com + hypothèses internes)",
     "command": "npm run cli -- seed-artifacts"

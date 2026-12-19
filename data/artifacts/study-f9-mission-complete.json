@@ -9,13 +9,13 @@
   ],
   "vehicleId": "veh-falcon9-b5",
   "provenance": {
-    "createdAtIso": "2026-12-09T20:05:23.311Z",
+    "createdAtIso": "2026-12-19T16:25:58.615Z",
     "createdBy": "cli",
     "originNote": "Cas d’étude de référence (Ascension 6-DOF LC-39A -> MECO + Retour 180° + Hoverslam)"
   },
   "metrics": {
     "vehicleId": "veh-falcon9-b5",
-    "activePhysics": 13,
+    "activePhysics": 14,
     "d1AeroFlex": true,
     "retroScreening": true,
     "gridFinTransonic": true
@@ -37,7 +37,8 @@
       "flexBending3D": true,
       "tailWagsDog": true,
       "emaActuator5thOrder": true,
-      "imuModalSlope": true
+      "imuModalSlope": true,
+      "cgCpMigration": true
     },
     "returnPhysicsFlags": {
       "enableRetroScreening": true,

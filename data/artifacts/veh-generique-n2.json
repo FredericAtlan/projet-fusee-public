@@ -7,7 +7,7 @@
   "parentIds": [],
   "vehicleId": "veh-generique-n2",
   "provenance": {
-    "createdAtIso": "2026-12-09T20:05:23.310Z",
+    "createdAtIso": "2026-12-19T16:25:58.615Z",
     "createdBy": "cli",
     "originNote": "data/vehicles/generique.json + table 0D Python",
     "command": "npm run cli -- seed-artifacts"
@@ -15,6 +15,6 @@
   "metrics": {
     "m0Kg": 18500,
     "lengthM": 19,
-    "s2AltErrMm": 0.6
+    "s2AltErrMm": 0.65
   }
 }

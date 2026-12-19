@@ -9,13 +9,13 @@
   ],
   "vehicleId": "veh-generique-n2",
   "provenance": {
-    "createdAtIso": "2026-12-09T20:05:23.311Z",
+    "createdAtIso": "2026-12-19T16:25:58.615Z",
     "createdBy": "cli",
     "originNote": "Cas d’étude de référence N2/N3 (charges aéro réparties 6 tronçons D1, EMA ordre 5, notch 3,6 Hz)"
   },
   "metrics": {
     "vehicleId": "veh-generique-n2",
-    "activePhysics": 13,
+    "activePhysics": 14,
     "d1AeroFlex": true,
     "retroScreening": true,
     "gridFinTransonic": true
@@ -37,7 +37,8 @@
       "flexBending3D": true,
       "tailWagsDog": true,
       "emaActuator5thOrder": true,
-      "imuModalSlope": true
+      "imuModalSlope": true,
+      "cgCpMigration": true
     },
     "returnPhysicsFlags": {
       "enableRetroScreening": true,

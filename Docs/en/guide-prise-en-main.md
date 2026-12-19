@@ -57,7 +57,7 @@ In the margins table, the **Nichols** column is an informative warning (the curv
 
 ## Other documents
 - Code architecture: [architecture-ts.md](architecture-ts.md); technical article: [article-projet-fusee.md](article-projet-fusee.md).
-- Release notes: [0.2.0](notes-de-version-0.2.0.md), [0.2.1](notes-de-version-0.2.1.md), [0.2.2](notes-de-version-0.2.2.md), [0.2.3](notes-de-version-0.2.3.md), [0.2.4](notes-de-version-0.2.4.md), [0.3.0](notes-de-version-0.3.0.md), [0.3.1](notes-de-version-0.3.1.md).
+- Release notes: [0.2.0](notes-de-version-0.2.0.md), [0.2.1](notes-de-version-0.2.1.md), [0.2.2](notes-de-version-0.2.2.md), [0.2.3](notes-de-version-0.2.3.md), [0.2.4](notes-de-version-0.2.4.md), [0.3.0](notes-de-version-0.3.0.md), [0.3.1](notes-de-version-0.3.1.md), [0.3.2](notes-de-version-0.3.2.md).
 
 ## Going further
 - The known limits of each version are listed at the end of its release notes.

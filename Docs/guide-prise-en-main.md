@@ -57,7 +57,7 @@ Dans le tableau des marges, la colonne **Nichols** est une alerte informative (l
 
 ## Autres documents
 - Architecture du code : [architecture-ts.md](architecture-ts.md) ; article technique : [article-projet-fusee.md](article-projet-fusee.md).
-- Notes de version : [0.2.0](notes-de-version-0.2.0.md), [0.2.1](notes-de-version-0.2.1.md), [0.2.2](notes-de-version-0.2.2.md), [0.2.3](notes-de-version-0.2.3.md), [0.2.4](notes-de-version-0.2.4.md), [0.3.0](notes-de-version-0.3.0.md), [0.3.1](notes-de-version-0.3.1.md).
+- Notes de version : [0.2.0](notes-de-version-0.2.0.md), [0.2.1](notes-de-version-0.2.1.md), [0.2.2](notes-de-version-0.2.2.md), [0.2.3](notes-de-version-0.2.3.md), [0.2.4](notes-de-version-0.2.4.md), [0.3.0](notes-de-version-0.3.0.md), [0.3.1](notes-de-version-0.3.1.md), [0.3.2](notes-de-version-0.3.2.md).
 
 ## Aller plus loin
 - Les limites connues de chaque version sont rappelées à la fin de ses notes de version.

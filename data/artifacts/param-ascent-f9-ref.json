@@ -2,7 +2,7 @@
   "schemaVersion": "1.0",
   "id": "param-ascent-f9-ref",
   "kind": "param_set",
-  "label": "Falcon 9 Ascension — Nominale calibrée (kp=4.5, kd=3.6)",
+  "label": "Falcon 9 Ascension — Nominale calibrée (kp=3, kd=2.5)",
   "status": "verified",
   "parentIds": [
     "study-f9-mission-complete",
@@ -10,22 +10,24 @@
   ],
   "vehicleId": "veh-falcon9-b5",
   "provenance": {
-    "createdAtIso": "2026-12-09T20:05:23.310Z",
+    "createdAtIso": "2026-12-19T16:25:58.615Z",
     "createdBy": "cli",
-    "originNote": "Gains adaptés à l’inertie Falcon 9 (I_yy = 1,8e8 kg·m²) + marges D1 vérifiées",
+    "originNote": "Gains par défaut du banc (Falcon 9) ; marges calculées par le banc, pire des points de la trajectoire simulée. Le balayage batch-maxq-d1-ref (micro-lanceur) n’est pas la source de ces valeurs",
     "command": "npm run cli -- seed-artifacts"
   },
   "metrics": {
-    "lfgmDb": 6.58,
-    "hfgmDb": 8.05,
-    "pmDeg": 37.9,
-    "dmMs": 127.9,
+    "lfgmDb": 24.64,
+    "hfgmDb": 10.3,
+    "pmDeg": 40,
+    "dmMs": 226.5,
+    "flightPoints": 6,
     "compliant": true
   },
   "params": {
     "domain": "ascent",
-    "kp": 4.5,
-    "kd": 3.6,
+    "kp": 3,
+    "kd": 2.5,
+    "ki": 0.08,
     "betaMaxDeg": 6,
     "tKickS": 12,
     "kickDeg": 4.5,
@@ -34,11 +36,12 @@
     "qLimitPa": 34000,
     "throttleMin": 0.72,
     "tBucketEndS": 82,
-    "ki": 0.08,
     "notchF0Hz": 2.25,
     "notchZetaNum": 0.02,
     "notchZetaDen": 0.9,
     "useNotch": true,
-    "distributedAeroFlex": true
+    "distributedAeroFlex": true,
+    "stateflowEnabled": true,
+    "authorityGainScheduling": true
   }
 }

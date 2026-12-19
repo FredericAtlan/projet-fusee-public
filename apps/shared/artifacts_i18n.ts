@@ -18,10 +18,10 @@ interface ArtifactTextEn { label?: string; originNote?: string; description?: st
 const EN: Record<string, ArtifactTextEn> = {
   'batch-f9-enveloppe-ref': { label: 'Falcon 9 hoverslam envelope (x0 offset × horizontal wind)', originNote: 'Headless 6×3 grid × 3 laws (54 flights)' },
   'batch-maxq-d1-ref': { label: 'PD sweep (kp × kd) at Max-Q, N2, with distributed aero loads D1', originNote: 'Headless 5×4-point sweep (17 states, D1=true)' },
-  'param-ascent-f9-ref': { label: 'Falcon 9 Ascent — Calibrated nominal (kp=4.5, kd=3.6)', originNote: 'Gains matched to the Falcon 9 inertia (I_yy = 1.8e8 kg·m²) + verified D1 margins' },
-  'param-ascent-gen-ref': { label: 'Generic N2 — Calibrated ascent, Max-Q D1 (kp=1.35, kd=0.75)', originNote: 'Synthesis from batch batch-maxq-d1-ref' },
-  'param-landing-convex-ref': { label: 'Falcon 9 Landing — Convex, free final time t_f*', originNote: 'Selected from batch-f9-enveloppe-ref (touchdown +225 m & 5/5 full returns)' },
-  'param-landing-spring-ref': { label: 'Falcon 9 Landing — Closed form (ZEM/ZEV + spring)', originNote: 'Selected from the batch batch-f9-enveloppe-ref' },
+  'param-ascent-f9-ref': { label: 'Falcon 9 Ascent — Calibrated nominal (kp=3, kd=2.5)', originNote: 'Bench default gains (Falcon 9); margins computed by the bench, worst of the simulated trajectory points. The batch-maxq-d1-ref sweep (micro-launcher) is not the source of these values' },
+  'param-ascent-gen-ref': { label: 'Generic N2 — Calibrated ascent, Max-Q D1 (kp=1.3, kd=0.65)', originNote: 'Bench default gains (micro-launcher); margins computed by the bench, worst flight point' },
+  'param-landing-convex-ref': { label: 'Falcon 9 Landing — Convex, free final time t_f*', originNote: 'Convex law evaluated in batch-f9-enveloppe-ref (lands up to 225 m offset with no wind; 13/18 grid cases with winds; 5/5 full returns)' },
+  'param-landing-spring-ref': { label: 'Falcon 9 Landing — Closed form (ZEM/ZEV + spring)', originNote: 'Closed-form law evaluated in batch-f9-enveloppe-ref' },
   'run-f9-ascent-ref': { label: 'Reference run — 6-DOF ascent LC-39A → MECO', originNote: 'Run executed in study-f9-mission-complete with param-ascent-f9-ref' },
   'run-f9-fullreturn-ref': { label: 'Reference run — Full return, 582 km (180° flip + barge)', originNote: 'Run executed in study-f9-mission-complete with param-landing-convex-ref' },
   'study-f9-mission-complete': {

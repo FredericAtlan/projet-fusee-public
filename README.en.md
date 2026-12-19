@@ -17,4 +17,4 @@
 - **130 verification checks** recomputable in the application (at the last recomputation: 128 passed, 2 known defects, 0 failures) and 290 automated tests; code mutants played to check that the checks detect defects.
 - **Honesty**: no real telemetry has validated the results; unsourced values are listed with their measured effect (`packages/analysis/src/hypotheses_registry.ts`, displayed in the bench).
 
-Getting started: [Docs/en/guide-prise-en-main.md](Docs/en/guide-prise-en-main.md). Latest release notes: [Docs/en/notes-de-version-0.3.1.md](Docs/en/notes-de-version-0.3.1.md). License: MIT.
+Getting started: [Docs/en/guide-prise-en-main.md](Docs/en/guide-prise-en-main.md). Latest release notes: [Docs/en/notes-de-version-0.3.2.md](Docs/en/notes-de-version-0.3.2.md). License: MIT.

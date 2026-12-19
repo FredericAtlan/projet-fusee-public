@@ -9,15 +9,16 @@
   ],
   "vehicleId": "veh-falcon9-b5",
   "provenance": {
-    "createdAtIso": "2026-12-09T20:05:23.310Z",
+    "createdAtIso": "2026-12-19T16:25:58.615Z",
     "createdBy": "cli",
-    "originNote": "Sélectionné depuis batch-f9-enveloppe-ref (pose +225 m & 5/5 retour complet)",
+    "originNote": "Loi convexe évaluée dans batch-f9-enveloppe-ref (pose jusqu’à 225 m d’écart sans vent ; 13/18 cas de la grille avec vents ; 5/5 retours complets)",
     "command": "npm run cli -- seed-artifacts"
   },
   "metrics": {
     "guidanceLaw": "convex-free-tf",
     "fullReturnPass": "5/5",
-    "extremeOffsetM": 225
+    "extremeOffsetM": 225,
+    "gridPass": "13/18"
   },
   "params": {
     "domain": "landing",

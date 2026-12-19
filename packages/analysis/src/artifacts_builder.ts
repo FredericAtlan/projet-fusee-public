@@ -127,6 +127,13 @@ export function makeArtifactId(prefix: string): string {
 }
 
 /**
+ * Hypothèse (sans source) : rapport d'autorité entre les gains du Falcon 9 et ceux du modèle à 17 états (micro-lanceur)
+ * sur lequel tournent le balayage et l'affichage des marges du cockpit.
+ */
+export const SWEEP_TO_F9_KP_SCALE = 3.75;
+export const SWEEP_TO_F9_KD_SCALE = 3.6;
+
+/**
  * Exécute un précalcul batch sur le régulateur Max-Q 17 états et produit deux artefacts liés :
  * 1) `batch_campaign` (cartographie kp × kd)
  * 2) `param_set` calibré enfant pointant sur le batch parent.
@@ -170,12 +177,15 @@ export function runPrecomputeAscentBatchArtifacts(
     },
   };
 
+  const recordedKp = best ? Number((best.kp * SWEEP_TO_F9_KP_SCALE).toFixed(2)) : DEFAULT_FALCON9_ASCENT_PARAMS.kp;
+  const recordedKd = best ? Number((best.kd * SWEEP_TO_F9_KD_SCALE).toFixed(2)) : DEFAULT_FALCON9_ASCENT_PARAMS.kd;
+
   const paramNode: ArtifactNode = {
     schemaVersion: '1.0',
     id: paramId,
     kind: 'param_set',
     label: best
-      ? tr(`Ascension calibrée (kp=${best.kp}, kd=${best.kd})`, `Calibrated ascent (kp=${best.kp}, kd=${best.kd})`)
+      ? tr(`Ascension calibrée (kp=${recordedKp}, kd=${recordedKd})`, `Calibrated ascent (kp=${recordedKp}, kd=${recordedKd})`)
       : tr('Ascension nominale (repli)', 'Nominal ascent (fallback)'),
     status: best?.compliant ? 'verified' : 'warn',
     parentIds: [batchId],
@@ -183,7 +193,7 @@ export function runPrecomputeAscentBatchArtifacts(
     provenance: {
       createdAtIso: now,
       createdBy,
-      originNote: tr(`Synthèse issue du batch ${batchId}`, `Synthesis from batch ${batchId}`),
+      originNote: tr(`Synthèse issue du batch ${batchId} : gains du balayage multipliés par ${SWEEP_TO_F9_KP_SCALE} (kp) et ${SWEEP_TO_F9_KD_SCALE} (kd), hypothèse d’échelle ; marges calculées à l’échelle du balayage`, `Synthesis from batch ${batchId}: sweep gains multiplied by ${SWEEP_TO_F9_KP_SCALE} (kp) and ${SWEEP_TO_F9_KD_SCALE} (kd), a scaling assumption; margins computed at sweep scale`),
     },
     metrics: {
       lfgmDb: best ? Number(best.lfgmDb.toFixed(2)) : 0,
@@ -191,11 +201,13 @@ export function runPrecomputeAscentBatchArtifacts(
       pmDeg: best ? Number(best.phaseMarginDeg.toFixed(1)) : 0,
       dmMs: best ? Number(best.delayMarginMs.toFixed(1)) : 0,
       compliant: best?.compliant ?? false,
+      sweepKp: best?.kp ?? 0,
+      sweepKd: best?.kd ?? 0,
     },
     params: {
       ...DEFAULT_FALCON9_ASCENT_PARAMS,
-      kp: best ? Number((best.kp * 3.75).toFixed(2)) : DEFAULT_FALCON9_ASCENT_PARAMS.kp,
-      kd: best ? Number((best.kd * 3.6).toFixed(2)) : DEFAULT_FALCON9_ASCENT_PARAMS.kd,
+      kp: recordedKp,
+      kd: recordedKd,
       notchF0Hz: config.notchF0Hz,
       notchZetaNum: config.notchZetaNum,
       notchZetaDen: config.notchZetaDen,
