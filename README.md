@@ -2,6 +2,8 @@
 
 # Projet Fusée
 
+🎬 **Vidéo de présentation** (1 min 53, en anglais) : https://youtu.be/matKofRKRHw
+
 Simulateur de lanceur spatial **pédagogique** : régler des contrôleurs de **décollage** et de **retour au sol** pour deux appareils (Falcon 9 Block 5 et micro-lanceur de 19 m), avec des marges de stabilité, des critères de pose et une page de vérification recalculable dans le navigateur.
 
 - **Banc de réglage** : un jeu de gains, deux appareils, décollage et retour, critères, courbes, animation du retour, parcours pédagogique de huit expériences.
