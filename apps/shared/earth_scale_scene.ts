@@ -520,6 +520,21 @@ export class EarthOrbitalView {
     this.target.copy(this.rocketPos);
   }
 
+  /** Libère géométries, matériaux et textures de la scène planétaire (appelé par SimViewController.dispose). */
+  dispose(): void {
+    this.setMonteCarloTrajectories(null);
+    this.scene.traverse((obj) => {
+      const o = obj as THREE.Object3D & { geometry?: THREE.BufferGeometry; material?: THREE.Material | THREE.Material[] };
+      o.geometry?.dispose();
+      const mats = Array.isArray(o.material) ? o.material : o.material ? [o.material] : [];
+      for (const m of mats) {
+        (m as THREE.Material & { map?: THREE.Texture | null }).map?.dispose();
+        m.dispose();
+      }
+    });
+    this.scene.clear();
+  }
+
   /** Position initiale recommandée pour la caméra orbitale (au-dessus de l'Atlantique face à Cap Canaveral). */
   getInitialCameraOffset(): THREE.Vector3 {
     const n = this.padPos.clone().normalize();

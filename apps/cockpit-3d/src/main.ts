@@ -254,6 +254,30 @@ const trajPoints = new THREE.Points(
   new THREE.PointsMaterial({ color: 0x7dd3fc, size: 4.5, sizeAttenuation: false, transparent: true, opacity: 0.9, fog: false }),
 );
 trajPoints.frustumCulled = false;
+
+/**
+ * Trace de trajectoire à capacité extensible : BufferGeometry.setFromPoints ne fait plus grandir un attribut déjà créé
+ * (Three.js avertit « Buffer size too small » et la trace cessait de s'allonger pendant l'ascension).
+ */
+function setTrajectoryPoints(pts: readonly THREE.Vector3[]): void {
+  let attr = trajGeom.getAttribute('position') as THREE.BufferAttribute | undefined;
+  if (!attr || attr.count < pts.length) {
+    const capacity = Math.max(1024, 2 ** Math.ceil(Math.log2(Math.max(pts.length, 1))));
+    attr = new THREE.BufferAttribute(new Float32Array(capacity * 3), 3);
+    attr.setUsage(THREE.DynamicDrawUsage);
+    trajGeom.dispose();
+    trajGeom.setAttribute('position', attr);
+  }
+  const arr = attr.array as Float32Array;
+  for (let i = 0; i < pts.length; i += 1) {
+    const v = pts[i]!;
+    arr[i * 3] = v.x;
+    arr[i * 3 + 1] = v.y;
+    arr[i * 3 + 2] = v.z;
+  }
+  attr.needsUpdate = true;
+  trajGeom.setDrawRange(0, pts.length);
+}
 trajPoints.renderOrder = 4;
 scene.add(trajPoints);
 
@@ -468,22 +492,29 @@ let hoverResult: LandingBurnResult | null = null;
 let hoverPlayIdx = 0;
 
 const inTimeline = el<HTMLInputElement>('in-timeline');
+
+// Accessibilité : chaque libellé de réglage est relié à son curseur (clic sur le libellé, lecteurs d'écran).
+document.querySelectorAll<HTMLElement>('.control-group').forEach((g) => {
+  const label = g.querySelector<HTMLLabelElement>('label');
+  const input = g.querySelector<HTMLInputElement | HTMLSelectElement>('input, select');
+  if (label && input?.id && !label.htmlFor) label.htmlFor = input.id;
+});
 const btnPlayPause = el<HTMLButtonElement>('btn-play-pause');
 
 /** Libellé affiché d'une issue d'atterrissage (la valeur code reste en français). */
 function outcomeLabel(outcome: string, upper = true): string {
-  const map: Record<string, string> = {
-    pose: 'LANDED',
-    ecrase: 'CRASHED',
-    retombe: 'FELL BACK',
-    hors_barge: 'OFF BARGE',
-    bascule: 'TIPPED OVER',
-    panne_ergols: 'OUT OF PROPELLANT',
-    temps: 'TIMEOUT',
+  const map: Record<string, readonly [string, string]> = {
+    pose: ['posé', 'landed'],
+    ecrase: ['écrasé', 'crashed'],
+    retombe: ['retombé', 'fell back'],
+    hors_barge: ['hors barge', 'off barge'],
+    bascule: ['basculé', 'tipped over'],
+    panne_ergols: ["panne d'ergols", 'out of propellant'],
+    temps: ['temps écoulé', 'timeout'],
   };
-  const en = map[outcome] ?? outcome.toUpperCase();
-  const shown = tr(upper ? outcome.toUpperCase() : outcome, upper ? en : en.toLowerCase());
-  return shown;
+  const pair = map[outcome] ?? [outcome.replace(/_/g, ' '), outcome.replace(/_/g, ' ')];
+  const shown = tr(pair[0], pair[1]);
+  return upper ? shown.toLocaleUpperCase(tr('fr-FR', 'en-US')) : shown;
 }
 
 function showToast(msg: string): void {
@@ -496,12 +527,8 @@ function showToast(msg: string): void {
 }
 
 function updatePlayButton(): void {
-  if (RO) {
-    btnPlayPause.textContent = playing ? tr('⏸ Pause', '⏸ Pause') : tr('▶ Lecture', '▶ Play');
-    if (playing) roClearEnded();
-    return;
-  }
-  btnPlayPause.textContent = playing ? '⏸ Pause' : '▶ Play';
+  btnPlayPause.textContent = playing ? tr('⏸ Pause', '⏸ Pause') : tr('▶ Lecture', '▶ Play');
+  if (RO && playing) roClearEnded();
 }
 
 // --- Mode lecture seule : messages vers / depuis l'app mobile (même origine uniquement) ---
@@ -618,7 +645,7 @@ function syncRegulatorInputsFromState(): void {
       ? tr('CONVEXE t_f*', 'CONVEX t_f*')
       : landingParams.guidanceLaw === 'closed-form-spring'
         ? tr('FORME FERMÉE', 'CLOSED FORM')
-        : '1D VERTICAL';
+        : tr('VERTICAL 1D', '1D VERTICAL');
 
   updateAscentMarginsReadout();
 }
@@ -737,7 +764,7 @@ function startAscent(autoPlay = true): void {
   ascentMaxQPa = 0;
   ascentPoints = [new THREE.Vector3(0, 18, 0)];
   ascentEarthPoints = [new THREE.Vector3(0, 0, 0)];
-  trajGeom.setFromPoints(ascentPoints);
+  setTrajectoryPoints(ascentPoints);
   playing = autoPlay;
   updatePlayButton();
   inTimeline.max = '162';
@@ -790,7 +817,7 @@ function runFullReturn(autoPlay = true): void {
     const sy = p.zM > 3500 ? 500 + (p.zM - 3500) * 0.015 : (p.zM / 3500) * 500;
     return new THREE.Vector3(sx, sy + 2.2, 0);
   });
-  trajGeom.setFromPoints(pts);
+  setTrajectoryPoints(pts);
   if (fullResult.fullTrace && fullResult.fullTrace.length > 0) {
     renderFullReturnFrame(0);
   }
@@ -836,11 +863,26 @@ function runHoverslam(autoPlay = true): void {
     (p) => new THREE.Vector3(582_000 + p.xM, Math.max(0, p.zM), 0),
   );
   const pts = (hoverResult.trace ?? []).map((p) => new THREE.Vector3(p.xM, p.zM + 2.2, 0));
-  trajGeom.setFromPoints(pts);
+  setTrajectoryPoints(pts);
   if (hoverResult.trace && hoverResult.trace.length > 0) {
     renderHoverslamFrame(0);
   }
 }
+
+/** Libellés des 4 portes de contact lus dans la spécification (évite des seuils recopiés à la main dans le HTML). */
+function labelGateLeds(): void {
+  const lim = retSpec.landingLimits;
+  const n = (v: number) => (Number.isInteger(v) ? String(v) : v.toFixed(1));
+  el('gate-x').textContent = `|X|≤${n(lim.bargeHalfWidthM)} m`;
+  el('gate-vz').textContent = `|VZ|≤${n(lim.vContactMaxMS)}`;
+  el('gate-vx').textContent = `|VX|≤${n(lim.vLatMaxMS)}`;
+  el('gate-th').textContent = `|θ|≤${n(lim.tiltContactMaxDeg)}°`;
+  el('gate-x').title = tr('Écart latéral au centre de la barge [m]', 'Lateral offset from the barge centre [m]');
+  el('gate-vz').title = tr('Vitesse verticale de contact [m/s]', 'Vertical touchdown speed [m/s]');
+  el('gate-vx').title = tr('Vitesse latérale de contact [m/s]', 'Lateral touchdown speed [m/s]');
+  el('gate-th').title = tr('Inclinaison au contact', 'Tilt at touchdown');
+}
+labelGateLeds();
 
 function updateGateLeds(xM: number, vzMS: number, vxMS: number, tiltDeg: number): void {
   const lim = retSpec.landingLimits;
@@ -1041,7 +1083,7 @@ function renderFullReturnFrame(idx: number): void {
   const tGoTxt = pt.vrMS < -1.0 && pt.tGoEstS < 600 ? `${pt.tGoEstS.toFixed(1)} s` : '---';
   el('hud-extra2-v').textContent = `${tGoTxt} · ×${pt.kMass.toFixed(2)}`;
 
-  el('hud-eng').textContent = `${pt.nEngines}× MERLIN · ${pt.zM < 250 ? 'LEGS' : 'FLIGHT'}`;
+  el('hud-eng').textContent = `${pt.nEngines}× MERLIN · ${pt.zM < 250 ? tr('JAMBES', 'LEGS') : tr('VOL', 'FLIGHT')}`;
   el('hud-thrust').textContent = `${(pt.thrustN / 1000).toFixed(0)} kN · ${pt.twr.toFixed(2)}`;
   el('hud-thr-bar').style.width = `${Math.min(100, pt.throttle * 100).toFixed(0)}%`;
   el('hud-ng').textContent = `${pt.loadFactorG.toFixed(2)} g`;
@@ -1148,6 +1190,18 @@ function renderHoverslamFrame(idx: number): void {
   updateAttitudeSvg(pt.thetaRad, pt.gimbalRad);
 }
 
+/**
+ * Rejeu des traces précalculées : avance d'un nombre de points proportionnel à la vitesse, en gardant la fraction
+ * restante d'une image à l'autre (sans elle, 0,5× et 1× avançaient tous deux d'un point par image).
+ */
+let replayStepFrac = 0;
+function takeReplaySteps(stepsPerFrame: number): number {
+  const total = replayStepFrac + Math.max(0, stepsPerFrame);
+  const whole = Math.floor(total);
+  replayStepFrac = total - whole;
+  return whole;
+}
+
 function animate(): void {
   requestAnimationFrame(animate);
 
@@ -1162,7 +1216,7 @@ function animate(): void {
       const nozY = alt * 0.06 + 18.0 - Math.cos(pRad) * 18.0;
       ascentPoints.push(new THREE.Vector3(nozX, Math.max(0, nozY), 0));
       ascentEarthPoints.push(new THREE.Vector3(dr, alt, 0));
-      trajGeom.setFromPoints(ascentPoints);
+      setTrajectoryPoints(ascentPoints);
       renderAscentFrame(lastAscentView);
       if (lastAscentView.t >= 162.0) {
         ascentDone = true;
@@ -1174,23 +1228,29 @@ function animate(): void {
         roNotifyEnded();
       }
     } else if (mode === 'full_return' && fullResult?.fullTrace) {
-      const tr = fullResult.fullTrace;
-      const cur = tr[Math.min(fullPlayIdx, tr.length - 1)]!;
-      const inc = cur.phase === 'FLIP' || cur.phase === 'LANDING_BURN' ? Math.max(1, Math.round(playSpeed * 0.4)) : Math.max(1, Math.round(playSpeed));
-      if (fullPlayIdx < tr.length - 1) {
-        fullPlayIdx = Math.min(tr.length - 1, fullPlayIdx + inc);
-        renderFullReturnFrame(fullPlayIdx);
+      // Nom `trace` (jamais `tr`) : `tr` est la fonction de traduction importée.
+      const trace = fullResult.fullTrace;
+      const cur = trace[Math.min(fullPlayIdx, trace.length - 1)]!;
+      const slow = cur.phase === 'FLIP' || cur.phase === 'LANDING_BURN';
+      if (fullPlayIdx < trace.length - 1) {
+        const inc = takeReplaySteps(slow ? playSpeed * 0.4 : playSpeed);
+        if (inc > 0) {
+          fullPlayIdx = Math.min(trace.length - 1, fullPlayIdx + inc);
+          renderFullReturnFrame(fullPlayIdx);
+        }
       } else {
         playing = false;
         updatePlayButton();
         roNotifyEnded();
       }
     } else if (mode === 'hoverslam' && hoverResult?.trace) {
-      const tr = hoverResult.trace;
-      const inc = Math.max(1, Math.round(playSpeed * 0.5));
-      if (hoverPlayIdx < tr.length - 1) {
-        hoverPlayIdx = Math.min(tr.length - 1, hoverPlayIdx + inc);
-        renderHoverslamFrame(hoverPlayIdx);
+      const trace = hoverResult.trace;
+      if (hoverPlayIdx < trace.length - 1) {
+        const inc = takeReplaySteps(playSpeed * 0.5);
+        if (inc > 0) {
+          hoverPlayIdx = Math.min(trace.length - 1, hoverPlayIdx + inc);
+          renderHoverslamFrame(hoverPlayIdx);
+        }
       } else {
         playing = false;
         updatePlayButton();
@@ -1222,8 +1282,11 @@ function applyMode(next: CockpitMode): void {
   el('reg-landing-card').style.display = mode === 'ascent' ? 'none' : 'block';
   populateParamSetDropdown();
   syncRegulatorInputsFromState();
-  // Lecture seule : la ligne de temps de l'ascension n'est qu'un indicateur (le noyau ne rembobine pas).
-  if (RO) inTimeline.disabled = mode === 'ascent';
+  // La ligne de temps de l'ascension n'est qu'un indicateur : le noyau 6-DOF avance en direct et ne rembobine pas.
+  inTimeline.disabled = mode === 'ascent';
+  inTimeline.title = mode === 'ascent'
+    ? tr('Ascension calculée en direct : la ligne de temps indique T+ mais ne permet pas de revenir en arrière (Stop pour repartir de T+0).', 'Ascent computed live: the timeline shows T+ but cannot rewind (Stop to restart from T+0).')
+    : tr('Faire glisser pour parcourir la trace précalculée', 'Drag to scrub through the precomputed trace');
 
   if (mode === 'ascent') startAscent(true);
   else if (mode === 'full_return') runFullReturn(true);

@@ -47,6 +47,13 @@ const inGust = el<HTMLInputElement>('in-gust');
 const inNotch = el<HTMLInputElement>('in-notch');
 const inD1 = el<HTMLInputElement>('in-d1');
 
+// Accessibilité : chaque libellé de réglage est relié à son curseur (clic sur le libellé, lecteurs d'écran).
+document.querySelectorAll<HTMLElement>('.control-group').forEach((g) => {
+  const label = g.querySelector<HTMLLabelElement>('label');
+  const input = g.querySelector<HTMLInputElement | HTMLSelectElement>('input, select');
+  if (label && input?.id && !label.htmlFor) label.htmlFor = input.id;
+});
+
 function drawPoles(canvas: HTMLCanvasElement, spec: ClosedLoopSpectrum17): void {
   const ctx = canvas.getContext('2d')!;
   const w = canvas.width;
@@ -283,7 +290,8 @@ el('btn-sweep').addEventListener('click', () => {
   el('sweep-panel').style.display = 'block';
   el('sweep-summary').textContent =
     tr(`${report.stableCount}/${report.totalPoints} stables | ${report.compliantCount}/${report.totalPoints} conformes`, `${report.stableCount}/${report.totalPoints} stable | ${report.compliantCount}/${report.totalPoints} compliant`) +
-    (report.bestPoint ? tr(` | Meilleur : kp=${report.bestPoint.kp}, kd=${report.bestPoint.kd} (LFGM ${report.bestPoint.lfgmDb.toFixed(2)} dB, HFGM ${report.bestPoint.hfgmDb.toFixed(2)} dB)`, ` | Best: kp=${report.bestPoint.kp}, kd=${report.bestPoint.kd} (LFGM ${report.bestPoint.lfgmDb.toFixed(2)} dB, HFGM ${report.bestPoint.hfgmDb.toFixed(2)} dB)`) : '');
+    (report.bestPoint ? tr(` | Meilleur : kp=${report.bestPoint.kp}, kd=${report.bestPoint.kd} (LFGM ${report.bestPoint.lfgmDb.toFixed(2)} dB, HFGM ${report.bestPoint.hfgmDb.toFixed(2)} dB)`, ` | Best: kp=${report.bestPoint.kp}, kd=${report.bestPoint.kd} (LFGM ${report.bestPoint.lfgmDb.toFixed(2)} dB, HFGM ${report.bestPoint.hfgmDb.toFixed(2)} dB)`) : '') +
+    tr(' | balayage à f₁ nominale (le curseur de dispersion f₁ ne s’y applique pas)', ' | sweep at nominal f₁ (the f₁ dispersion slider does not apply)');
 
   let html = '<table class="sweep-table"><thead><tr><th>kp \\ kd</th>';
   for (const kd of kdValues) html += `<th>kd=${kd}</th>`;

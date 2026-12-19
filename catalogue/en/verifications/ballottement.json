@@ -19,7 +19,7 @@
       {
         "fichier": "packages/kernel/src/kernel.ts",
         "symboles": [
-          "RocketKernel.evaluateRhs (section 6b, ballottement 3D)"
+          "RocketKernel.evaluateRhs (section 6b, 3D slosh)"
         ]
       }
     ],

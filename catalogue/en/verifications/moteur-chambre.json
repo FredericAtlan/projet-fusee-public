@@ -42,7 +42,7 @@
       {
         "fichier": "packages/kernel/src/kernel.ts",
         "symboles": [
-          "RocketKernel.evaluateRhs (sections 6 et 7)"
+          "RocketKernel.evaluateRhs (sections 6 and 7)"
         ]
       },
       {
@@ -172,7 +172,7 @@
     "The model's references (Seymour et al., Gordon & McBride, Sutton & Biblarz): not opened (V27).",
     "Combustion instability, cavitation, the startup ramp of a real engine, misaligned thrust or tip-off: not modeled or not covered.",
     "The Falcon 9 figures (spacex.com): not reopened. The quoted sea-level Isp (282 s) is not the one derived from the thrusts and mass flow (287.5 s).",
-    "Nozzle flow separation and side loads: page “tuyère-décollement”."
+    "Nozzle flow separation and side loads: page “Nozzle: flow separation and side loads”."
   ],
   "pieges": [
     "The startup durations are not predictions: they are set by inertia and torque constants without a source. The model is correct (in the sense of its equations) without being tuned to an engine.",

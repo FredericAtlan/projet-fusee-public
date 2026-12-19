@@ -31,7 +31,7 @@
       {
         "fichier": "packages/kernel/src/kernel.ts",
         "symboles": [
-          "RocketKernel.evaluateRhs (drapeaux earthJ2 et earthRotation)"
+          "RocketKernel.evaluateRhs (earthJ2 and earthRotation flags)"
         ]
       }
     ],

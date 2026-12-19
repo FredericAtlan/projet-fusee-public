@@ -1,8 +1,8 @@
 # Architecture of the TypeScript Simulator (Headless-First, Verified Coupling)
 
-- **Date**: 2026-12-08
+- **Date**: 2026-12-08 (design document); repository layout (§ 2) updated on 2026-12-19 from the code. The other sections describe the design target of 08/12.
 - **Status**: Architecture reference approved by Fred (evolution of note E sources/gemini-v7-diagnostics-et-note-archi-e.md and of the TypeScript decision 26).
-- **Objective**: Specify a **100% code-first**, **headless**, **multi-vehicle** space simulator (generic reference micro-launcher, then Falcon 9), **multi-phase** (ascent + first-stage return), with **progressive fidelity N1 → N2 → N3**, whose multi-physics coupling is guaranteed by construction and automatically proven in CI.
+- **Objective**: Specify a **100% code-first**, **headless**, **multi-vehicle** space simulator (generic reference micro-launcher, then Falcon 9), **multi-phase** (ascent + first-stage return), with **progressive fidelity N1 → N2 → N3**, whose multi-physics coupling is guaranteed by construction and automatically checked in CI (tests, without real flight telemetry).
 
 ---
 
@@ -17,7 +17,7 @@
    - Every numerical value carries its provenance (`source` or `hypothese`, per the project provenance rule).
 3. **Real, auditable physical coupling**:
    - No module is developed “on the side” in an isolated script without being wired to the kernel's state and force bus.
-   - Each fidelity level (**N1 / N2 / N3**) is switched on or off by a configuration flag (`PhysicsConfig`) on the **same** kernel.
+   - Each fidelity level (**N1 / N2 / N3**) is switched on or off by a configuration flag (`PhysicsFlags`) on the **same** kernel.
 4. **Exact role of Python**:
    - `prototypes/launchsim-vv-n2/` is frozen as an **offline reference oracle** and a pre-computation tool for stage 1 (export of the 0D propulsion tables, future CEA/CFD pre-computations, CSV scenarios S1–S5).
    - The **official NASA/TM-2015-218675 CSVs** are the independent external oracle for the 6-DOF.
@@ -32,24 +32,34 @@ Projetfusee/
 │   ├── vehicles/            # generique.json (N2), falcon9.json, generique_retour.json (micro-launcher return assumptions)
 │   ├── gel/                 # Frozen-physics fingerprints (test physique_gelee.test.ts)
 │   ├── tables/              # Generated contracts (propulsion_0d_generique.json, future aero tables)
-│   ├── gnc/                 # Scheduled gains and notch filters with provenance
+│   ├── gnc/                 # Scheduled gains and micro-launcher flight points, with provenance (tvc_gains_generique.json)
+│   ├── campaigns/           # Batch campaigns (falcon9_enveloppe_atterrissage.json, maxq_gain_sweep.json)
+│   ├── artifacts/           # Reference traceability artifacts (vehicles, tunings, runs, studies)
 │   └── reference/           # Scenarios S1..S5 exported by the Python oracle (+ NASA folders)
 ├── packages/
-│   ├── specs/               # Strict TS types, JSON validation, SI units, interface registry
-│   ├── kernel/              # Coupled physics kernel (Float64Array, zero alloc, step_frame, multi-rate)
-│   ├── gnc/                 # Interchangeable laws: PD+notch C², LQR, hoverslam 1D/3D, convex guidance
+│   ├── specs/               # Strict TS types, JSON validation, SI units, interface registry, translation tr(fr, en)
+│   ├── kernel/              # Coupled physics kernel (Float64Array, zero alloc, step_frame, multi-rate), first-stage return
+│   ├── gnc/                 # Gain-scheduled PD + notch controller, Stateflow state machine, neural networks,
+│   │                        # actuator mixer, landing laws (1D hoverslam, ZEM/ZEV + spring, so-called “convex” law)
 │   ├── analysis/            # Linearization (incl. direct FRF on the pad), Francis QR, Bode, 4 margins, LHS;
 │   │                        # tuning bench (tuning_bench.ts: flights, returns, criteria, robustness, maps, link), experiments,
 │   │                        # assumptions registry, frozen-physics fingerprints, verification checks (verification_runs_*.ts)
-│   └── cli/                 # Headless runner: scenarios, batch, coupling audits, CSV/JSON export
-├── apps/                    # Thin views only (zero physics)
+│   └── cli/                 # Headless runner: verify, falcon9, batch, e2e-batch, audit, seed-artifacts
+├── apps/                    # Thin views: the equations come from the packages
+│   ├── index.html, shell.ts # Shell: menu, FR / EN buttons, audio player (bibliotheque.html: page 1)
+│   ├── etude/               # Case study 2a → 2d: vehicle, physics, controller (steps ① to ⑥), simulation
 │   ├── regulateur/          # Simulink-style controller window (wired to kernel + analysis)
 │   ├── physiques/           # Educational page driven by catalogue/physiques.json
 │   ├── reglage/             # Tuning bench (takeoff and return, two vehicles); heavy computations in a Web Worker
 │   ├── verification/        # Verification tab: checks recomputable in the browser
-│   └── cockpit-3d/          # Unified Three.js 3D view (Falcon 9 takeoff + return)
+│   ├── tracabilite/         # Artifact traceability graph
+│   ├── cockpit-3d/          # Unified Three.js 3D view (Falcon 9 takeoff + return)
+│   ├── mobile/              # Phone version (read-only simulations)
+│   ├── shared/              # Modules shared by the views (3D scenes, bench, HTML translation, Web Worker)
+│   └── public/              # Static files (audio, icons, copies of the primary sources in preuves/)
+├── scripts/                 # Export and publication of the public repository
 ├── .github/workflows/ci.yml # Continuous integration: typecheck, tests, end-to-end CLI, build
-├── docs/                    # Technical specifications (including this document)
+├── Docs/                    # Guide, architecture (this document), article, release notes; Docs/en/: English version
 ├── catalogue/               # Verified catalogue of the embedded physics
 └── prototypes/              # Historical prototypes and the launchsim-vv-n2 Python oracle
 ```

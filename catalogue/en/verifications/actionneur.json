@@ -19,8 +19,8 @@
       {
         "fichier": "packages/kernel/src/kernel.ts",
         "symboles": [
-          "RocketKernel.step_frame (sous-pas de l'actionneur)",
-          "consigne du milieu de pas (emaCmdPitch)"
+          "RocketKernel.step_frame (actuator sub-step)",
+          "mid-step command (emaCmdPitch)"
         ]
       }
     ],

@@ -4,7 +4,7 @@
   "titre": "Wind: gust, mean profile, jet stream and Dryden turbulence",
   "verifie_le": "2026-12-13",
   "verifie_par": "Claude (Sonnet 5.5) — not a party independent of the project",
-  "statut_global": "The four wind components of the kernel are exact: 1-cosine gust (deviation 0 to 10⁻¹⁵, integral, slope, direction), 1/7 power-law mean profile and Gaussian jet stream with azimuth rotation (10⁻¹² over 24 altitudes), lateral Dryden turbulence (variance 1.03 σ² and autocorrelation within 0.009 of the MIL-HDBK-1797 theory over 1,000,000 steps; exact discrete-scheme variance by Lyapunov; seed reproducible bit for bit; Gaussian generator correct). Kernel integration: the relative wind is indeed v_ground − wind, null switch. 8 of 8 non-equivalent code mutants detected (a ninth, equivalent, does not change the code). NO computation defect. STUDY: the micro-launcher PID failure under “wind 8 m/s + jet stream 30 m/s” (note 57, angle of attack 166°) does NOT come from the jet stream (alone: normal flight, 21 km) nor from turbulence, but from the MEAN WIND: gravity-turn guidance tracks ground velocity, not air velocity; with a 20 m/s tailwind at 5-10 km the vehicle keeps an angle of attack of a few degrees, the normal force of an unstable body (static margin −6 m) accelerates the tip-over, altitude plateaus at 9.6 km, dynamic pressure climbs to 78 kPa and the launch vehicle tumbles around 80 s (thrust limiting is not at fault: without it it tumbles at 61 s). The same flight with air-velocity guidance reaches 27 km, angle of attack 10°. The kernel is not modified. Decision of Dec 13: the micro-launcher flies only in light wind; measured operating limit: mean surface wind ≈ 4.7 m/s in the worst direction (tailwind), 6.8 m/s toward the north, 8.3 m/s crosswind, over 12 m/s headwind; adopt 4.5 m/s in all directions. AIR-VELOCITY GUIDANCE (note 86): airRelativeGuidance option (vAirNed supplied by the kernel), enabled for the micro-launcher: wind limit from 4.7 to ≈ 19.5 m/s (max angle of attack 16.5° at 16 m/s), windless flights bit-for-bit identical.",
+  "statut_global": "The four wind components of the kernel are exact: 1-cosine gust (deviation 0 to 10⁻¹⁵, integral, slope, direction), 1/7 power-law mean profile and Gaussian jet stream with azimuth rotation (10⁻¹² over 24 altitudes), lateral Dryden turbulence (variance 1.03 σ² and autocorrelation within 0.009 of the MIL-HDBK-1797 theory over 1,000,000 steps; exact discrete-scheme variance by Lyapunov; seed reproducible bit for bit; Gaussian generator correct). Kernel integration: the relative wind is indeed v_ground − wind, null switch. 8 of 8 non-equivalent code mutants detected (a ninth, equivalent, does not change the code). NO computation defect. STUDY: the micro-launcher PID failure under “wind 8 m/s + jet stream 30 m/s” (sheet 57, angle of attack 166°) does NOT come from the jet stream (alone: normal flight, 21 km) nor from turbulence, but from the MEAN WIND: gravity-turn guidance tracks ground velocity, not air velocity; with a 20 m/s tailwind at 5-10 km the vehicle keeps an angle of attack of a few degrees, the normal force of an unstable body (static margin −6 m) accelerates the tip-over, altitude plateaus at 9.6 km, dynamic pressure climbs to 78 kPa and the launch vehicle tumbles around 80 s (thrust limiting is not at fault: without it it tumbles at 61 s). The same flight with air-velocity guidance reaches 27 km, angle of attack 10°. The kernel is not modified. Decision of Dec 13: the micro-launcher flies only in light wind; measured operating limit: mean surface wind ≈ 4.7 m/s in the worst direction (tailwind), 6.8 m/s toward the north, 8.3 m/s crosswind, over 12 m/s headwind; adopt 4.5 m/s in all directions. AIR-VELOCITY GUIDANCE (sheet 86): airRelativeGuidance option (vAirNed supplied by the kernel), enabled for the micro-launcher: wind limit from 4.7 to ≈ 19.5 m/s (max angle of attack 16.5° at 16 m/s), windless flights bit-for-bit identical.",
   "identite": {
     "resume": "The NED wind field is the sum of: mean wind V₁₀(h/10 m)^0.143 (then decay beyond 15 km), 1-cosine gust, Gaussian jet stream whose azimuth rotates with altitude, and two lateral Dryden filters (North, East) fed by a seeded Gaussian generator. The kernel subtracts the wind from the ground velocity to obtain the air velocity (angle of attack, dynamic pressure).",
     "code": [
@@ -123,10 +123,10 @@
     "The absence of a longitudinal filter and of a vertical component.",
     "A real weather sounding against the parametric jet stream.",
     "The sources MIL-F-8785C and MIL-HDBK-1797: not opened, formulas recomputed.",
-    "Falcon 9 flight under wind (note 57: the PID flies it)."
+    "Falcon 9 flight under wind (sheet 57: the PID flies it)."
   ],
   "pieges": [
-    "The diagnosis in note 57 blamed the jet stream; a case-by-case decomposition shows it is the mean wind.",
+    "The diagnosis in sheet 57 blamed the jet stream; a case-by-case decomposition shows it is the mean wind.",
     "The criterion “a 4 m/s wind already causes tip-over”: at 4 m/s the altitude at 90 s is 15 km with max α of 8°, full tip-over appears at 6 m/s; the limit depends on the horizon.",
     "In the air-relative experiment, the wind must be the mean wind without turbulence (the controller does not know Dryden); the experiment wraps the controller without touching the code."
   ],
@@ -137,7 +137,7 @@
     },
     {
       "date": "2026-12-13",
-      "texte": "Air-velocity guidance (note 86): micro-launcher wind limit ≈ 19.5 m/s."
+      "texte": "Air-velocity guidance (sheet 86): micro-launcher wind limit ≈ 19.5 m/s."
     }
   ]
 }

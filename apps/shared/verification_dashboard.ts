@@ -80,6 +80,7 @@ function verdictOf(r: VerifResult | null): Verdict {
 
 export function mountVerificationDashboard(root: HTMLElement, badge: HTMLElement): void {
   const results = new Map<string, Verdict>(); // clé docId/runner
+  let running = false; // un seul « Tout recalculer » à la fois
   const draw = (): void => {
     let total = 0;
     let boxesDone = 0;
@@ -114,7 +115,7 @@ export function mountVerificationDashboard(root: HTMLElement, badge: HTMLElement
         <h2 style="margin:0 0 0.3rem;">${tr('Vérification physique par physique', 'Verification, physics by physics')}</h2>
         <p style="font-size:0.88rem;margin:0.2rem 0;">${tr('Chaque carte reprend une physique vérifiée : son statut honnête, ses épreuves recalculables <strong>ici</strong> (rien n’est précalculé) et les points que <strong>vous</strong> devez regarder. Vos cases et notes sont conservées dans ce navigateur ; « Exporter mes validations » en fait un fichier JSON à me transmettre.', 'Each card covers one verified physics: its honest status, its tests that can be recomputed <strong>here</strong> (nothing is precomputed) and the points that <strong>you</strong> must look at. Your checkboxes and notes are kept in this browser; “Export my validations” turns them into a JSON file to send to me.')}</p>
         <p style="font-size:0.85rem;margin:0.4rem 0;">${tr(`Avancement de vos vérifications : <strong>${boxesDone} / ${boxesAll}</strong> points · ${docs.length} physiques.`, `Progress of your checks: <strong>${boxesDone} / ${boxesAll}</strong> points · ${docs.length} physics.`)}</p>
-        <button id="vd-run-all" class="primary">${tr(`Tout recalculer (${total} épreuves)`, `Recompute all (${total} tests)`)}</button>
+        <button id="vd-run-all" class="primary"${running ? ' disabled' : ''}>${tr(`Tout recalculer (${total} épreuves)`, `Recompute all (${total} tests)`)}</button>
         <button id="vd-export">${tr('Exporter mes validations (JSON)', 'Export my validations (JSON)')}</button>
         <span id="vd-status" class="muted" style="font-size:0.8rem;margin-left:0.6rem;"></span>
       </div>
@@ -153,15 +154,20 @@ export function mountVerificationDashboard(root: HTMLElement, badge: HTMLElement
     );
     root.querySelectorAll<HTMLTextAreaElement>('.vd-note').forEach((t) => t.addEventListener('change', () => setStore(storeKey(t.dataset.doc!, 'note'), t.value || null)));
     root.querySelector('#vd-run-all')?.addEventListener('click', () => {
-      const status = root.querySelector<HTMLElement>('#vd-status')!;
+      if (running) return;
+      running = true;
+      root.querySelector<HTMLButtonElement>('#vd-run-all')!.disabled = true;
       const queue = docs.flatMap((d) => d.epreuves.map((e) => ({ d, e })));
       let i = 0;
       const step = (): void => {
         if (i >= queue.length) {
+          running = false;
           draw();
           return;
         }
         const { d, e } = queue[i]!;
+        // La page peut être redessinée pendant le calcul : relire l'élément à chaque pas.
+        const status = root.querySelector<HTMLElement>('#vd-status')!;
         status.textContent = tr(`calcul ${i + 1}/${queue.length} : ${e.id}…`, `computing ${i + 1}/${queue.length}: ${e.id}…`);
         setTimeout(() => {
           const run = VERIFICATION_RUNNERS[e.runner];

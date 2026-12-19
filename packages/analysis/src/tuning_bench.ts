@@ -155,7 +155,7 @@ export function runReturnBench(data: BenchVehicleData, l: BenchLandingParams, pe
   const trace = r.fullTrace ?? [];
   const lim = data.returnSpec.landingLimits;
   const criteria: BenchCriterion[] = [
-    { label: tr('Issue', 'Outcome'), value: r.outcome, limit: 'pose', ok: r.outcome === 'pose' },
+    { label: tr('Issue', 'Outcome'), value: r.outcome === 'pose' ? tr('pose', 'landed') : tr(r.outcome, r.outcome === 'bascule' ? 'tumbled' : r.outcome.replace(/_/g, ' ')), limit: tr('pose', 'landed'), ok: r.outcome === 'pose' },
     { label: tr('Vitesse verticale au contact', 'Vertical speed at contact'), value: `${r.vContactMS.toFixed(2)} m/s`, limit: `≤ ${lim.vContactMaxMS} m/s`, ok: Math.abs(r.vContactMS) <= lim.vContactMaxMS },
     { label: tr('Vitesse latérale au contact', 'Lateral speed at contact'), value: `${r.vxContactMS.toFixed(2)} m/s`, limit: `≤ ${lim.vLatMaxMS} m/s`, ok: Math.abs(r.vxContactMS) <= lim.vLatMaxMS },
     { label: tr('Écart à la cible', 'Distance from target'), value: `${r.xContactM.toFixed(1)} m`, limit: `≤ ${lim.bargeHalfWidthM} m`, ok: Math.abs(r.xContactM) <= lim.bargeHalfWidthM },

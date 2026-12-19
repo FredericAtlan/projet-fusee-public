@@ -64,7 +64,7 @@ export function mountActuatorResponse(host: HTMLElement): SceneHandle {
     <div class="sa-kpis">
       <div class="sa-kpi"><span class="sa-kpi-l">${tr('Bande passante', 'Bandwidth')}</span><span class="sa-kpi-v">${fmt(BW_HZ)}<small>Hz</small></span></div>
       <div class="sa-kpi warn"><span class="sa-kpi-l">${tr('Saturation', 'Saturation')}</span><span class="sa-kpi-v">±${fmt(BETA_MAX_DEG)}<small>°</small></span></div>
-      <div class="sa-kpi"><span class="sa-kpi-l">${tr('Retard à 50 %', 'Delay to 50 %')}</span><span class="sa-kpi-v">${Number.isFinite(delayMs) ? fmt(delayMs, 0) : '—'}<small>ms</small></span></div>
+      <div class="sa-kpi"><span class="sa-kpi-l">${tr('Retard à 50 %', 'Delay to 50%')}</span><span class="sa-kpi-v">${Number.isFinite(delayMs) ? fmt(delayMs, 0) : '—'}<small>ms</small></span></div>
     </div>
     <div class="sa-ctl"><label for="sa-r"><span>${tr('Consigne de braquage', 'Gimbal command')}</span><span data-cmd2>0°</span></label>
       <input id="sa-r" class="sa-range" type="range" min="-12" max="12" step="0.5" value="0" aria-valuetext="0°" />

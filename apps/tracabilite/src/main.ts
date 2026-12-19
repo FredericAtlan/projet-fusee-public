@@ -4,6 +4,7 @@ import {
   importArtifactsFromText,
   loadArtifacts,
 } from '../../shared/artifacts_client.js';
+import { statusLabel } from '../../shared/artifacts_i18n.js';
 import { mountHeaderMusicPlayer } from '../../shared/music_player.js';
 
 mountHeaderMusicPlayer();
@@ -37,6 +38,20 @@ const STATUS_CLASS: Record<string, string> = {
 let nodes: ArtifactNode[] = [];
 let selectedId: string | null = null;
 let lineageOnly = false;
+/** Les paramètres d'URL (?focus=, ?lineageOnly=1) ne s'appliquent qu'au premier chargement, pas à « Actualiser ». */
+let urlParamsApplied = false;
+
+function escapeHtml(v: unknown): string {
+  return String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] ?? c);
+}
+
+function selectNode(n: ArtifactNode): void {
+  selectedId = n.id;
+  renderDag();
+  renderInspector(n);
+  // Après le nouveau rendu, le focus clavier reste sur le nœud choisi.
+  document.querySelector<SVGGElement>(`.dag-node[data-id="${CSS.escape(n.id)}"]`)?.focus();
+}
 
 function collectLineage(targetId: string): Set<string> {
   const byId = new Map(nodes.map((n) => [n.id, n]));
@@ -78,6 +93,7 @@ function renderDag(): void {
   badge.textContent = check.ok
     ? tr(`DAG VALIDE (${check.nodeCount} nœuds, ${check.edgeCount} liens)`, `DAG VALID (${check.nodeCount} nodes, ${check.edgeCount} links)`)
     : tr(`DAG ERREUR (${check.issues.length})`, `DAG ERROR (${check.issues.length})`);
+  badge.title = check.ok ? '' : check.issues.slice(0, 8).join('\n');
 
   const lineage = selectedId ? collectLineage(selectedId) : null;
   const visibleNodes = lineageOnly && lineage ? nodes.filter((n) => lineage.has(n.id)) : nodes;
@@ -188,6 +204,15 @@ function renderDag(): void {
     const isDim = lineage !== null && !lineage.has(n.id);
     g.setAttribute('class', `dag-node ${isDim ? 'dim' : ''}`);
     g.setAttribute('transform', `translate(${p.x}, ${p.y})`);
+    g.dataset.id = n.id;
+    // Accessible au clavier : Tab pour parcourir, Entrée ou Espace pour sélectionner.
+    g.setAttribute('tabindex', '0');
+    g.setAttribute('role', 'button');
+    g.setAttribute('aria-label', `${KIND_LABEL[n.kind]} · ${statusLabel(n.status)} · ${n.label} (${n.id})`);
+    if (isSel) g.setAttribute('aria-pressed', 'true');
+    const tip = document.createElementNS(ns, 'title');
+    tip.textContent = `${n.label}\n${n.id}`;
+    g.appendChild(tip);
 
     const accent = KIND_COLOR[n.kind];
     const rect = document.createElementNS(ns, 'rect');
@@ -213,7 +238,7 @@ function renderDag(): void {
     tag.setAttribute('font-size', '9.5');
     tag.setAttribute('font-family', 'monospace');
     tag.setAttribute('font-weight', '700');
-    tag.textContent = `${KIND_LABEL[n.kind]} · ${n.status.toUpperCase()}`;
+    tag.textContent = `${KIND_LABEL[n.kind]} · ${statusLabel(n.status)}`;
     g.appendChild(tag);
 
     const title = document.createElementNS(ns, 'text');
@@ -235,10 +260,12 @@ function renderDag(): void {
     sub.textContent = n.id.length > 32 ? `${n.id.slice(0, 31)}…` : n.id;
     g.appendChild(sub);
 
-    g.addEventListener('click', () => {
-      selectedId = n.id;
-      renderDag();
-      renderInspector(n);
+    g.addEventListener('click', () => selectNode(n));
+    g.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        selectNode(n);
+      }
     });
     svg.appendChild(g);
   }
@@ -248,10 +275,11 @@ function renderInspector(n: ArtifactNode): void {
   el('ins-title').textContent = n.label;
   el('ins-badges').innerHTML =
     `<span class="badge">${KIND_LABEL[n.kind]}</span>` +
-    `<span class="badge ${STATUS_CLASS[n.status] ?? ''}">${n.status.toUpperCase()}</span>` +
-    `<span class="badge">${n.provenance.createdBy}</span>`;
-  el('ins-origin').textContent =
-    `${n.provenance.originNote} — ${new Date(n.provenance.createdAtIso).toLocaleString(getLang() === 'en' ? 'en-US' : 'fr-FR')}`;
+    `<span class="badge ${STATUS_CLASS[n.status] ?? ''}">${escapeHtml(statusLabel(n.status))}</span>` +
+    `<span class="badge" title="${tr('Origine (createdBy)', 'Origin (createdBy)')}">${escapeHtml(n.provenance?.createdBy ?? '?')}</span>`;
+  const created = new Date(n.provenance?.createdAtIso ?? '');
+  const createdTxt = Number.isNaN(created.getTime()) ? tr('date inconnue', 'unknown date') : created.toLocaleString(getLang() === 'en' ? 'en-US' : 'fr-FR');
+  el('ins-origin').textContent = `${n.provenance?.originNote ?? ''} — ${createdTxt}`;
 
   const actions = el('ins-actions');
   actions.innerHTML = '';
@@ -282,11 +310,14 @@ function renderInspector(n: ArtifactNode): void {
     actions.appendChild(a);
   }
 
-  const metricRows = Object.entries(n.metrics).map(
-    ([k, v]) => `<tr><td>${k}</td><td>${String(v)}</td></tr>`,
+  const metricRows = Object.entries(n.metrics ?? {}).map(
+    ([k, v]) => `<tr><td>${escapeHtml(k)}</td><td>${escapeHtml(v)}</td></tr>`,
   );
   if (n.parentIds.length > 0) {
-    metricRows.unshift(`<tr><td>parentIds</td><td>${n.parentIds.join(', ')}</td></tr>`);
+    metricRows.unshift(`<tr><td>parentIds</td><td>${escapeHtml(n.parentIds.join(', '))}</td></tr>`);
+  }
+  if (metricRows.length === 0) {
+    metricRows.push(`<tr><td colspan="2" class="muted">${tr('Aucune métrique', 'No metrics')}</td></tr>`);
   }
   el('ins-metrics').innerHTML = `<tbody>${metricRows.join('')}</tbody>`;
   el('ins-json').textContent = JSON.stringify(n, null, 2);
@@ -298,11 +329,12 @@ async function refresh(): Promise<void> {
   el('storage-badge').textContent = loaded.storage === 'disk' ? tr('DISQUE data/artifacts/', 'DISK data/artifacts/') : 'LOCALSTORAGE';
 
   const qp = new URLSearchParams(window.location.search);
-  const urlFocus = qp.get('focus');
-  if (qp.get('lineageOnly') === '1') {
+  const urlFocus = urlParamsApplied ? null : qp.get('focus');
+  if (!urlParamsApplied && qp.get('lineageOnly') === '1') {
     lineageOnly = true;
     el<HTMLInputElement>('in-lineage-only').checked = true;
   }
+  urlParamsApplied = true;
   if (urlFocus && nodes.some((n) => n.id === urlFocus)) {
     selectedId = urlFocus;
   } else if (!selectedId || !nodes.some((n) => n.id === selectedId)) {
@@ -322,11 +354,20 @@ el<HTMLInputElement>('in-lineage-only').addEventListener('change', (ev) => {
 el('btn-refresh').addEventListener('click', () => void refresh());
 el('btn-export').addEventListener('click', () => downloadArtifactsJson(nodes));
 el<HTMLInputElement>('in-import').addEventListener('change', async (ev) => {
-  const file = (ev.target as HTMLInputElement).files?.[0];
+  const input = ev.target as HTMLInputElement;
+  const file = input.files?.[0];
   if (!file) return;
-  const text = await file.text();
-  await importArtifactsFromText(text);
-  await refresh();
+  try {
+    const res = await importArtifactsFromText(await file.text());
+    await refresh();
+    window.alert(tr(`${res.count} artefact(s) importé(s).`, `${res.count} artifact(s) imported.`));
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    window.alert(tr(`Import impossible\u00a0: ${msg}`, `Import failed: ${msg}`));
+  } finally {
+    // Permet de réimporter le même fichier après correction.
+    input.value = '';
+  }
 });
 
 void refresh();

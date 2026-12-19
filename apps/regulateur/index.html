@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title data-en="GNC controller (17 states) — Rocket Project">Régulateur GNC (17 états) — Projet Fusée</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="../icons/icon-192.png" />
   <link rel="stylesheet" href="../shared/theme.css" />
   <style>
     .layout { display: grid; grid-template-columns: 320px 1fr; gap: 1rem; align-items: start; }
@@ -95,17 +96,17 @@
         <div class="grid-2">
           <div class="panel">
             <h2 data-en="Complex plane — Closed-loop eigenvalues">Plan complexe — Valeurs propres boucle fermée</h2>
-            <canvas id="canvas-poles" class="plot" width="540" height="240"></canvas>
+            <canvas id="canvas-poles" class="plot" width="540" height="240" role="img" aria-label="Valeurs propres de la boucle fermée dans le plan complexe (croix rouges : instables)" data-en-aria="Closed-loop eigenvalues in the complex plane (red crosses: unstable)"></canvas>
           </div>
           <div class="panel">
             <h2 data-en="Bode diagram — Open loop (direct FRF)">Diagramme de Bode — Boucle ouverte (FRF directe)</h2>
-            <canvas id="canvas-bode" class="plot" width="540" height="240"></canvas>
+            <canvas id="canvas-bode" class="plot" width="540" height="240" role="img" aria-label="Gain de la boucle ouverte en fonction de la fréquence, avec la fréquence du notch en jaune" data-en-aria="Open-loop gain versus frequency, with the notch frequency in yellow"></canvas>
           </div>
         </div>
 
         <div class="panel">
           <h2 data-en="Coupled time response — 1-cos gust at Max-Q (exponential Strang on i_q)">Réponse temporelle couplée — Rafale 1-cos à Max-Q (Strang exponentiel sur i_q)</h2>
-          <canvas id="canvas-time" class="plot" width="1080" height="240"></canvas>
+          <canvas id="canvas-time" class="plot" width="1080" height="240" role="img" aria-label="Réponse temporelle à la rafale : assiette θ en bleu, braquage β en vert" data-en-aria="Time response to the gust: attitude θ in blue, deflection β in green"></canvas>
         </div>
 
         <div class="panel" id="sweep-panel" style="display: none;">

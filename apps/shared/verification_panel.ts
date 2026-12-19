@@ -202,6 +202,16 @@ function resultHtml(r: VerifResult): string {
     <div class="muted" style="font-size:0.76rem;">${tr(`Calculé dans ce navigateur en ${r.ms} ms.`, `Computed in this browser in ${r.ms} ms.`)}</div>`;
 }
 
+/** Libellé court d'un statut de source (l'identifiant reste la clé des JSON). */
+const statutLabel = (id: string): string => ({
+  'ouverte-primaire': tr('source primaire lue', 'primary source read'),
+  'ouverte-secondaire': tr('source secondaire lue', 'secondary source read'),
+  'primaire-non-atteinte': tr('primaire non atteinte', 'primary not reached'),
+  'memoire-non-ouverte': tr('de mémoire, non ouverte', 'from memory, not opened'),
+  depot: tr('dépôt du projet', 'project repository'),
+  'derivee-ici': tr('dérivée ici', 'derived here'),
+}[id] ?? id);
+
 const STATUT_BADGE: Record<string, string> = {
   'ouverte-primaire': 'ok',
   'ouverte-secondaire': 'warn',
@@ -226,7 +236,7 @@ export function mountVerification(root: HTMLElement, phenomenonId: string): void
       .filter((s): s is SourceEntry => Boolean(s))
       .map(
         (s) => `<tr><td class="mono">${s.id}</td><td>${esc(s.titre)}<div class="muted" style="font-size:0.75rem;">${esc(s.reference)}${s.url ? ` — <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.url)}</a>` : ''}</div></td>
-        <td><span class="badge ${STATUT_BADGE[s.statut] ?? 'warn'}">${esc(s.statut)}</span><div class="muted" style="font-size:0.72rem;">${esc(sourcesFile.statuts[s.statut] ?? '')}${s.lue_le && s.lue_le !== '—' ? tr(` — lue le ${esc(s.lue_le)}`, ` — read on ${esc(s.lue_le)}`) : ''}</div></td>
+        <td><span class="badge ${STATUT_BADGE[s.statut] ?? 'warn'}">${esc(statutLabel(s.statut))}</span><div class="muted" style="font-size:0.72rem;">${esc(sourcesFile.statuts[s.statut] ?? '')}${s.lue_le && s.lue_le !== '—' ? tr(` — lue le ${esc(s.lue_le)}`, ` — read on ${esc(s.lue_le)}`) : ''}</div></td>
         <td style="font-size:0.8rem;">${esc(s.localisation)}${s.valeurs ? `<div class="mono" style="margin-top:0.2rem;">${esc(s.valeurs)}</div>` : ''}${s.reserve ? `<div class="muted" style="margin-top:0.2rem;"><strong>${tr('Réserve', 'Caveat')} :</strong> ${esc(s.reserve)}</div>` : ''}${preuvesHtml(s)}</td></tr>`,
       )
       .join('') +

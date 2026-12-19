@@ -4,7 +4,7 @@
   "titre": "Inertial unit: contamination by the modal bending slope",
   "verifie_le": "2026-12-13",
   "verifie_par": "Claude (Sonnet 5.5) — not a party independent of the project",
-  "statut_global": "The only sensor physics in the kernel is contamination by bending: the controller receives s = ψ₁η₁ + ψ₂η₂ (angle) and ṡ (rate) and adds them to the measured attitude and rate. Verified: formula with 0 deviation on 3 vehicles (18.5 t/19 m, 549 t/70 m, 5 t/8 m), 4 bending states, pitch and yaw; scaling laws in √(18,500/m₀) and 19/L; switches; sign of the correction in the controller (e − s, ω + ṡ); symmetries of the free-free beam (opposite end slopes for mode 1, equal for mode 2). 4 of 4 kernel mutants and 5 of 5 reference mutants detected. NO computation defect. BUT: the flag is called “modal slope AND NOISE” and no noise is implemented (no bias, delay, bandwidth or quantization); the ψ constants are unsourced; the sensor position is unknown (the sensor-slope/gimbal-slope ratio of mode 2 is 4.5 times too low for a sensor at the end of a uniform beam). INDEPENDENT REVIEW (C4): formula tolerance tightened from 10⁻⁴ to 10⁻⁹ with per-quantity normalization (the first version mixed rad and rad/s and its justification was wrong), hand calculation made real (the scale line did not call the kernel); beam symmetry is an identity of ANOTHER function: it does not exercise the kernel (stated plainly). The convention “the sensor measures θ + s” is postulated, not demonstrated against closed-loop dynamics (note 64).",
+  "statut_global": "The only sensor physics in the kernel is contamination by bending: the controller receives s = ψ₁η₁ + ψ₂η₂ (angle) and ṡ (rate) and adds them to the measured attitude and rate. Verified: formula with 0 deviation on 3 vehicles (18.5 t/19 m, 549 t/70 m, 5 t/8 m), 4 bending states, pitch and yaw; scaling laws in √(18,500/m₀) and 19/L; switches; sign of the correction in the controller (e − s, ω + ṡ); symmetries of the free-free beam (opposite end slopes for mode 1, equal for mode 2). 4 of 4 kernel mutants and 5 of 5 reference mutants detected. NO computation defect. BUT: the flag is called “modal slope AND NOISE” and no noise is implemented (no bias, delay, bandwidth or quantization); the ψ constants are unsourced; the sensor position is unknown (the sensor-slope/gimbal-slope ratio of mode 2 is 4.5 times too low for a sensor at the end of a uniform beam). INDEPENDENT REVIEW (C4): formula tolerance tightened from 10⁻⁴ to 10⁻⁹ with per-quantity normalization (the first version mixed rad and rad/s and its justification was wrong), hand calculation made real (the scale line did not call the kernel); beam symmetry is an identity of ANOTHER function: it does not exercise the kernel (stated plainly). The convention “the sensor measures θ + s” is postulated, not demonstrated against closed-loop dynamics (sheet 64).",
   "identite": {
     "resume": "The sensor is assumed perfect except for the structure's bending slope at its location: it measures θ + s instead of θ, ω + ṡ instead of ω. The modal slopes ψ₁, ψ₂ (at unit modal mass) are scaled with the vehicle's mass and length; the controller subtracts s from the error and adds ṡ to the rate.",
     "code": [
@@ -12,7 +12,7 @@
         "fichier": "packages/kernel/src/kernel.ts",
         "symboles": [
           "RocketKernel.reset (flexPsiImu1, flexPsiImu2)",
-          "RocketKernel.evaluateRhs (imuFlexPitchRad, imuFlexYawRad et vitesses)"
+          "RocketKernel.evaluateRhs (imuFlexPitchRad, imuFlexYawRad and rates)"
         ]
       },
       {
@@ -106,7 +106,7 @@
     "Noise, bias, delay, bandwidth and quantization: not implemented.",
     "The values of ψ and the sensor position: unsourced.",
     "Separate gyroscope and accelerometer: the kernel directly exposes the true angular attitude and rate.",
-    "The effect of the contamination on the closed loop: margins (note 64).",
+    "The effect of the contamination on the closed loop: margins (sheet 64).",
     "The possible sign difference of the slope between pitch and yaw."
   ],
   "pieges": [
@@ -125,7 +125,7 @@
     },
     {
       "date": "2026-12-13",
-      "texte": "Flag renamed imuModalSlopeAndNoise → imuModalSlope (it adds no noise: decision by Fred, note 80)."
+      "texte": "Flag renamed imuModalSlopeAndNoise → imuModalSlope (it adds no noise: decision by Fred, sheet 80)."
     }
   ]
 }

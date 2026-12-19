@@ -4,7 +4,7 @@
   "titre": "Ascent PD+I controller, notch filter, gain scheduling and thrust bucket",
   "verifie_le": "2026-12-13",
   "verifie_par": "Claude (Sonnet 5.5) — not a party independent of the project",
-  "statut_global": "The GravityTurnController (the one that flies) is compared with references written here: PD+I law to 10⁻¹⁷ rad (pitch and yaw, saturation included), PHYSICAL sign of the loop (restoring torque in both planes), integral and anti-windup (pitch and yaw), exact thrust bucket, exact gain scheduling, authority-based scheduling (time constant within 3 %, floor 0.25 and ceiling 2.2), exact pitch program and gravity turn. ONE REAL DEFECT was found by the INDEPENDENT REVIEW (not by my first tests, which only measured the output of RK4 stage k4): the notch filter was ineffective on half of the RK4 weights. On calls k1 and k3, which re-evaluate at the same instant without advancing time, the filter (a) used hard-coded coefficients for a 4 ms step and above all (b) the state ALREADY advanced toward the next sample: the output was that of the following step (half-step advance), and the f₀ notch was 2.2 times too shallow at h = 4 ms (up to 11 times at 20 ms). Fixed (pre-advance states kept, coefficients of the last advanced step): exact notch to 7×10⁻⁷ on all FOUR calls, gain to 4×10⁻⁴ up to 8 Hz, yaw filter included. The closed-loop flights of note 54 are unchanged (PID within 0.1°): the effect of the defect there was negligible on those cases. 10 code mutants detected (4 initial + 6 from the review). Limits: unsourced tuning; loop robustness (note 64); predicted states of the RK4 stages.",
+  "statut_global": "The GravityTurnController (the one that flies) is compared with references written here: PD+I law to 10⁻¹⁷ rad (pitch and yaw, saturation included), PHYSICAL sign of the loop (restoring torque in both planes), integral and anti-windup (pitch and yaw), exact thrust bucket, exact gain scheduling, authority-based scheduling (time constant within 3 %, floor 0.25 and ceiling 2.2), exact pitch program and gravity turn. ONE REAL DEFECT was found by the INDEPENDENT REVIEW (not by my first tests, which only measured the output of RK4 stage k4): the notch filter was ineffective on half of the RK4 weights. On calls k1 and k3, which re-evaluate at the same instant without advancing time, the filter (a) used hard-coded coefficients for a 4 ms step and above all (b) the state ALREADY advanced toward the next sample: the output was that of the following step (half-step advance), and the f₀ notch was 2.2 times too shallow at h = 4 ms (up to 11 times at 20 ms). Fixed (pre-advance states kept, coefficients of the last advanced step): exact notch to 7×10⁻⁷ on all FOUR calls, gain to 4×10⁻⁴ up to 8 Hz, yaw filter included. The closed-loop flights of sheet 54 are unchanged (PID within 0.1°): the effect of the defect there was negligible on those cases. 10 code mutants detected (4 initial + 6 from the review). Limits: unsourced tuning; loop robustness (sheet 64); predicted states of the RK4 stages.",
   "identite": {
     "resume": "The controller measures the attitude error between the body axis and the target (vertical, then pitch program toward the azimuth), computes u = −(k_p·e + k_i·∫e − k_d·ω) on each axis (pitch, yaw), applies the gains through scheduling (time or Stateflow state) and then through authority μ_c, filters with a Tustin notch filter and saturates at β_max; thrust follows a linear bucket in dynamic pressure.",
     "code": [
@@ -20,7 +20,7 @@
       {
         "fichier": "packages/kernel/src/physics/coupled_flex.ts",
         "symboles": [
-          "BiquadNotchFilter (coupe-bande continu du modèle de marges)"
+          "BiquadNotchFilter (continuous notch filter of the margins model)"
         ]
       }
     ],
@@ -121,17 +121,17 @@
     }
   ],
   "non_verifie": [
-    "Closed-loop behavior: stability margins and response to disturbances (note 64).",
+    "Closed-loop behavior: stability margins and response to disturbances (sheet 64).",
     "The notch filter in flight with the PREDICTED states of the RK4 stages (the test injects the exact signal at the stage instants).",
-    "The numerical tuning values (gains, f₀, ζ): no source; Stateflow-state scheduling (note 66).",
+    "The numerical tuning values (gains, f₀, ζ): no source; Stateflow-state scheduling (sheet 66).",
     "Behavior near large errors (> 90°): arctangent discontinuity.",
-    "The landing controller and the neural network (notes 52 to 58)."
+    "The landing controller and the neural network (sheets 52 to 58)."
   ],
   "pieges": [
     "The catalog pointed to ScheduledFlightController (gain_schedule.ts), a class used only by a test; the controller that flies is GravityTurnController.",
     "The controller's notch filter (discrete, Tustin) and that of the margins model (continuous) are two implementations of the same transfer function: their equivalence is checked here to 10⁻⁴ and 10⁻⁶.",
     "The filter advances on EVERY time change: on an RK4 step it receives two samples (h/2 each), not a single one at step h.",
-    "My first notch tests only measured the output of k4: they all passed and did not see the k1 and k3 defect (found by independent review C4 of note 61). A test that passes on the first try is not proof: it must be altered AND confronted with all of the kernel's call patterns.",
+    "My first notch tests only measured the output of k4: they all passed and did not see the k1 and k3 defect (found by independent review C4 of sheet 61). A test that passes on the first try is not proof: it must be altered AND confronted with all of the kernel's call patterns.",
     "The depth criterion no longer depends on a single instant of the step: all four calls k1 to k4 are measured."
   ],
   "historique": [

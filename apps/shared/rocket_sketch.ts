@@ -50,9 +50,9 @@ function renderPhysicsOverlay(phenId: string | null | undefined, vehicleId: Sket
           <path d="M ${cx + 12} ${yTop} Q ${cx - 18} ${yMid} ${cx + 14} ${yBot}" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-dasharray="5 3" />
           <circle cx="${cx - 3}" cy="${yImu}" r="3.5" fill="#38bdf8" />
           <line x1="${cx - 3}" y1="${yImu}" x2="${cx - 22}" y2="${yImu - 22}" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arr-cyan)" />
-          <text x="${cx + 22}" y="${yImu - 4}" fill="#7dd3fc" font-size="9" font-family="monospace">ψ_imu (pente)</text>
+          <text x="${cx + 22}" y="${yImu - 4}" fill="#7dd3fc" font-size="9" font-family="monospace">${tr('ψ_imu (pente)', 'ψ_imu (slope)')}</text>
           <circle cx="${cx + 13}" cy="${yBot}" r="3.5" fill="#34d399" />
-          <text x="${cx + 22}" y="${yBot - 2}" fill="#6ee7b7" font-size="9" font-family="monospace">φ_g (cardan)</text>
+          <text x="${cx + 22}" y="${yBot - 2}" fill="#6ee7b7" font-size="9" font-family="monospace">${tr('φ_g (cardan)', 'φ_g (gimbal)')}</text>
           ${stations.join('')}
           <text x="${cx - 64}" y="${yTop + 8}" fill="#fbbf24" font-size="8.5" font-family="monospace">${tr('D1 (6 tronçons)', 'D1 (6 segments)')}</text>
         </g>`;
@@ -99,7 +99,7 @@ function renderPhysicsOverlay(phenId: string | null | undefined, vehicleId: Sket
           <path d="M ${cx - 42} 84 Q ${cx} 12 ${cx + 42} 84" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 3" />
           <text x="${cx + 26}" y="42" fill="#fde68a" font-size="8.5" font-family="monospace">${tr('Onde M≈1', 'M≈1 shock wave')}</text>
           <circle cx="${cx}" cy="${yCp}" r="5" fill="#f87171" stroke="#fff" stroke-width="1.2" />
-          <text x="${cx + 28}" y="${yCp + 3}" fill="#fca5a5" font-size="9" font-family="monospace">${tr('CP (poussée aéro)', 'CP (aero thrust)')}</text>
+          <text x="${cx + 28}" y="${yCp + 3}" fill="#fca5a5" font-size="9" font-family="monospace">${tr('CP (centre de poussée aéro)', 'CP (aero center of pressure)')}</text>
           <line x1="${cx - 46}" y1="${yCp}" x2="${cx - 10}" y2="${yCp}" stroke="#f87171" stroke-width="2.2" marker-end="url(#arr-err)" />
           <circle cx="${cx}" cy="${yCg}" r="5" fill="#34d399" stroke="#fff" stroke-width="1.2" />
           <text x="${cx + 28}" y="${yCg + 3}" fill="#6ee7b7" font-size="9" font-family="monospace">${tr('CG (masse)', 'CG (mass)')}</text>
@@ -115,7 +115,7 @@ function renderPhysicsOverlay(phenId: string | null | undefined, vehicleId: Sket
       return `
         <g class="phys-overlay">
           <line x1="${cx}" y1="${yCg}" x2="${cx}" y2="${yNoz}" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3 2" />
-          <text x="${cx + 28}" y="${(yCg + yNoz) * 0.5}" fill="#cbd5e1" font-size="9" font-family="monospace">l_g (bras)</text>
+          <text x="${cx + 28}" y="${(yCg + yNoz) * 0.5}" fill="#cbd5e1" font-size="9" font-family="monospace">${tr('l_g (bras)', 'l_g (arm)')}</text>
           <line x1="${cx}" y1="${yNoz}" x2="${cx - 24}" y2="${yNoz + 52}" stroke="#fbbf24" stroke-width="2.6" marker-end="url(#arr-warn)" />
           <path d="M ${cx - 14} ${yNoz + 32} A 34 34 0 0 0 ${cx + 14} ${yNoz + 32}" fill="none" stroke="#38bdf8" stroke-width="1.8" />
           <text x="${cx + 24}" y="${yNoz + 24}" fill="#7dd3fc" font-size="9" font-family="monospace">β ±8° (EMA)</text>
@@ -158,7 +158,7 @@ function renderPhysicsOverlay(phenId: string | null | undefined, vehicleId: Sket
         <g class="phys-overlay">
           <path d="M ${cx - 32} ${yBase - 12} L ${cx - 22} ${yBase - 6} L ${cx - 32} ${yBase}" fill="none" stroke="#fbbf24" stroke-width="2" />
           <path d="M ${cx + 32} ${yBase - 12} L ${cx + 22} ${yBase - 6} L ${cx + 32} ${yBase}" fill="none" stroke="#fbbf24" stroke-width="2" />
-          <text x="${cx + 36}" y="${yBase - 4}" fill="#fde68a" font-size="8.5" font-family="monospace">4 pinces (k, c)</text>
+          <text x="${cx + 36}" y="${yBase - 4}" fill="#fde68a" font-size="8.5" font-family="monospace">${tr('4 pinces (k, c)', '4 clamps (k, c)')}</text>
           ${
             !isF9
               ? `<line x1="68" y1="120" x2="${cx - 20}" y2="120" stroke="#34d399" stroke-width="2" marker-end="url(#arr-ok)" />
@@ -178,7 +178,7 @@ function renderPhysicsOverlay(phenId: string | null | undefined, vehicleId: Sket
           <line x1="${cx - 26}" y1="${yNoz + 52}" x2="${cx - 26}" y2="${yNoz + 22}" stroke="#f87171" stroke-width="1.8" marker-end="url(#arr-err)" />
           <line x1="${cx + 26}" y1="${yNoz + 52}" x2="${cx + 26}" y2="${yNoz + 22}" stroke="#f87171" stroke-width="1.8" marker-end="url(#arr-err)" />
           <rect x="${cx - 86}" y="${yNoz + 1}" width="172" height="16" rx="4" fill="rgba(7,13,24,0.88)" stroke="rgba(249,115,22,0.45)" />
-          <text x="${cx}" y="${yNoz + 12}" text-anchor="middle" fill="#fdba74" font-size="8.4" font-family="monospace">${tr('Écrantage C_D ×0,35 + Flux q̇', 'C_D shielding ×0.35 + q̇ flux')}</text>
+          <text x="${cx}" y="${yNoz + 12}" text-anchor="middle" fill="#fdba74" font-size="8.4" font-family="monospace">${tr('Écrantage C_D ×0,35 + flux q̇', 'C_D screening ×0.35 + q̇ flux')}</text>
           ${
             isF9
               ? `<polygon points="${cx - 20},140 ${cx - 48},133 ${cx - 48},147" fill="rgba(186,230,253,0.45)" stroke="#7dd3fc" stroke-width="1" />
@@ -197,7 +197,7 @@ function renderPhysicsOverlay(phenId: string | null | undefined, vehicleId: Sket
           <line x1="${cx - 44}" y1="${yGf + 4}" x2="${cx - 64}" y2="${yGf + 4}" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr-cyan)" />
           <line x1="${cx + 44}" y1="${yGf + 4}" x2="${cx + 64}" y2="${yGf + 4}" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr-cyan)" />
           <rect x="${cx + 26}" y="${yGf - 26}" width="102" height="16" rx="4" fill="rgba(7,13,24,0.88)" stroke="rgba(248,113,113,0.45)" />
-          <text x="${cx + 77}" y="${yGf - 15}" text-anchor="middle" fill="#fca5a5" font-size="8" font-family="monospace">${tr('Étouff. M≈1 (-45%)', 'Choking M≈1 (-45%)')}</text>
+          <text x="${cx + 77}" y="${yGf - 15}" text-anchor="middle" fill="#fca5a5" font-size="8" font-family="monospace">${tr('Étouff. M≈1 (−45 %)', 'Choking M≈1 (−45%)')}</text>
         </g>`;
     }
 
@@ -325,7 +325,7 @@ function renderFalcon9Silhouette(opts: RocketSketchOptions): string {
     <!-- Barge OCISLY / Table -->
     <rect class="${partClass('barge', hl, dis)}" data-part="barge"
       x="42" y="428" width="176" height="14" rx="3" fill="#182338" stroke="#647ea8" stroke-width="1.5" />
-    <text x="${cx}" y="438" text-anchor="middle" fill="#8ea1be" font-size="8" font-family="monospace">${tr('Pas de tir / Barge OCISLY', 'Launch pad / OCISLY barge')}</text>
+    <text x="${cx}" y="438" text-anchor="middle" fill="#8ea1be" font-size="8" font-family="monospace">${tr('Pas de tir / barge OCISLY', 'Launch pad / OCISLY drone ship')}</text>
   `;
 }
 

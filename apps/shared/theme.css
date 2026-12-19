@@ -482,7 +482,14 @@ body.in-shell > header.topbar {
 }
 @media (max-width: 1040px) {
   .carto-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .carto-layout > * {
+    min-width: 0;
+    overflow-x: auto;
+  }
+  .carto-layout > .carto-table {
+    display: block;
   }
 }
 .carto-table {

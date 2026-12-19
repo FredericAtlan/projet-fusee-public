@@ -34,7 +34,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .lang-host { position: absolute; z-index: 25; top: calc(var(--sat) + 8px); right: calc(var(--sar) + 12px); }
 body[data-run="1"][data-tab="sim"] .lang-host { display: none; }
 .lang-host .lang-switch { display: flex; padding: 3px; gap: 2px; border-radius: 999px; background: var(--glass); border: 1px solid var(--glass-b); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
-.lang-host .lang-btn { min-width: 44px; height: 38px; padding: 0 8px; border-radius: 999px; font-size: 12px; font-weight: 650; letter-spacing: .04em; color: var(--muted); background: transparent; border: 0; transition: background .25s var(--ease), color .25s; }
+.lang-host .lang-btn { min-width: 44px; height: 44px; padding: 0 8px; border-radius: 999px; font-size: 12px; font-weight: 650; letter-spacing: .04em; color: var(--muted); background: transparent; border: 0; transition: background .25s var(--ease), color .25s; }
 .lang-host .lang-btn.active { background: rgba(255,255,255,.16); color: var(--text); }
 
 /* ---------- vues et barre d'onglets ---------- */
@@ -72,9 +72,11 @@ body[data-run="1"][data-tab="sim"] .lang-host { display: none; }
 .app .rail-wrap[data-can-left="true"] .edge-glow.left, .app .rail-wrap[data-can-right="true"] .edge-glow.right { opacity: .55; }
 .app .rail-wrap.hint[data-can-left="true"] .edge-glow.left, .app .rail-wrap.hint[data-can-right="true"] .edge-glow.right { animation: edge-pulse 1.6s ease-in-out infinite; }
 .app .rail-wrap.single .edge-glow, .app .rail-wrap.single .rail-dots { display: none; }
-.app .rail-dots { display: flex; justify-content: center; gap: .4rem; padding: .15rem 0 0; }
-.app .rail-dot { width: 8px; height: 8px; min-height: 0; padding: 0; border-radius: 50%; border: 0; background: rgba(148,163,184,.4); transition: width .2s ease, background .2s ease; }
-.app .rail-dot.active { width: 20px; border-radius: 999px; background: var(--accent); }
+/* Points de position : pastille visible de 8 px, zone tactile de 44 × 44 px (marges négatives : la rangée ne grandit pas). */
+.app .rail-dots { display: flex; justify-content: center; gap: 0; padding: 0; margin: -16px 0 -14px; position: relative; z-index: 4; }
+.app .rail-dot { position: relative; width: 44px; height: 44px; min-height: 0; padding: 0; border: 0; background: none; }
+.app .rail-dot::before { content: ''; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; transform: translate(-50%, -50%); border-radius: 999px; background: rgba(148,163,184,.4); transition: width .2s ease, background .2s ease; }
+.app .rail-dot.active::before { width: 20px; background: var(--accent); }
 @keyframes edge-pulse { 0%, 100% { opacity: .2; } 50% { opacity: .95; } }
 
 .case-card { padding: 16px 18px; border-radius: 26px; background: var(--glass); border: 1px solid var(--glass-b); backdrop-filter: blur(22px) saturate(1.6); -webkit-backdrop-filter: blur(22px) saturate(1.6); box-shadow: var(--shadow); cursor: pointer; transition: border-color .3s, transform .35s var(--spring), background .3s; transform: scale(.96); }
@@ -89,13 +91,17 @@ body[data-run="1"][data-tab="sim"] .lang-host { display: none; }
 .seg-ctl button { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 8px; border-radius: 14px; font-size: 15px; font-weight: 650; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: background .3s var(--ease), color .25s, transform .2s var(--spring); }
 .seg-ctl button:active { transform: scale(.96); }
 .seg-ctl button[aria-checked="true"] { background: rgba(255,255,255,.18); color: var(--text); }
+/* Écrans étroits (320 px) : « Vol complet » et « Atterrissage » étaient tronqués. */
+@media (max-width: 359px) { .seg-ctl button { padding: 0 2px; font-size: 13px; letter-spacing: -0.01em; } .run-title { font-size: 13px; padding: 0 10px; } }
 .seg-hint { flex: 1 0 100%; order: 9; margin: 2px 8px 4px; font-size: 13px; line-height: 1.35; color: var(--muted); }
 .cta.launch { gap: 10px; }
 .cta svg { flex: none; }
 
 /* ---------- 2. la simulation réelle (iframe) ---------- */
 .sim-run { background: #05080f; }
-.sim-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #05080f; }
+/* Le cadre commence sous la barre flottante : sans ce décalage, la barre masquait le ruban de phases et le temps T+ du
+   cockpit. La scène 3D n'est pas modifiée, seule la hauteur du cadre change (fixe : pas de redimensionnement en mode cinéma). */
+.sim-frame { position: absolute; left: 0; right: 0; bottom: 0; top: calc(var(--sat) + 60px); width: 100%; height: calc(100% - var(--sat) - 60px); border: 0; background: #05080f; }
 .sim-loading { position: absolute; inset: 0; z-index: 3; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #070b14; color: var(--muted); font-size: 15px; }
 .sim-loading.on { display: flex; }
 .spin { width: 34px; height: 34px; border-radius: 50%; border: 3px solid rgba(255,255,255,.16); border-top-color: var(--accent); animation: spin 1s linear infinite; }

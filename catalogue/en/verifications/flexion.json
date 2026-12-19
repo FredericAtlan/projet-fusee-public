@@ -11,8 +11,8 @@
       {
         "fichier": "packages/kernel/src/kernel.ts",
         "symboles": [
-          "RocketKernel.reset (constantes modales)",
-          "RocketKernel.evaluateRhs (section 6c, flexion 3D)"
+          "RocketKernel.reset (modal constants)",
+          "RocketKernel.evaluateRhs (section 6c, 3D bending)"
         ]
       },
       {

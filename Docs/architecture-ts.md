@@ -1,8 +1,8 @@
 # Architecture du simulateur TypeScript (Headless-First, Couplage Vérifié)
 
-- **Date** : 2026-12-08
+- **Date** : 2026-12-08 (document de conception) ; arborescence (§ 2) mise à jour le 2026-12-19 d'après le code. Les autres sections décrivent la cible de conception du 08/12.
 - **Statut** : Référence d'architecture validée par Fred (évolution de la note E sources/gemini-v7-diagnostics-et-note-archi-e.md et de la décision TypeScript 26).
-- **Objectif** : Spécifier un simulateur spatial **100 % code-first**, **headless**, **multi-véhicules** (micro-lanceur générique de référence puis Falcon 9), **multi-phases** (ascension + retour du premier étage), à **fidélité progressive N1 → N2 → N3**, dont le couplage multi-physique est garanti par construction et prouvé automatiquement en CI.
+- **Objectif** : Spécifier un simulateur spatial **100 % code-first**, **headless**, **multi-véhicules** (micro-lanceur générique de référence puis Falcon 9), **multi-phases** (ascension + retour du premier étage), à **fidélité progressive N1 → N2 → N3**, dont le couplage multi-physique est garanti par construction et vérifié automatiquement en CI (tests, sans télémétrie de vol réelle).
 
 ---
 
@@ -17,7 +17,7 @@
    - Chaque valeur numérique porte sa provenance (`source` ou `hypothese`, conformément à la règle de provenance du projet).
 3. **Couplage physique réel et auditable** :
    - Aucun module n'est développé « à côté » dans un script isolé sans être branché sur le bus d'états et d'efforts du noyau.
-   - Chaque niveau de fidélité (**N1 / N2 / N3**) s'active ou se coupe par drapeau de configuration (`PhysicsConfig`) sur le **même** noyau.
+   - Chaque niveau de fidélité (**N1 / N2 / N3**) s'active ou se coupe par drapeau de configuration (`PhysicsFlags`) sur le **même** noyau.
 4. **Rôle exact de Python** :
    - `prototypes/launchsim-vv-n2/` est gelé comme **oracle de référence hors ligne** et outil de pré-calcul de l'étage 1 (export des tables propulsion 0D, futurs pré-calculs CEA/CFD, scénarios CSV S1–S5).
    - Les **CSV officiels NASA/TM-2015-218675** constituent l'oracle externe indépendant pour le 6-DOF.
@@ -32,24 +32,34 @@ Projetfusee/
 │   ├── vehicles/            # generique.json (N2), falcon9.json, generique_retour.json (hypothèses du retour du micro-lanceur)
 │   ├── gel/                 # Empreintes de la physique gelée (test physique_gelee.test.ts)
 │   ├── tables/              # Contrats générés (propulsion_0d_generique.json, futures tables aéro)
-│   ├── gnc/                 # Gains programmés et filtres notch avec provenance
+│   ├── gnc/                 # Gains programmés et points de vol du micro-lanceur, avec provenance (tvc_gains_generique.json)
+│   ├── campaigns/           # Campagnes batch (falcon9_enveloppe_atterrissage.json, maxq_gain_sweep.json)
+│   ├── artifacts/           # Artefacts de référence de la traçabilité (véhicules, réglages, runs, études)
 │   └── reference/           # Scénarios S1..S5 exportés par l'oracle Python (+ dossiers NASA)
 ├── packages/
-│   ├── specs/               # Types TS stricts, validation JSON, unités SI, registre d'interfaces
-│   ├── kernel/              # Noyau physique couplé (Float64Array, zéro alloc, step_frame, multi-cadence)
-│   ├── gnc/                 # Lois interchangeables : PD+notch C², LQR, hoverslam 1D/3D, guidage convexe
+│   ├── specs/               # Types TS stricts, validation JSON, unités SI, registre d'interfaces, traduction tr(fr, en)
+│   ├── kernel/              # Noyau physique couplé (Float64Array, zéro alloc, step_frame, multi-cadence), retour du 1er étage
+│   ├── gnc/                 # Régulateur PD + coupe-bande à gains programmés, automate Stateflow, réseaux de neurones,
+│   │                        # mixeur d'actionneurs, lois d'atterrissage (hoverslam 1D, ZEM/ZEV + ressort, loi dite « convexe »)
 │   ├── analysis/            # Linéarisation (incl. FRF directe pas de tir), QR Francis, Bode, 4 marges, LHS ;
 │   │                        # banc de réglage (tuning_bench.ts : vols, retours, critères, robustesse, cartes, lien), expériences,
 │   │                        # registre d'hypothèses, empreintes du gel, épreuves de vérification (verification_runs_*.ts)
-│   └── cli/                 # Exécuteur headless : scénarios, batch, audits de couplage, export CSV/JSON
-├── apps/                    # Vues minces uniquement (zéro physique)
+│   └── cli/                 # Exécuteur headless : verify, falcon9, batch, e2e-batch, audit, seed-artifacts
+├── apps/                    # Vues minces : les équations viennent des packages
+│   ├── index.html, shell.ts # Coquille : menu, boutons FR / EN, lecteur audio (bibliotheque.html : page 1)
+│   ├── etude/               # Cas d'étude 2a → 2d : véhicule, physiques, régulateur (étapes ① à ⑥), simulation
 │   ├── regulateur/          # Fenêtre régulateur façon Simulink (branchée sur kernel + analysis)
 │   ├── physiques/           # Page pédagogique pilotée par catalogue/physiques.json
 │   ├── reglage/             # Banc de réglage (décollage et retour, deux appareils) ; calculs lourds dans un Web Worker
 │   ├── verification/        # Onglet Vérification : épreuves recalculables dans le navigateur
-│   └── cockpit-3d/          # Vue 3D Three.js unifiée (décollage + retour Falcon 9)
+│   ├── tracabilite/         # Graphe de traçabilité des artefacts
+│   ├── cockpit-3d/          # Vue 3D Three.js unifiée (décollage + retour Falcon 9)
+│   ├── mobile/              # Version téléphone (simulations en lecture seule)
+│   ├── shared/              # Modules communs des vues (scènes 3D, banc, traduction du HTML, Web Worker)
+│   └── public/              # Fichiers statiques (audio, icônes, copies des sources primaires dans preuves/)
+├── scripts/                 # Export et publication du dépôt public
 ├── .github/workflows/ci.yml # Intégration continue : typecheck, tests, CLI de bout en bout, build
-├── docs/                    # Spécifications techniques (dont ce document)
+├── Docs/                    # Guide, architecture (ce document), article, notes de version ; Docs/en/ : version anglaise
 ├── catalogue/               # Catalogue vérifié des physiques embarquées
 └── prototypes/              # Prototypes historiques et oracle Python launchsim-vv-n2
 ```

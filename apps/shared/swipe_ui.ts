@@ -34,7 +34,7 @@ export function enhanceRail(rail: HTMLElement): RailController {
     wrap.insertAdjacentHTML('beforeend', '<div class="edge-glow left" aria-hidden="true"></div><div class="edge-glow right" aria-hidden="true"></div>');
     const dots = document.createElement('div');
     dots.className = 'rail-dots';
-    dots.setAttribute('role', 'tablist');
+    dots.setAttribute('role', 'group');
     dots.setAttribute('aria-label', tr('Position dans la liste', 'Position in the list'));
     wrap.appendChild(dots);
   }
@@ -61,10 +61,14 @@ export function enhanceRail(rail: HTMLElement): RailController {
     root.dataset.canRight = String(rail.scrollLeft < max - 4);
     const list = cards();
     if (dots.childElementCount !== list.length) {
-      dots.innerHTML = list.map((_, i) => `<button type="button" class="rail-dot" role="tab" aria-label="${i + 1}/${list.length}" data-i="${i}"></button>`).join('');
+      // Boutons simples (un role="tab" exigerait aria-selected et un panneau associé, absents ici).
+      dots.innerHTML = list.map((_, i) => `<button type="button" class="rail-dot" aria-label="${tr(`Carte ${i + 1} sur ${list.length}`, `Card ${i + 1} of ${list.length}`)}" data-i="${i}"></button>`).join('');
     }
     const a = activeIndex();
-    dots.querySelectorAll('.rail-dot').forEach((d, i) => d.classList.toggle('active', i === a));
+    dots.querySelectorAll('.rail-dot').forEach((d, i) => {
+      d.classList.toggle('active', i === a);
+      if (i === a) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current');
+    });
     root.classList.toggle('single', list.length < 2);
   };
 

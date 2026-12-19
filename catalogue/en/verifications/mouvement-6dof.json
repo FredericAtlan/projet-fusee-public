@@ -8,7 +8,7 @@
   "identite": {
     "resume": "The kernel integrates 14 rigid-body states: inertial position and velocity (ECI), attitude quaternion, body angular velocity, mass. Forces (thrust, air, sloshing) are expressed in the body frame then brought into the inertial frame by the quaternion matrix; moments follow the Euler equations with diagonal inertia.",
     "code": [
-      { "fichier": "packages/kernel/src/kernel.ts", "symboles": ["RocketKernel.evaluateRhs (sections 7, 8, 9)", "RocketKernel.rk4StepN1", "RocketKernel.reset (attitude initiale)"] },
+      { "fichier": "packages/kernel/src/kernel.ts", "symboles": ["RocketKernel.evaluateRhs (sections 7, 8, 9)", "RocketKernel.rk4StepN1", "RocketKernel.reset (initial attitude)"] },
       { "fichier": "packages/kernel/src/physics/wgs84.ts", "symboles": ["quatToDcm", "dcmToQuat", "quatDerivative", "dcmBNedToEulerZyx"] }
     ],
     "drapeaux": []

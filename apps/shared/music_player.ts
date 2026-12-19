@@ -1,7 +1,10 @@
 /**
  * Lecteur audio global persistant dans le header de toute l'application.
- * Album : Stellardrone — Echoes (Internet Archive stasis009, CC BY-NC-ND 3.0).
- * Piste par défaut : 03_Galaxies.mp3 (cache local instantané si présent, repli streaming Archive.org).
+ * Album : Stellardrone — Echoes. Licence publiée par l'artiste : CC BY 4.0
+ * (https://stellardrone.bandcamp.com/album/echoes, 9 pistes). Fichiers lus depuis la copie d'Internet Archive
+ * (stasis009, affichée CC BY-NC-ND 3.0), qui ajoute une 10ᵉ piste « Mars » absente de Bandcamp.
+ * Détail : apps/public/audio/ATTRIBUTION.md.
+ * Piste par défaut : 03_Galaxies.mp3 (cache local non versionné si présent, repli streaming Archive.org).
  */
 
 import { applyStaticI18n, mountLangSwitch, mountMobileNav } from './i18n_dom.js';
@@ -30,6 +33,12 @@ export const ECHOES_TRACKS: readonly EchoesTrack[] = [
 const DEFAULT_TRACK_FILE = '03_Galaxies.mp3';
 const ARCHIVE_BASE = 'https://archive.org/download/stasis009/';
 const STORAGE_KEY = 'projetfusee.echoes.player.v2';
+/** Page de l'artiste qui publie l'album sous CC BY 4.0 (vérifiée le 19/12/2026). */
+const ARTIST_ALBUM_URL = 'https://stellardrone.bandcamp.com/album/echoes';
+
+function volumeTitle(pct: number): string {
+  return tr(`Volume (${pct}\u00a0%)`, `Volume (${pct}%)`);
+}
 
 interface PersistedPlayerState {
   enabled: boolean;
@@ -137,7 +146,7 @@ function initChildInShell(): void {
 }
 
 /**
- * Injecte le lecteur Stellardrone Echoes (bouton ON/OFF + sélecteur 10 pistes + volume)
+ * Injecte le lecteur Stellardrone Echoes (bouton ON/OFF + sélecteur 10 pistes + volume + crédit)
  * directement dans `<header class="topbar">` de la page courante.
  * Si la page tourne dans le shell persistant (`window.self !== window.top`), délègue au shell
  * pour que le son reste 100 % continu sans aucune coupure entre pages.
@@ -169,17 +178,21 @@ export function mountHeaderMusicPlayer(opts: { mobileNav?: boolean } = {}): void
 
   const wrap = document.createElement('div');
   wrap.className = 'header-music';
-  wrap.title = tr('Stellardrone — Album Echoes (CC BY-NC-ND 3.0 · Internet Archive stasis009)', 'Stellardrone — Echoes album (CC BY-NC-ND 3.0 · Internet Archive stasis009)');
+  const creditText = tr(
+    'Musique : Stellardrone — album Echoes, CC BY\u00a04.0 (page Bandcamp de l’artiste). Fichiers : copie Internet Archive stasis009 ; la piste bonus « Mars » n’y est connue que sous CC BY-NC-ND\u00a03.0.',
+    'Music: Stellardrone — Echoes album, CC BY 4.0 (artist’s Bandcamp page). Files: Internet Archive copy stasis009; the bonus track “Mars” is only known there under CC BY-NC-ND 3.0.',
+  );
+  wrap.title = creditText;
   wrap.innerHTML = `
-    <button type="button" class="hm-btn ${st.enabled ? 'on' : ''}" id="hm-toggle">${st.enabled ? '♫ ON' : '♫ OFF'}</button>
+    <button type="button" class="hm-btn ${st.enabled ? 'on' : ''}" id="hm-toggle" aria-label="${tr('Musique', 'Music')}" aria-pressed="${st.enabled}">${st.enabled ? '♫ ON' : '♫ OFF'}</button>
     <select class="hm-select" id="hm-track" aria-label="${tr('Piste Stellardrone — Echoes', 'Stellardrone track — Echoes')}">
       ${ECHOES_TRACKS.map(
         (t) =>
           `<option value="${t.file}" ${t.file === st.trackFile ? 'selected' : ''}>${t.label} (${t.duration})</option>`,
       ).join('')}
     </select>
-    <input type="range" class="hm-vol" id="hm-vol" min="0" max="100" step="5" value="${st.volumePct}" aria-label="${tr('Volume musique', 'Music volume')}" title="Volume (${st.volumePct}%)" />
-    <a class="hm-credit" href="https://archive.org/details/stasis009" target="_blank" rel="noopener noreferrer" title="Stellardrone — Echoes (CC BY-NC-ND 3.0)">CC</a>
+    <input type="range" class="hm-vol" id="hm-vol" min="0" max="100" step="5" value="${st.volumePct}" aria-label="${tr('Volume musique', 'Music volume')}" title="${volumeTitle(st.volumePct)}" />
+    <a class="hm-credit" href="${ARTIST_ALBUM_URL}" target="_blank" rel="noopener noreferrer" title="${creditText}" aria-label="${tr('Crédit et licence de la musique (CC BY 4.0, page Bandcamp de Stellardrone)', 'Music credit and licence (CC BY 4.0, Stellardrone’s Bandcamp page)')}">CC</a>
   `;
 
   // Insérer juste avant les onglets de navigation (ou à droite de la topbar)
@@ -200,6 +213,7 @@ export function mountHeaderMusicPlayer(opts: { mobileNav?: boolean } = {}): void
     const active = isPlaying || (st.enabled && waitingGesture);
     btnToggle.textContent = active ? '♫ ON' : '♫ OFF';
     btnToggle.classList.toggle('on', active);
+    btnToggle.setAttribute('aria-pressed', String(active));
   }
 
   function disarmGestureResume(): void {
@@ -375,7 +389,7 @@ export function mountHeaderMusicPlayer(opts: { mobileNav?: boolean } = {}): void
     st.volumePct = latest.volumePct;
     selTrack.value = latest.trackFile;
     inVol.value = String(latest.volumePct);
-    inVol.title = `Volume (${latest.volumePct}%)`;
+    inVol.title = volumeTitle(latest.volumePct);
     if (!latest.enabled) {
       clearFade();
       disarmGestureResume();
@@ -418,7 +432,7 @@ export function mountHeaderMusicPlayer(opts: { mobileNav?: boolean } = {}): void
   inVol.addEventListener('input', () => {
     const pct = Number(inVol.value);
     st.volumePct = pct;
-    inVol.title = `Volume (${pct}%)`;
+    inVol.title = volumeTitle(pct);
     saveState(st);
     if (isPlaying) {
       clearFade();

@@ -66,13 +66,13 @@ export function renderStepVehicle(
 
             <div style="margin-top:0.85rem; padding-top:0.7rem; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
               <span class="muted" style="font-size:0.76rem;">
-                ${tr('En rejeu, le lanceur est verrouillé pour préserver la cohérence du graphe DAG. Pour réutiliser ce cas sur un autre appareil :', 'In replay, the launcher is locked to preserve the consistency of the DAG graph. To reuse this case on another vehicle:')}
+                ${tr('En rejeu, le lanceur est verrouillé pour préserver la cohérence du graphe DAG. Pour réutiliser ce cas sur un autre lanceur :', 'In replay, the launcher is locked to preserve the consistency of the DAG graph. To reuse this case on another vehicle:')}
               </span>
               <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
                 ${otherVehicles
                   .map(
                     (ov) =>
-                      `<button class="btn-transpose" data-target-veh="${ov.id}" style="font-size:0.76rem;">${tr(`Transposer vers ${ov.shortName} (Fork tracé)`, `Transpose to ${ov.shortName} (traced fork)`)}</button>`,
+                      `<button class="btn-transpose" data-target-veh="${ov.id}" style="font-size:0.76rem;">${tr(`Transposer vers ${ov.shortName} (fork tracé)`, `Transpose to ${ov.shortName} (traced fork)`)}</button>`,
                   )
                   .join('')}
               </div>
@@ -133,11 +133,11 @@ export function renderStepVehicle(
 
       <div class="grid-2">
         <div class="control-group">
-          <label><span>${tr("Nom du cas d'étude", 'Case study name')}</span></label>
+          <label for="in-study-label"><span>${tr("Nom du cas d'étude", 'Case study name')}</span></label>
           <input id="in-study-label" type="text" value="${st.label.replace(/"/g, '&quot;')}" style="background:var(--surface-2); color:var(--text); border:1px solid var(--border); border-radius:6px; padding:0.5rem 0.65rem; font-size:0.88rem;" />
         </div>
         <div class="control-group">
-          <label><span>${tr('Description / objectif', 'Description / objective')}</span></label>
+          <label for="in-study-desc"><span>${tr('Description / objectif', 'Description / objective')}</span></label>
           <textarea id="in-study-desc" rows="2" style="background:var(--surface-2); color:var(--text); border:1px solid var(--border); border-radius:6px; padding:0.45rem 0.65rem; font-size:0.84rem; font-family:inherit; resize:vertical; line-height:1.35;">${st.description.replace(/</g, '&lt;')}</textarea>
         </div>
       </div>

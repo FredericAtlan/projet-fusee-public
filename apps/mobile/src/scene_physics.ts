@@ -31,7 +31,7 @@ export const mountPhysicsScene: MountScene = (host, ctx) => {
       const id = `sp-r${n++}`;
       html += `<li class="sp-row" data-fam="${f}" data-open="false">
         <button type="button" class="sp-btn" aria-expanded="false" aria-controls="${id}">
-          <span class="sp-top"><span class="sp-title">${esc(t.titre)}</span>${p.verifie ? `<span class="sp-ok" title="${tr('Vérifié indépendamment', 'Independently verified')}">✓ ${tr('vérifié', 'verified')}</span>` : ''}
+          <span class="sp-top"><span class="sp-title">${esc(t.titre)}</span>${p.verifie ? `<span class="sp-ok" title="${tr('Fiche de vérification disponible (relue par une IA, pas par un tiers indépendant)', 'Verification sheet available (reviewed by an AI, not by an independent third party)')}">✓ ${tr('vérifié', 'verified')}</span>` : ''}
             <svg class="sp-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           <span class="sp-brief">${esc(t.enBref)}</span>
           <span class="sp-meta"><span class="sp-lvl">${esc(lvl[p.niveau] ?? p.niveau)}</span></span>

@@ -1007,7 +1007,7 @@ export function runLandingCalibrationBatch(
     schemaVersion: '1.0',
     id: batchId,
     kind: 'batch_campaign',
-    label: tr(`Batch Retour F9 (${winner.totalCount} scénarios × 3 lois · gagnant ${winner.law})`, `F9 return batch (${winner.totalCount} scenarios × 3 laws · winner ${winner.law})`),
+    label: tr(`Batch Retour F9 (${winner.totalCount} scénarios × 4 lois · gagnant ${winner.law})`, `F9 return batch (${winner.totalCount} scenarios × 4 laws · winner ${winner.law})`),
     status: winner.passCount === winner.totalCount ? 'pass' : winner.passCount > 0 ? 'warn' : 'fail',
     parentIds: [parentArtifactId],
     vehicleId: 'veh-falcon9-b5',

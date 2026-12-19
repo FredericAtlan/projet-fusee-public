@@ -116,7 +116,7 @@
     "The release in the 6-DOF kernel: the flight vehicle starts free, with no restraint or thrust build-up on the pad.",
     "The slow pitch–lateral mode (40 s) and the effect of the buzz on the mean pitch (1.2×10⁻³ of the equilibrium pitch): observed, not studied.",
     "A quantitative asynchronous release: only the direction and order of magnitude (×10) are checked.",
-    "The 9-state linearization itself is not independently rewritten: the stability test is level C (note 75)."
+    "The 9-state linearization itself is not independently rewritten: the stability test is level C (sheet 75)."
   ],
   "pieges": [
     "First version of the equilibrium test: 53 % gap at 4 s then 29 % at 20 s: it was NOT the model, it was the relaxation time (the pitch–lateral mode has a time constant of 40 s); then the clamps released 99 s before the end of the 250 s changed the equilibrium.",
@@ -130,7 +130,7 @@
     },
     {
       "date": "2026-12-13",
-      "texte": "Test pad-stabilite (note 75): linear stability of the launch pad; 4 of 5 mutants detected, the 5th (shifted gain grid) is equivalent because the bisection refines the margin."
+      "texte": "Test pad-stabilite (sheet 75): linear stability of the launch pad; 4 of 5 mutants detected, the 5th (shifted gain grid) is equivalent because the bisection refines the margin."
     }
   ]
 }

@@ -48,9 +48,9 @@ function mergeById(lists: readonly (readonly ArtifactNode[])[]): ArtifactNode[] 
       }
     }
   }
-  return Array.from(map.values()).sort((a, b) =>
-    a.provenance.createdAtIso.localeCompare(b.provenance.createdAtIso),
-  );
+  // Un artefact importé à la main peut n'avoir ni provenance ni date : il ne doit pas faire planter le tri.
+  const dateOf = (n: ArtifactNode): string => String(n.provenance?.createdAtIso ?? '');
+  return Array.from(map.values()).sort((a, b) => dateOf(a).localeCompare(dateOf(b)));
 }
 
 export interface LoadedArtifacts {
@@ -58,11 +58,6 @@ export interface LoadedArtifacts {
   readonly artifacts: ArtifactNode[];
 }
 
-/**
- * Charge les artefacts en mode hybride :
- * 1) API disque `/api/artifacts` (`data/artifacts/*.json`) sous `npm run dev` (partagé avec la CLI Node)
- * 2) Repli automatique sur `localStorage` + artefacts de référence embarqués en build statique.
- */
 /** Textes affichables des références embarquées : anglais selon la langue, sans jamais être mémorisés (ni sur disque ni en localStorage). */
 function displayed(list: ArtifactNode[]): ArtifactNode[] {
   return list.map((n) => (SEED_IDS.has(n.id) ? localizeArtifact(n) : n));
@@ -80,6 +75,11 @@ function raw(nodes: readonly ArtifactNode[]): ArtifactNode[] {
   });
 }
 
+/**
+ * Charge les artefacts en mode hybride :
+ * 1) API disque `/api/artifacts` (`data/artifacts/*.json`) sous `npm run dev` (partagé avec la CLI Node)
+ * 2) Repli automatique sur `localStorage` + artefacts de référence embarqués en build statique.
+ */
 export async function loadArtifacts(): Promise<LoadedArtifacts> {
   if (import.meta.env.DEV) {
     try {
@@ -155,21 +155,25 @@ export async function resetArtifactsToSeed(): Promise<void> {
   }
 }
 
-/** Exporte tous les artefacts en fichier JSON téléchargeable. */
+/** Exporte tous les artefacts en fichier JSON téléchargeable (textes d'origine, jamais la traduction d'affichage). */
 export function downloadArtifactsJson(nodes: readonly ArtifactNode[], filename = 'projet-fusee-artefacts.json'): void {
+  const artifacts = raw(nodes);
   const payload = {
     schemaVersion: '1.0',
     exportedAtIso: new Date().toISOString(),
-    validation: validateArtifactGraph(nodes),
-    artifacts: nodes,
+    validation: validateArtifactGraph(artifacts),
+    artifacts,
   };
   const blob = new Blob([JSON.stringify(payload, null, 2) + '\n'], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
   a.download = filename;
+  document.body.appendChild(a);
   a.click();
-  URL.revokeObjectURL(url);
+  a.remove();
+  // Révoquer tout de suite peut annuler le téléchargement (Firefox, Safari) : on attend un peu.
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 /** Parse un JSON importé (tableau d'artefacts ou enveloppe `{ artifacts: [...] }`) et le sauvegarde. */
@@ -180,7 +184,19 @@ export async function importArtifactsFromText(rawText: string): Promise<{ count:
     : Array.isArray(parsed?.artifacts)
       ? parsed.artifacts
       : [parsed];
-  const valid = list.filter((n) => n && typeof n.id === 'string' && typeof n.kind === 'string');
+  // Champs indispensables à l'affichage et à la validation du graphe (un fichier tronqué ne doit pas casser les pages).
+  const valid = list.filter(
+    (n) =>
+      n &&
+      typeof n.id === 'string' &&
+      typeof n.kind === 'string' &&
+      typeof n.label === 'string' &&
+      typeof n.status === 'string' &&
+      Array.isArray(n.parentIds) &&
+      !!n.provenance &&
+      typeof n.provenance === 'object' &&
+      (n.metrics === undefined || (typeof n.metrics === 'object' && n.metrics !== null)),
+  );
   if (valid.length === 0) {
     throw new Error(tr('Aucun artefact valide trouvé dans le JSON.', 'No valid artifact found in the JSON.'));
   }

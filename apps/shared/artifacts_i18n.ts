@@ -1,4 +1,16 @@
-import { getLang, type ArtifactNode } from '@projetfusee/specs';
+import { getLang, tr, type ArtifactNode, type ArtifactStatus } from '@projetfusee/specs';
+
+/** Libellé affichable (majuscules) d'un statut d'artefact ; la valeur stockée reste l'identifiant anglais. */
+export function statusLabel(status: ArtifactStatus | string): string {
+  switch (status) {
+    case 'verified': return tr('VÉRIFIÉ', 'VERIFIED');
+    case 'pass': return tr('RÉUSSI', 'PASS');
+    case 'warn': return tr('ALERTE', 'WARNING');
+    case 'fail': return tr('ÉCHEC', 'FAIL');
+    case 'draft': return tr('BROUILLON', 'DRAFT');
+    default: return String(status ?? '').toUpperCase();
+  }
+}
 
 /** Textes anglais des artefacts de référence embarqués (data/artifacts/*.json), indexés par id. Rendu uniquement. */
 interface ArtifactTextEn { label?: string; originNote?: string; description?: string }

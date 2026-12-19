@@ -8,4 +8,4 @@ Ouvrir `index.html` dans un navigateur (aucun serveur, aucune dépendance extern
   pôles, lieu et robustesse.
 
 **Modèle illustratif, valeurs non sourcées** (pas Falcon 9). Spécification et vérifications :
-[`connaissances/17-fenetre-regulateur.md`](../../connaissances/17-fenetre-regulateur.md).
+`connaissances/17-fenetre-regulateur.md`.

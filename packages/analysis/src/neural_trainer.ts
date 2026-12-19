@@ -101,7 +101,7 @@ function summarizeAscent(sum: AscentEvaluationSummary) {
 }
 
 /**
- * Entraîne un régulateur Réseau de Neurones (MLP 7→8→6→1, 100 % headless et déterministe)
+ * Entraîne un régulateur Réseau de Neurones (MLP 13→16→10→2, 100 % headless et déterministe)
  * sur EXACTEMENT les mêmes scénarios Décollage cochés que le batch PID, par stratégie évolutionnaire (1+λ).
  */
 export function trainAscentNeuralBatch(
@@ -361,7 +361,7 @@ export function trainAscentNeuralBatch(
     provenance: {
       createdAtIso,
       createdBy: 'ui_batch',
-      originNote: tr(`Entraînement ES (1+${popSize}) × ${generations} gén. sur ${list.map((s) => s.id).join(', ')} (MLP 7→8→6→1, graine ${seed})`, `ES training (1+${popSize}) × ${generations} gen. on ${list.map((s) => s.id).join(', ')} (MLP 7→8→6→1, seed ${seed})`),
+      originNote: tr(`Entraînement ES (1+${popSize}) × ${generations} gén. sur ${list.map((s) => s.id).join(', ')} (MLP ${baseSeedSpec.inputSize}→${baseSeedSpec.hiddenSizes.join('→')}→${baseSeedSpec.outputSize}, graine ${seed})`, `ES training (1+${popSize}) × ${generations} gen. on ${list.map((s) => s.id).join(', ')} (MLP ${baseSeedSpec.inputSize}→${baseSeedSpec.hiddenSizes.join('→')}→${baseSeedSpec.outputSize}, seed ${seed})`),
     },
     metrics: {
       architecture: 'neural_mlp',
@@ -589,7 +589,7 @@ export function trainLandingNeuralBatch(
     provenance: {
       createdAtIso,
       createdBy: 'ui_batch',
-      originNote: tr(`Entraînement MLP 6→8→6→2 (${generations} gén.) sur ${list.map((s) => s.id).join(', ')}`, `MLP training 6→8→6→2 (${generations} gen.) on ${list.map((s) => s.id).join(', ')}`),
+      originNote: tr(`Entraînement MLP ${baseSeedSpec.inputSize}→${baseSeedSpec.hiddenSizes.join('→')}→${baseSeedSpec.outputSize} (${generations} gén.) sur ${list.map((s) => s.id).join(', ')}`, `MLP training ${baseSeedSpec.inputSize}→${baseSeedSpec.hiddenSizes.join('→')}→${baseSeedSpec.outputSize} (${generations} gen.) on ${list.map((s) => s.id).join(', ')}`),
     },
     metrics: {
       guidanceLaw: 'neural-mlp',

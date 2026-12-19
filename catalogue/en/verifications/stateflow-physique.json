@@ -101,7 +101,7 @@
   "interrupteurs": [],
   "non_verifie": [
     "The threshold values (15 kPa, 12.5 kPa, Mach, 3.5 km): unsourced.",
-    "The behavior of the state machine on return (reentry, landing) in real flights: note 67.",
+    "The behavior of the state machine on return (reentry, landing) in real flights: sheet 67.",
     "The effect of q measurement noise on the hysteresis: the kernel has no q sensor noise.",
     "The per-state PID gains (scheduling): only their selection by state, not their value.",
     "The landing network and its return state machine."

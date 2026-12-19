@@ -367,7 +367,7 @@ function cmdVerify(): number {
     notch: { f0Hz: 2.8, zetaNum: 0.02, zetaDen: 1.2 },
   });
   console.log(
-    `[Pad 9-états]   ${mPad.stable ? 'PASS' : 'FAIL'} (FRF directe + notch 2.8 Hz) | HFGM ${mPad.hfgmDb.toFixed(2)} dB | PM ${mPad.phaseMarginDeg.toFixed(1)}° | DM ${mPad.delayMarginMs.toFixed(1)} ms`,
+    `[Pad 9-états]   ${!mPad.stable ? 'FAIL' : mPad.hfgmDb >= 6 && mPad.phaseMarginDeg >= 30 && mPad.delayMarginMs >= 100 ? 'PASS' : tr('STABLE (marges sous critères)', 'STABLE (margins below criteria)')} (FRF directe + notch 2.8 Hz) | HFGM ${mPad.hfgmDb.toFixed(2)} dB | PM ${mPad.phaseMarginDeg.toFixed(1)}° | DM ${mPad.delayMarginMs.toFixed(1)} ms`,
   );
   if (!mPad.stable) failed += 1;
 
@@ -668,7 +668,7 @@ function cmdSeedArtifacts(): number {
   });
   const genAscentParam: ArtifactNode = {
     ...ascentPre.paramNode,
-    label: 'Générique N2 — Ascension calibrée Max-Q D1 (kp=1.2, kd=0.95)',
+    label: `Générique N2 — Ascension calibrée Max-Q D1 (kp=${DEFAULT_GENERIQUE_ASCENT_PARAMS.kp}, kd=${DEFAULT_GENERIQUE_ASCENT_PARAMS.kd})`,
     vehicleId: 'veh-generique-n2',
     params: { ...DEFAULT_GENERIQUE_ASCENT_PARAMS },
   };
@@ -676,7 +676,7 @@ function cmdSeedArtifacts(): number {
     schemaVersion: '1.0',
     id: 'param-ascent-f9-ref',
     kind: 'param_set',
-    label: 'Falcon 9 Ascension — Nominale calibrée (kp=4.5, kd=3.6)',
+    label: `Falcon 9 Ascension — Nominale calibrée (kp=${DEFAULT_FALCON9_ASCENT_PARAMS.kp}, kd=${DEFAULT_FALCON9_ASCENT_PARAMS.kd})`,
     status: 'verified',
     parentIds: [studyF9.id, 'batch-maxq-d1-ref'],
     vehicleId: 'veh-falcon9-b5',

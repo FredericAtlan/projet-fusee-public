@@ -26,7 +26,7 @@
       {
         "fichier": "packages/kernel/src/kernel.ts",
         "symboles": [
-          "RocketKernel.evaluateRhs (drapeau atmosphere)"
+          "RocketKernel.evaluateRhs (atmosphere flag)"
         ]
       }
     ],

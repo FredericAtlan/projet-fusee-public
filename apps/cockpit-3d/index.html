@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title data-en="3D Cockpit + Live Controller — Rocket Project">Cockpit 3D + Régulateur Live — Projet Fusée</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="../icons/icon-192.png" />
   <link rel="stylesheet" href="../shared/theme.css" />
   <style>
     .workbench { display: grid; grid-template-columns: 1fr 390px; gap: 1rem; align-items: start; }
@@ -172,6 +173,7 @@
       white-space: nowrap;
     }
     .transport-bar input[type="range"] { flex: 1; min-width: 90px; }
+    .transport-bar input[type="range"]:disabled { opacity: 0.55; cursor: not-allowed; }
     .speed-pills { display: flex; gap: 0.2rem; }
     .speed-pills button { padding: 0.22rem 0.4rem; font-size: 0.68rem; }
     .speed-pills button.active { border-color: var(--accent); background: rgba(56, 189, 248, 0.25); color: #fff; }
@@ -329,9 +331,9 @@
               <div class="transport-bar">
                 <button id="btn-play-pause" class="primary">⏸ Pause</button>
                 <button id="btn-stop">■ Stop</button>
-                <input type="range" id="in-timeline" min="0" max="1000" step="1" value="0" />
+                <input type="range" id="in-timeline" min="0" max="1000" step="1" value="0" aria-label="Ligne de temps de la simulation" data-en-aria="Simulation timeline" />
                 <span class="mono" id="hud-time-pct" style="font-size:0.72rem; color:#93c5fd; min-width:52px; text-align:right;">0.0 s</span>
-                <div class="speed-pills" id="speed-pills">
+                <div class="speed-pills" id="speed-pills" role="group" aria-label="Vitesse de lecture" data-en-aria="Playback speed">
                   <button data-speed="0.5">0.5×</button>
                   <button data-speed="1">1×</button>
                   <button data-speed="2">2×</button>
@@ -354,7 +356,7 @@
         <div class="section-card">
           <h3><span data-en="1. Flight scenario">1. Scénario de vol</span><span class="badge" id="mode-tag" data-en="ASCENT">ASCENSION</span></h3>
           <div class="control-group">
-            <label><span data-en="Phase / Use case">Phase / Use-case</span></label>
+            <label for="in-mode"><span data-en="Phase / Use case">Phase / Cas d'usage</span></label>
             <select id="in-mode">
               <option value="ascent" data-en="1. Falcon 9 6-DOF launch (LC-39A → MECO)">1. Lancement 6-DOF Falcon 9 (LC-39A → MECO)</option>
               <option value="full_return" data-en="2. Full return with 180° flip (MECO → Barge)">2. Retour complet avec retournement 180° (MECO → Barge)</option>
@@ -380,7 +382,7 @@
         <div class="section-card">
           <h3><span data-en="2. Parameter set (Traceability)">2. Jeu de paramètres (Traçabilité)</span><span class="badge" id="dirty-badge" data-en="LOADED">CHARGÉ</span></h3>
           <div class="control-group">
-            <label><span data-en="Saved set (data/artifacts/)">Jeu sauvegardé (data/artifacts/)</span></label>
+            <label for="in-param-set"><span data-en="Saved set (data/artifacts/)">Jeu sauvegardé (data/artifacts/)</span></label>
             <select id="in-param-set"></select>
           </div>
           <div class="muted" id="param-lineage" style="font-size:0.74rem; margin-bottom:0.55rem;">—</div>
@@ -417,7 +419,7 @@
           </div>
           <div style="display:flex; gap:0.75rem; font-size:0.76rem; margin-bottom:0.45rem;">
             <label><input type="checkbox" id="in-asc-notch" checked /> Notch</label>
-            <label><input type="checkbox" id="in-asc-d1" checked /> <span data-en="Aero D1 (6 st.)">Aéro D1 (6 st.)</span></label>
+            <label><input type="checkbox" id="in-asc-d1" checked /> <span data-en="Aero D1 (6 sections)">Aéro D1 (6 tronçons)</span></label>
           </div>
           <div class="mini-kpi">
             <div><span>LFGM</span><strong id="mk-lfgm">—</strong></div>
@@ -434,7 +436,7 @@
         <div class="section-card" id="reg-landing-card" style="display: none;">
           <h3><span data-en="3. Return guidance controller (Live)">3. Régulateur Guidage Retour (Live)</span><span class="badge" id="land-law-badge" data-en="CONVEX">CONVEXE</span></h3>
           <div class="control-group">
-            <label><span data-en="Guidance law (@projetfusee/gnc)">Loi de guidage (@projetfusee/gnc)</span></label>
+            <label for="in-land-law"><span data-en="Guidance law (@projetfusee/gnc)">Loi de guidage (@projetfusee/gnc)</span></label>
             <select id="in-land-law">
               <option value="convex-free-tf" data-en="Convex with free final time t_f*">Convexe à temps final libre t_f*</option>
               <option value="closed-form-spring" data-en="Closed form (ZEM/ZEV + spring)">Forme fermée (ZEM/ZEV + ressort)</option>

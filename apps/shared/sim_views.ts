@@ -19,7 +19,7 @@ export interface SimViewOptions {
   readonly initialOrtho?: boolean;
   readonly initialTrace?: boolean;
   readonly initialHud?: boolean;
-  /** Optionnel : scène 3D planétaire dédiée (« Terre / Orbite »). */
+  /** Optionnel : scène 3D planétaire dédiée (« Terre / Orbite ») ; le contrôleur la libère dans `dispose()`. */
   readonly earthView?: EarthOrbitalView;
   /** Optionnel : conteneur dédié au-dessus du viewport pour la barre de vues (évite tout recouvrement HUD). */
   readonly toolbarContainer?: HTMLElement;
@@ -402,8 +402,11 @@ export class SimViewController {
     });
 
     this.onKeyDown = (ev: KeyboardEvent) => {
-      const tag = (ev.target as HTMLElement | null)?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      const target = ev.target as HTMLElement | null;
+      const tag = target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable) return;
+      // Raccourcis du navigateur (Cmd/Ctrl+F, Cmd+T, Alt+…) : ne pas les détourner en changements de vue.
+      if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
       if (ev.key === '1') this.setMode('z');
       else if (ev.key === '2') this.setMode('x');
       else if (ev.key === '3') this.setMode('y');
@@ -958,6 +961,7 @@ export class SimViewController {
     this.renderer.domElement.removeEventListener('wheel', this.onWheel);
     this.controls.dispose();
     this.earthControls?.dispose();
+    this.earthView?.dispose();
     this.barEl.remove();
     this.quadEl.remove();
     this.scaleBarEl.remove();

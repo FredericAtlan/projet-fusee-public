@@ -22,6 +22,7 @@ import {
 } from '@projetfusee/analysis';
 import { saveArtifacts } from '../../shared/artifacts_client.js';
 import { renderStep6ChoiceHtml, renderTuningMethodsHtml } from './step_regulators_extra.js';
+import { ASCENT_MLP_ARCH, ASCENT_MLP_WEIGHTS, LANDING_MLP_ARCH } from './mlp_arch.js';
 import {
   ASCENT_BLOCK_DOCS,
   LANDING_BLOCK_DOCS,
@@ -376,10 +377,10 @@ function renderLandingBlockInspector(st: StudyWorkbenchState): string {
     controlsHtml = `
       <div class="control-group"><label><span>${tr('Loi de guidage', 'Guidance law')}</span></label>
         <select id="c-land-law">
-          <option value="convex-free-tf" ${st.landingParams.guidanceLaw === 'convex-free-tf' ? 'selected' : ''}>${tr('Convexe temps final libre t_f*', 'Convex, free final time t_f*')}</option>
+          <option value="convex-free-tf" ${st.landingParams.guidanceLaw === 'convex-free-tf' ? 'selected' : ''}>${tr('Convexe, temps final libre t_f*', 'Convex, free final time t_f*')}</option>
           <option value="closed-form-spring" ${st.landingParams.guidanceLaw === 'closed-form-spring' ? 'selected' : ''}>${tr('Forme fermée (ZEM/ZEV + ressort)', 'Closed form (ZEM/ZEV + spring)')}</option>
           <option value="hoverslam-1d-vertical" ${st.landingParams.guidanceLaw === 'hoverslam-1d-vertical' ? 'selected' : ''}>${tr('Hoverslam 1D vertical seul', 'Vertical-only 1D hoverslam')}</option>
-          <option value="neural-mlp" ${st.landingParams.guidanceLaw === 'neural-mlp' ? 'selected' : ''}>🧠 ${tr('Réseau de Neurones (MLP 6→8→6→2)', 'Neural Network (MLP 6→8→6→2)')}</option>
+          <option value="neural-mlp" ${st.landingParams.guidanceLaw === 'neural-mlp' ? 'selected' : ''}>🧠 ${tr(`Réseau de neurones (MLP ${LANDING_MLP_ARCH})`, `Neural network (MLP ${LANDING_MLP_ARCH})`)}</option>
         </select></div>
       <div class="control-group"><label><span>${tr('Couloir d’allumage', 'Ignition corridor')}</span><strong>${st.landingParams.corridorFrac.toFixed(2)}</strong></label>
         <input id="c-land-corr" type="range" min="0.2" max="0.8" step="0.02" value="${st.landingParams.corridorFrac}" /></div>
@@ -635,7 +636,7 @@ export function renderStepRegulators(
     if (nCanvas) drawNichols(nCanvas, ascSummary.spectrum, ascSummary.flexParams.freqModesHz[0]);
   }
 
-  // Navigation stepper pédagogique ① → ⑤
+  // Navigation stepper pédagogique ① → ⑥
   root.querySelectorAll<HTMLButtonElement>('button[data-ped-step]').forEach((b) => {
     b.addEventListener('click', () => {
       pedStep = Number(b.dataset.pedStep) as PedSubStep;
@@ -1287,7 +1288,7 @@ function renderAscentTabHtml(
     ? `
       <div class="panel" style="margin-top:0.9rem; border-color:rgba(192,132,252,0.45);">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem; margin-bottom:0.55rem;">
-          <h3 style="margin:0; color:#e9d5ff;">🧠 ${tr('Comparatif face-à-face : PID Classique vs Réseau de Neurones (MLP 7→8→6→1)', 'Head-to-head comparison: Classic PID vs Neural Network (MLP 7→8→6→1)')}</h3>
+          <h3 style="margin:0; color:#e9d5ff;">🧠 ${tr(`Comparatif face-à-face : PID classique vs réseau de neurones (MLP ${ASCENT_MLP_ARCH})`, `Head-to-head comparison: classic PID vs neural network (MLP ${ASCENT_MLP_ARCH})`)}</h3>
           <span class="badge ok">${tr(`${lastAscNeuralBatch.trainedMlp.weights.length} poids · graine ${lastAscNeuralBatch.trainedMlp.trainedSeed}`, `${lastAscNeuralBatch.trainedMlp.weights.length} weights · seed ${lastAscNeuralBatch.trainedMlp.trainedSeed}`)}</span>
         </div>
         <div class="grid-2" style="align-items:start;">
@@ -1305,6 +1306,7 @@ function renderAscentTabHtml(
             </tbody>
           </table>
         </div>
+        <p class="muted" style="margin:0.55rem 0 0 0; font-size:0.74rem; line-height:1.42;">${tr('⚠️ Le réseau est évalué ici sur les scénarios mêmes qui ont servi à l’entraîner (pas de jeu de test séparé) : un score égal ou meilleur ne montre pas qu’il généralise à d’autres conditions de vol.', '⚠️ The network is evaluated here on the very scenarios used to train it (no separate test set): an equal or better score does not show that it generalises to other flight conditions.')}</p>
       </div>
     `
     : '';
@@ -1320,7 +1322,7 @@ function renderAscentTabHtml(
           </p>
         </div>
         <div class="kpi-row" style="margin:0;">
-          <div class="kpi" style="padding:0.35rem 0.65rem;"><div class="label">${tr('Architecture', 'Architecture')}</div><div class="val" style="font-size:0.9rem; color:${isNeural ? '#c084fc' : '#38bdf8'}">${isNeural ? '🧠 MLP 7→8→6→1' : '⚙️ PID Stateflow'}</div></div>
+          <div class="kpi" style="padding:0.35rem 0.65rem;"><div class="label">${tr('Architecture', 'Architecture')}</div><div class="val" style="font-size:0.9rem; color:${isNeural ? '#c084fc' : '#38bdf8'}">${isNeural ? `🧠 MLP ${ASCENT_MLP_ARCH}` : '⚙️ PID Stateflow'}</div></div>
           <div class="kpi" style="padding:0.35rem 0.65rem;"><div class="label">${tr('Scénarios OK', 'Scenarios OK')}</div><div class="val" style="font-size:1rem; color:${summary.passCount === summary.totalCount ? 'var(--ok)' : 'var(--warn)'}">${summary.passCount} / ${summary.totalCount}</div></div>
           <div class="kpi" style="padding:0.35rem 0.65rem;"><div class="label">${tr('Stabilité', 'Stability')}</div><div class="val" style="font-size:1rem; color:${!m.stable ? 'var(--err)' : mOk ? 'var(--ok)' : 'var(--warn)'}">${!m.stable ? tr('INSTABLE', 'UNSTABLE') : mOk ? tr('4 FEUX VERTS', '4 GREEN LIGHTS') : tr('À AJUSTER', 'TO ADJUST')}</div></div>
         </div>
@@ -1332,7 +1334,7 @@ function renderAscentTabHtml(
         <button id="btn-arch-mlp" class="${isNeural ? 'primary' : ''}" style="font-size:0.77rem; ${isNeural ? 'background:rgba(192,132,252,0.22); border-color:#c084fc; color:#f3e8ff;' : ''}">🧠 ${tr('Réseau de Neurones (MLP) + Stateflow', 'Neural Network (MLP) + Stateflow')}</button>
         ${
           isNeural
-            ? `<span class="muted" style="font-size:0.73rem;">${tr(`Entrées : <code>[e, ω, ∫e, e₋₁, e₋₂, ω₋₁, ω₋₂, u₋₁, u₋₂, q, M, ln μ_c, État Stateflow]</code> · sorties <code>[β tuyère, poussée]</code> · ${st.ascentParams.neuralMlp?.weights.length ?? 416} poids · remplace PID + Notch + cartographie + μ_c + creux Max-Q · zéro temps <code>t</code>`, `Inputs: <code>[e, ω, ∫e, e₋₁, e₋₂, ω₋₁, ω₋₂, u₋₁, u₋₂, q, M, ln μ_c, Stateflow state]</code> · outputs <code>[nozzle β, thrust]</code> · ${st.ascentParams.neuralMlp?.weights.length ?? 416} weights · replaces PID + Notch + scheduling map + μ_c + Max-Q bucket · zero time <code>t</code>`)}</span>`
+            ? `<span class="muted" style="font-size:0.73rem;">${tr(`Entrées : <code>[e, ω, ∫e, e₋₁, e₋₂, ω₋₁, ω₋₂, u₋₁, u₋₂, q, M, ln μ_c, État Stateflow]</code> · sorties <code>[β tuyère, poussée]</code> · ${st.ascentParams.neuralMlp?.weights.length ?? ASCENT_MLP_WEIGHTS} poids · remplace PID + Notch + cartographie + μ_c + creux Max-Q · zéro temps <code>t</code>`, `Inputs: <code>[e, ω, ∫e, e₋₁, e₋₂, ω₋₁, ω₋₂, u₋₁, u₋₂, q, M, ln μ_c, Stateflow state]</code> · outputs <code>[nozzle β, thrust]</code> · ${st.ascentParams.neuralMlp?.weights.length ?? ASCENT_MLP_WEIGHTS} weights · replaces PID + Notch + scheduling map + μ_c + Max-Q bucket · zero time <code>t</code>`)}</span>`
             : `<span class="muted" style="font-size:0.73rem;">${tr('Gains pilotés par l’état Stateflow + autorité physique <code>μ_c(t)</code>', 'Gains driven by the Stateflow state + physical authority <code>μ_c(t)</code>')}</span>`
         }
       </div>
@@ -1494,7 +1496,7 @@ function renderLandingTabHtml(
   const batchMatrixHtml = lastLandBatch
     ? `
       <div class="panel" style="margin-top:0.9rem;">
-        <h3 style="margin-top:0;">${tr(`Comparatif Batch des 3 lois sur les scénarios cochés (gagnant : ${lastLandBatch.bestLaw})`, `Batch comparison of the 3 laws over the checked scenarios (winner: ${lastLandBatch.bestLaw})`)}</h3>
+        <h3 style="margin-top:0;">${tr(`Comparatif batch des ${lastLandBatch.byLaw.length} lois sur les scénarios cochés (gagnant : ${lastLandBatch.bestLaw})`, `Batch comparison of the ${lastLandBatch.byLaw.length} laws over the checked scenarios (winner: ${lastLandBatch.bestLaw})`)}</h3>
         <table class="heatmap-table">
           <thead>
             <tr>
@@ -1529,7 +1531,7 @@ function renderLandingTabHtml(
         <div>
           <h3 style="margin:0 0 0.2rem 0;">${tr('⑤ Atelier Tuning &amp; Campagne Batch — Retour sur Terre (Barge ASDS)', '⑤ Tuning Workshop &amp; Batch Campaign — Return to Earth (ASDS drone ship)')}</h3>
           <p class="muted" style="margin:0; font-size:0.79rem;">
-            ${tr('Ajuste la loi de guidage et les gardes ci-dessous <strong>ou</strong> lance le <strong>Batch 3 lois</strong> qui compare automatiquement 1D Vertical, Ressort et Convexe sur les scénarios cochés.', 'Adjust the guidance law and the guards below <strong>or</strong> run the <strong>3-law Batch</strong> that automatically compares 1D Vertical, Spring and Convex over the checked scenarios.')}
+            ${tr('Ajuste la loi de guidage et les gardes ci-dessous <strong>ou</strong> lance le <strong>batch 4 lois</strong> qui compare automatiquement 1D vertical, ressort, convexe et réseau de neurones sur les scénarios cochés.', 'Adjust the guidance law and the guards below <strong>or</strong> run the <strong>4-law batch</strong> that automatically compares 1D vertical, spring, convex and neural network over the checked scenarios.')}
           </p>
         </div>
         <div class="kpi-row" style="margin:0;">
@@ -1542,12 +1544,12 @@ function renderLandingTabHtml(
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(185px, 1fr)); gap:0.65rem;">
         <div class="control-group"><label><span>${tr('Loi de guidage', 'Guidance law')}</span></label>
           <select id="c-land-law">
-            <option value="convex-free-tf" ${st.landingParams.guidanceLaw === 'convex-free-tf' ? 'selected' : ''}>${tr('Convexe temps libre t_f*', 'Convex, free time t_f*')}</option>
+            <option value="convex-free-tf" ${st.landingParams.guidanceLaw === 'convex-free-tf' ? 'selected' : ''}>${tr('Convexe, temps final libre t_f*', 'Convex, free final time t_f*')}</option>
             <option value="closed-form-spring" ${st.landingParams.guidanceLaw === 'closed-form-spring' ? 'selected' : ''}>${tr('Forme fermée (ZEM/ZEV)', 'Closed form (ZEM/ZEV)')}</option>
             <option value="hoverslam-1d-vertical" ${st.landingParams.guidanceLaw === 'hoverslam-1d-vertical' ? 'selected' : ''}>${tr('Hoverslam 1D vertical', 'Vertical 1D hoverslam')}</option>
-            <option value="neural-mlp" ${st.landingParams.guidanceLaw === 'neural-mlp' ? 'selected' : ''}>🧠 ${tr('Réseau de Neurones (MLP 6→8→6→2)', 'Neural Network (MLP 6→8→6→2)')}</option>
+            <option value="neural-mlp" ${st.landingParams.guidanceLaw === 'neural-mlp' ? 'selected' : ''}>🧠 ${tr(`Réseau de neurones (MLP ${LANDING_MLP_ARCH})`, `Neural network (MLP ${LANDING_MLP_ARCH})`)}</option>
           </select></div>
-        <div class="control-group"><label><span>${tr('Couloir allumage', 'Ignition corridor')}</span><strong>${st.landingParams.corridorFrac.toFixed(2)}</strong></label>
+        <div class="control-group"><label><span>${tr('Couloir d’allumage', 'Ignition corridor')}</span><strong>${st.landingParams.corridorFrac.toFixed(2)}</strong></label>
           <input id="c-land-corr" type="range" min="0.2" max="0.8" step="0.02" value="${st.landingParams.corridorFrac}" /></div>
         <div class="control-group"><label><span>${tr('Inclinaison max [°]', 'Max tilt [°]')}</span><strong>${st.landingParams.maxTiltDeg}°</strong></label>
           <input id="c-land-tilt" type="range" min="6" max="36" step="1" value="${st.landingParams.maxTiltDeg}" /></div>
@@ -1561,7 +1563,7 @@ function renderLandingTabHtml(
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.65rem;">
         <div>
           <h3 style="margin:0;">${tr(`Scénarios de validation Retour sur Terre (${selectedLandScenarios.size}/${LANDING_CALIBRATION_SCENARIOS.length} cochés)`, `Return-to-Earth validation scenarios (${selectedLandScenarios.size}/${LANDING_CALIBRATION_SCENARIOS.length} checked)`)}</h3>
-          <div class="muted" style="font-size:0.76rem;">${tr('Cochez les profils de retour (dont incertitude masse +10 % et retour complet 180°) pour comparer et calibrer les 3 lois de guidage.', 'Check the return profiles (including +10% mass uncertainty and the full 180° return) to compare and calibrate the 3 guidance laws.')}</div>
+          <div class="muted" style="font-size:0.76rem;">${tr('Cochez les profils de retour (dont incertitude masse +10 % et retour complet 180°) pour comparer et calibrer les lois de guidage.', 'Check the return profiles (including +10% mass uncertainty and the full 180° return) to compare and calibrate the guidance laws.')}</div>
         </div>
         <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
           <button id="btn-scen-all" style="font-size:0.75rem; padding:0.25rem 0.55rem;">${tr('Tout cocher', 'Check all')}</button>

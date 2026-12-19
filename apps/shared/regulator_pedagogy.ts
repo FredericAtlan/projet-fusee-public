@@ -166,7 +166,7 @@ export function renderStep1ActuatorsHtml(opts: Step1ActuatorsOptions): string {
             ${tr(`Sans roues ni ailes portantes, elle dispose uniquement de <strong>${isF9 ? '4' : '3'} familles d’organes mécaniques</strong> pour créer des forces et des couples autour de son centre de gravité (CG).`, `Without wheels or lifting wings, it only has <strong>${isF9 ? '4' : '3'} families of mechanical devices</strong> to create forces and torques about its center of gravity (CG).`)}
           </p>
         </div>
-        <span class="badge ok">${tr(`Distinction clé : on tune le régulateur, pas les butées matérielles`, `Key distinction: we tune the controller, not the hardware stops`)}</span>
+        <span class="badge ok" style="white-space:normal">${tr(`Distinction clé : on règle le régulateur, pas les butées matérielles`, `Key distinction: we tune the controller, not the hardware stops`)}</span>
       </div>
 
       <div style="display:grid; grid-template-columns:minmax(250px, 310px) 1fr; gap:1rem; align-items:start;">
@@ -182,7 +182,7 @@ export function renderStep1ActuatorsHtml(opts: Step1ActuatorsOptions): string {
           <div id="s1-pane-top" style="display:none;">${topDiagramSvg}</div>
           <div id="s1-pane-all" style="display:none;">
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.35rem; align-items:center;">
-              <div style="grid-row:span 2;">${rocketDiagramSvg}</div>
+              <div style="grid-row:span 2;">${rocketDiagramSvg.replace(/ped-body-(f9|n2)/g, 'ped-body-$1-all')}</div>
               <div>${topDiagramSvg}</div>
               <div>${bottomDiagramSvg}</div>
             </div>
@@ -214,7 +214,7 @@ export function renderStep1ActuatorsHtml(opts: Step1ActuatorsOptions): string {
               ${tr(`Des vérins électriques orientent la poussée de <code>±5° à ±8°</code> (courant max <code>95 A</code>). Couple colossal en propulsion.`, `Electric actuators steer the thrust by <code>±5° to ±8°</code> (max current <code>95 A</code>). Colossal torque while under thrust.`)}
             </p>
             <div style="font-size:0.75rem; color:#cbd5e1;">${tr(`<strong>Analogie :</strong> garder un manche à balai en équilibre sur la paume.`, `<strong>Analogy:</strong> balancing a broomstick on your palm.`)}</div>
-            <div style="font-size:0.73rem; color:#94a3b8; margin-top:0.2rem;">${tr(`Piège roulis : 1 moteur seul ne crée <strong>0 roulis</strong> !`, `Roll trap: a single engine creates <strong>0 roll</strong>!`)}</div>
+            <div style="font-size:0.73rem; color:#94a3b8; margin-top:0.2rem;">${tr(`Piège roulis : un moteur seul ne crée <strong>aucun couple de roulis</strong> !`, `Roll trap: a single engine creates <strong>no roll torque</strong>!`)}</div>
           </div>
 
           <div class="card" style="padding:0.75rem; border-left:3px solid #a78bfa;">
@@ -526,14 +526,14 @@ export function mountStep2MixerAnimator(
           <div id="mx-card-side" class="card" style="padding:0.55rem; background:#070d19; display:flex; flex-direction:column;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.25rem;">
               <button data-mx-focus="side" style="background:none; border:none; padding:0; color:#7dd3fc; font-weight:700; font-size:0.76rem; cursor:pointer;" title="${tr('Cliquer pour agrandir / revenir', 'Click to enlarge / go back')}">${tr(`VUE DE CÔTÉ · TANGAGE (Profil)`, `SIDE VIEW · PITCH (Profile)`)}</button>
-              <span class="mono muted" style="font-size:0.65rem;">${tr(`CG + Air + Pitch`, `CG + Air + Pitch`)}</span>
+              <span class="mono muted" style="font-size:0.65rem;">${tr(`CG + Air + Tangage`, `CG + Air + Pitch`)}</span>
             </div>
             <svg id="mx-svg-side" viewBox="0 0 280 340" width="100%" style="flex:1; max-height:280px; display:block;"></svg>
           </div>
 
           <div id="mx-card-front" class="card" style="padding:0.55rem; background:#070d19; display:flex; flex-direction:column;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.25rem;">
-              <button data-mx-focus="front" style="background:none; border:none; padding:0; color:#34d399; font-weight:700; font-size:0.76rem; cursor:pointer;" title="${tr('Cliquer pour agrandir / revenir', 'Click to enlarge / go back')}">${tr(`VUE DE FACE · LACET (Yaw)`, `FRONT VIEW · YAW`)}</button>
+              <button data-mx-focus="front" style="background:none; border:none; padding:0; color:#34d399; font-weight:700; font-size:0.76rem; cursor:pointer;" title="${tr('Cliquer pour agrandir / revenir', 'Click to enlarge / go back')}">${tr(`VUE DE FACE · LACET`, `FRONT VIEW · YAW`)}</button>
               <span class="mono muted" style="font-size:0.65rem;">${tr(`Gauche / Droite`, `Left / Right`)}</span>
             </div>
             <svg id="mx-svg-front" viewBox="0 0 280 340" width="100%" style="flex:1; max-height:280px; display:block;"></svg>
@@ -605,7 +605,7 @@ export function mountStep2MixerAnimator(
 
       <div class="muted" style="font-size:0.75rem; margin-top:0.6rem;">
         ${tr(`<strong>Analogie :</strong> comme la pédale de frein unique d’une voiture hybride (le calculateur répartit tout seul entre frein moteur électrique, disques et ESP).`, `<strong>Analogy:</strong> like the single brake pedal of a hybrid car (the computer distributes by itself between electric-motor braking, discs and ESP).`)}
-        ${tr(`Ici, <strong>${shortName}</strong> répartit une commande simple entre les bons groupes d’actionneurs à chaque milliseconde.`, `Here, <strong>${shortName}</strong> distributes a simple command among the right actuator groups every millisecond.`)}
+        ${tr(`Ici, <strong>${shortName}</strong> répartit une commande simple entre les bons groupes d’actionneurs à chaque pas de calcul.`, `Here, <strong>${shortName}</strong> distributes a simple command among the right actuator groups at every computation step.`)}
       </div>
     </div>
   `;
@@ -1081,7 +1081,7 @@ export function mountStep2MixerAnimator(
             : ''
         }
       </g>
-      <text x="10" y="330" fill="#6ee7b7" font-size="8.5">${tr(`Plan Lacet (Yaw) : β_yaw=${tel.tvcYawDeg.toFixed(1)}° · Fins=${tel.gridFinYawDeg.toFixed(1)}°`, `Yaw plane: β_yaw=${tel.tvcYawDeg.toFixed(1)}° · Fins=${tel.gridFinYawDeg.toFixed(1)}°`)}</text>
+      <text x="10" y="330" fill="#6ee7b7" font-size="8.5">${tr(`Plan de lacet : β_yaw=${tel.tvcYawDeg.toFixed(1)}° · Fins=${tel.gridFinYawDeg.toFixed(1)}°`, `Yaw plane: β_yaw=${tel.tvcYawDeg.toFixed(1)}° · Fins=${tel.gridFinYawDeg.toFixed(1)}°`)}</text>
     `;
 
     // --- DESSIN 4 : VUE DE DESSUS (Sommet / Coiffe + 4 Grid Fins + 8 RCS + Vent vu du dessus) ---
@@ -1108,7 +1108,7 @@ export function mountStep2MixerAnimator(
              <circle cx="${cx}" cy="${cy}" r="9" fill="#cbd5e1" stroke="#475569"/>
              <text x="${cx}" y="${cy + 26}" text-anchor="middle" fill="#334155" font-size="8" font-weight="700">${tr('COIFFE', 'FAIRING')}</text>`
       }
-      <text x="10" y="316" fill="#7dd3fc" font-size="8.4">${tr('■ Grid Fins en croix : opposition (Pitch/Yaw) ou hélice (Roulis)', '■ Cross Grid Fins: opposition (Pitch/Yaw) or propeller (Roll)')}</text>
+      <text x="10" y="316" fill="#7dd3fc" font-size="8.4">${tr('■ Grid Fins en croix : opposition (tangage/lacet) ou hélice (roulis)', '■ Cross Grid Fins: opposition (Pitch/Yaw) or propeller (Roll)')}</text>
       <text x="10" y="330" fill="#c4b5fd" font-size="8.4">${tr('▸ Paires RCS N₂ : actives dans le vide &amp; secours roulis', '▸ RCS N₂ pairs: active in vacuum &amp; roll backup')}</text>
     `;
   };

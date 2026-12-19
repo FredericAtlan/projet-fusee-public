@@ -18,7 +18,7 @@
       {
         "fichier": "packages/kernel/src/kernel.ts",
         "symboles": [
-          "RocketKernel.evaluateRhs (xCgFromNose, cpShiftAheadM, lExit, marge statique)"
+          "RocketKernel.evaluateRhs (xCgFromNose, cpShiftAheadM, lExit, static margin)"
         ]
       }
     ],

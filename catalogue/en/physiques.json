@@ -1,7 +1,7 @@
 {
  "schema": "catalogue-physiques/1",
  "mis_a_jour": "2026-12-12",
- "description": "Catalog of the physical phenomena and computation techniques built into the project. Single source for the educational page, the knowledge base and the articles (see knowledge/21 and 22).",
+ "description": "Catalog of the physical phenomena and computation techniques built into the project. Single source for the educational page, the knowledge base and the articles (see connaissances/21 and 22).",
  "statuts": {
   "verifie": "verified by Claude (execution, reproduction or independent calculation)",
   "teste_gemini": "covered by a passing Gemini test, without independent verification",
@@ -97,7 +97,7 @@
      "ligne": 478,
      "extrait": "private evaluateRhs(",
      "statut": "verifie",
-     "note": "6-DOF WGS-84 on Float64Array(44), relative Δr_ECI, NASA Atmos 06 at 0.0000 m outside the envelope and S2 at 0.6 mm. Verified on 12/12/2026 (note 46): Euler equations, quaternion, Euler angles, frame chain and translation under thrust against exact solutions, invariants and a second independent formulation; no defect found"
+     "note": "6-DOF WGS-84 on Float64Array(44), relative Δr_ECI, NASA Atmos 06 at 0.0000 m outside the envelope and S2 at 0.6 mm. Verified on 12/12/2026 (sheet 46): Euler equations, quaternion, Euler angles, frame chain and translation under thrust against exact solutions, invariants and a second independent formulation; no defect found"
     },
     {
      "auteur": "gemini",
@@ -130,7 +130,7 @@
     }
    ],
    "verifications": [
-    "True and verified v3 tests (note 13); exact Tsiolkovsky in vacuum.",
+    "True and verified v3 tests (sheet 13); exact Tsiolkovsky in vacuum.",
     "Free body of revolution: the kernel's ω(t) equals the exact Euler solution to 3×10⁻¹¹ rad/s over 60 s.",
     "Tumbling triaxial body (40 s): inertial angular momentum constant to 5×10⁻¹³ (norm) and 2×10⁻¹¹ (direction), energy to 9×10⁻¹³; orientation within 2×10⁻¹⁰ of an independent direction-cosine-matrix integration.",
     "Uniform rotation of 2.5 turns: convergence order 3.8 then 4.0 (RK4).",
@@ -178,14 +178,14 @@
      "valeur": 0.00108263,
      "unite": "-",
      "statut": "verifie",
-     "source": "GRS 80 (108263×10⁻⁸); geometric WGS-84 J₂ = 1.0826298213×10⁻³ (NGA TR8350.2, table 3.3; difference 1.65×10⁻⁷, no visible effect) — note 44"
+     "source": "GRS 80 (108263×10⁻⁸); geometric WGS-84 J₂ = 1.0826298213×10⁻³ (NGA TR8350.2, table 3.3; difference 1.65×10⁻⁷, no visible effect) — sheet 44"
     },
     {
      "nom": "Ω⊕",
      "valeur": 0.00007292115,
      "unite": "rad/s",
      "statut": "verifie",
-     "source": "NGA TR8350.2, table 3.1 (7292115.0×10⁻¹¹ rad/s) — note 44"
+     "source": "NGA TR8350.2, table 3.1 (7292115.0×10⁻¹¹ rad/s) — sheet 44"
     }
    ],
    "implementations": [
@@ -197,7 +197,7 @@
      "ligne": 23,
      "extrait": "export function gravityJ2Eci(",
      "statut": "verifie",
-     "note": "WGS-84, J2, Earth rotation Ω_E. Verified on 12/12/2026 (notes 43 and 44): constants against NGA TR8350.2, J₂ gravity against the potential gradient, node precession, Coriolis against a rotating-frame calculation, North-East-Down frame, and kernel against six NASA tools (cases 1, 6, 9, 10)"
+     "note": "WGS-84, J2, Earth rotation Ω_E. Verified on 12/12/2026 (sheets 43 and 44): constants against NGA TR8350.2, J₂ gravity against the potential gradient, node precession, Coriolis against a rotating-frame calculation, North-East-Down frame, and kernel against six NASA tools (cases 1, 6, 9, 10)"
     },
     {
      "auteur": "gemini",
@@ -304,7 +304,7 @@
      "ligne": 1,
      "extrait": "/**",
      "statut": "verifie",
-     "note": "C^1 0D engine table generated from the Python oracle (S3 at 0.00000 %). Verified on 12/12/2026 (note 48): INTERNAL consistency of the model (balances, choked flow, isentropic nozzle recomputed to 3×10⁻⁹, mass conservation, cross-checked integration); NO comparison with a real engine (hand-entered thermochemical grid, turbopump constants with no source)"
+     "note": "C^1 0D engine table generated from the Python oracle (S3 at 0.00000 %). Verified on 12/12/2026 (sheet 48): INTERNAL consistency of the model (balances, choked flow, isentropic nozzle recomputed to 3×10⁻⁹, mass conservation, cross-checked integration); NO comparison with a real engine (hand-entered thermochemical grid, turbopump constants with no source)"
     },
     {
      "auteur": "noyau_ts",
@@ -314,7 +314,7 @@
      "ligne": 40,
      "extrait": "evaluate(tS: number, pAmbPa: number",
      "statut": "verifie",
-     "note": "C^1 0D engine table generated from the Python oracle (S3 at 0.00000 %). Verified on 12/12/2026 (note 48): INTERNAL consistency of the model (balances, choked flow, isentropic nozzle recomputed to 3×10⁻⁹, mass conservation, cross-checked integration); NO comparison with a real engine (hand-entered thermochemical grid, turbopump constants with no source)"
+     "note": "C^1 0D engine table generated from the Python oracle (S3 at 0.00000 %). Verified on 12/12/2026 (sheet 48): INTERNAL consistency of the model (balances, choked flow, isentropic nozzle recomputed to 3×10⁻⁹, mass conservation, cross-checked integration); NO comparison with a real engine (hand-entered thermochemical grid, turbopump constants with no source)"
     },
     {
      "auteur": "gemini",
@@ -339,7 +339,7 @@
      "auteur": "claude",
      "version": "prototype v1",
      "fichier": "prototypes/fenetre-regulateur/modele.js",
-     "symbole": "pointDeVol (μc tabulé)",
+     "symbole": "pointDeVol (tabulated μc)",
      "ligne": 92,
      "extrait": "const muCn = interp(pr.t, pr.muC, t);",
      "statut": "hypothese",
@@ -352,7 +352,7 @@
     "Integration: the model's Radau within 4×10⁻⁷ of a tight reference; BDF and LSODA within 10⁻⁹; exported table up to date (3×10⁻⁷).",
     "Nozzle gimbaling: angular acceleration = (r × F)/I within 2×10⁻⁶ on five gimbal angles; correct sign.",
     "FINDING: sea-level Isp deduced from F_sl/(ṁ·g₀) = 287.5 s, not the 282 s quoted by the Falcon 9 file.",
-    "AGAINST PUBLISHED MEASUREMENTS (note 48 § 11; RL10A-3-3A and SSME, read by eye, LOX/LH₂ engines of other cycles): plausible total duration (80 % of pressure at 2.7 s versus 2.0 s and 3.2 s) but a rise 1.8 times slower than the SSME and 8 times slower than the RL10, turbopump 30 to 75 % slower: the smooth model has no start-up sequence or plateaus (limit observed, not corrected).",
+    "AGAINST PUBLISHED MEASUREMENTS (sheet 48 § 11; RL10A-3-3A and SSME, read by eye, LOX/LH₂ engines of other cycles): plausible total duration (80 % of pressure at 2.7 s versus 2.0 s and 3.2 s) but a rise 1.8 times slower than the SSME and 8 times slower than the RL10, turbopump 30 to 75 % slower: the smooth model has no start-up sequence or plateaus (limit observed, not corrected).",
     "Detail, sources, curves and replayable calculations: verification page (catalogue/verifications/moteur-chambre.json); Python measurements precomputed by prototypes/audit-independant-12-12/audit_moteur_0d.py."
    ],
    "limites": [
@@ -411,7 +411,7 @@
      "ligne": 45,
      "extrait": "out.sideLoadN =",
      "statut": "verifie",
-     "note": "1D isentropic flow and separation criteria. Verified on 12/12/2026 (note 48): Schmucker and Kalt-Bendall against the printed formulas of NASA TM-77396, separation position against an independent algorithm; Summerfield 0.35 versus 0.4 in the report; Stark and side loads NOT verified"
+     "note": "1D isentropic flow and separation criteria. Verified on 12/12/2026 (sheet 48): Schmucker and Kalt-Bendall against the printed formulas of NASA TM-77396, separation position against an independent algorithm; Summerfield 0.35 versus 0.4 in the report; Stark and side loads NOT verified"
     },
     {
      "auteur": "gemini",
@@ -472,7 +472,7 @@
    ],
    "parametres": [
     {
-     "nom": "q max (Max-Q)",
+     "nom": "max q (Max-Q)",
      "valeur": 31,
      "unite": "kPa",
      "statut": "hypothese",
@@ -488,7 +488,7 @@
      "ligne": 105,
      "extrait": "export function us76Atmosphere(",
      "statut": "verifie",
-     "note": "US Standard Atmosphere 1976: VERIFIED from 0 to 86 km (12/12/2026, note 45) against table I of the primary document (7×10⁻⁵) and three to six NASA tools (cases 6, 9, 10, 17). From 86 to 200 km: table I rows interpolated (interpolation error ≤ 0.6 % measured on 39 held-out rows), CORRECTION on 12/12/2026 of an exponential extension that was wrong (ρ +29 % at 100 km, −89 % at 150 km). Beyond 200 km: unsourced extrapolation."
+     "note": "US Standard Atmosphere 1976: VERIFIED from 0 to 86 km (12/12/2026, sheet 45) against table I of the primary document (7×10⁻⁵) and three to six NASA tools (cases 6, 9, 10, 17). From 86 to 200 km: table I rows interpolated (interpolation error ≤ 0.6 % measured on 39 held-out rows), CORRECTION on 12/12/2026 of an exponential extension that was wrong (ρ +29 % at 100 km, −89 % at 150 km). Beyond 200 km: unsourced extrapolation."
     },
     {
      "auteur": "gemini",
@@ -503,7 +503,7 @@
      "auteur": "claude",
      "version": "prototype v1",
      "fichier": "prototypes/fenetre-regulateur/modele.js",
-     "symbole": "pointDeVol (profil q)",
+     "symbole": "pointDeVol (q profile)",
      "ligne": 89,
      "extrait": "const q = interp(pr.t, pr.q, t);",
      "statut": "hypothese",
@@ -608,7 +608,7 @@
      "auteur": "claude",
      "version": "prototype v1",
      "fichier": "prototypes/fenetre-regulateur/modele.js",
-     "symbole": "simuler (turbulence Gauss-Markov)",
+     "symbole": "simuler (Gauss-Markov turbulence)",
      "ligne": 161,
      "extrait": "wTurb = a * wTurb",
      "statut": "verifie",
@@ -677,7 +677,7 @@
      "ligne": 42,
      "extrait": "export function jorgensenNormalAndMoment(",
      "statut": "verifie",
-     "note": "Jorgensen (NASA TR R-474) from 0 to 180°. Verified on 12/12/2026 (note 47): matches the printed formula (10⁻¹⁴), pure statics (transport of a moment) and a measurement from the report; defect for 90° < α ≤ 180° (eq. 2.14) found then FIXED"
+     "note": "Jorgensen (NASA TR R-474) from 0 to 180°. Verified on 12/12/2026 (sheet 47): matches the printed formula (10⁻¹⁴), pure statics (transport of a moment) and a measurement from the report; defect for 90° < α ≤ 180° (eq. 2.14) found then FIXED"
     },
     {
      "auteur": "gemini",
@@ -702,7 +702,7 @@
      "auteur": "claude",
      "version": "prototype v1",
      "fichier": "prototypes/fenetre-regulateur/modele.js",
-     "symbole": "simuler (équation de tangage)",
+     "symbole": "simuler (pitch equation)",
      "ligne": 202,
      "extrait": "re.muA * (s[0] + alphaW) + re.muC * (s[4] + dOff)",
      "statut": "verifie"
@@ -752,11 +752,11 @@
      "auteur": "noyau_ts",
      "version": "TS headless",
      "fichier": "packages/kernel/src/kernel.ts",
-     "symbole": "RocketKernel (amortissement de jet)",
+     "symbole": "RocketKernel (jet damping)",
      "ligne": 880,
      "extrait": "if (flags.jetDamping",
      "statut": "verifie",
-     "note": "Torque −(İ + ṁ(l² + R²/4))·ω in pitch and yaw. Verified on 12/12/2026 (note 47) by quadrature of the angular momentum of the ejected gas and by angular acceleration measurement (10⁻⁸ rad/s²); roll zero; cited papers not opened"
+     "note": "Torque −(İ + ṁ(l² + R²/4))·ω in pitch and yaw. Verified on 12/12/2026 (sheet 47) by quadrature of the angular momentum of the ejected gas and by angular acceleration measurement (10⁻⁸ rad/s²); roll zero; cited papers not opened"
     },
     {
      "auteur": "gemini",
@@ -847,7 +847,7 @@
      "auteur": "noyau_ts",
      "version": "TS headless",
      "fichier": "packages/kernel/src/physics/coupled_flex.ts",
-     "symbole": "CoupledFlexibleRocket.accelerations (+ D1 6 tronçons)",
+     "symbole": "CoupledFlexibleRocket.accelerations (+ D1, 6 sections)",
      "ligne": 234,
      "extrait": "export class CoupledFlexibleRocket",
      "statut": "verifie",
@@ -861,7 +861,7 @@
      "ligne": 791,
      "extrait": "if (flags.flexBending3D)",
      "statut": "verifie",
-     "note": "Verified on 12/12/2026 (note 50): exact modal oscillator (8×10⁻⁹ m from the analytical solution), exact normalization scaling laws, mode 1 shape close to a free-free beam; FREQUENCY SCALING LAW too high (4.45 Hz versus 2.9 Hz measured for Saturn SA-1, +53 %), not corrected; amplitudes, ζ and mass law unsourced"
+     "note": "Verified on 12/12/2026 (sheet 50): exact modal oscillator (8×10⁻⁹ m from the analytical solution), exact normalization scaling laws, mode 1 shape close to a free-free beam; FREQUENCY SCALING LAW too high (4.45 Hz versus 2.9 Hz measured for Saturn SA-1, +53 %), not corrected; amplitudes, ζ and mass law unsourced"
     },
     {
      "auteur": "gemini",
@@ -895,7 +895,7 @@
      "auteur": "claude",
      "version": "prototype v1",
      "fichier": "prototypes/fenetre-regulateur/modele.js",
-     "symbole": "simuler (mesure IMU)",
+     "symbole": "simuler (IMU measurement)",
      "ligne": 168,
      "extrait": "const thetaM = x[0] + P.flex.sigma * x[2]",
      "statut": "verifie"
@@ -960,11 +960,11 @@
      "auteur": "noyau_ts",
      "version": "TS headless",
      "fichier": "packages/kernel/src/physics/coupled_flex.ts",
-     "symbole": "CoupledFlexibleRocket (terme inertiel m_e l_e β̈)",
+     "symbole": "CoupledFlexibleRocket (inertial term m_e l_e β̈)",
      "ligne": 355,
      "extrait": "const fLatGimbal =",
      "statut": "verifie",
-     "note": "Verified on 13/12/2026 (note 55): reaction force and torque confirmed by two Lagrange bodies (z̈ to 1.5×10⁻⁶; θ̈ to 9.3×10⁻⁴ = axial term absent); the 6-DOF kernel does NOT have this phenomenon (flag with no effect)"
+     "note": "Verified on 13/12/2026 (sheet 55): reaction force and torque confirmed by two Lagrange bodies (z̈ to 1.5×10⁻⁶; θ̈ to 9.3×10⁻⁴ = axial term absent); the 6-DOF kernel does NOT have this phenomenon (flag with no effect)"
     },
     {
      "auteur": "gemini",
@@ -1040,17 +1040,17 @@
      "ligne": 96,
      "extrait": "export function computeCylindricalSloshMode(",
      "statut": "verifie",
-     "note": "Verified on 12/12/2026 (note 51): ω, m, height and Miles damping transcribe NASA SP-106 exactly (10⁻¹²); defect fixed: ξ₄ = 11.705996 → 11.706005 (no effect in flight); Miles prefactor RECALIBRATED from 2.83 to 2.23 on SP-106 table 4.1 measurements (median ×0.79 before recalibration)"
+     "note": "Verified on 12/12/2026 (sheet 51): ω, m, height and Miles damping transcribe NASA SP-106 exactly (10⁻¹²); defect fixed: ξ₄ = 11.705996 → 11.706005 (no effect in flight); Miles prefactor RECALIBRATED from 2.83 to 2.23 on SP-106 table 4.1 measurements (median ×0.79 before recalibration)"
     },
     {
      "auteur": "noyau_ts",
      "version": "TS headless real-time 6-DOF",
      "fichier": "packages/kernel/src/kernel.ts",
-     "symbole": "RocketKernel (ballottement 3D 2 axes couplé)",
+     "symbole": "RocketKernel (coupled 2-axis 3D slosh)",
      "ligne": 446,
      "extrait": "if (flags.slosh3D)",
      "statut": "verifie",
-     "note": "Verified on 12/12/2026 (note 51): free slosh within 3×10⁻¹² of the exact solution, slosh3D switch conforming; tank recoil is neglected (≈ 2 % on the in-flight natural frequency); tank geometry, liquid fraction and baffle: assumptions without source"
+     "note": "Verified on 12/12/2026 (sheet 51): free slosh within 3×10⁻¹² of the exact solution, slosh3D switch conforming; tank recoil is neglected (≈ 2 % on the in-flight natural frequency); tank geometry, liquid fraction and baffle: assumptions without source"
     },
     {
      "auteur": "gemini",
@@ -1066,7 +1066,7 @@
      "auteur": "gemini",
      "version": "v5",
      "fichier": "Essais Gemini/launchsim-vv v5/src/launchsim/physics/coupled_flex.py",
-     "symbole": "CoupledFlexibleRocket (pendule couplé)",
+     "symbole": "CoupledFlexibleRocket (coupled pendulum)",
      "ligne": 127,
      "extrait": "Paramètres du mode 1 de ballottement",
      "statut": "plausible"
@@ -1150,11 +1150,11 @@
      "auteur": "noyau_ts",
      "version": "TS headless",
      "fichier": "packages/kernel/src/physics/ema_tvc.ts",
-     "symbole": "EmaActuator5thOrder (Strang exponentiel sur i_q)",
+     "symbole": "EmaActuator5thOrder (exponential Strang on i_q)",
      "ligne": 79,
      "extrait": "export class EmaActuator5thOrder",
      "statut": "verifie",
-     "note": "Verified on 13/12/2026 (note 60): static gain 0.99663 by closed formula; second-order Strang, maximum step reduced from 2 ms to 0.5 ms (2.3 % → 0.19 %); mid-step command (8.8° → 0.2° of phase at 12 Hz); parameters with NO measurement"
+     "note": "Verified on 13/12/2026 (sheet 60): static gain 0.99663 by closed formula; second-order Strang, maximum step reduced from 2 ms to 0.5 ms (2.3 % → 0.19 %); mid-step command (8.8° → 0.2° of phase at 12 Hz); parameters with NO measurement"
     },
     {
      "auteur": "gemini",
@@ -1179,7 +1179,7 @@
      "auteur": "claude",
      "version": "prototype v1",
      "fichier": "prototypes/fenetre-regulateur/modele.js",
-     "symbole": "simuler (retard, butée, vitesse)",
+     "symbole": "simuler (delay, travel limit, rate)",
      "ligne": 177,
      "extrait": "const uSat = P.act.butee ? clamp(ud, -dMax, dMax) : ud;",
      "statut": "verifie"
@@ -1250,17 +1250,17 @@
      "auteur": "noyau_ts",
      "version": "TS headless",
      "fichier": "packages/gnc/src/controllers.ts",
-     "symbole": "GravityTurnController (régulateur qui vole)",
+     "symbole": "GravityTurnController (the controller that flies)",
      "ligne": 112,
      "extrait": "export class GravityTurnController",
      "statut": "verifie",
-     "note": "Verified on 13/12/2026 (note 61): PD+I law, physical signs, integral, anti-windup, thrust dip, mapping and authority-based scheduling, Tustin notch; no defect; 4 code mutants detected"
+     "note": "Verified on 13/12/2026 (sheet 61): PD+I law, physical signs, integral, anti-windup, thrust dip, mapping and authority-based scheduling, Tustin notch; no defect; 4 code mutants detected"
     },
     {
      "auteur": "claude",
      "version": "prototype v1",
      "fichier": "prototypes/fenetre-regulateur/modele.js",
-     "symbole": "simuler (loi PID)",
+     "symbole": "simuler (PID law)",
      "ligne": 171,
      "extrait": "const c = g.kp * err + g.ki * x[6] - g.kd * omegaM;",
      "statut": "verifie"
@@ -1278,7 +1278,7 @@
      "auteur": "claude",
      "version": "prototype v1",
      "fichier": "prototypes/fenetre-regulateur/modele.js",
-     "symbole": "gainsA (gains programmés)",
+     "symbole": "gainsA (scheduled gains)",
      "ligne": 114,
      "extrait": "function gainsA(P, t) {",
      "statut": "verifie"
@@ -1295,13 +1295,13 @@
     }
    ],
    "verifications": [
-    "v5 margins reproduced at nominal; HFGM 3.5 dB off nominal (note 19).",
-    "PD+I law, physical signs, saturation, integral and anti-windup, thrust dip, gain mapping and authority-based scheduling checked against formulas written here: 10⁻¹⁷ to 10⁻⁷; discrete and continuous notch against the exact formula (2×10⁻⁴, 7×10⁻⁷); 4 code mutants out of 4 detected (note 61).",
+    "v5 margins reproduced at nominal; HFGM 3.5 dB off nominal (sheet 19).",
+    "PD+I law, physical signs, saturation, integral and anti-windup, thrust dip, gain mapping and authority-based scheduling checked against formulas written here: 10⁻¹⁷ to 10⁻⁷; discrete and continuous notch against the exact formula (2×10⁻⁴, 7×10⁻⁷); 4 code mutants out of 4 detected (sheet 61).",
     "Detail and replayable tests: verification page (catalogue/verifications/regulateur.json)."
    ],
    "limites": [
     "Simple integral anti-windup (freeze at saturation).",
-    "Closed-loop performance (margins, disturbances) is not verified by note 61 (see 64); settings without source; the notch uses the predicted states of the RK4 stages (not tested in closed loop)."
+    "Closed-loop performance (margins, disturbances) is not verified by sheet 61 (see 64); settings without source; the notch uses the predicted states of the RK4 stages (not tested in closed loop)."
    ],
    "fiches": [
     "17-fenetre-regulateur.md",
@@ -1381,14 +1381,14 @@
      "auteur": "claude",
      "version": "prototype v1",
      "fichier": "prototypes/fenetre-regulateur/modele.js",
-     "symbole": "simuler (états du notch)",
+     "symbole": "simuler (notch states)",
      "ligne": 209,
      "extrait": "-w0 * w0 * s[7]",
      "statut": "verifie"
     }
    ],
    "verifications": [
-    "v4 unstable at f₁ +10 % (note 15); v5 stable over ±20 % (note 19).",
+    "v4 unstable at f₁ +10 % (sheet 15); v5 stable over ±20 % (sheet 19).",
     "Note 61 and “notch” page: exact depth on the four RK4 calls (cross-reference to the controller tests)."
    ],
    "limites": [],
@@ -1450,14 +1450,14 @@
      "auteur": "claude",
      "version": "prototype v1",
      "fichier": "prototypes/fenetre-regulateur/modele.js",
-     "symbole": "simuler (mesure IMU)",
+     "symbole": "simuler (IMU measurement)",
      "ligne": 168,
      "extrait": "const thetaM = x[0] + P.flex.sigma * x[2]",
      "statut": "verifie"
     }
    ],
    "verifications": [
-    "Contamination by the modal slope verified (note 62): formula and scaling laws with 0 deviation on 3 vehicles, exact switches, sign of the controller correction, free-free beam symmetries; 4 kernel mutants detected; sensor page.",
+    "Contamination by the modal slope verified (sheet 62): formula and scaling laws with 0 deviation on 3 vehicles, exact switches, sign of the controller correction, free-free beam symmetries; 4 kernel mutants detected; sensor page.",
     "The “modal slope and noise” flag implements NO noise."
    ],
    "limites": [
@@ -1542,7 +1542,7 @@
    ],
    "verifications": [
     "Static equilibrium, twang and asynchronous release tested by Gemini.",
-    "Equilibrium, vertical frequency, energy, free flight after release, unilateral contact, twang mode checked against analytical solutions or a 1-DOF reference (note 63); mutants detected.",
+    "Equilibrium, vertical frequency, energy, free flight after release, unilateral contact, twang mode checked against analytical solutions or a 1-DOF reference (sheet 63); mutants detected.",
     "The 6-DOF kernel does NOT contain the clamps: padHoldDown only changes the phase label (bit-for-bit identical)."
    ],
    "limites": [
@@ -1604,7 +1604,7 @@
      "auteur": "noyau_ts",
      "version": "TS headless",
      "fichier": "packages/analysis/src/margins.ts",
-     "symbole": "evaluatePadLinearStability (FRF directe 9 états)",
+     "symbole": "evaluatePadLinearStability (direct 9-state FRF)",
      "ligne": 333,
      "extrait": "export function evaluatePadLinearStability(",
      "statut": "verifie",
@@ -1622,8 +1622,8 @@
     }
    ],
    "verifications": [
-    "v5 Monte Carlo reproduced: minimum margin 0.94 m, 3 draws out of 60 under 1 m (note 19).",
-    "Clearance under wind: Euler 10 ms against RK4 1 ms within 2.3 mm; decreasing with wind (note 63)."
+    "v5 Monte Carlo reproduced: minimum margin 0.94 m, 3 draws out of 60 under 1 m (sheet 19).",
+    "Clearance under wind: Euler 10 ms against RK4 1 ms within 2.3 mm; decreasing with wind (sheet 63)."
    ],
    "limites": [
     "Separate planar model, not linked to the 6-DOF.",
@@ -1665,7 +1665,7 @@
      "auteur": "noyau_ts",
      "version": "TS headless",
      "fichier": "packages/kernel/src/kernel.ts",
-     "symbole": "RocketKernel.step_frame (multi-cadence RK4 + Strang)",
+     "symbole": "RocketKernel.step_frame (multi-rate RK4 + Strang)",
      "ligne": 339,
      "extrait": "step_frame(dtFrame: number)",
      "statut": "verifie",
@@ -1675,7 +1675,7 @@
      "auteur": "claude",
      "version": "prototype v1",
      "fichier": "prototypes/fenetre-regulateur/modele.js",
-     "symbole": "simuler (pas RK4)",
+     "symbole": "simuler (RK4 step)",
      "ligne": 216,
      "extrait": "x = x.map((v, i) => v + dt / 6",
      "statut": "verifie"
@@ -1743,7 +1743,7 @@
      "auteur": "claude",
      "version": "prototype v1",
      "fichier": "prototypes/fenetre-regulateur/modele.js",
-     "symbole": "valeursPropres (QR de Francis)",
+     "symbole": "valeursPropres (Francis QR)",
      "ligne": 281,
      "extrait": "function valeursPropres(Ain) {",
      "statut": "verifie",
@@ -1822,7 +1822,7 @@
      "auteur": "noyau_ts",
      "version": "TS headless",
      "fichier": "packages/kernel/src/physics/first_stage_return.ts",
-     "symbole": "simulateFullReturn (écrantage rétropropulsif)",
+     "symbole": "simulateFullReturn (retropropulsive screening)",
      "ligne": 724,
      "extrait": "enableRetroScreening && inEntryBurn && mach > 1.2",
      "statut": "verifie",
@@ -1830,7 +1830,7 @@
     }
    ],
    "verifications": [
-    "Full sequence MECO_SEP -> FLIP -> COAST -> ENTRY_BURN -> AERO_DESCENT -> LANDING_BURN verified by falcon9_return.test.ts (note 33).",
+    "Full sequence MECO_SEP -> FLIP -> COAST -> ENTRY_BURN -> AERO_DESCENT -> LANDING_BURN verified by falcon9_return.test.ts (sheet 33).",
     "Note 67: full return exact against Keplerian orbit, thrust, mass flow, Sutton-Graves, US 1976 atmosphere; retropropulsion shield isolated; 19 mutants out of 21 detected (page catalogue/verifications/retour-retropropulsion.json)."
    ],
    "limites": [
@@ -1951,7 +1951,7 @@
     }
    ],
    "verifications": [
-    "Championship of 3 laws over 10 hoverslam cases + 5 full returns + 18 batch grid cases (note 33).",
+    "Championship of 3 laws over 10 hoverslam cases + 5 full returns + 18 batch grid cases (sheet 33).",
     "Note 67: final braking dynamics exact against analytical solutions, mass estimator confirmed, 9 mutants detected (page catalogue/verifications/guidage-hoverslam-convexe.json)."
    ],
    "limites": [
@@ -2049,7 +2049,7 @@
      "ligne": 16,
      "extrait": "export function computeDynamicCgM(",
      "statut": "verifie",
-     "note": "Verified on 12/12/2026 (note 49): matches its formulas (10⁻¹⁴); the formulas (0.14·L, 0.055·L at Mach 1.05) have NO source; against a wind-tunnel measurement (winged Saturn IB): same order of magnitude (×2.5) but subsonic dip not reproduced"
+     "note": "Verified on 12/12/2026 (sheet 49): matches its formulas (10⁻¹⁴); the formulas (0.14·L, 0.055·L at Mach 1.05) have NO source; against a wind-tunnel measurement (winged Saturn IB): same order of magnitude (×2.5) but subsonic dip not reproduced"
     }
    ],
    "verifications": [
@@ -2114,7 +2114,7 @@
    "verifications": [
     "Gaussian peak at 12 km and 3D azimuth rotation verified in advanced_physics_n3.test.ts.",
     "Note 65: Gaussian jet stream and azimuth rotation exact to 10⁻¹² (“wind” page); the 30 m/s jet stream alone does not prevent the micro-launcher from flying.",
-    "“jet-stream-3d” page (cross-reference to the wind tests, note 65)."
+    "“jet-stream-3d” page (cross-reference to the wind tests, sheet 65)."
    ],
    "limites": [
     "Parametric climatological profile (no real-time weather balloon sounding)."
@@ -2180,7 +2180,7 @@
    ],
    "limites": [
     "Scale factor bound [0.25; 2.2] for safety.",
-    "Template shape unsourced; Nichols curve plotted from 0.08 Hz (low gain invisible); ScheduledFlightController unused; the “909 mm → 4.0 mm” figure from note 41 is not reproduced at nominal gains (4.2 → 1.9 mm)."
+    "Template shape unsourced; Nichols curve plotted from 0.08 Hz (low gain invisible); ScheduledFlightController unused; the “909 mm → 4.0 mm” figure from sheet 41 is not reproduced at nominal gains (4.2 → 1.9 mm)."
    ],
    "fiches": [
     "40-guide-didactique-pilotage-et-tuning.md",
@@ -2229,7 +2229,7 @@
    ],
    "limites": [
     "The macroscopic 3D envelope disables the 4 ms modal substep to run in < 100 ms in the browser.",
-    "(fixed on 13/12: estimator flag, sample 3σ, surface wind and jet stream decorrelated — note 74) lower bound of the margins: the 8 corners are more severe than the hypercube (25 % conforming versus 42 %); micro-launcher envelopes outside the wind limit; unsourced ranges."
+    "(fixed on 13/12: estimator flag, sample 3σ, surface wind and jet stream decorrelated — sheet 74) lower bound of the margins: the 8 corners are more severe than the hypercube (25 % conforming versus 42 %); micro-launcher envelopes outside the wind limit; unsourced ranges."
    ],
    "fiches": [
     "41-physique-avancee-niveau3-et-couplages.md",

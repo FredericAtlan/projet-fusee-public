@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title data-en="1. Case study library — Rocket Project">1. Bibliothèque des cas d'études — Projet Fusée</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="stylesheet" href="./shared/theme.css" />
   <style>
     html, body {
@@ -439,20 +440,21 @@
     </div>
     <nav class="tabs">
       <a href="./index.html" class="active" data-en="1. Library">1. Bibliothèque</a>
-      <a href="./etude/index.html?new=1" data-en="2. New case study">2. Nouveau cas d'étude</a>
+      <a href="./etude/index.html?new=1" data-en="2. Case study (2a→2d)">2. Cas d'étude (2a→2d)</a>
       <a href="./tracabilite/index.html" data-en="Traceability (Graph)">Traçabilité (Graphe)</a>
       <a href="./physiques/index.html" data-en="Physics catalogue">Catalogue physiques</a>
       <a href="./verification/index.html" data-en="Verification">Vérification</a>
+      <a href="./reglage/index.html" data-en="Tuning bench">Banc de réglage</a>
     </nav>
   </header>
 
   <!-- Scène 3D interactive plein écran en arrière-plan -->
-  <div id="pad-hero-3d" aria-label="Vue 3D interactive du lanceur sur son pas de tir" data-en-aria="Interactive 3D view of the launcher on its launch pad"></div>
+  <div id="pad-hero-3d" role="img" aria-label="Vue 3D interactive du lanceur sur son pas de tir" data-en-aria="Interactive 3D view of the launcher on its launch pad"></div>
 
   <!-- Interface Bibliothèque flottante + HUD caméra 3D -->
   <div class="home-overlay">
     <div class="drawer-scrim" id="drawer-scrim" hidden></div>
-    <aside class="library-drawer" id="library-drawer" aria-label="Panneau Configs : cas et réglages enregistrés" data-en-aria="Configs panel: cases and saved tunings">
+    <aside class="library-drawer" id="library-drawer" aria-label="Panneau Configs&nbsp;: cas et réglages enregistrés" data-en-aria="Configs panel: cases and saved tunings">
       <div class="drawer-header">
         <div class="drawer-title-row">
           <h1 data-en="1. Case study library">1. Bibliothèque des cas d'études</h1>
@@ -489,7 +491,7 @@
       </div>
 
       <div class="drawer-footer-links">
-        <a href="./physiques/index.html"><button data-en="22-physics catalogue">Catalogue 22 physiques</button></a>
+        <a href="./physiques/index.html"><button id="btn-physics-catalogue" data-en="Physics catalogue">Catalogue des physiques</button></a>
         <a href="./regulateur/index.html"><button data-en="17-state bench">Banc 17 états</button></a>
         <a href="./cockpit-3d/index.html"><button data-en="Live 3D cockpit">Cockpit 3D direct</button></a>
       </div>
@@ -505,15 +507,15 @@
       <div class="muted" id="hud-study-name" style="font-size: 0.72rem;"></div>
       <div class="pad-hud-controls">
         <button id="btn-cam-reset" data-en="Reframe">Recadrer</button>
-        <button id="btn-cam-autorot" class="primary" data-en="Auto-rotate: ON">Rotation auto : ON</button>
+        <button id="btn-cam-autorot" class="primary" aria-pressed="true" data-en="Auto-rotate: ON">Rotation auto&nbsp;: ON</button>
         <button id="btn-toggle-drawer" data-en="Hide list">Masquer liste</button>
       </div>
       <div class="day-cycle-row">
-        <button id="btn-day-auto" class="primary" title="Basculer entre cycle automatique Jour/Nuit et choix manuel de l'heure" data-en-title="Switch between automatic day/night cycle and manual time selection" data-en="☀ Cycle: AUTO">☀ Cycle : AUTO</button>
+        <button id="btn-day-auto" class="primary" title="Basculer entre cycle automatique Jour/Nuit et choix manuel de l'heure" data-en-title="Switch between automatic day/night cycle and manual time selection" data-en="☀ Cycle: AUTO">☀ Cycle&nbsp;: AUTO</button>
         <input type="range" id="in-day-hour" min="0" max="24" step="0.05" value="17.65" aria-label="Heure de la journée" data-en-aria="Time of day" title="Choisir l'heure (00:00 → 24:00)" data-en-title="Choose the time (00:00 → 24:00)" />
         <span class="day-cycle-clock" id="val-day-clock" data-en="17:39 · Sunset">17:39 · Coucher</span>
       </div>
-      <div class="pad-hud-hint" data-en="Mouse: drag = rotate · wheel = zoom in/out · right-click = pan">Souris : glisser = tourner · molette = zoomer/dézoomer · clic droit = déplacer</div>
+      <div class="pad-hud-hint" data-en="Mouse: drag = rotate · wheel = zoom in/out · right-click = pan">Souris&nbsp;: glisser = tourner · molette = zoomer/dézoomer · clic droit = déplacer</div>
     </section>
   </div>
 

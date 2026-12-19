@@ -148,6 +148,7 @@ export class FreeFlightPanel {
 
   private readonly onKeyDown: (ev: KeyboardEvent) => void;
   private readonly onKeyUp: (ev: KeyboardEvent) => void;
+  private readonly onBlur: () => void;
 
   constructor(opts: FreeFlightPanelOptions) {
     ensureStyles();
@@ -184,7 +185,7 @@ export class FreeFlightPanel {
       <div class="ff-stick-row">
         <div class="ff-pad-wrap">
           <div style="font-size:0.64rem; color:#94a3b8; font-weight:700; letter-spacing:0.04em;">${tr('TANGAGE ↑↓ / LACET ←→', 'PITCH ↑↓ / YAW ←→')}</div>
-          <div class="ff-pad" id="ff-pad">
+          <div class="ff-pad" id="ff-pad" role="application" aria-label="${tr('Manche de tangage et de lacet : faire glisser, ou touches Z/S et Q/D', 'Pitch and yaw stick: drag, or keys Z/S and Q/D')}">
             <div class="ff-pad-ring"></div>
             <span class="ff-pad-lbl n">Z</span>
             <span class="ff-pad-lbl s">S</span>
@@ -261,7 +262,7 @@ export class FreeFlightPanel {
       </div>
 
       <div class="ff-kbd">
-        ${tr('Clavier : <code>Z/S</code> Tangage · <code>Q/D</code> Lacet · <code>A/E</code> Roulis · <code>Shift/Ctrl</code> Gaz · <code>Espace</code> Coupure · <code>1-5</code> Vues', 'Keyboard: <code>Z/S</code> Pitch · <code>Q/D</code> Yaw · <code>A/E</code> Roll · <code>Shift/Ctrl</code> Throttle · <code>Space</code> Cut-off · <code>1-5</code> Views')}
+        ${tr('Clavier : <code>Z/S</code> ou <code>↑/↓</code> Tangage · <code>Q/D</code> ou <code>←/→</code> Lacet · <code>A/E</code> Roulis · <code>Shift/Ctrl</code> Gaz · <code>Espace</code> Coupure', 'Keyboard: <code>Z/S</code> or <code>↑/↓</code> Pitch · <code>Q/D</code> or <code>←/→</code> Yaw · <code>A/E</code> Roll · <code>Shift/Ctrl</code> Throttle · <code>Space</code> Cut-off')}${opts.supportsGridFins ? tr(' · <code>L</code> Jambes', ' · <code>L</code> Legs') : ''}${tr(' · <code>1-6</code> Vues', ' · <code>1-6</code> Views')}
       </div>
     `;
     opts.container.appendChild(this.bodyEl);
@@ -385,8 +386,12 @@ export class FreeFlightPanel {
     // Clavier AZERTY/QWERTY + flèches pour Vol Libre
     this.onKeyDown = (ev: KeyboardEvent) => {
       if (this.mode === 'auto') return;
-      const tag = (ev.target as HTMLElement | null)?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      const target = ev.target as HTMLElement | null;
+      const tag = target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable) return;
+      // Cmd/Alt+touche = raccourci du navigateur ; sous macOS la touche relâchée n'émet alors pas de keyup
+      // et resterait « enfoncée » dans la commande (Ctrl reste autorisé : c'est la commande « moins de gaz »).
+      if (ev.metaKey || ev.altKey) return;
       const k = ev.key.toLowerCase();
       if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) {
         ev.preventDefault();
@@ -407,8 +412,13 @@ export class FreeFlightPanel {
     this.onKeyUp = (ev: KeyboardEvent) => {
       this.keys.delete(ev.key.toLowerCase());
     };
+    // Fenêtre quittée (Cmd+Tab, clic ailleurs) : aucune keyup ne viendra, on relâche toutes les touches.
+    this.onBlur = () => {
+      this.keys.clear();
+    };
     window.addEventListener('keydown', this.onKeyDown);
     window.addEventListener('keyup', this.onKeyUp);
+    window.addEventListener('blur', this.onBlur);
 
     // Boucle 30 Hz pour traduire les touches enfoncées en commandes douces
     this.keyPollTimer = window.setInterval(() => {
@@ -538,5 +548,6 @@ export class FreeFlightPanel {
     window.clearInterval(this.keyPollTimer);
     window.removeEventListener('keydown', this.onKeyDown);
     window.removeEventListener('keyup', this.onKeyUp);
+    window.removeEventListener('blur', this.onBlur);
   }
 }

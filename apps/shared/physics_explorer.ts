@@ -64,7 +64,7 @@ const PHENOMENON_BINDINGS: Record<string, readonly PhysicsToggleBinding[]> = {
   'aero-basculement': [{ kind: 'physics', key: 'transonicDragBump', shortLabel: tr('Bosse transsonique', 'Transonic drag bump') }],
   'migration-cg-cp-transsonique': [{ kind: 'physics', key: 'cgCpMigration', shortLabel: tr('Migration CG/CP (M)', 'CG/CP migration (M)') }],
   'jet-stream-3d': [{ kind: 'physics', key: 'windAndDryden', shortLabel: tr('Jet-Stream 3D & Vent', '3D jet stream & wind') }],
-  'jet-damping': [{ kind: 'physics', key: 'jetDamping', shortLabel: 'Jet Damping' }],
+  'jet-damping': [{ kind: 'physics', key: 'jetDamping', shortLabel: tr('Amortissement de jet', 'Jet damping') }],
   vent: [{ kind: 'physics', key: 'windAndDryden', shortLabel: tr('Vent & Dryden', 'Wind & Dryden') }],
   'pas-de-tir': [{ kind: 'physics', key: 'padHoldDown', shortLabel: tr('4 pinces & twang', '4 hold-down clamps & twang') }],
   ballottement: [{ kind: 'physics', key: 'slosh3D', shortLabel: 'Slosh AIAA/Miles' }],
@@ -116,6 +116,20 @@ const catalogueEn = import.meta.glob('../../catalogue/en/physiques.json', { eage
 const catalogue = localizedDoc(catalogueFr, catalogueEn, 'physiques.json');
 const phenomenes = catalogue.phenomenes as CataloguePhenomenon[];
 const categories = catalogue.categories as Record<string, string>;
+const statutTexts = (catalogue.statuts ?? {}) as Record<string, string>;
+const partTexts = { ...(catalogue.pieces ?? {}), ...(catalogue.exterieurs ?? {}) } as Record<string, string>;
+/** Libellé court d'un statut d'implémentation (l'explication complète du catalogue va dans l'infobulle). */
+const statutLabel = (s: string): string =>
+  ({
+    verifie: tr('vérifié', 'verified'),
+    teste_gemini: tr('testé par Gemini', 'tested by Gemini'),
+    plausible: tr('plausible', 'plausible'),
+    hypothese: tr('hypothèse', 'assumption'),
+    saisi_main: tr('saisi à la main', 'hand-entered'),
+    absent: tr('absent', 'missing'),
+  })[s] ?? s;
+/** Libellé lisible d'une zone cliquable de la silhouette (pièces et éléments extérieurs du catalogue). */
+const partLabel = (part: string): string => partTexts[part] ?? part;
 const CATEGORY_ORDER: readonly string[] = [
   'mouvement',
   'propulsion',
@@ -212,7 +226,7 @@ export interface PhysicsExplorerController {
 /**
  * Monte l'explorateur physique 3 colonnes unifié dans `root` :
  * - Colonne 1 : silhouette SVG spécifique au véhicule + calques physiques illustrés + filtre clic zone
- * - Colonne 2 : liste des 22 phénomènes (avec cases à cocher réelles en mode `configure`)
+ * - Colonne 2 : liste des phénomènes du catalogue (31 au 19/12/2026) (avec cases à cocher réelles en mode `configure`)
  * - Colonne 3 : fiche pédagogique complète (explication, équations KaTeX, code TS vérifié, audit couplage)
  */
 export function mountPhysicsExplorer(
@@ -348,7 +362,7 @@ export function mountPhysicsExplorer(
           <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.45rem;">
             <div style="flex:1; min-width:0;">
               <div class="title">${ph.titre}</div>
-              <div class="meta"><span>${categories[ph.categorie] ?? ph.categorie}</span><span class="mono">${ph.niveau}</span></div>
+              <div class="meta"><span>${categories[ph.categorie] ?? ph.categorie}</span><span class="mono">${String(ph.niveau) === 'calcul' ? tr('calcul', 'computation') : ph.niveau}</span></div>
             </div>
             <div style="flex-shrink:0; padding-top:0.1rem;">${controlHtml}</div>
           </div>
@@ -435,7 +449,7 @@ export function mountPhysicsExplorer(
         .map(
           (im) =>
             `<tr><td>${im.auteur} (${im.version})</td><td class="mono">${im.fichier}:${im.ligne}</td>` +
-            `<td class="mono">${im.symbole}</td><td><span class="badge ${im.statut === 'verifie' ? 'ok' : 'warn'}">${im.statut}</span></td></tr>`,
+            `<td class="mono">${im.symbole}</td><td><span class="badge ${im.statut === 'verifie' ? 'ok' : 'warn'}" title="${statutTexts[im.statut] ?? ''}">${statutLabel(im.statut)}</span></td></tr>`,
         )
         .join('') +
       '</tbody></table>' +
@@ -461,7 +475,7 @@ export function mountPhysicsExplorer(
             })}
           </div>
           <div style="margin-top:0.65rem; display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
-            <span class="muted" style="font-size:0.78rem;">${activePart ? `${tr('Filtre', 'Filter')} : ${activePart} (${filtered.length})` : `${tr('Filtre : tous', 'Filter: all')} (${filtered.length})`}</span>
+            <span class="muted" style="font-size:0.78rem;">${activePart ? `${tr('Filtre :', 'Filter:')} ${partLabel(activePart)} (${filtered.length})` : `${tr('Filtre : tous', 'Filter: all')} (${filtered.length})`}</span>
             <button id="exp-btn-clear" style="font-size:0.76rem;">${tr('Tout afficher', 'Show all')}</button>
           </div>
         </section>
@@ -490,7 +504,7 @@ export function mountPhysicsExplorer(
           <h3 style="margin-top:1rem;">${tr("Preuve en direct : Graphe d'interfaces", 'Live proof: interface graph')}</h3>
           <div class="mono muted" style="font-size:0.78rem;">
             auditInterfaceGraph(${useN2Graph ? 'KERNEL_N2' : 'KERNEL_N1'}) → <strong>${audit.ok ? 'PASS' : 'FAIL'}</strong>
-            (${audit.subsystemsCount} ${tr('sous-systèmes', 'subsystems')}, ${audit.signalsCount} ${tr('signaux typés', 'typed signals')}, ${audit.issues.length} ${tr('défaut', 'defects')}).
+            (${audit.subsystemsCount} ${tr('sous-systèmes', 'subsystems')}, ${audit.signalsCount} ${tr('signaux typés', 'typed signals')}, ${audit.issues.length} ${audit.issues.length > 1 ? tr('défauts', 'defects') : tr('défaut', 'defect')}).
           </div>
         </section>
       </div>
@@ -529,12 +543,29 @@ export function mountPhysicsExplorer(
       });
     });
 
-    // Click zones on SVG
+    // Click zones on SVG (également au clavier : Tab puis Entrée ou Espace)
     root.querySelectorAll<SVGElement>('.rocket-part').forEach((node) => {
-      node.addEventListener('click', () => {
+      const part = node.dataset.part ?? '';
+      node.setAttribute('role', 'button');
+      node.setAttribute('tabindex', '0');
+      node.setAttribute('aria-label', tr(`Filtrer sur : ${partLabel(part)}`, `Filter on: ${partLabel(part)}`));
+      if (!node.querySelector('title')) {
+        const t = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+        t.textContent = partLabel(part);
+        node.prepend(t);
+      }
+      const choose = (): void => {
         activePart = node.dataset.part ?? null;
         opts.onSelectionChange?.({ selectedId, activePart });
         render();
+      };
+      node.addEventListener('click', choose);
+      node.addEventListener('keydown', (ev) => {
+        const k = (ev as KeyboardEvent).key;
+        if (k === 'Enter' || k === ' ') {
+          ev.preventDefault();
+          choose();
+        }
       });
     });
 

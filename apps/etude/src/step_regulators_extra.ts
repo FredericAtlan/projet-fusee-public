@@ -14,6 +14,7 @@ import {
   type LandingScenarioEval,
 } from '@projetfusee/analysis';
 import { getVehicleEntry, propF9Spec, propGenSpec, type StudyWorkbenchState } from './state.js';
+import { ASCENT_MLP_ARCH, ASCENT_MLP_WEIGHTS, LANDING_MLP_ARCH, LANDING_MLP_WEIGHTS } from './mlp_arch.js';
 
 type RegTab = 'ascent' | 'landing';
 type AscSummary = ReturnType<typeof evaluateSelectedAscentScenarios>;
@@ -85,6 +86,20 @@ function statusBadge(ok: boolean, okTxt: string, koTxt: string): string {
   return `<span class="badge ${ok ? 'ok' : 'warn'}">${ok ? okTxt : koTxt}</span>`;
 }
 
+/** Dit sur quels scénarios le réseau a été entraîné : un score obtenu sur ses propres scénarios d'entraînement ne prouve pas qu'il généralise. */
+function trainingSetNote(trainedScenarios: readonly string[] | undefined, ids: readonly string[]): string {
+  const trainedSet = new Set(trainedScenarios ?? []);
+  if (trainedSet.size === 0) {
+    return `<p class="muted" style="margin:0.55rem 0 0 0; font-size:0.74rem; line-height:1.42;">${tr('Réseau amorcé, non entraîné : aucun scénario n’a servi à régler ses poids.', 'Seeded, untrained network: no scenario was used to tune its weights.')}</p>`;
+  }
+  const inTraining = ids.filter((id) => trainedSet.has(id)).length;
+  const outside = ids.length - inTraining;
+  return `<p class="muted" style="margin:0.55rem 0 0 0; font-size:0.74rem; line-height:1.42;">⚠️ ${tr(
+    `${inTraining} des ${ids.length} scénarios comparés ont servi à entraîner le réseau (pas de jeu de test séparé) ; ${outside} n’en font pas partie. Sur ses propres scénarios d’entraînement, un score égal ou meilleur que la loi classique ne montre pas que le réseau généralise.`,
+    `${inTraining} of the ${ids.length} compared scenarios were used to train the network (no separate test set); ${outside} were not. On its own training scenarios, a score equal to or better than the classic law does not show that the network generalises.`,
+  )}</p>`;
+}
+
 function honestyNote(): string {
   return `
     <div class="card" style="padding:0.6rem 0.75rem; margin-top:0.7rem; border-left:3px solid #fbbf24; font-size:0.76rem; line-height:1.45;">
@@ -133,7 +148,7 @@ function ascentChoice(st: StudyWorkbenchState, vehicleName: string, summary: Asc
       <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.6rem;">
         <div>
           <h3 style="margin:0 0 0.2rem 0;">${tr(`⑥ Choisir le régulateur — ${vehicleName} (Décollage)`, `⑥ Choose the regulator — ${vehicleName} (Liftoff)`)}</h3>
-          <p class="muted" style="margin:0; font-size:0.79rem; max-width:780px;">${tr('PID classique (avec Notch et Stateflow) ou réseau de neurones end-to-end (MLP 13 → 16 → 10 → 2, 416 poids), évalués ci-dessous sur les mêmes scénarios cochés et avec les mêmes physiques 2b.', 'Classic PID (with notch and Stateflow) or end-to-end neural network (MLP 13 → 16 → 10 → 2, 416 weights), evaluated below on the same checked scenarios and the same 2b physics.')}</p>
+          <p class="muted" style="margin:0; font-size:0.79rem; max-width:780px;">${tr(`PID classique (avec Notch et Stateflow) ou réseau de neurones end-to-end (MLP ${ASCENT_MLP_ARCH}, ${ASCENT_MLP_WEIGHTS} poids), évalués ci-dessous sur les mêmes scénarios cochés et avec les mêmes physiques 2b.`, `Classic PID (with notch and Stateflow) or end-to-end neural network (MLP ${ASCENT_MLP_ARCH}, ${ASCENT_MLP_WEIGHTS} weights), evaluated below on the same checked scenarios and the same 2b physics.`)}</p>
         </div>
         <span class="badge ${isNeural ? 'warn' : 'ok'}">${tr('Actif :', 'Active:')} ${isNeural ? '🧠 MLP' : '⚙️ PID'}</span>
       </div>
@@ -162,6 +177,7 @@ function ascentChoice(st: StudyWorkbenchState, vehicleName: string, summary: Asc
         <button id="btn-batch-nn-asc" style="border-color:#c084fc; background:rgba(192,132,252,0.18); color:#f3e8ff; font-weight:600;">${tr(`🧠 Entraîner batch MLP (${ids.length})`, `🧠 Train MLP batch (${ids.length})`)}</button>
         <span class="muted" style="font-size:0.73rem;">${tr('Stratégie d’évolution avec garde de vol 6-DOF (10 à 25 s) ; le résultat remplace le réseau ci-dessus et est tracé dans le DAG.', 'Evolution strategy with a 6-DOF flight guard (10 to 25 s); the result replaces the network above and is traced in the DAG.')}</span>
       </div>
+      ${trainingSetNote(mlp.trainedScenarios, ids)}
       ${honestyNote()}
     </div>`;
 }
@@ -212,7 +228,7 @@ function landingChoice(st: StudyWorkbenchState, vehicleName: string, evals: read
       <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.6rem;">
         <div>
           <h3 style="margin:0 0 0.2rem 0;">${tr(`⑥ Choisir le régulateur — ${vehicleName} (Retour sur Terre)`, `⑥ Choose the regulator — ${vehicleName} (Return to Earth)`)}</h3>
-          <p class="muted" style="margin:0; font-size:0.79rem; max-width:780px;">${tr(`Loi classique (${lawLabel[classicLaw]}) ou réseau de neurones (MLP 10 → 20 → 14 → 3, 559 poids), rejoués sur les mêmes scénarios cochés avec les mêmes physiques 2b.`, `Classic law (${lawLabel[classicLaw]}) or neural network (MLP 10 → 20 → 14 → 3, 559 weights), replayed on the same checked scenarios with the same 2b physics.`)}</p>
+          <p class="muted" style="margin:0; font-size:0.79rem; max-width:780px;">${tr(`Loi classique (${lawLabel[classicLaw]}) ou réseau de neurones (MLP ${LANDING_MLP_ARCH}, ${LANDING_MLP_WEIGHTS} poids), rejoués sur les mêmes scénarios cochés avec les mêmes physiques 2b.`, `Classic law (${lawLabel[classicLaw]}) or neural network (MLP ${LANDING_MLP_ARCH}, ${LANDING_MLP_WEIGHTS} weights), replayed on the same checked scenarios with the same 2b physics.`)}</p>
         </div>
         <span class="badge ${isNeural ? 'warn' : 'ok'}">${tr('Actif :', 'Active:')} ${isNeural ? '🧠 MLP' : `⚙️ ${lawLabel[lp.guidanceLaw]}`}</span>
       </div>
@@ -220,7 +236,7 @@ function landingChoice(st: StudyWorkbenchState, vehicleName: string, evals: read
       <div style="display:flex; gap:0.45rem; flex-wrap:wrap; align-items:center; margin-bottom:0.7rem; padding:0.48rem 0.65rem; border-radius:8px; background:rgba(15,23,42,0.72); border:1px solid var(--border);">
         <label class="muted" for="c-land-law" style="font-size:0.75rem; font-weight:700;">${tr('Loi de guidage utilisée :', 'Guidance law in use:')}</label>
         <select id="c-land-law">
-          <option value="convex-free-tf" ${lp.guidanceLaw === 'convex-free-tf' ? 'selected' : ''}>${tr('Convexe temps final libre t_f*', 'Convex, free final time t_f*')}</option>
+          <option value="convex-free-tf" ${lp.guidanceLaw === 'convex-free-tf' ? 'selected' : ''}>${tr('Convexe, temps final libre t_f*', 'Convex, free final time t_f*')}</option>
           <option value="closed-form-spring" ${lp.guidanceLaw === 'closed-form-spring' ? 'selected' : ''}>${tr('Forme fermée (ZEM/ZEV + ressort)', 'Closed form (ZEM/ZEV + spring)')}</option>
           <option value="hoverslam-1d-vertical" ${lp.guidanceLaw === 'hoverslam-1d-vertical' ? 'selected' : ''}>${tr('Hoverslam 1D vertical seul', 'Vertical-only 1D hoverslam')}</option>
           <option value="neural-mlp" ${lp.guidanceLaw === 'neural-mlp' ? 'selected' : ''}>🧠 ${tr('Réseau de neurones (MLP)', 'Neural network (MLP)')}</option>
@@ -247,6 +263,7 @@ function landingChoice(st: StudyWorkbenchState, vehicleName: string, evals: read
         <button id="btn-batch-nn-land" style="border-color:#c084fc; background:rgba(192,132,252,0.18); color:#f3e8ff; font-weight:600;">${tr(`🧠 Entraîner batch MLP Barge (${ids.length})`, `🧠 Train drone-ship MLP batch (${ids.length})`)}</button>
         <span class="muted" style="font-size:0.73rem;">${tr('Stratégie d’évolution 30 générations × 8 avec garde de validation (13 à 17 s) ; le résultat remplace le réseau ci-dessus.', 'Evolution strategy, 30 generations × 8 with a validation guard (13 to 17 s); the result replaces the network above.')}</span>
       </div>
+      ${trainingSetNote(lp.neuralMlp?.trainedScenarios, ids)}
       <div class="card" style="padding:0.6rem 0.75rem; margin-top:0.7rem; border-left:3px solid #fbbf24; font-size:0.76rem; line-height:1.45;">
         <strong>${tr('Lecture honnête', 'Honest reading')}</strong> —
         ${tr('plusieurs entrées du réseau d’atterrissage (temps restant, poussée verticale requise, fraction de corridor) sont calculées par la loi classique hoverslam/ZEM-ZEV : la poussée et l’allumage passent par le réseau mais restent ceux de cette loi. Selon le code du dépôt, le réseau amorcé seul est nettement moins bon que la loi convexe ; seul l’entraînement peut le rapprocher, et le tableau ci-dessus montre ce que donne l’état courant, sans plus.', 'several inputs of the landing network (time to go, required vertical thrust, corridor fraction) are computed by the classic hoverslam/ZEM-ZEV law: thrust and ignition pass through the network but remain that law’s. According to the repository code, the seeded network alone is markedly worse than the convex law; only training can bring it closer, and the table above shows what the current state gives, nothing more.')}

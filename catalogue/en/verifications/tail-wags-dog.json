@@ -19,7 +19,7 @@
       {
         "fichier": "packages/analysis/src/calibration_scenarios.ts",
         "symboles": [
-          "buildVehicleFlexParams (drapeau tailWagsDog)"
+          "buildVehicleFlexParams (tailWagsDog flag)"
         ]
       }
     ],

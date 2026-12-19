@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title data-en="Artifact traceability (DAG graph) — Rocket Project">Traçabilité des artefacts (Graphe DAG) — Projet Fusée</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="../icons/icon-192.png" />
   <link rel="stylesheet" href="../shared/theme.css" />
   <style>
     .trace-layout { display: grid; grid-template-columns: 1fr 370px; gap: 1rem; align-items: start; }
@@ -64,6 +65,7 @@
       <a href="./index.html" class="active" data-en="Traceability (Graph)">Traçabilité (Graphe)</a>
       <a href="../physiques/index.html" data-en="Physics catalogue">Catalogue physiques</a>
       <a href="../verification/index.html" data-en="Verification">Vérification</a>
+      <a href="../reglage/index.html" data-en="Tuning bench">Banc de réglage</a>
     </nav>
   </header>
 
@@ -91,7 +93,7 @@
 
     <div class="trace-layout">
       <section class="dag-wrap">
-        <svg id="dag-svg" width="960" height="560"></svg>
+        <svg id="dag-svg" width="960" height="560" role="group" aria-label="Graphe de traçabilité des artefacts" data-en-aria="Artifact traceability graph"></svg>
       </section>
 
       <aside class="panel" id="inspector">

@@ -6,7 +6,7 @@
 - **Airspeed guidance**: the micro-launcher's ascent wind limit rises from 4.7 to about 19.5 m/s.
 - **Propellant guard** at landing ignition; **notch filter** and **margins** verified over 300 draws and 8 corners of the dispersion domain.
 - **Frozen physics**: 66 fingerprints of reference results checked by a test (`data/gel/`); registry of 16 assumptions with the measured effect of each.
-- **120 verification checks** (121 passed, 2 known defects frozen, 0 failures) and more than 220 tests.
+- **120 verification checks** (including 2 frozen known defects, 0 failures) and more than 220 tests.
 
 ## Fixes for defects found by verification
 Return propellant balance (1.3 kg), controller notch filter (dip 2.2 times too shallow), ascent network cadence, state-machine guard text, 3σ of the Monte Carlo campaigns, surface wind and jet stream decorrelated, micro-launcher tunings (high-gain reserve from 0.3 to 1.5 dB), stop of the authority-based scheduling (0.25 → 0.15).

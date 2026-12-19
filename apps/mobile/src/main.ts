@@ -1,7 +1,7 @@
 /**
  * Vitrine mobile : shell léger à 4 onglets (Simulations, Actionneur, Physique, Ordinateur).
  * « Simulations » affiche LES VRAIES simulations du cockpit 3D (iframe en lecture seule, rendu identique à l'ordinateur,
- * sans réglage) ; pour tuner, on passe en mode ordinateur. Aucune animation 2D ni trajectoire précalculée ici.
+ * sans réglage) ; pour régler, on passe en mode ordinateur. Aucune animation 2D ni trajectoire précalculée ici.
  */
 import { getLang, tr } from '@projetfusee/specs';
 import { initI18n, mountLangSwitch } from '../../shared/i18n_dom.js';
@@ -35,7 +35,7 @@ const SIM_MATRIX: SimCase[] = [
   },
 ];
 const USAGE_LABEL: Record<SimMode, () => { name: string; hint: string }> = {
-  ascent: () => ({ name: tr('Montée', 'Liftoff'), hint: tr('Du décollage jusqu\'à la fin de la montée.', 'From liftoff to the end of the climb.') }),
+  ascent: () => ({ name: tr('Montée', 'Ascent'), hint: tr('Du décollage jusqu\'à la fin de la montée.', 'From liftoff to the end of the climb.') }),
   full_return: () => ({ name: tr('Vol complet', 'Full flight'), hint: tr('La montée, puis le retour du premier étage jusqu\'au sol.', 'The climb, then the first stage returns to the ground.') }),
   hoverslam: () => ({ name: tr('Atterrissage', 'Landing'), hint: tr('Le freinage final « hoverslam » jusqu\'au contact.', 'The final "hoverslam" braking burn down to touchdown.') }),
 };
@@ -118,7 +118,7 @@ const ctx: SceneCtx = { onDesktop: openDesktopWarning };
 $('invite').innerHTML = `
   <div class="invite-ico" aria-hidden="true">${ICON.desk}</div>
   <h3>${tr('Allez plus loin sur ordinateur', 'Go further on desktop')}</h3>
-  <p>${tr('Pour tuner votre propre fusée et voir toute la physique, passez en mode ordinateur.', 'To tune your own rocket and see all the physics, switch to desktop mode.')}</p>
+  <p>${tr('Pour régler votre propre fusée et voir toute la physique, passez en mode ordinateur.', 'To tune your own rocket and see all the physics, switch to desktop mode.')}</p>
   <ol class="steps">
     <li><b>iOS Safari</b><span>${tr('bouton <em>aA</em> → <em>Demander le site pour ordinateur</em>', 'the <em>aA</em> button → <em>Request Desktop Website</em>')}</span></li>
     <li><b>Android Chrome</b><span>${tr('<em>⋮</em> → <em>Site pour ordinateur</em>', '<em>⋮</em> → <em>Desktop site</em>')}</span></li>
@@ -255,6 +255,7 @@ function showLoading(on: boolean): void {
 }
 function setRunning(on: boolean): void {
   running = on;
+  if (!on) { frameIdle = false; window.clearTimeout(uiIdleTimer); document.body.classList.remove('sim-idle'); }
   $('sim-home').hidden = on; $('sim-run').hidden = !on;
   document.body.dataset.run = on ? '1' : '';
   syncHero();
@@ -297,9 +298,9 @@ function renderEndCard(): void {
     <p class="end-t">${tr('Simulation terminée', 'Simulation finished')}</p>
     <div class="end-btns">
       <button class="cta sm" type="button" data-e="replay">${tr('Rejouer', 'Replay')}</button>
-      ${next ? `<button class="ghost" type="button" data-e="other">${tr('Essayer', 'Try')} : ${esc(USAGE_LABEL[next]().name)}</button>` : ''}
+      ${next ? `<button class="ghost" type="button" data-e="other">${tr(`Essayer : ${esc(USAGE_LABEL[next]().name)}`, `Try: ${esc(USAGE_LABEL[next]().name)}`)}</button>` : ''}
     </div>
-    <button class="linkish" type="button" data-e="desk">${tr('Passer en mode ordinateur pour tuner', 'Switch to desktop mode to tune')}${ICON.chev}</button>`;
+    <button class="linkish" type="button" data-e="desk">${tr('Passer en mode ordinateur pour régler', 'Switch to desktop mode to tune')}${ICON.chev}</button>`;
   const root = $('end-card');
   root.querySelector('[data-e="replay"]')!.addEventListener('click', replay);
   root.querySelector('[data-e="other"]')?.addEventListener('click', () => { if (next) { usageSel[caseIdx] = next; persist(); renderUsage(); launch(); } });
@@ -307,13 +308,35 @@ function renderEndCard(): void {
   root.hidden = false;
 }
 
+/* Mode cinéma : le cadre signale « idle » / « active ». La barre d'onglets est hors du cadre : un contact à sa place
+ * (invisible) ne réveille pas le cadre ; on réveille donc l'interface ici, puis on la retire de nouveau après le même
+ * délai si le cadre est toujours inactif. */
+const UI_IDLE_MS = 4000;
+let frameIdle = false;
+let uiIdleTimer = 0;
+function wakeUi(): boolean {
+  if (!document.body.classList.contains('sim-idle')) return false;
+  document.body.classList.remove('sim-idle');
+  window.clearTimeout(uiIdleTimer);
+  uiIdleTimer = window.setTimeout(() => { if (frameIdle && running && !paused && !ended) document.body.classList.add('sim-idle'); }, UI_IDLE_MS);
+  return true;
+}
+document.addEventListener('pointerdown', () => {
+  if (!running || !wakeUi()) return;
+  // Le contact qui réveille l'interface ne doit pas aussi actionner le bouton redevenu visible (changement d'onglet involontaire).
+  const swallow = (ev: Event): void => { ev.stopPropagation(); ev.preventDefault(); };
+  document.addEventListener('click', swallow, { capture: true, once: true });
+  window.setTimeout(() => document.removeEventListener('click', swallow, true), 700);
+}, { capture: true, passive: true });
+
 window.addEventListener('message', (e: MessageEvent) => {
   if (e.origin !== location.origin || e.source !== frame.contentWindow) return;
   const d = e.data as { type?: string; state?: string; mode?: string; study?: string } | null;
   if (!d || d.type !== 'pf-cockpit' || !curRun) return;
   if ((d.mode && d.mode !== curRun.mode) || (d.study && d.study !== curRun.study)) return;
-  if (d.state === 'idle') document.body.classList.add('sim-idle');
-  else if (d.state === 'active') document.body.classList.remove('sim-idle');
+  if (d.state === 'idle') { frameIdle = true; window.clearTimeout(uiIdleTimer); document.body.classList.add('sim-idle'); }
+  else if (d.state === 'active') { frameIdle = false; window.clearTimeout(uiIdleTimer); document.body.classList.remove('sim-idle'); }
+  else if (d.state === 'unsupported') showLoading(false);
   else if (d.state === 'ready') showLoading(false);
   else if (d.state === 'ended') { showLoading(false); ended = true; renderEndCard(); }
 });

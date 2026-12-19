@@ -1,9 +1,9 @@
 # Concevoir et vérifier un simulateur spatial multi-physique en TypeScript headless
 
-> **Statut** : Brouillon prêt à publication — réécriture complète sur des chiffres **100 % exécutés et reproductibles**
+> **Statut** : article technique du 08/12/2026, antérieur à l'audit indépendant du 12/12 ; réserves ajoutées le 19/12 dans le texte (§ 4 et § 5). Réécriture complète sur des chiffres **exécutés et reproductibles**
 > (remplace le brouillon `launchsim-vv.html`).  
-> **Reproductibilité** : chaque chiffre cité dans cet article se vérifie directement par `npm run typecheck`, `npm test`
-> (`37/37` tests verts) et `npm run cli -- verify`.
+> **Reproductibilité** : les chiffres des tableaux se vérifient par `npm run cli -- verify`, `npm run cli -- falcon9 --verbose` et la campagne
+> `batch` du § 7 (revérifiés le 19/12/2026) ; `npm test` comptait 37 tests à la rédaction, 290 au 19/12. Aucune télémétrie de vol réelle n'a servi à valider ces résultats.
 
 ---
 
@@ -37,7 +37,7 @@ packages/kernel    -> Noyau couplé Float64Array(44), 6-DOF WGS-84, US76, Jorgen
 packages/gnc       -> Lois interchangeables : PD+notch, gains quintiques C², hoverslam 1D, forme fermée, convexe à t_f* libre
 packages/analysis  -> QR Francis, résolvante complexe directe, 4 marges exactes, C4, LHS déterministe, batch CSV/JSON
 packages/cli       -> Vérification complète (`verify`), championnat Falcon 9 (`falcon9`), campagnes (`batch`)
-apps/              -> 3 vues minces Vite + TypeScript + Three.js (zéro physique locale)
+apps/              -> Vues minces Vite + TypeScript + Three.js (bibliothèque, cas d'étude, banc de réglage, vérification, téléphone…)
 ```
 
 Le choix de **TypeScript** permet d'exécuter un seul noyau sans allocation dans la boucle interne (`Float64Array`
@@ -78,15 +78,15 @@ cloisons de Miles), **pentes modales vues par l'IMU**, **filtre coupe-bande (not
 
 Plutôt que d'embarquer un solveur implicite lourd dans le navigateur, l'équation scalaire linéaire du courant $i_q$ est
 intégrée par **splitting de Strang exponentiel exact**, ce qui élimine totalement la contrainte de raideur électrique
-tout en conservant un ordre de convergence mesuré supérieur à **1,85** et un écart de **`1,04×10⁻⁶ deg`** par rapport
-au solveur implicite `Radau` de SciPy sur la rafale de 15 m/s (scénario **S5**, 17 états couplés).
+tout en conservant un ordre de convergence mesuré supérieur à **1,85** et un écart maximal de **`2,1×10⁻⁴ deg`** en tangage
+(`9,7×10⁻⁴ deg` en braquage, mesure du 19/12) par rapport à l'oracle Python intégré par le solveur implicite `Radau` de SciPy sur la rafale de 15 m/s (scénario **S5**, 17 états couplés).
 
 Cinq preuves tournent automatiquement dans `npm test` :
 
 1. **Audit du graphe d'interfaces** (`packages/specs`) : `11 sous-systèmes`, `52 signaux` typés, `0` sortie morte ni entrée orpheline.
 2. **Tests cause → effet et invariants** : conservation exacte d'énergie mécanique sans amortissement ($< 10^{-6}$), symétrie vent, signe de chaque boucle.
-3. **Effet D1 (charges aéro réparties sur 6 tronçons sur la flexion)** : contrairement aux modèles qui n'appliquent aucune charge aéro aux modes souples, la répartition sur 6 tronçons quantifie l'effet réel à Max-Q (`LFGM 6,73 → 6,63 dB`, `HFGM 10,82 → 11,21 dB`, `PM 35,4° → 37,5°`, `DM 171,0 → 182,4 ms`).
-4. **Analyse pas de tir 9 états sans singularité de Jordan** : à $q_{\text{dyn}} = 0$, la matrice d'état possède un double intégrateur pur ($\lambda = 0$) qui rend singulière l'inversion modale. L'évaluation directe de la résolvante $(j\omega I - A_p)^{-1}B_p$ résout proprement le problème et confirme que le mode de twang à $2{,}8\text{ Hz}$ nécessite son filtre notch.
+3. **Effet D1 (charges aéro réparties sur 6 tronçons sur la flexion)** : contrairement aux modèles qui n'appliquent aucune charge aéro aux modes souples, la répartition sur 6 tronçons quantifie l'effet réel à Max-Q (`LFGM 6,73 → 6,63 dB`, `HFGM 10,80 → 11,19 dB`, `PM 35,4° → 37,5°`, `DM 171,0 → 182,4 ms`).
+4. **Analyse pas de tir 9 états sans singularité de Jordan** : à $q_{\text{dyn}} = 0$, la matrice d'état possède un double intégrateur pur ($\lambda = 0$) qui rend singulière l'inversion modale. L'évaluation directe de la résolvante $(j\omega I - A_p)^{-1}B_p$ résout proprement le problème et confirme que le mode de twang à $2{,}8\text{ Hz}$ nécessite son filtre notch. Réserve : les marges obtenues au pas de tir sont faibles (HFGM 1,21 dB, PM 4,8°, DM 9,7 ms) ; la mention `PASS` du CLI signifie seulement « stable ».
 5. **Concordance C4 marges fréquentielles ↔ simulation temporelle** : en multipliant le gain de boucle ou en injectant un retard pur dans le simulateur temporel non linéaire 17 états à $0{,}9\times$ et $1{,}1\times$ des marges calculées (DM, HFGM, LFGM), on obtient **6/6 accords binaires** (stable en dessous, divergent au-dessus).
 
 ---
@@ -94,13 +94,13 @@ Cinq preuves tournent automatiquement dans `npm test` :
 ## 5. Jalon produit : Falcon 9 Block 5, ascension et retour du premier étage
 
 Le premier véhicule réel documenté du dépôt est le **Falcon 9 Block 5** (`data/vehicles/falcon9.json`) :
-- **Données officielles** vérifiées sur `spacex.com` (70 m, Ø 3,7 m, 549 054 kg au décollage, 7 605 kN au sol sur 9 Merlin 1D, 981 kN MVac) ;
-- **Estimations publiques et hypothèses explicitement étiquetées** pour les grandeurs non publiées par SpaceX (masse sèche 1er étage 25,6 t, ralenti minimal Merlin 57 %, perte d'efficacité transsonique des grid fins `-45 %` autour de Mach 1, facteur d'écrantage rétropropulsif supersonique `0,35` pendant l'entry burn).
+- **Données officielles** vérifiées sur `spacex.com` et dans le *Falcon Payload User's Guide* (mai 2025) : 70 m, Ø 3,7 m, 549 054 kg au décollage, 7 605 kN au sol sur 9 Merlin 1D, 981 kN MVac, ralenti minimal du Merlin 57 % ;
+- **Estimations publiques et hypothèses explicitement étiquetées** pour les grandeurs non publiées par SpaceX (masse sèche 1er étage 25,6 t, perte d'efficacité transsonique des grid fins `-45 %` autour de Mach 1, facteur d'écrantage rétropropulsif supersonique `0,35` pendant l'entry burn).
 
 ### Ascension 6-DOF jusqu'à MECO (`RocketKernel`, LC-39A)
 - $T/W_0 = 1{,}41$, **Max-Q = 30,5 kPa** à `t = 63,7 s`, **MECO** à `t = 162 s` (`83,2 km`, `2 916 m/s`, `Mach 10,49`, masse `138,1 t`).
 
-### Retour complet MECO → Barge (`582,0 km`, apogée `151,9 km`) et résolution du guidage convexe à $T_{\min}/W > 1$
+### Retour complet MECO → Barge (`582,0 km`, apogée `151,9 km`) et guidage dit « convexe » à $T_{\min}/W > 1$
 
 En fin de vol, un premier étage presque vide ne peut pas tenir en vol stationnaire : même au ralenti minimal (57 %),
 un seul Merlin pousse plus fort que le poids de l'étage ($T_{\min}/W \approx 1{,}68$). Une formulation convexe à
@@ -119,7 +119,9 @@ boucle fermée et se compare directement à deux autres lois interchangeables de
 
 Le résultat est honnête et riche d'enseignements : la loi en forme fermée consomme légèrement moins d'ergols (~85–120 kg)
 et domine l'enveloppe combinée vent + décalage modéré, tandis que le guidage convexe à $t_f^*$ débloque les grands
-décalages latéraux (`+225 m` posé à `x = -2,8 m`, `vx = -0,96 m/s`) avec des contacts verticaux plus doux (`< 1,0 m/s`).
+décalages latéraux (`+225 m` posé à `x = -2,8 m`, `vx = -0,96 m/s`) avec des contacts verticaux plus doux (`≤ 1,0 m/s`).
+
+**Réserve (audit indépendant du 12/12)** : le « plan » de la loi `convex-free-tf` est la solution analytique à énergie minimale d'une accélération linéaire en temps ; les bornes de poussée ne sont que vérifiées après coup et ce n'est pas une optimisation convexe de type G-FOLD. Sur 300 tirages neufs, la même loi sans son plan (ablation) pose autant de cas et consomme 2 % d'ergols de moins : le plan n'apporte pas de gain mesurable. La contrainte $T_{\min}/W > 1$ est contournée par la règle d'allumage et la porte terminale, pas résolue par le plan. Le nom de la loi reste à changer (décision ouverte).
 
 ---
 
@@ -127,6 +129,7 @@ décalages latéraux (`+225 m` posé à `x = -2,8 m`, `vx = -0,96 m/s`) avec des
 
 - **Pas de CFD ni d'écoulement résolu** : l'aérodynamique repose sur Jorgensen (NASA TR R-474), une bosse transsonique paramétrique, et des facteurs d'hypothèse pour l'écrantage rétropropulsif et l'étouffement des grid fins.
 - **Retour complet en 2D plan Terre ronde non tournante** : le retour MECO → barge (`first_stage_return.ts`) n'est pas encore couplé au 6-DOF WGS-84 complet avec rotation terrestre et boostback RTLS 3D.
+- **Ascension et retour non enchaînés** : le retour part de conditions de séparation par défaut, pas de l'état final de l'ascension simulée.
 - **Propulsion 0D tabulée hors ligne** : la chambre/turbopompe est pré-calculée par l'oracle Python puis interpolée en $C^1$ dans le noyau temps réel ; aucune instabilité acoustique haute fréquence (POGO) n'est modélisée.
 
 ---
@@ -136,9 +139,9 @@ décalages latéraux (`+225 m` posé à `x = -2,8 m`, `vx = -0,96 m/s`) avec des
 ```bash
 npm install
 npm run typecheck                  # Compilation TypeScript stricte (0 erreur)
-npm test                           # 37 tests unitaires, couplage C4, NASA, Falcon 9 et catalogue
+npm test                           # 290 tests (19/12) : couplage C4, NASA, Falcon 9, catalogue, banc, physique gelée…
 npm run cli -- verify              # Tableau de bord complet N1 + N2 + D1 + C4 + Falcon 9
 npm run cli -- falcon9 --verbose   # Championnat détaillé des 3 lois de guidage
 npm run cli -- batch data/campaigns/falcon9_enveloppe_atterrissage.json
-npm run dev                        # Ouvre les 3 vues minces (Régulateur, Physiques, Cockpit 3D)
+npm run dev                        # Ouvre l'application (bibliothèque, cas d'étude, banc de réglage, vérification…)
 ```
